@@ -1,0 +1,129 @@
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /bin
+    - /usr
+    - /lib
+    - /proc
+    - /dev/urandom
+    - /etc
+    - /var/log
+    # .git/config、.git/hooks、.husky 由 agent-project 模板的只读 mount 固定；
+    # 这里不写 .git 只读，否则 git add/commit 无法写 index/objects/refs。
+  read_write:
+    - /tmp
+    - /dev/null
+    - /sandbox/blog
+    - /sandbox/blog/.git/COMMIT_EDITMSG
+
+landlock:
+  compatibility: best_effort
+
+process:
+  run_as_user: "1001"
+  run_as_group: "1005"
+
+network_policies:
+  git_github:
+    name: git-github
+    endpoints:
+      - host: github.com
+        port: 443
+      - host: api.github.com
+        port: 443
+      - host: raw.githubusercontent.com
+        port: 443
+      - host: objects.githubusercontent.com
+        port: 443
+      - host: codeload.github.com
+        port: 443
+      - host: gist.github.com
+        port: 443
+    binaries:
+      - path: /usr/bin/git
+
+  curl_https:
+    name: curl-https
+    endpoints:
+      - host: github.com
+        port: 443
+      - host: api.github.com
+        port: 443
+      - host: raw.githubusercontent.com
+        port: 443
+      - host: objects.githubusercontent.com
+        port: 443
+      - host: codeload.github.com
+        port: 443
+      - host: gist.github.com
+        port: 443
+      - host: opencode.ai
+        port: 443
+      - host: models.dev
+        port: 443
+      - host: registry.npmjs.org
+        port: 443
+    binaries:
+      - path: /usr/bin/curl
+
+  opencode_services:
+    name: opencode-services
+    endpoints:
+      - host: opencode.ai
+        port: 443
+      - host: api.opencode.ai
+        port: 443
+      - host: models.dev
+        port: 443
+      - host: registry.npmjs.org
+        port: 443
+      - host: api.anthropic.com
+        port: 443
+      - host: api.openai.com
+        port: 443
+      - host: openrouter.ai
+        port: 443
+      - host: generativelanguage.googleapis.com
+        port: 443
+      - host: api.x.ai
+        port: 443
+      - host: api.groq.com
+        port: 443
+      - host: api.mistral.ai
+        port: 443
+      - host: api.deepseek.com
+        port: 443
+      - host: github.com
+        port: 443
+      - host: api.github.com
+        port: 443
+    binaries:
+      - path: /usr/local/bin/opencode
+
+  pnpm_tools:
+    name: pnpm-tools
+    endpoints:
+      - host: registry.npmjs.org
+        port: 443
+      - host: registry.yarnpkg.com
+        port: 443
+      - host: github.com
+        port: 443
+      - host: api.github.com
+        port: 443
+      - host: raw.githubusercontent.com
+        port: 443
+      - host: codeload.github.com
+        port: 443
+      - host: objects.githubusercontent.com
+        port: 443
+    binaries:
+      - path: /usr/local/bin/pnpm
+      - path: /usr/local/bin/pnx
+      - path: /usr/local/bin/pnpx
+      - path: /usr/local/lib/node_modules/pnpm/pnpm
+      - path: /usr/local/lib/node_modules/pnpm/pnx
+      - path: /usr/local/lib/node_modules/pnpm/pnpx
+      - path: /usr/bin/node

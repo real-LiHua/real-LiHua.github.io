@@ -1,0 +1,52 @@
+created_at: '2026-11-22 15:00:19'
+driver_config:
+  podman:
+    mounts:
+      - read_only: false
+        source: /home/agent/Projects/github.com/real-LiHua/real-LiHua.github.io
+        target: /sandbox/blog
+        type: bind
+      - read_only: true
+        source: /home/agent/Projects/github.com/real-LiHua/real-LiHua.github.io/.git/config
+        target: /sandbox/blog/.git/config
+        type: bind
+      - read_only: true
+        source: /home/agent/Projects/github.com/real-LiHua/real-LiHua.github.io/.git/hooks
+        target: /sandbox/blog/.git/hooks
+        type: bind
+      - read_only: true
+        source: /home/agent/Projects/github.com/real-LiHua/real-LiHua.github.io/.husky
+        target: /sandbox/blog/.husky
+        type: bind
+      - read_only: false
+        source: /home/agent/Projects/github.com/real-LiHua/real-LiHua.github.io/.git/COMMIT_EDITMSG
+        target: /sandbox/blog/.git/COMMIT_EDITMSG
+        type: bind
+      - read_only: true
+        source: /home/agent/.config/openshell/git-globalconfig
+        target: /etc/openshell-gitconfig
+        type: bind
+      - read_only: true
+        source: /home/agent/.config/openshell/sandbox-hosts
+        target: /etc/hosts
+        type: bind
+environment:
+  EDITOR: nvim
+  GIT_ALLOW_PROTOCOL: https
+  GIT_CONFIG_COUNT: "3"
+  GIT_CONFIG_GLOBAL: /etc/openshell-gitconfig
+  GIT_CONFIG_KEY_0: core.fsmonitor
+  GIT_CONFIG_KEY_1: core.sshCommand
+  GIT_CONFIG_KEY_2: protocol.allow
+  GIT_CONFIG_NOSYSTEM: "1"
+  GIT_CONFIG_SYSTEM: /dev/null
+  GIT_CONFIG_VALUE_0: "false"
+  GIT_CONFIG_VALUE_1: /bin/false
+  GIT_CONFIG_VALUE_2: https
+  GIT_PAGER: cat
+  PAGER: cat
+id: 97cbad38-74ae-49e7-8571-0319dedb64fe
+image: localhost/openshell-agent:latest
+name: agent-project
+resource_version: 1
+workspace: default

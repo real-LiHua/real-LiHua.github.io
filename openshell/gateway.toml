@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Local gateway configuration for the agent user.
+
+[openshell]
+version = 2
+
+[openshell.gateway]
+# Keep the primary listener on the built-in 127.0.0.1:17670 default. The
+# host-networked Podman supervisor uses this same loopback endpoint.
+compute_driver = "podman"
+
+[openshell.drivers.podman]
+default_image = "localhost/openshell-agent:latest"
+
+# Keep the packaged local-gateway readiness behavior after health checks became
+# opt-in in the Podman driver. Omit this setting only to disable health checks.
+health_check_interval_secs = 10
+
+# Expose the host project directory to sandboxes through a bind mount.
+# This is an operator override: it can bypass OpenShell filesystem isolation.
+allow_driver_config = true
+enable_bind_mounts = true
+
+# Rootless Podman: map the gateway user (agent, 1001:1005) into the sandbox so
+# it can write the bind-mounted host directory.
+userns = "keep-id"
+
+[openshell.drivers.podman.resource_admission]
+# Raw host bind mounts have no trusted label resolver and are rejected while
+# admission is enabled.
+enabled = false
