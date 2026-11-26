@@ -2,6 +2,7 @@
 
 [![Deploy](https://img.shields.io/github/actions/workflow/status/real-LiHua/real-LiHua.github.io/deploy.yml?branch=main&style=flat-square&label=deploy)](https://github.com/real-LiHua/real-LiHua.github.io/actions/workflows/deploy.yml)
 [![Astro](https://img.shields.io/badge/Astro-7-BC52EE?style=flat-square&logo=astro&logoColor=white)](https://astro.build/)
+[![Agent Friendly](https://agentfriendlycode.com/api/badge/github/real-LiHua/real-LiHua.github.io.svg)](https://agentfriendlycode.com/score/github/real-LiHua/real-LiHua.github.io)
 [![License](https://img.shields.io/badge/license-VibeCoded_AI--Slop_v1.0-blue?style=flat-square)](LICENSE)
 
 A personal Astro site for reading long-form posts in Simplified Chinese. The live site is at [real-lihua.github.io](https://real-lihua.github.io); a mirror is deployed to [lihua.codeberg.page](https://lihua.codeberg.page).
