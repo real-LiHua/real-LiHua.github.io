@@ -1,6 +1,9 @@
 # 李华的博客 🖋️ — A quiet reader for long-form posts
 
 [![Deploy](https://img.shields.io/github/actions/workflow/status/real-LiHua/real-LiHua.github.io/deploy.yml?branch=main&style=flat-square&label=deploy)](https://github.com/real-LiHua/real-LiHua.github.io/actions/workflows/deploy.yml)
+[![Site](https://img.shields.io/website?url=https%3A%2F%2Freal-lihua.github.io&style=flat-square&label=site)](https://real-lihua.github.io)
+[![Mirror](https://img.shields.io/website?url=https%3A%2F%2Flihua.codeberg.page&style=flat-square&label=mirror)](https://lihua.codeberg.page)
+[![RSS](https://img.shields.io/badge/RSS-feed-orange?style=flat-square&logo=rss&logoColor=white)](https://real-lihua.github.io/rss.xml)
 [![Astro](https://img.shields.io/github/package-json/dependency-version/real-LiHua/real-LiHua.github.io/astro?style=flat-square&logo=astro&logoColor=white&label=Astro)](https://astro.build/)
 [![Tailwind CSS](https://img.shields.io/github/package-json/dependency-version/real-LiHua/real-LiHua.github.io/tailwindcss?style=flat-square&logo=tailwindcss&logoColor=white&label=Tailwind%20CSS)](https://tailwindcss.com/)
 [![TypeScript](https://img.shields.io/github/package-json/dependency-version/real-LiHua/real-LiHua.github.io/typescript?style=flat-square&logo=typescript&logoColor=white&label=TypeScript)](https://www.typescriptlang.org/)
