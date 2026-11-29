@@ -82,12 +82,22 @@ Every interactive control MUST show a 2px outline at 3px offset when keyboard-fo
 
 ### Requirement: Code controls use fixed light ink
 
-Code block controls MUST use fixed light ink on the dark code surface in both themes.
+Code block controls and their boundaries MUST use fixed light ink on the dark code surface in both themes.
 
 #### Scenario: Light theme code controls
 
 - **WHEN** a code block is rendered in the light theme
 - **THEN** its language badge and copy control use `#e1e4e8` ink on the dark surface
+
+#### Scenario: Code control boundary
+
+- **WHEN** a code block is rendered in either theme
+- **THEN** the language badge and copy control boundaries are solid `#e1e4e8` lines with at least 8:1 contrast against the dark code surface
+
+#### Scenario: Code control placement
+
+- **WHEN** a code block is rendered in a wide viewport
+- **THEN** its language badge and copy control align with the code start rather than the far right edge
 
 ### Requirement: Reader typography follows the recorded scale
 

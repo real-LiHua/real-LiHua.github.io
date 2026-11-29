@@ -212,7 +212,7 @@ These are components of the same system; 一致性 (Consistency) applies to them
 - **Quiet (default):** transparent background, Ink text, 0.3rem 0.6rem padding — the header navigation and theme toggle.
 - **Hover/Focus:** quiet buttons MUST fill with the accent wash (oklch(0.93 0.018 140)) on hover; all buttons MUST show the 2px focus ring at 3px offset. State colors MUST transition in 180ms ease-out.
 - **Primary:** the one filled button — Moss Green background with near-white text and a 1px same-color border (0.65rem 1rem padding); it MUST be used only for the search submit action.
-- **Ghost copy controls:** transparent, Fog Text color, tiny (0.25rem 0.4rem, 0.2rem radius); on hover or focus they MUST gain a Hairline border and Raised Card background. Used for code-copy and heading-link copy.
+- **Ghost copy controls:** transparent, Fog Text color, tiny (0.25rem 0.4rem, 0.2rem radius); on hover or focus they MUST gain a Hairline border and Raised Card background. Used for heading-link copy; code copy uses the fixed-light-ink variant recorded under Code blocks.
 
 ### Chips
 
@@ -242,7 +242,7 @@ The movable bookmark: a 3.5rem circular toggle (Raised Card background, Hairline
 
 ### Code Block (signature)
 
-A 0.35rem-radius block with 2.75rem top padding reserving room for its controls: a compact language badge derived from the fenced-code language at the upper right, and a ghost copy control beside it. Long lines MUST scroll horizontally inside the block's own area; code MUST NOT be wrapped or clipped, and the page MUST NOT overflow. The block's surface MUST be the syntax highlighter's fixed dark ink (GitHub Dark, #24292e with light text) in both themes — printed ink regardless of page theme. The block's controls (language badge, copy button) MUST use a fixed light ink (#e1e4e8) on the dark surface in both themes, never the theme foreground. Mermaid diagrams MUST render beside code as a hairline-bordered Raised Card block whose fills and lines reuse the site tokens (Mist fills, Moss Green lines) so they follow the active theme.
+A 0.35rem-radius block with 2.75rem top padding reserving room for its controls: a compact language badge derived from the fenced-code language at the upper left, aligned with the code start, and a ghost copy control beside it. Long lines MUST scroll horizontally inside the block's own area; code MUST NOT be wrapped or clipped, and the page MUST NOT overflow. The block's surface MUST be the syntax highlighter's fixed dark ink (GitHub Dark, #24292e with light text) in both themes — printed ink regardless of page theme. The block's controls (language badge, copy button) MUST use a fixed light ink (#e1e4e8) on the dark surface in both themes, never the theme foreground. Their boundary MUST be a solid 1px fixed-light-ink line (`#e1e4e8`) with a 10% white raised fill so the controls stay clearly legible against the printed-ink block in light mode; hover and focus MUST keep the boundary and raise the fill to 18%. Mermaid diagrams MUST render beside code as a hairline-bordered Raised Card block whose fills and lines reuse the site tokens (Mist fills, Moss Green lines) so they follow the active theme.
 
 ## Do's and Don'ts
 

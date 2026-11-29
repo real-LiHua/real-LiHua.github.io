@@ -56,6 +56,10 @@ Use one reset function for drag state, add Escape dismissal on the outline panel
 
 **Alternative:** Keep per-handler cleanup and local CSS overrides. Rejected: the audit showed state and token drift accumulate at exactly those sites.
 
+### Raise and reposition code controls on the printed-ink surface
+
+Keep `#e1e4e8` ink on the fixed GitHub Dark block, and use the same ink as a solid 1px boundary for the language badge and copy button with a 10% white fill; hover and focus keep that boundary and raise the fill to 18%. Place the controls at the upper left so they stay beside short code lines in the centered 42rem column; a right-edge placement was rejected because wide viewports left them far from the code. A token-aware foreground or translucent boundary was rejected because the user needs the controls to read clearly in light mode against a permanently dark code surface.
+
 ## Risks / Trade-offs
 
 - [Upstream `astro-webmcp` injected source changes] → exact-source assertion fails the build and the patch is updated deliberately.
