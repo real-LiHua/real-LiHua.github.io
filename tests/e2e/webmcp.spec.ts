@@ -31,6 +31,9 @@ test("WebMCP manifest contains only public post routes", async ({ request }) => 
   expect(manifest.entries.every((entry) => /^\/posts\/[^/]+\/$/u.test(entry.url))).toBe(true);
   expect(manifest.entries.some((entry) => entry.url === "/posts/")).toBe(false);
   expect(manifest.entries.some((entry) => entry.url.startsWith("/posts/years/"))).toBe(false);
+  expect(manifest.entries.map((entry) => entry.slug)).not.toContain("posts/notes-on-making");
+  expect(manifest.entries.map((entry) => entry.slug)).not.toContain("posts/reading-code-samples");
+  expect(manifest.entries.map((entry) => entry.slug)).not.toContain("posts/small-steps");
   expect(manifest.collections.find((collection) => collection.name === "posts")?.count).toBe(
     manifest.entries.length,
   );
@@ -121,6 +124,31 @@ test("WebMCP navigation stays inside the public manifest and asks for confirmati
   });
   expect(missing).toContain("Page not found");
   expect(new URL(page.url()).pathname).toBe("/posts/first-reading/");
+});
+
+test("WebMCP navigation fails closed when confirmation is unavailable", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "__webmcpTools", { value: [] as TestTool[] });
+    Object.defineProperty(document, "modelContext", {
+      value: {
+        registerTool: (tool: TestTool) => {
+          window.__webmcpTools?.push(tool);
+          return Promise.resolve();
+        },
+      },
+    });
+  });
+  await page.goto("/posts/");
+  await page.waitForFunction(() => window.__webmcpTools?.length === 4);
+
+  const result = await page.evaluate(async () => {
+    const tool = window.__webmcpTools?.find((item) => item.name === "go_to");
+    const response = await tool?.execute({ slug: "posts/first-reading" });
+    return response?.content[0]?.text ?? "null";
+  });
+  expect(result).toContain('"cancelled":true');
+  expect(result).toMatch(/无法确认/u);
+  expect(new URL(page.url()).pathname).toBe("/posts/");
 });
 
 test("WebMCP page info describes the current public post", async ({ page }) => {

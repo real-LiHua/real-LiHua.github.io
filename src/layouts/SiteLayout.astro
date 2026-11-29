@@ -189,7 +189,7 @@ const isPostsSection =
       data-search-dialog
     >
       <div class="search-dialog-header">
-        <h2 id="search-dialog-title">站内查找</h2>
+        <p class="search-dialog-heading" id="search-dialog-title">站内查找</p>
         <button class="search-dialog-close" type="button" data-search-close aria-label="关闭" title="关闭">
           <Icon name="close" />
         </button>
@@ -326,6 +326,9 @@ const isPostsSection =
         );
       };
       let pressedOutside = false;
+      const clearOutsidePress = () => {
+        pressedOutside = false;
+      };
 
       searchDialog.addEventListener("pointerdown", (event) => {
         pressedOutside = isOutside(event);
@@ -334,8 +337,10 @@ const isPostsSection =
         if (pressedOutside && isOutside(event)) {
           searchDialog.close();
         }
-        pressedOutside = false;
+        clearOutsidePress();
       });
+      searchDialog.addEventListener("pointercancel", clearOutsidePress);
+      window.addEventListener("blur", clearOutsidePress);
     }
   }
 </script>

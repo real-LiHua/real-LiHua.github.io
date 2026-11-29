@@ -63,18 +63,15 @@ test("each preview collection entry has a rendered article route", async ({ page
   }
 });
 
-test("Orama indexes articles from the content collection", async ({ page }) => {
+test("Orama indexes public articles from the content collection", async ({ page }) => {
   await page.goto("/search/");
   const searchPage = page.locator("main");
-  await searchPage.getByRole("searchbox", { name: "搜索文章" }).fill("代码片段的阅读节奏");
+  await searchPage.getByRole("searchbox", { name: "搜索文章" }).fill("舒适的行宽");
   await searchPage.getByRole("button", { name: "搜索" }).click();
 
-  await expect(searchPage.getByRole("link", { name: "代码片段的阅读节奏" })).toHaveAttribute(
+  await expect(searchPage.getByRole("link", { name: "把阅读留给一页纸" })).toHaveAttribute(
     "href",
-    "/posts/reading-code-samples/",
+    "/posts/first-reading/",
   );
-  const previewResult = searchPage
-    .locator(".search-results li")
-    .filter({ hasText: "代码片段的阅读节奏" });
-  await expect(previewResult.getByText("预览示例")).toBeVisible();
+  await expect(searchPage.getByRole("link", { name: "代码片段的阅读节奏" })).toHaveCount(0);
 });

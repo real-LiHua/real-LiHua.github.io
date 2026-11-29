@@ -40,18 +40,22 @@ export function stripMarkdownForSearch(markdown: string): string {
 export function buildSearchIndex(posts: SearchablePost[]): RawData {
   const database = createSearchDatabase();
 
+  // Public search is an agent-facing discovery surface: preview fixtures must
+  // never enter the generated index, even if a caller passes them in.
   insertMultiple(
     database,
-    posts.map(
-      (post): SearchDocument => ({
-        title: post.data.title,
-        description: post.data.description,
-        body: stripMarkdownForSearch(post.body ?? ""),
-        topics: post.data.topics.map((topic) => topic.name).join(" "),
-        url: `/posts/${post.id}/`,
-        isPreview: post.data.isPreview,
-      }),
-    ),
+    posts
+      .filter((post) => !post.data.isPreview)
+      .map(
+        (post): SearchDocument => ({
+          title: post.data.title,
+          description: post.data.description,
+          body: stripMarkdownForSearch(post.body ?? ""),
+          topics: post.data.topics.map((topic) => topic.name).join(" "),
+          url: `/posts/${post.id}/`,
+          isPreview: post.data.isPreview,
+        }),
+      ),
   );
 
   return save(database);

@@ -22,14 +22,14 @@ test("code blocks expose a language badge and keyboard-operable copy control", a
     "const answer = 42; // This line stays inside its code block on narrow screens.",
   );
 
-  const dimensions = await codeBlock.locator("pre").evaluate((element) => ({
-    blockClientWidth: element.clientWidth,
-    blockScrollWidth: element.scrollWidth,
+  const dimensions = await codeBlock.locator(".code-scroll").evaluate((element) => ({
+    regionClientWidth: element.clientWidth,
+    regionScrollWidth: element.scrollWidth,
     documentWidth: document.documentElement.scrollWidth,
     viewportWidth: window.innerWidth,
   }));
   expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
-  expect(dimensions.blockScrollWidth).toBeGreaterThan(dimensions.blockClientWidth);
+  expect(dimensions.regionScrollWidth).toBeGreaterThan(dimensions.regionClientWidth);
 });
 
 test("code copy failure is announced without success feedback", async ({ page }) => {

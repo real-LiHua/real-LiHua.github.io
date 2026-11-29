@@ -5,6 +5,7 @@ import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
 import AutoImport from "astro-auto-import";
 import { markdownProcessor } from "./src/lib/markdown";
+import { patchWebMcpNavigation } from "./src/lib/webmcp-client-patch";
 import { findPreparedMapleFont, mapleFontInputDirectory } from "./src/lib/maple-font";
 import { defineConfig } from "astro/config";
 import astroWebMCP from "astro-webmcp";
@@ -13,6 +14,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
 import type { fontPlugin } from "vite-plugin-font";
 import githubDark from "@shikijs/themes/github-dark";
 
@@ -73,14 +75,14 @@ const fixturePostsDirectory = fileURLToPath(new URL("tests/fixtures/posts/", imp
 // included in local/test builds and excluded when CI is set.
 const postDirectories = process.env.CI ? [postsDirectory] : [postsDirectory, fixturePostsDirectory];
 
-const listPostRoutes = (directory: string): string[] =>
+const listPostFiles = (directory: string): { id: string; path: string }[] =>
   // `src/content/posts` is empty until the content submodule is mounted, and
   // `readdirSync` would throw on the missing directory during a CI build.
   existsSync(directory)
     ? readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const path = join(directory, entry.name);
         if (entry.isDirectory()) {
-          return listPostRoutes(path);
+          return listPostFiles(path);
         }
         if (!entry.isFile() || !/\.mdx?$/u.test(entry.name)) {
           return [];
@@ -89,11 +91,27 @@ const listPostRoutes = (directory: string): string[] =>
           .replace(/\.mdx?$/u, "")
           .split(sep)
           .join("/");
-        return [`/posts/${id}/`];
+        return [{ id, path }];
       })
     : [];
 
-const publicPostRoutes = new Set(postDirectories.flatMap(listPostRoutes));
+const isPreviewPost = (path: string): boolean => {
+  const frontmatter = /^---\r?\n(?<frontmatter>[\s\S]*?)\r?\n---/u.exec(readFileSync(path, "utf8"))
+    ?.groups?.frontmatter;
+  if (!frontmatter) {
+    return false;
+  }
+  const data = parseYaml(frontmatter) as { isPreview?: unknown };
+  return data.isPreview === true;
+};
+
+const postFiles = postDirectories.flatMap(listPostFiles);
+const previewPostRoutes = new Set(
+  postFiles.filter(({ path }) => isPreviewPost(path)).map(({ id }) => `/posts/${id}/`),
+);
+const publicPostRoutes = new Set(
+  postFiles.filter(({ path }) => !isPreviewPost(path)).map(({ id }) => `/posts/${id}/`),
+);
 
 const mapleFontEntryPlugin = {
   name: "blog-maple-font-entry",
@@ -163,7 +181,8 @@ if (webmcpSetup) {
         const resolvedContent = content.includes("__WEBMCP_CONFIG__")
           ? content.replaceAll(/\/\*\s*@vite-ignore\s*\*\/\s*/gu, "")
           : content;
-        return context.injectScript(stage === "head-inline" ? "page" : stage, resolvedContent);
+        const patchedContent = patchWebMcpNavigation(resolvedContent);
+        return context.injectScript(stage === "head-inline" ? "page" : stage, patchedContent);
       },
     });
   };
@@ -175,11 +194,22 @@ if (webmcpBuildDone) {
     const manifestPath = join(fileURLToPath(context.dir), "_webmcp/manifest.json");
     const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
       collections: { name: string; count: number }[];
-      entries: { url?: string; collection?: string }[];
+      entries: {
+        url?: string;
+        collection?: string;
+        headings?: { id: string; text: string; level: number }[];
+      }[];
     };
     manifest.entries = manifest.entries.filter(
       (entry) => entry.collection === "posts" && entry.url && publicPostRoutes.has(entry.url),
     );
+    // Defensive: chrome headings must never become agent-facing section links,
+    // even if a layout regression reintroduces an id-bearing dialog heading.
+    for (const entry of manifest.entries) {
+      if (entry.headings) {
+        entry.headings = entry.headings.filter((heading) => heading.id !== "search-dialog-title");
+      }
+    }
     manifest.collections = manifest.collections.filter((collection) => collection.name === "posts");
     if (manifest.collections[0]) {
       manifest.collections[0].count = manifest.entries.length;
@@ -202,7 +232,9 @@ export default defineConfig({
     mdx(),
     mapleFontIntegration,
     webmcpIntegration,
-    sitemap(),
+    sitemap({
+      filter: (url) => !previewPostRoutes.has(new URL(url).pathname),
+    }),
   ],
   markdown: {
     processor: markdownProcessor,

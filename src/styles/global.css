@@ -58,7 +58,6 @@
 }
 
 body {
-  min-width: 20rem;
   min-height: 100vh;
   margin: 0;
   line-height: 1.7;
@@ -190,7 +189,7 @@ main {
 }
 
 .outline-toggle .nf-icon {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 
 main {
@@ -332,6 +331,7 @@ main {
 
 .article-content :where(h2, h3) {
   margin-block: 2rem 0.75rem;
+  font-size: 1.35rem;
   line-height: 1.35;
 }
 
@@ -354,7 +354,7 @@ main {
 
 .archive-lookup {
   color: var(--primary);
-  font-size: 0.8em;
+  font-size: 0.9rem;
   /* Keep the icon-only archive link a 24px hit target (WCAG 2.5.8). */
   min-width: 1.5rem;
   min-height: 1.5rem;
@@ -368,9 +368,10 @@ main {
   border: 1px solid var(--border);
 }
 
-.table-scroll:focus-visible {
+.table-scroll:focus-visible,
+.code-scroll:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .table-scroll table {
@@ -404,7 +405,7 @@ main {
   background: transparent;
   color: var(--muted-foreground);
   font: inherit;
-  font-size: 0.72em;
+  font-size: 0.9rem;
   vertical-align: middle;
   cursor: pointer;
 }
@@ -422,11 +423,17 @@ main {
   margin-block: 1.5rem;
 }
 
-.code-block pre {
+.code-scroll {
   max-width: 100%;
+  overflow-x: auto;
+}
+
+.code-block pre {
+  width: max-content;
+  max-width: none;
   margin: 0;
   padding: 2.75rem 1rem 1rem;
-  overflow-x: auto;
+  overflow-x: visible;
   border-radius: 0.35rem;
   font-size: 0.9rem;
   line-height: 1.6;
@@ -442,7 +449,7 @@ main {
   /* Code blocks stay GitHub Dark in both themes, so the controls use a fixed
      light ink instead of the theme foreground. */
   color: #e1e4e8;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   line-height: 1;
 }
 
@@ -451,23 +458,23 @@ main {
   border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 0.25rem;
   color: #e1e4e8;
-  font-size: 0.75rem;
+  font-size: 0.9rem;
   letter-spacing: 0.02em;
 }
 
 .code-copy {
   padding: 0.25rem 0.4rem;
-  border: 1px solid var(--border);
+  border: 1px solid rgb(255 255 255 / 22%);
   border-radius: 0.2rem;
-  background: var(--card);
-  color: var(--foreground);
+  background: transparent;
+  color: #e1e4e8;
   font: inherit;
   cursor: pointer;
 }
 
 .code-copy:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .mermaid {
@@ -528,7 +535,7 @@ main {
   background: var(--card);
   color: var(--foreground);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
   cursor: grab;
   touch-action: none;
@@ -606,9 +613,15 @@ main {
   color: var(--primary);
 }
 
+.article-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
 .article-lede {
   color: var(--muted-foreground);
-  font-size: 1.15rem;
+  font-size: 1.125rem;
 }
 
 .article-neighbors {
@@ -648,6 +661,7 @@ main {
   cursor: pointer;
 }
 
+.site-header nav > a,
 .site-header .search-nav-trigger,
 .site-header .theme-toggle {
   border-color: transparent;
@@ -655,8 +669,10 @@ main {
   transition: background-color 180ms ease-out;
 }
 
+.site-header nav > a:hover,
 .site-header .search-nav-trigger:hover,
 .site-header .theme-toggle:hover,
+.site-header nav > a:focus-visible,
 .site-header .search-nav-trigger:focus-visible,
 .site-header .theme-toggle:focus-visible {
   background: var(--accent);
@@ -695,10 +711,11 @@ main {
   margin-bottom: 1rem;
 }
 
-.search-dialog-header h2 {
+.search-dialog-heading {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 500;
+  line-height: 1.4;
 }
 
 .search-form label {
@@ -765,7 +782,7 @@ main {
 
 .error-code {
   color: var(--primary);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
 }
 
 .error-details {
@@ -856,12 +873,12 @@ main {
   --popover: oklch(0.23 0.014 140);
   --popover-foreground: oklch(0.91 0.012 100);
   --primary: oklch(0.72 0.08 145);
-  --primary-foreground: oklch(0.2 0.02 140);
+  --primary-foreground: oklch(0.985 0.005 100);
   --secondary: oklch(0.29 0.016 140);
   --secondary-foreground: oklch(0.91 0.012 100);
   --muted: oklch(0.29 0.016 140);
   --muted-foreground: oklch(0.72 0.015 110);
-  --accent: oklch(0.31 0.025 145);
+  --accent: oklch(0.29 0.016 140);
   --accent-foreground: oklch(0.91 0.012 100);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);

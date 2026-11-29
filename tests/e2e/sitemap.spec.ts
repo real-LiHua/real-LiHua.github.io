@@ -12,6 +12,9 @@ test("sitemap index lists prerendered pages and is discoverable", async ({ reque
 
   const sitemapXML = await sitemapResponse.text();
   expect(sitemapXML).toContain("/posts/first-reading/");
+  expect(sitemapXML).not.toContain("/posts/notes-on-making/");
+  expect(sitemapXML).not.toContain("/posts/reading-code-samples/");
+  expect(sitemapXML).not.toContain("/posts/small-steps/");
   expect(sitemapXML).not.toContain("/404");
 
   const robots = await (await request.get("/robots.txt")).text();

@@ -82,7 +82,7 @@ describe("Orama search index", () => {
     assert.equal(results.hits[0]?.document.isPreview, false);
   });
 
-  it("carries the preview state needed to label results", async () => {
+  it("excludes preview posts from the public index", async () => {
     const database = createLoadedDatabase();
     const results = await search(database, {
       term: "代码片段",
@@ -90,8 +90,7 @@ describe("Orama search index", () => {
       tolerance: 0,
     });
 
-    assert.equal(results.hits[0]?.document.url, "/posts/reading-code-samples/");
-    assert.equal(results.hits[0]?.document.isPreview, true);
+    assert.equal(results.count, 0);
   });
 
   it("does not match a query that only shares a common particle", async () => {
