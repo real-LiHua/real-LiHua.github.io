@@ -158,7 +158,7 @@ The shadcn base theme (initialized via `components.json`) still defines dormant 
 ### Hierarchy
 
 - **Display** (regular weight, clamp(2rem, 6vw, 3rem), line-height 1.2): page and article titles; the one large voice on every page.
-- **Headline** (regular weight, 1.35rem, line-height 1.35): post titles in lists, article section headings (2rem top margin, 0.75rem below).
+- **Headline** (regular weight, 1.35rem, line-height 1.35): post titles in lists, article section headings (`h2` 2.5rem top margin with a 1px top rule and 1rem inner padding, 0.75rem below; `h3` 2rem top margin, 0.75rem below).
 - **Title** (weight 500, 1.2rem, line-height 1.4): archive section headings and the search dialog heading.
 - **Body** (regular weight, 1.125rem, line-height 1.85): article prose, held to a 42rem measure with 1.5rem paragraph spacing.
 - **Body UI** (regular weight, 1rem, line-height 1.7): base interface text everywhere outside articles.
@@ -168,6 +168,12 @@ The shadcn base theme (initialized via `components.json`) still defines dormant 
 ### Type Rules
 
 **The Single Voice Rule.** One family MUST carry UI, prose, code, and icons (Nerd Font glyphs from Maple Mono NF). A second decorative face MUST NOT be introduced, and bold MUST NOT be faked with synthesis — emphasis MUST come from size, color, and space. The same semantic level MUST use the same type token on every route (一致性 Consistency); a route MUST NOT invent a second hierarchy.
+
+**The Hierarchy Spacing Rule.** Display and headline roles MUST use `text-wrap: balance` with slightly negative tracking; supporting copy MUST stay at its own token and recede with Fog Text color. Font size alone MUST NOT carry the distinction between a title and its copy.
+
+**The Front Matter Rule.** Article title, metadata, lede, and topic links MUST be separated from the body by one Hairline rule with 2rem on each side. The rule MUST sit on `.article-content`, and its first child MUST NOT add a second top margin.
+
+**The Section Rule.** Every article `h2` after the first MUST open with one Hairline rule above it and 1rem inner padding; the first `h2` MUST NOT repeat the front-matter rule. `h3` MUST stay ruleless and rely on the larger top margin so subsection density does not turn into decoration.
 
 ## Layout
 
@@ -214,7 +220,7 @@ These are components of the same system; 一致性 (Consistency) applies to them
 
 ### Cards / Containers
 
-- **Post rows:** MUST NOT be cards — hairline-separated list rows with Fog Text metadata above the title.
+- **Post rows:** MUST NOT be cards — hairline-separated list rows with Fog Text metadata above the title and Fog Text descriptions below it; the Ink-colored title keeps the balanced headline role.
 - **Not-found panel:** a single bordered panel (Hairline border, Raised Card background, no radius) with generous padding (clamp(1.25rem, 5vw, 2.5rem)) and the HTTP status code in Moss Green.
 - **Outline panel:** floating bordered panel (0.35rem radius, Raised Card background, 0.5rem inner padding), viewport-clamped, with its own scroll and a 1px left rule guiding nested heading levels.
 

@@ -211,9 +211,11 @@ main {
 .page-intro h1,
 .article h1,
 .not-found h1 {
-  margin-block: 0.25rem 0.75rem;
+  margin-block: 0.5rem 1.5rem;
   font-size: clamp(2rem, 6vw, 3rem);
   line-height: 1.2;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
 }
 
 .eyebrow,
@@ -306,8 +308,11 @@ main {
 }
 
 .post-list h2 {
-  margin-block: 0.25rem;
+  margin-block: 0.35rem 0.5rem;
   font-size: 1.35rem;
+  line-height: 1.35;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
 }
 
 .post-meta {
@@ -325,6 +330,18 @@ main {
   margin-block: 1.5rem;
 }
 
+.article-content {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.article-content > :first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .article-content :where(p, ul, ol, blockquote) {
   margin-block: 1.5rem;
 }
@@ -333,6 +350,14 @@ main {
   margin-block: 2rem 0.75rem;
   font-size: 1.35rem;
   line-height: 1.35;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+.article-content > .heading-group ~ .heading-group h2 {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
 .article-content :where(ul, ol) {
@@ -619,8 +644,13 @@ main {
   gap: 0.25rem 1rem;
 }
 
-.article-lede {
+.article-lede,
+.page-intro > p:last-child,
+.post-list article > p:last-child {
   color: var(--muted-foreground);
+}
+
+.article-lede {
   font-size: 1.125rem;
 }
 
