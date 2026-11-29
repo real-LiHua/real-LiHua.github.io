@@ -127,3 +127,4 @@ network_policies:
       - path: /usr/local/lib/node_modules/pnpm/pnx
       - path: /usr/local/lib/node_modules/pnpm/pnpx
       - path: /usr/bin/node
+      - path: /usr/bin/npm
