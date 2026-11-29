@@ -445,6 +445,8 @@ main {
 .code-block {
   position: relative;
   min-width: 0;
+  width: fit-content;
+  max-width: 100%;
   margin-block: 1.5rem;
 }
 
@@ -467,7 +469,7 @@ main {
 .code-controls {
   position: absolute;
   inset-block-start: 0.45rem;
-  inset-inline-start: 0.65rem;
+  inset-inline-end: 0.65rem;
   display: flex;
   align-items: center;
   gap: 0.65rem;

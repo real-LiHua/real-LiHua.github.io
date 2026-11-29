@@ -96,8 +96,8 @@ Code block controls and their boundaries MUST use fixed light ink on the dark co
 
 #### Scenario: Code control placement
 
-- **WHEN** a code block is rendered in a wide viewport
-- **THEN** its language badge and copy control align with the code start rather than the far right edge
+- **WHEN** a short code block is rendered in a wide viewport
+- **THEN** the block shrinks to its code width and its language badge and copy control align with the code end at the upper right
 
 ### Requirement: Reader typography follows the recorded scale
 

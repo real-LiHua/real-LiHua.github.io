@@ -58,7 +58,7 @@ Use one reset function for drag state, add Escape dismissal on the outline panel
 
 ### Raise and reposition code controls on the printed-ink surface
 
-Keep `#e1e4e8` ink on the fixed GitHub Dark block, and use the same ink as a solid 1px boundary for the language badge and copy button with a 10% white fill; hover and focus keep that boundary and raise the fill to 18%. Place the controls at the upper left so they stay beside short code lines in the centered 42rem column; a right-edge placement was rejected because wide viewports left them far from the code. A token-aware foreground or translucent boundary was rejected because the user needs the controls to read clearly in light mode against a permanently dark code surface.
+Keep `#e1e4e8` ink on the fixed GitHub Dark block, and use the same ink as a solid 1px boundary for the language badge and copy button with a 10% white fill; hover and focus keep that boundary and raise the fill to 18%. Let short blocks shrink-wrap their code with `width: fit-content; max-width: 100%`, then place the controls at the upper right so they stay close to short code while matching right-handed reading habits. A full-width block put the controls far from short lines, and an upper-left placement was rejected as unfamiliar. A token-aware foreground or translucent boundary was rejected because the user needs the controls to read clearly in light mode against a permanently dark code surface.
 
 ## Risks / Trade-offs
 

@@ -86,22 +86,23 @@ test("light-mode code controls have visible boundaries on the dark code surface"
   }
 });
 
-test("code controls align with the code start on wide viewports", async ({ page }) => {
+test("short code blocks shrink to content with controls at the upper right", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/posts/first-reading/");
+  await page.goto("/posts/reading-code-samples/");
 
   const geometry = await page.evaluate(() => {
+    const article = document.querySelector<HTMLElement>(".article")!.getBoundingClientRect();
     const block = document.querySelector<HTMLElement>(".code-block")!.getBoundingClientRect();
     const controls = document.querySelector<HTMLElement>(".code-controls")!.getBoundingClientRect();
     return {
-      offset: controls.left - block.left,
-      rightEdge: controls.right - block.left,
+      articleWidth: article.width,
       blockWidth: block.width,
+      blockRightGap: block.right - controls.right,
     };
   });
 
-  expect(geometry.offset).toBeGreaterThanOrEqual(0);
-  expect(geometry.offset).toBeLessThanOrEqual(16);
-  expect(geometry.rightEdge).toBeLessThanOrEqual(geometry.blockWidth / 2);
+  expect(geometry.blockWidth).toBeLessThan(geometry.articleWidth);
+  expect(geometry.blockRightGap).toBeGreaterThanOrEqual(0);
+  expect(geometry.blockRightGap).toBeLessThanOrEqual(16);
 });
