@@ -93,6 +93,10 @@ components:
 
 # Design System: real-LiHua blog reader
 
+## Document contract
+
+Written for execution by AI agents. Normative keywords follow RFC 2119/8174; cite the exact rule text instead of paraphrasing it. Tokens and rules in the frontmatter are the canonical values. Missing patterns MUST be specified before implementation — do not infer new components from tokens. Where this file conflicts with an OpenSpec spec, the spec wins until amended.
+
 ## Overview
 
 **Creative North Star: "墨页 The Inked Page"**
@@ -100,6 +104,8 @@ components:
 A printed page with ink, generous margins, and soft reading light. The interface MUST stay bookish, measured, and quietly precise: warm paper surfaces in light mode, ink-backed muted surfaces in dark mode, hairline rules instead of boxes, and exactly one restrained moss-green accent. Emphasis MUST be carried by article typography and well-framed code examples, never by decoration. Gradients, glows, decorative blobs, emoji labels, and dashboard-style card grids MUST be rejected by the openspec design decision.
 
 The system is monospace-first: a single font family, Maple Mono Normal NF CN (with a Noto Sans CJK SC fallback), carries UI text, article prose, code, and even icons — icons are Nerd Font glyphs bundled inside that same font. `font-synthesis` MUST stay disabled, so size, color, and spacing do the emphasizing that fake bold would otherwise do. Latin and CJK glyphs share one rhythm, which gives the page its measured, typeset character.
+
+**Agent-first priority.** Agent experience ranks above visual polish. Structure, stable anchors, and bounded read-only tools MUST be decided before color, radius, or motion; visual rules still bind presentation and MUST NOT hide or decorate agent-facing meaning (形式追随功能 Form Follows Function). Low-frequency affordances stay on demand (渐进呈现 Progressive Disclosure), and controls stay in a small, grouped set (米勒定律 Miller's Law; 席克定律 Hick's Law) so discovery does not compete with reading.
 
 The signature element is the movable article outline control: a small circular floating toggle that reads as a bookmark at the page edge — flat-page default position on the left at vertical center on wide viewports, lower-right on narrow ones, and it MUST be draggable and persisted per visitor.
 
@@ -111,6 +117,8 @@ The signature element is the movable article outline control: a small circular f
 - Flat surfaces separated by hairline rules; shadows only on floating controls
 - Generous margins: 48rem shell, 42rem reading measure
 - Motion MUST be brief, quiet, and asymmetric: open 180ms ease-out, close 80ms ease-in
+- Agent-readable DOM: ordered headings, stable anchors, literal `zh-CN` names for icon-only controls, and meaning that never depends on color alone
+- Content-first metadata: title, date, topics, and series precede the body (倒金字塔 Inverted Pyramid)
 
 ## Colors
 
@@ -133,7 +141,7 @@ A warm near-neutral ramp of paper and ink tones with a single moss-green accent;
 
 ### Color Rules
 
-**The One Ink Rule.** Moss green MUST appear only on interactive emphasis and the current reading location — at most a tenth of any view. Its rarity is the point; it MUST NOT fill large surfaces or decorate.
+**The One Ink Rule.** Moss green MUST appear only on interactive emphasis and the current reading location — at most a tenth of any view. Its rarity is the point; it MUST NOT fill large surfaces or decorate. Agent-visible state MUST also be carried by text or ARIA; accent color alone MUST NOT encode meaning.
 
 **The Ink Swap Rule.** Dark mode MUST swap paper for ink-backed surfaces at muted chroma (background oklch(0.19 0.012 140), text oklch(0.91 0.012 100)). Pure black and pure white MUST NOT be used; contrast MUST stay legible but low-glare.
 
@@ -159,11 +167,11 @@ The shadcn base theme (initialized via `components.json`) still defines dormant 
 
 ### Type Rules
 
-**The Single Voice Rule.** One family MUST carry UI, prose, code, and icons (Nerd Font glyphs from Maple Mono NF). A second decorative face MUST NOT be introduced, and bold MUST NOT be faked with synthesis — emphasis MUST come from size, color, and space.
+**The Single Voice Rule.** One family MUST carry UI, prose, code, and icons (Nerd Font glyphs from Maple Mono NF). A second decorative face MUST NOT be introduced, and bold MUST NOT be faked with synthesis — emphasis MUST come from size, color, and space. The same semantic level MUST use the same type token on every route (一致性 Consistency); a route MUST NOT invent a second hierarchy.
 
 ## Layout
 
-One column, centered. The shell (header, footer, main) MUST be `min(100% - 2rem, 48rem)` wide with 1.5rem vertical padding at the header and footer; main content MUST get 3rem top and 5rem bottom (2rem/3rem below 32rem). Articles MUST tighten to a 42rem measure. The minimum supported viewport is 20rem, and no page MAY scroll horizontally: wide tables and code blocks MUST scroll inside their own labeled regions.
+One column, centered. The shell (header, footer, main) MUST be `min(100% - 2rem, 48rem)` wide with 1.5rem vertical padding at the header and footer; main content MUST get 3rem top and 5rem bottom (2rem/3rem below 32rem). Articles MUST tighten to a 42rem measure. The minimum supported viewport is 20rem, and no page MAY scroll horizontally: wide tables and code blocks MUST scroll inside their own labeled regions. Article text and metadata MUST exist in server-rendered HTML; client-side layers MUST enhance, not replace, that structure. DOM order MUST match reading order so agents and keyboards encounter the same sequence.
 
 Navigation MUST stay a single quiet row of icon-only controls (home, posts, search, theme) with 1.5rem gaps (1rem below 32rem). Lists MUST be hairline-separated rows, not cards: post rows 1.25rem apart with a 1px bottom rule, descriptions under titles. The archive browse area MUST be a two-column grid that collapses to one column below 32rem. The outline control MUST anchor left at vertical center on viewports at least 64rem wide, and lower-right below that. Focus rings MUST be 2px at 3px offset.
 
@@ -182,6 +190,15 @@ Small, almost-square radii and hairline edges. Controls MUST be rounded at 0.25r
 ## Components
 
 Quiet controls with a single filled button; the article body MUST be where visual interest lives.
+
+### Agent-facing affordances
+
+- **Structure:** one ordered heading tree; outline depth MUST mirror DOM heading depth; heading anchors MUST be stable and shareable.
+- **Tools:** WebMCP tools MUST stay read-only and scoped to public posts, and navigation MUST ask for confirmation; browsers without the API MUST keep the same ordinary UI.
+- **Names:** icon-only controls MUST expose literal Simplified Chinese accessible names; icons MUST NOT be the only machine-readable label.
+- **Boundaries:** preview samples MUST stay labeled and MUST NOT enter public machine-readable surfaces (search index, RSS, sitemap).
+
+These are components of the same system; 一致性 (Consistency) applies to them as strictly as to buttons.
 
 ### Buttons
 
@@ -232,6 +249,9 @@ A 0.35rem-radius block with 2.75rem top padding reserving room for its controls:
 - **Do** keep the 42rem article measure and 48rem shell; generous margins are the design.
 - **Do** contain wide code and tables in their own labeled, keyboard-accessible scroll regions.
 - **Do** label preview content clearly wherever it appears.
+- **Do** settle machine-readable structure and tool boundaries before visual polish (agent-first priority).
+- **Do** keep one heading order, stable anchors, and literal accessible names on every route (一致性 Consistency).
+- **Do** put title and metadata ahead of the body in DOM order (倒金字塔 Inverted Pyramid).
 
 ### Don't
 
@@ -241,5 +261,8 @@ A 0.35rem-radius block with 2.75rem top padding reserving room for its controls:
 - **Don't** introduce a second font family or synthetic bold for emphasis.
 - **Don't** create page-level horizontal overflow at any viewport down to 20rem.
 - **Don't** present preview articles as published content.
+- **Don't** encode state in accent color or icons alone.
+- **Don't** add an agent-facing route, endpoint, or tool that is not in OpenSpec.
+- **Don't** let visual polish delay or hide machine-readable content.
 
-Normative keywords (MUST, MUST NOT, SHOULD, SHOULD NOT, MAY) follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119); see `AGENTS.md`.
+Normative keywords (MUST, MUST NOT, SHOULD, SHOULD NOT, MAY) follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119); see `AGENTS.md`. Secondary design references: [RPDC 52 design principles](https://rpdc.xiaohongshu.com/52-design-principles); only principles relevant to this reader are cited inline.
