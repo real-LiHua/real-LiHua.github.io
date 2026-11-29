@@ -1,12 +1,19 @@
 {
   "version": 2,
   "skills": {
+    "agent-friendly": {
+      "source": "hsnice16/agent-friendly-skill",
+      "commit": "27c14a39b36e88c9af0935f11213a9b125f6ef87",
+      "sourceType": "github",
+      "skillPath": "skills/agent-friendly/SKILL.md",
+      "computedHash": "a52cd4b1830d1804688973c6b492546e42a6c59e29079291253fbcc77fbc6813"
+    },
     "ai-catalog-cli": {
       "source": "Agent-Card/ai-catalog-cli",
       "sourceType": "github",
       "skillPath": "SKILL.md",
-      "computedHash": "74c3d41be14f0d75622d93020dbd006b69366ebdb22f5fb964d8f6087d2640c9",
-      "commit": "36f144f4cb3c3629e81176e7d27e49816da67a42"
+      "computedHash": "b504702bf28e47d9c24807a44a2036d4b34c5ff9a361d592a095771ad2b7cd48",
+      "commit": "4fceb59de699e651176f9bc427ceeabed48efda7"
     },
     "ask-matt": {
       "source": "mattpocock/skills",
@@ -26,8 +33,8 @@
       "source": "ChromeDevTools/chrome-devtools-mcp",
       "sourceType": "github",
       "skillPath": "skills/chrome-devtools-cli/SKILL.md",
-      "computedHash": "76893b8e50a10076e9cf4fa20b6ae496da04f461a99fa72c769070d3e97aff22",
-      "commit": "bdecb63549a0b1a6d073fdf69ecc264bf46adda9"
+      "computedHash": "2b6a396a5b943bd7597d1e28bb7ae2c53bc8d2d7484b064a40da34678b09a244",
+      "commit": "aacf611faf0d329f3c49e4a1f9828864a5c13752"
     },
     "chrome-extensions": {
       "source": "GoogleChrome/modern-web-guidance",
@@ -71,13 +78,6 @@
       "computedHash": "c84cea419c511dc4f1959c3c097d1aa9a0690269c1d1c05f3e1ece5d8b483710",
       "commit": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c"
     },
-    "create-readme": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
-      "skillPath": "skills/create-readme/SKILL.md",
-      "computedHash": "59e7a20cc6e183f31c0161a619b66f96d05656378c1cef886522b6845d33c953",
-      "commit": "f10fdb8b2660ce85c98f220b2f1ca24653768a5c"
-    },
     "diagnosing-bugs": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -89,8 +89,8 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "b78689833404148c769077355e12dbe5ad996a158a1e21e58ddf169e439d9d8c",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
+      "computedHash": "7d4453f798d7785c945972abe0871493caf884fa3ee82725cc71e783de6176ea",
+      "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a"
     },
     "frontend-design": {
       "source": "anthropics/skills",
@@ -159,8 +159,8 @@
       "source": "pbakaus/impeccable",
       "sourceType": "github",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": "08bd5bf141cb507f46bd8347890cd985865606f15adf88295ed3a73bc9ad5d96",
-      "commit": "b49177d32788f2dc585c42831d845dacf1ebed2c"
+      "computedHash": "f67882e6c8a0707b0451dcf5e39ad8c592e04099987d5fc0fdbfca7e31752ae4",
+      "commit": "89dd7ea1627fa5a68fc528212293fa9e46ee8972"
     },
     "implement": {
       "source": "mattpocock/skills",
@@ -201,8 +201,8 @@
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "d9f3ceba8b5c77b12ae6f852932a349843ce086d03ce76ab5e2257e7e5acd16d",
-      "commit": "64a6d708f5a43f2cd3fde5d4d7db3905ba1bdf65"
+      "computedHash": "1a97aea5d1c5abbf1b7b022ae7a2833a014627f741ba3cbd8cb6249a3ab359db",
+      "commit": "2b4aa13a72dd47cd135b06ce5abfccd92e19b24f"
     },
     "prd": {
       "source": "github/awesome-copilot",
@@ -217,6 +217,13 @@
       "skillPath": "skills/engineering/prototype/SKILL.md",
       "computedHash": "1e3ba2202a5b77b8aa50bc4447432331d6e42590e53ec0935689662cfed199ca",
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
+    },
+    "readme-standard": {
+      "source": "openclaw/agent-skills",
+      "commit": "966eda5d1c937f05a46ecaa5838d13f6e358e324",
+      "sourceType": "github",
+      "skillPath": "skills/readme-standard/SKILL.md",
+      "computedHash": "c08d4a8a07e62f3e8e164dfac802ca2ead9de850495948ac664a93da0ab5132a"
     },
     "refactor": {
       "source": "github/awesome-copilot",
@@ -327,15 +334,15 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "computedHash": "17496514c92954f68eacdf2b1221e2ddb39fa231b83f03c70bc7d4422f704b2d",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
+      "computedHash": "be8bbacaa75f05ab8ca5fb62df61dce00b46b336088ffcc5eb29545b6e6f0768",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18"
     },
     "transitions-dev": {
       "source": "Jakubantalik/transitions.dev",
       "sourceType": "github",
       "skillPath": "skills/transitions-dev/SKILL.md",
-      "computedHash": "c7bc25bf1998615c73188bfcef6deca06c43f1b6f64538a456d446ca9d3911cd",
-      "commit": "add5b467b13be16664d10fd888330ce2f3288b07"
+      "computedHash": "3da9b87265d94b37fca852a836973be40e474dcf9b3063684dbc0282aed6080e",
+      "commit": "ec4d48f5aa49a068fc89cbc07d69fa378a9b67f1"
     },
     "transitions-polish": {
       "source": "Jakubantalik/transitions.dev",
@@ -383,8 +390,8 @@
       "source": "vercel-labs/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92",
-      "commit": "1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62"
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb"
     },
     "web-perf": {
       "source": "cloudflare/skills",

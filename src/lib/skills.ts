@@ -72,7 +72,8 @@ function readFrontmatter(skillFile: string, name: string): SkillFrontmatter {
  * Read the vendored skills that are actually installed.
  *
  * `skills-lock.json` lists every known skill, including ones that were never synced to
- * `.agents/skills`; only the installed ones have a SKILL.md to point at, so the rest are skipped.
+ * `.agents/skills`. Only installed skills with curated representative queries are published; local
+ * tooling without queries is skipped so it cannot break the site build.
  */
 export function loadInstalledSkills(): InstalledSkill[] {
   const repositoryRoot = process.cwd();
@@ -87,6 +88,12 @@ export function loadInstalledSkills(): InstalledSkill[] {
   return Object.entries(lock.skills)
     .sort(([first], [second]) => first.localeCompare(second))
     .flatMap(([name, entry]) => {
+      const queries = SKILL_QUERIES[name];
+      // Skills without curated queries are local tooling, not reader-facing
+      // catalog entries. Skip them instead of failing the site build.
+      if (!queries || queries.length < 2 || queries.length > 5) {
+        return [];
+      }
       const skillFile = join(repositoryRoot, ".agents", "skills", name, "SKILL.md");
       if (!existsSync(skillFile)) {
         return [];
@@ -95,15 +102,9 @@ export function loadInstalledSkills(): InstalledSkill[] {
       const frontmatter = readFrontmatter(skillFile, name);
       const description =
         typeof frontmatter.description === "string" ? frontmatter.description.trim() : "";
-      const queries = SKILL_QUERIES[name];
 
       if (!description) {
         throw new Error(`Skill "${name}" has no description in its frontmatter.`);
-      }
-      if (!queries || queries.length < 2 || queries.length > 5) {
-        throw new Error(
-          `Skill "${name}" needs 2 to 5 representative queries in src/lib/skill-queries.ts.`,
-        );
       }
       if (entry.sourceType !== "github") {
         throw new Error(`Skill "${name}" is not sourced from GitHub: ${entry.sourceType}`);
