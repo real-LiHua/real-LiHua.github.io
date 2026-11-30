@@ -21,9 +21,6 @@ test("reader controls expose decorative Nerd Font icons with accessible names", 
   const searchButton = navigation.getByRole("button", { name: "搜索" });
   await searchButton.click();
   const dialog = page.getByRole("dialog", { name: "站内查找" });
-  await expect(dialog.getByRole("button", { name: "关闭", exact: true }).locator(icon)).toHaveCount(
-    1,
-  );
   await expect(dialog.getByRole("button", { name: "搜索" }).locator(icon)).toHaveCount(1);
   await page.keyboard.press("Escape");
 

@@ -31,11 +31,7 @@ test("search dialog closes with Escape and restores focus to its opener", async 
 
   await expect(page.getByRole("dialog", { name: "站内查找" })).toBeHidden();
   await expect(opener).toBeFocused();
-
-  await opener.click();
-  await page.getByRole("button", { name: "关闭", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "站内查找" })).toBeHidden();
-  await expect(opener).toBeFocused();
+  await expect(page.getByRole("button", { name: "关闭", exact: true })).toHaveCount(0);
 });
 
 test("search dialog closes with a backdrop click and restores focus to its opener", async ({

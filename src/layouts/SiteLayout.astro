@@ -190,9 +190,6 @@ const isPostsSection =
     >
       <div class="search-dialog-header">
         <p class="search-dialog-heading" id="search-dialog-title">站内查找</p>
-        <button class="search-dialog-close" type="button" data-search-close aria-label="关闭" title="关闭">
-          <Icon name="close" />
-        </button>
       </div>
       <SiteSearch idPrefix="dialog" autoFocus />
     </dialog>
@@ -309,11 +306,9 @@ const isPostsSection =
 <script>
   const searchOpener = document.querySelector<HTMLButtonElement>("[data-search-open]");
   const searchDialog = document.querySelector<HTMLDialogElement>("[data-search-dialog]");
-  const searchCloser = document.querySelector<HTMLButtonElement>("[data-search-close]");
 
   if (searchOpener && searchDialog) {
     searchOpener.addEventListener("click", () => searchDialog.showModal());
-    searchCloser?.addEventListener("click", () => searchDialog.close());
 
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const isOutside = (event: PointerEvent) => {
