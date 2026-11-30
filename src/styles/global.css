@@ -171,7 +171,6 @@ main {
 .site-header nav > a,
 .search-nav-trigger,
 .theme-toggle,
-.search-dialog-close,
 .archive-utilities a,
 .outline-toggle,
 .code-copy,
@@ -688,8 +687,7 @@ main {
   font-size: 0.9rem;
 }
 
-.search-nav-trigger,
-.search-dialog-close {
+.search-nav-trigger {
   padding: 0.3rem 0.6rem;
   border: 1px solid var(--border);
   border-radius: 0.25rem;
