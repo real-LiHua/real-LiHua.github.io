@@ -27,6 +27,21 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Set up agent
+        env:
+          AGENT_SETUP_SCRIPT: ${{ secrets.AGENT_SETUP_SCRIPT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${AGENT_SETUP_SCRIPT:-}" ]; then
+            echo "::error::AGENT_SETUP_SCRIPT secret is not set" >&2
+            exit 1
+          fi
+          setup_script="$RUNNER_TEMP/agent-setup.sh"
+          printf '%s\n' "$AGENT_SETUP_SCRIPT" > "$setup_script"
+          chmod 700 "$setup_script"
+          bash "$setup_script"
+          rm -f "$setup_script"
+
       - uses: real-LiHua/acpx-thread-agent@main
         env:
           AGENT: ${{ secrets.AGENT }}
