@@ -205,9 +205,9 @@ const isPostsSection =
 <script>
   import { initTelegram } from "../lib/telegram";
 
-  // Telegram launches need the SDK; inject it after window.load so the
-  // external request never delays the load event or the initial paint. The
-  // head bootstrap already applied the client palette by then. In-app
+  // Telegram launches need the SDK; inject the build-time local asset after
+  // window.load so its request never delays the load event or initial paint.
+  // The head bootstrap already applied the client palette by then. In-app
   // navigations drop the fragment, so Telegram mode is also inferred from
   // the sessionStorage launch record written by the head bootstrap.
   const hasLaunchKeys = (search: URLSearchParams) =>
@@ -230,7 +230,7 @@ const isPostsSection =
     window.addEventListener("load", () => {
       initTelegram();
       const sdk = document.createElement("script");
-      sdk.src = "https://telegram.org/js/telegram-web-app.js?65";
+      sdk.src = "/telegram-web-app.js";
       sdk.async = true;
       sdk.onload = () => initTelegram();
       document.head.appendChild(sdk);

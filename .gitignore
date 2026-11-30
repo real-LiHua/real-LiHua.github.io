@@ -64,6 +64,7 @@ src/posts/drafts/
 # Misc
 *.tgz
 .cache/
+/public/telegram-web-app.js
 
 # impeccable-ignore-start
 # Ephemeral output, runtime state, and per-dev overrides.

@@ -46,8 +46,8 @@ const toCssVariables = (params: Record<string, string>) =>
   Object.entries(params).map(([key, value]) => `--tg-theme-${key.replaceAll("_", "-")}: ${value}`);
 
 // The real client delivers launch parameters in the URL fragment and injects
-// --tg-theme-* on the root element. The SDK request is aborted so tests never
-// touch the network; the bootstrap under test parses the same fragment.
+// --tg-theme-* on the root element. The local SDK request is aborted so tests
+// never depend on the fetched asset; the bootstrap under test parses the same fragment.
 const mockTelegram = async (page: Page, options: TelegramMockOptions) => {
   const {
     colorScheme,
@@ -58,7 +58,7 @@ const mockTelegram = async (page: Page, options: TelegramMockOptions) => {
     installMock = true,
   } = options;
 
-  await page.route("https://telegram.org/js/telegram-web-app.js*", (route) => route.abort());
+  await page.route("**/telegram-web-app.js*", (route) => route.abort());
   if (installMock) {
     await page.addInitScript(
       ({ colorScheme, platform, version, initData, themeParams }) => {
@@ -148,11 +148,36 @@ test("bootstrap inside Telegram calls ready/expand and marks <html> with telegra
 });
 
 test("browser without a Telegram launch keeps the regular appearance", async ({ page }) => {
-  await page.route("https://telegram.org/js/telegram-web-app.js*", (route) => route.abort());
+  await page.route("**/telegram-web-app.js*", (route) => route.abort());
   await page.goto("/");
 
   await expect(page.locator("html")).not.toHaveClass(/telegram/u);
   await expect(page.locator("[data-theme-toggle]")).toBeVisible();
+});
+
+test("Telegram launches load the SDK from the build-time local asset", async ({
+  page,
+  baseURL,
+}) => {
+  const externalRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().startsWith("https://telegram.org/js/")) {
+      externalRequests.push(request.url());
+    }
+  });
+  const sdkResponse = page.waitForResponse((response) =>
+    response.url().endsWith("/telegram-web-app.js"),
+  );
+  const fragment = new URLSearchParams({
+    tgWebAppData: "user=%7B%22id%22%3A123%7D&auth_date=1700000000&hash=abc",
+    tgWebAppPlatform: "ios",
+  });
+  await page.goto(`/#${fragment}`);
+
+  const response = await sdkResponse;
+  expect(response.status()).toBe(200);
+  expect(new URL(response.url()).origin).toBe(new URL(baseURL ?? "http://localhost:4322").origin);
+  expect(externalRequests).toEqual([]);
 });
 
 test("inside Telegram, client dark palette is forced and the theme toggle is hidden", async ({

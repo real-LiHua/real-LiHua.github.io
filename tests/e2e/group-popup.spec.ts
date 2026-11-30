@@ -18,7 +18,7 @@ const launchInitData = (user: Record<string, unknown>) =>
 
 // Minimal Telegram WebApp mock for the popup test page: the head bootstrap
 // consumes the fragment (palette), and the page consumes initDataUnsafe +
-// showPopup. The SDK request is aborted so tests never touch the network.
+// showPopup. The local SDK request is aborted so tests never depend on the asset.
 // Note: the initScript callback is serialized and runs in the browser, so
 // everything it references must be defined inside it (no module-scope helpers).
 const mockTelegramPopup = async (
@@ -31,7 +31,7 @@ const mockTelegramPopup = async (
     delayed = false,
   }: PopupMockOptions,
 ) => {
-  await page.route("https://telegram.org/js/telegram-web-app.js*", (route) => route.abort());
+  await page.route("**/telegram-web-app.js*", (route) => route.abort());
   await page.addInitScript(
     ({ version: tgVersion, tgUser, tgInitData, effectiveColorScheme, installOnLoad }) => {
       const install = () => {
