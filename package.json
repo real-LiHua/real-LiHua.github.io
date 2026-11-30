@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "pnpm run build && astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "build": "node scripts/fetch-telegram-sdk.mjs && astro build",
     "audit": "pnpm audit --registry https://registry.npmjs.org/",
     "preview": "pnpm run build && astro preview",
     "astro": "astro",
@@ -21,6 +21,7 @@
     "verify:watermark": "tsx src/scripts/verify-watermark.ts",
     "test": "playwright test",
     "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:sdk": "node --test scripts/fetch-telegram-sdk.test.mjs",
     "test:ui": "playwright test --ui",
     "test:chromium": "playwright test --project=chromium",
     "lighthouse": "node scripts/lighthouse-audit.mjs",
