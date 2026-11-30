@@ -7,6 +7,7 @@ import AutoImport from "astro-auto-import";
 import { markdownProcessor } from "./src/lib/markdown";
 import { patchWebMcpNavigation } from "./src/lib/webmcp-client-patch";
 import { findPreparedMapleFont, mapleFontInputDirectory } from "./src/lib/maple-font";
+import { telegramSdkIntegration } from "./src/lib/telegram-sdk";
 import { defineConfig } from "astro/config";
 import astroWebMCP from "astro-webmcp";
 import { createRequire } from "node:module";
@@ -228,6 +229,7 @@ export default defineConfig({
   // inject imports into MDX files. The satteri processor is patched through its
   // shared `mdastPlugins`, so `.md` files stay untouched (they cannot use ESM).
   integrations: [
+    telegramSdkIntegration(),
     AutoImport({ imports: ["./src/components/Icon.astro"] }),
     mdx(),
     mapleFontIntegration,

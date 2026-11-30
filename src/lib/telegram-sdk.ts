@@ -1,21 +1,35 @@
 import { createHash } from "node:crypto";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import type { AstroIntegration } from "astro";
 
 export const telegramSdkUrl = "https://telegram.org/js/telegram-web-app.js?65";
 
-const defaultOutputPath = fileURLToPath(new URL("../public/telegram-web-app.js", import.meta.url));
-const fetchOptions = {
+const defaultOutputPath = fileURLToPath(
+  new URL("../../public/telegram-web-app.js", import.meta.url),
+);
+const fetchOptions: RequestInit = {
   credentials: "omit",
   referrerPolicy: "no-referrer",
 };
 const webAppAssignment = /window\.Telegram\.WebApp\s*=/u;
 
+interface SdkFetchResponse {
+  ok: boolean;
+  status: number;
+  text: () => string | Promise<string>;
+}
+
+export interface TelegramSdkFetchOptions {
+  fetchImpl?: (url: string, options: RequestInit) => SdkFetchResponse | Promise<SdkFetchResponse>;
+  outputPath?: string;
+}
+
 export async function fetchTelegramSdk({
   fetchImpl = globalThis.fetch,
   outputPath = defaultOutputPath,
-} = {}) {
+}: TelegramSdkFetchOptions = {}) {
   const response = await fetchImpl(telegramSdkUrl, fetchOptions);
   if (!response.ok) {
     throw new Error(`Failed to fetch Telegram SDK (${response.status}): ${telegramSdkUrl}`);
@@ -43,9 +57,14 @@ export async function fetchTelegramSdk({
   };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { bytes, outputPath, sha256 } = await fetchTelegramSdk();
-  process.stdout.write(
-    `Fetched Telegram SDK (${bytes} bytes, sha256 ${sha256}) to ${outputPath}\n`,
-  );
-}
+export const telegramSdkIntegration = (
+  options: TelegramSdkFetchOptions = {},
+): AstroIntegration => ({
+  name: "blog-telegram-sdk",
+  hooks: {
+    "astro:build:start": async ({ logger }) => {
+      const { bytes, outputPath, sha256 } = await fetchTelegramSdk(options);
+      logger.info(`Fetched Telegram SDK (${bytes} bytes, sha256 ${sha256}) to ${outputPath}`);
+    },
+  },
+});
