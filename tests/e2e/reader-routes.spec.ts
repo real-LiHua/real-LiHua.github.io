@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("reader routes share navigation and identify preview content", async ({ page }) => {
+test("reader routes share navigation", async ({ page }) => {
   for (const route of ["/", "/posts/", "/search/", "/posts/first-reading/"]) {
     await page.goto(route);
     const navigation = page.getByRole("navigation", { name: "主导航" });
@@ -12,8 +12,6 @@ test("reader routes share navigation and identify preview content", async ({ pag
       "dialog",
     );
   }
-
-  await expect(page.getByText(/预览示例/u).first()).toBeVisible();
 });
 
 test("missing pages show a helpful page with a truthful 404 response", async ({ page }) => {

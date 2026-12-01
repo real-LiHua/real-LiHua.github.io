@@ -29,7 +29,7 @@ Open `http://localhost:4321`. The dev script builds first, then starts Astro.
 
 ## Content and routes
 
-Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated by `src/content.config.ts` (`title`, `description`, `publishedAt`, `readingTime`, `isPreview`, optional `topics`, optional ordered `series`). Entries with `isPreview: true` stay labeled in the UI and out of `/rss.xml`.
+Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated by `src/content.config.ts` (`title`, `description`, `publishedAt`, `readingTime`, optional `topics`, optional ordered `series`).
 
 | Route                               | Purpose                                                           |
 | ----------------------------------- | ----------------------------------------------------------------- |

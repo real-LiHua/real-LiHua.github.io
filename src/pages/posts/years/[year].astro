@@ -25,7 +25,6 @@ const posts = (await getCollection("posts"))
     <p class="eyebrow"><a href="/posts/" title="文章索引"><Icon name="arrowLeft" /><span class="sr-only">文章索引</span></a></p>
     <h1>{year} 年</h1>
   </section>
-  <p class="preview-note">预览示例 · 以下内容仅用于界面预览</p>
   <ul class="post-list">
     {posts.map((post) => (
       <li>

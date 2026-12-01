@@ -55,7 +55,6 @@ const articleMetadata = buildArticleMetadata(
   article={articleMetadata}
 >
   <article class="article">
-    {post.data.isPreview && <p class="preview-note">预览示例 · 非正式发布文章</p>}
     <p class="post-meta">{postDates.publishedAt.toISOString().slice(0, 10)} · {post.data.readingTime}</p>
     <h1 id="article-title">{post.data.title}</h1>
     <p class="article-lede">{post.data.description}</p>

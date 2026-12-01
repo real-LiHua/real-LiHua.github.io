@@ -109,16 +109,4 @@ test("search reports when the generated index is unavailable", async ({ page }) 
   await expect(page.getByRole("listitem")).toHaveCount(0);
 });
 
-test("search index excludes preview posts", async ({ request }) => {
-  const response = await request.get("/search-index.json");
-  expect(response.ok()).toBe(true);
 
-  const index = (await response.json()) as {
-    docs: { docs: Record<string, { url: string; isPreview: boolean }> };
-  };
-  const documents = Object.values(index.docs.docs);
-  expect(documents.some((document) => document.isPreview)).toBe(false);
-  expect(documents.map((document) => document.url)).not.toContain("/posts/notes-on-making/");
-  expect(documents.map((document) => document.url)).not.toContain("/posts/reading-code-samples/");
-  expect(documents.map((document) => document.url)).not.toContain("/posts/small-steps/");
-});

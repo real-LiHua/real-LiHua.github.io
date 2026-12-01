@@ -23,6 +23,7 @@ series, each topic, and each post, alongside `og:title`, `og:description`,
 
 - **WHEN** a post has `isPreview: true`
 - **THEN** its card description starts with `预览示例` so the card does not present the sample as a published article
+- **NOTE** This scenario was superseded when preview labeling was removed site-wide; OG cards now use the post description directly.
 
 #### Scenario: Page has no dedicated card
 

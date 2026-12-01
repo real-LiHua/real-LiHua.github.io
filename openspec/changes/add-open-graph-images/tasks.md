@@ -8,7 +8,7 @@
 
 ## 2. Generate and advertise the cards
 
-- [x] 2.1 Add `src/pages/open-graph/[...route].ts` with `prerender = true`, building pages for the home, article, series and topic indexes, each series, each topic and each post; prefix preview post descriptions with `预览示例 ·`.
+- [x] 2.1 Add `src/pages/open-graph/[...route].ts` with `prerender = true`, building pages for the home, article, series and topic indexes, each series, each topic and each post; prefix preview post descriptions with `预览示例 ·`. (Later removed when preview labeling was retired site-wide.)
 - [x] 2.2 Set `Content-Type: image/png` on the route response so dev requests and static builds agree.
 - [x] 2.3 Emit canonical, `og:*`, and `twitter:*` tags from `SiteLayout`, with `/open-graph/index.png` as the default image.
 - [x] 2.4 Pass per-page image paths from the post, series, topic, and index pages.

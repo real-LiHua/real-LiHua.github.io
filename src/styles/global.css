@@ -218,21 +218,9 @@ main {
 }
 
 .eyebrow,
-.post-meta,
-.preview-note {
+.post-meta {
   color: var(--muted-foreground);
   font-size: 0.9rem;
-}
-
-.preview-note {
-  display: inline-block;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 0.25rem;
-}
-
-.archive-preview-note {
-  margin: 0 0 1.5rem;
 }
 
 .archive-discovery {

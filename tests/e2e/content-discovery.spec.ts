@@ -39,19 +39,19 @@ test("archive groups browsing links separately from article results on all viewp
   const desktopLayout = await page.evaluate(() => {
     const browseGrid = document.querySelector(".archive-browse-grid")!;
     const columns = getComputedStyle(browseGrid).gridTemplateColumns.split(" ").length;
-    const preview = document.querySelector(".archive-preview-note")!.getBoundingClientRect();
+    const intro = document.querySelector(".page-intro")!.getBoundingClientRect();
     const browse = document.querySelector(".archive-discovery")!.getBoundingClientRect();
     const actions = document.querySelector(".archive-utilities")!.getBoundingClientRect();
     const listHeading = document.querySelector(".archive-list-heading")!.getBoundingClientRect();
     return {
       columns,
-      noteGap: browse.top - preview.bottom,
+      introGap: browse.top - intro.bottom,
       actionsBottom: actions.bottom,
       listTop: listHeading.top,
     };
   });
   expect(desktopLayout.columns).toBe(2);
-  expect(desktopLayout.noteGap).toBeGreaterThanOrEqual(24);
+  expect(desktopLayout.introGap).toBeGreaterThanOrEqual(24);
   expect(desktopLayout.listTop - desktopLayout.actionsBottom).toBeGreaterThanOrEqual(32);
 
   await page.setViewportSize({ width: 375, height: 812 });

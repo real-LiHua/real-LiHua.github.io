@@ -39,9 +39,7 @@ const pages: Record<string, OgImageContent> = {
 for (const post of posts) {
   pages[`posts/${post.id}`] = {
     title: post.data.title,
-    description: post.data.isPreview
-      ? `预览示例 · ${post.data.description}`
-      : post.data.description,
+    description: post.data.description,
   };
 }
 
