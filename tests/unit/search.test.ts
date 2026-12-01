@@ -16,7 +16,6 @@ const posts: SearchablePost[] = [
     data: {
       title: "把阅读留给一页纸",
       description: "一个用于展示文章列表与阅读版式的示例条目。",
-      isPreview: false,
       topics: [{ name: "阅读" }],
     },
   },
@@ -26,7 +25,6 @@ const posts: SearchablePost[] = [
     data: {
       title: "代码片段的阅读节奏",
       description: "让代码示例保持易读，也让上下文留在读者视线里。",
-      isPreview: true,
       topics: [{ name: "技术" }, { name: "写作" }],
     },
   },
@@ -36,7 +34,6 @@ const posts: SearchablePost[] = [
     data: {
       title: "关于慢慢整理的笔记",
       description: "用于展示文章索引与首页摘要的另一条示例内容。",
-      isPreview: true,
       topics: [{ name: "写作" }],
     },
   },
@@ -79,18 +76,6 @@ describe("Orama search index", () => {
     });
 
     assert.equal(results.hits[0]?.document.url, "/posts/first-reading/");
-    assert.equal(results.hits[0]?.document.isPreview, false);
-  });
-
-  it("excludes preview posts from the public index", async () => {
-    const database = createLoadedDatabase();
-    const results = await search(database, {
-      term: "代码片段",
-      properties: [...searchProperties],
-      tolerance: 0,
-    });
-
-    assert.equal(results.count, 0);
   });
 
   it("does not match a query that only shares a common particle", async () => {

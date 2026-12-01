@@ -196,7 +196,6 @@ test("WebMCP search answers from the Orama index instead of the manifest", async
       data: {
         title: "合成索引条目",
         description: "供 WebMCP 测试使用的条目。",
-        isPreview: false,
         topics: [{ name: "测试" }],
       },
     },

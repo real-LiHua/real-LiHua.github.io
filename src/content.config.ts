@@ -35,7 +35,6 @@ const posts = defineCollection({
     description: z.string(),
     publishedAt: z.coerce.date(),
     readingTime: z.string(),
-    isPreview: z.boolean().default(true),
     topics: z.array(topicSchema).default([]),
     series: seriesSchema.optional(),
   }),

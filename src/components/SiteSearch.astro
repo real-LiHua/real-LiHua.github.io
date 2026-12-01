@@ -113,13 +113,6 @@ const { idPrefix, initialSearch = false, autoFocus = false } = Astro.props;
         link.textContent = title;
         item.append(link);
 
-        if (data.isPreview) {
-          const preview = document.createElement("p");
-          preview.className = "preview-note";
-          preview.textContent = "预览示例";
-          item.append(preview);
-        }
-
         if (data.description) {
           const description = document.createElement("p");
           description.textContent = data.description;

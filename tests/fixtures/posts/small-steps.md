@@ -3,7 +3,6 @@ title: 把复杂问题拆成小步骤
 description: 先找到可以验证的下一步，再一点点缩小未知范围。
 publishedAt: 2026-10-12
 readingTime: 4 分钟
-isPreview: true
 topics:
   - slug: writing
     name: 写作

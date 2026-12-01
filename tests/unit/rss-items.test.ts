@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { createRssItems } from "../../src/lib/rss-items";
 
 describe("createRssItems", () => {
-  it("orders published entries and excludes preview entries", () => {
+  it("orders entries by publication date", () => {
     const items = createRssItems(
       [
         {
@@ -12,16 +12,6 @@ describe("createRssItems", () => {
             title: "Older article",
             description: "Older description",
             publishedAt: new Date("2026-01-01"),
-            isPreview: false,
-          },
-        },
-        {
-          id: "sample",
-          data: {
-            title: "Preview sample",
-            description: "Preview description",
-            publishedAt: new Date("2026-03-01"),
-            isPreview: true,
           },
         },
         {
@@ -30,7 +20,6 @@ describe("createRssItems", () => {
             title: "Newer article",
             description: "Newer description",
             publishedAt: new Date("2026-02-01"),
-            isPreview: false,
           },
         },
       ],

@@ -74,11 +74,7 @@ components:
     textColor: "{colors.muted-foreground}"
     rounded: "{rounded.small-control}"
     padding: "0.25rem 0.4rem"
-  chip-preview:
-    backgroundColor: "{colors.card}"
-    textColor: "{colors.muted-foreground}"
-    rounded: "{rounded.control}"
-    padding: "0.25rem 0.5rem"
+
   input-search:
     backgroundColor: "{colors.card}"
     textColor: "{colors.foreground}"
@@ -214,9 +210,7 @@ These are components of the same system; 一致性 (Consistency) applies to them
 - **Primary:** the one filled button — Moss Green background with near-white text and a 1px same-color border (0.65rem 1rem padding); it MUST be used only for the search submit action.
 - **Ghost copy controls:** transparent, Fog Text color, tiny (0.25rem 0.4rem, 0.2rem radius); on hover or focus they MUST gain a Hairline border and Raised Card background. Used for heading-link copy; code copy uses the fixed-light-ink variant recorded under Code blocks.
 
-### Chips
 
-- **Preview note:** inline-block, Hairline border, Raised Card background, Fog Text text, 0.25rem 0.5rem padding, 0.25rem radius. It MUST label preview content wherever that content appears.
 
 ### Cards / Containers
 

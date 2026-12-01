@@ -30,9 +30,9 @@ preference; a share image is rendered once, not per viewer.
 
 ## Label previews
 
-Posts with `isPreview: true` prefix their card description with
-`预览示例 ·`, matching the on-page preview note so a shared card never implies a
-published article.
+Posts with `isPreview: true` originally prefixed their card description with
+`预览示例 ·`, matching the on-page preview note. This preview labeling was later
+removed site-wide; OG cards now use the post description directly.
 
 ## Serve a content type
 

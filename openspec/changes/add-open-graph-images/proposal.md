@@ -17,7 +17,7 @@ Chinese titles as missing glyphs.
   moss accent border) and a Maple Mono Normal NF CN font resolver that reuses
   the site's existing font strategy: the CI-prepared release, the installed
   system font, or `MAPLE_FONT_PATH`.
-- Mark preview posts on their cards, matching the preview labelling on the site.
+- Mark preview posts on their cards, matching the preview labelling on the site. (Later removed when preview labeling was retired site-wide.)
 - Emit `og:*`, `twitter:*`, and canonical meta tags from `SiteLayout`.
 - Document the endpoint and font resolution in `README.md`.
 

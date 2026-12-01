@@ -10,7 +10,6 @@ export interface SearchablePost {
   data: {
     title: string;
     description: string;
-    isPreview: boolean;
     topics: { name: string }[];
   };
 }
@@ -21,7 +20,6 @@ export interface SearchDocument {
   body: string;
   topics: string;
   url: string;
-  isPreview: boolean;
 }
 
 export function createSearchDatabase() {
@@ -40,22 +38,17 @@ export function stripMarkdownForSearch(markdown: string): string {
 export function buildSearchIndex(posts: SearchablePost[]): RawData {
   const database = createSearchDatabase();
 
-  // Public search is an agent-facing discovery surface: preview fixtures must
-  // never enter the generated index, even if a caller passes them in.
   insertMultiple(
     database,
-    posts
-      .filter((post) => !post.data.isPreview)
-      .map(
-        (post): SearchDocument => ({
-          title: post.data.title,
-          description: post.data.description,
-          body: stripMarkdownForSearch(post.body ?? ""),
-          topics: post.data.topics.map((topic) => topic.name).join(" "),
-          url: `/posts/${post.id}/`,
-          isPreview: post.data.isPreview,
-        }),
-      ),
+    posts.map(
+      (post): SearchDocument => ({
+        title: post.data.title,
+        description: post.data.description,
+        body: stripMarkdownForSearch(post.body ?? ""),
+        topics: post.data.topics.map((topic) => topic.name).join(" "),
+        url: `/posts/${post.id}/`,
+      }),
+    ),
   );
 
   return save(database);

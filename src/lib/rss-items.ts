@@ -7,13 +7,11 @@ export interface FeedPost extends PostDateSource {
     title: string;
     description: string;
     publishedAt: Date;
-    isPreview: boolean;
   };
 }
 
 export function createRssItems(posts: FeedPost[], site: URL): RSSFeedItem[] {
   return posts
-    .filter((post) => !post.data.isPreview)
     .sort(
       (first, second) =>
         getPostDates(second).publishedAt.valueOf() - getPostDates(first).publishedAt.valueOf() ||
