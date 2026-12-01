@@ -6,6 +6,7 @@ export const iconGlyphs = {
   close: glyph(0xf00d),
   home: glyph(0xf015),
   fileText: glyph(0xf0f6),
+  tag: glyph(0xf02c),
   arrowLeft: glyph(0xf060),
   arrowRight: glyph(0xf061),
   list: glyph(0xf03a),

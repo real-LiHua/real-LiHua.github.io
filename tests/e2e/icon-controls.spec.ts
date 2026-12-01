@@ -8,7 +8,7 @@ test("reader controls expose decorative Nerd Font icons with accessible names", 
   await page.goto("/posts/first-reading/");
 
   const navigation = page.getByRole("navigation", { name: "主导航" });
-  for (const name of ["首页", "文章", "浏览文章系列", "订阅 RSS"]) {
+  for (const name of ["首页", "文章", "标签", "浏览文章系列", "订阅 RSS"]) {
     const link = navigation.getByRole("link", { name, exact: true });
     await expect(link.locator(icon)).toHaveCount(1);
     await expect(link.locator(icon)).toHaveAttribute("aria-hidden", "true");

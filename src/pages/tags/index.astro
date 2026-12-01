@@ -1,0 +1,30 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import Icon from "../../components/Icon.astro";
+import { getCollection } from "astro:content";
+import { assertUniqueSeriesPositions } from "../../lib/content-validation";
+
+export const prerender = true;
+
+const posts = await getCollection("posts");
+assertUniqueSeriesPositions(posts);
+const tags = new Map<string, { name: string; count: number }>();
+for (const post of posts) {
+  for (const topic of post.data.topics) {
+    const tag = tags.get(topic.slug);
+    tags.set(topic.slug, { name: topic.name, count: (tag?.count ?? 0) + 1 });
+  }
+}
+---
+
+<SiteLayout title="标签" description="按标签浏览文章。" image="/open-graph/tags.png">
+  <section class="page-intro">
+    <p class="eyebrow"><a href="/posts/" title="文章索引"><Icon name="arrowLeft" /><span class="sr-only">文章索引</span></a></p>
+    <h1>标签</h1>
+  </section>
+  <ul class="tag-list">
+    {[...tags].sort((first, second) => first[1].name.localeCompare(second[1].name)).map(([slug, tag]) => (
+      <li><a href={`/topics/${slug}/`}>{tag.name}</a><span class="tag-count">{tag.count} 篇</span></li>
+    ))}
+  </ul>
+</SiteLayout>

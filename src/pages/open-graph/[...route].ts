@@ -30,6 +30,10 @@ const pages: Record<string, OgImageContent> = {
     title: "文章",
     description: "按时间排列的文章索引与筛选。",
   },
+  tags: {
+    title: "标签",
+    description: "按标签浏览文章。",
+  },
   series: {
     title: "文章系列",
     description: "按主题串联的系列文章。",

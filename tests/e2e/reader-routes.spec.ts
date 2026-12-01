@@ -10,6 +10,10 @@ test("reader routes share navigation", async ({ page }) => {
       "href",
       "/posts/",
     );
+    await expect(navigation.getByRole("link", { name: "标签", exact: true })).toHaveAttribute(
+      "href",
+      "/tags/",
+    );
     await expect(navigation.getByRole("link", { name: "浏览文章系列" })).toHaveAttribute(
       "href",
       "/series/",
@@ -28,14 +32,20 @@ test("reader routes share navigation", async ({ page }) => {
 test("main navigation marks the current section", async ({ page }) => {
   await page.goto("/series/");
   const navigation = page.getByRole("navigation", { name: "主导航" });
+  const tags = navigation.getByRole("link", { name: "标签", exact: true });
   const posts = navigation.getByRole("link", { name: "文章", exact: true });
   const series = navigation.getByRole("link", { name: "浏览文章系列" });
   await expect(series).toHaveAttribute("aria-current", "page");
   await expect(posts).not.toHaveAttribute("aria-current", "page");
+  await expect(tags).not.toHaveAttribute("aria-current", "page");
+
+  await page.goto("/tags/");
+  await expect(tags).toHaveAttribute("aria-current", "page");
+  await expect(posts).not.toHaveAttribute("aria-current", "page");
 
   await page.goto("/topics/reading/");
-  await expect(posts).toHaveAttribute("aria-current", "page");
-  await expect(series).not.toHaveAttribute("aria-current", "page");
+  await expect(tags).toHaveAttribute("aria-current", "page");
+  await expect(posts).not.toHaveAttribute("aria-current", "page");
 });
 
 test("missing pages show a helpful page with a truthful 404 response", async ({ page }) => {

@@ -12,9 +12,6 @@ const posts = collectionPosts.sort(byNewestFirst);
 const years = [
   ...new Set(posts.map((post) => getPostDates(post).publishedAt.getUTCFullYear())),
 ].sort((first, second) => second - first);
-const topics = new Map(
-  posts.flatMap((post) => post.data.topics.map((topic) => [topic.slug, topic.name] as const)),
-);
 ---
 
 <SiteLayout title="文章" image="/open-graph/posts.png">
@@ -29,14 +26,6 @@ const topics = new Map(
         <h3>年份</h3>
         <ul class="archive-link-list">
           {years.map((year) => <li><a href={`/posts/years/${year}/`}>{year}</a></li>)}
-        </ul>
-      </nav>
-      <nav class="archive-browse-group" aria-label="按主题浏览">
-        <h3>主题</h3>
-        <ul class="archive-link-list">
-          {[...topics].sort((first, second) => first[1].localeCompare(second[1])).map(([slug, name]) => (
-            <li><a href={`/topics/${slug}/`}>{name}</a></li>
-          ))}
         </ul>
       </nav>
     </div>
