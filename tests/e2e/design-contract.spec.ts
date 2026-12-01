@@ -78,7 +78,9 @@ test("article section headings use the recorded headline token", async ({ page }
 
 test("header links share the quiet-button hover wash", async ({ page }) => {
   await page.goto("/posts/");
-  const link = page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "文章" });
+  const link = page
+    .getByRole("navigation", { name: "主导航" })
+    .getByRole("link", { name: "文章", exact: true });
   const themeToggle = page.locator("[data-theme-toggle]");
 
   await link.hover();

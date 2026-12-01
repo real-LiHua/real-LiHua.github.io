@@ -1,6 +1,5 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import Icon from "../../components/Icon.astro";
 import { getCollection } from "astro:content";
 import { assertUniqueSeriesPositions } from "../../lib/content-validation";
 import { byNewestFirst, getPostDates } from "../../lib/post-dates";
@@ -41,10 +40,6 @@ const topics = new Map(
         </ul>
       </nav>
     </div>
-    <nav class="archive-utilities" aria-label="其他浏览方式">
-      <a href="/series/" title="浏览文章系列"><Icon name="book" /><span class="sr-only">浏览文章系列</span></a>
-      <a href="/rss.xml" title="订阅 RSS"><Icon name="rss" /><span class="sr-only">订阅 RSS</span></a>
-    </nav>
   </section>
   <h2 class="archive-list-heading">全部文章</h2>
   <ul class="post-list">
