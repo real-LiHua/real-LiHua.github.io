@@ -175,7 +175,7 @@ The shadcn base theme (initialized via `components.json`) still defines dormant 
 
 One column, centered. The shell (header, footer, main) MUST be `min(100% - 2rem, 48rem)` wide with 1.5rem vertical padding at the header and footer; main content MUST get 3rem top and 5rem bottom (2rem/3rem below 32rem). Articles MUST tighten to a 42rem measure. The minimum supported viewport is 20rem, and no page MAY scroll horizontally: wide tables and code blocks MUST scroll inside their own labeled regions. Article text and metadata MUST exist in server-rendered HTML; client-side layers MUST enhance, not replace, that structure. DOM order MUST match reading order so agents and keyboards encounter the same sequence.
 
-Navigation MUST stay a single quiet row of icon-only controls (home, posts, search, theme) with 1.5rem gaps (1rem below 32rem). Lists MUST be hairline-separated rows, not cards: post rows 1.25rem apart with a 1px bottom rule, descriptions under titles. The archive browse area MUST be a two-column grid that collapses to one column below 32rem. The outline control MUST anchor left at vertical center on viewports at least 64rem wide, and lower-right below that. Focus rings MUST be 2px at 3px offset.
+Navigation MUST stay a single quiet row of eight icon-only controls (home, posts, tags, series, RSS, test, search, theme) with 1.5rem gaps; below 32rem they MUST form a four-column, two-row grid with 0.5rem gaps. Lists MUST be hairline-separated rows, not cards: post rows 1.25rem apart with a 1px bottom rule, descriptions under titles. The archive browse area MUST be a single column. The outline control MUST anchor left at vertical center on viewports at least 64rem wide, and lower-right below that. Focus rings MUST be 2px at 3px offset.
 
 ## Elevation & Depth
 
@@ -209,8 +209,6 @@ These are components of the same system; 一致性 (Consistency) applies to them
 - **Hover/Focus:** quiet buttons MUST fill with the accent wash (oklch(0.93 0.018 140)) on hover; all buttons MUST show the 2px focus ring at 3px offset. State colors MUST transition in 180ms ease-out.
 - **Primary:** the one filled button — Moss Green background with near-white text and a 1px same-color border (0.65rem 1rem padding); it MUST be used only for the search submit action.
 - **Ghost copy controls:** transparent, Fog Text color, tiny (0.25rem 0.4rem, 0.2rem radius); on hover or focus they MUST gain a Hairline border and Raised Card background. Used for heading-link copy; code copy uses the fixed-light-ink variant recorded under Code blocks.
-
-
 
 ### Cards / Containers
 

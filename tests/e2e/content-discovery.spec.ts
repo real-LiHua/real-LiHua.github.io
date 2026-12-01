@@ -1,24 +1,29 @@
 import { expect, test } from "@playwright/test";
 
-test("archive exposes available years and topics", async ({ page }) => {
+test("archive exposes available years without a topic section", async ({ page }) => {
   await page.goto("/posts/");
 
   await expect(page.getByRole("link", { name: "2026" })).toHaveAttribute(
     "href",
     "/posts/years/2026/",
   );
-  await expect(page.getByRole("link", { name: "阅读", exact: true })).toHaveAttribute(
-    "href",
-    "/topics/reading/",
-  );
-  await expect(page.getByRole("link", { name: "写作", exact: true })).toHaveAttribute(
-    "href",
-    "/topics/writing/",
-  );
-  await expect(page.getByRole("link", { name: "技术", exact: true })).toHaveAttribute(
-    "href",
-    "/topics/technology/",
-  );
+  await expect(page.getByRole("navigation", { name: "按主题浏览" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "主题" })).toHaveCount(0);
+});
+
+test("tags page lists every topic with its article count", async ({ page }) => {
+  await page.goto("/tags/");
+
+  await expect(page.getByRole("heading", { name: "标签" })).toBeVisible();
+  for (const [name, count, href] of [
+    ["阅读", "1 篇", "/topics/reading/"],
+    ["写作", "3 篇", "/topics/writing/"],
+    ["技术", "1 篇", "/topics/technology/"],
+  ]) {
+    const item = page.locator(".tag-list li", { has: page.getByRole("link", { name }) });
+    await expect(item.getByRole("link", { name })).toHaveAttribute("href", href);
+    await expect(item.locator(".tag-count")).toHaveText(count);
+  }
 });
 
 test("archive groups browsing links separately from article results on all viewport sizes", async ({
@@ -29,9 +34,8 @@ test("archive groups browsing links separately from article results on all viewp
 
   const browseSection = page.getByRole("region", { name: "浏览文章" });
   const yearNavigation = browseSection.getByRole("navigation", { name: "按年份浏览" });
-  const topicNavigation = browseSection.getByRole("navigation", { name: "按主题浏览" });
   await expect(yearNavigation.getByRole("link", { name: "2026" })).toBeVisible();
-  await expect(topicNavigation.getByRole("link", { name: "技术" })).toBeVisible();
+  await expect(browseSection.getByRole("link", { name: "阅读" })).toHaveCount(0);
 
   const desktopLayout = await page.evaluate(() => {
     const browseGrid = document.querySelector(".archive-browse-grid")!;
@@ -46,7 +50,7 @@ test("archive groups browsing links separately from article results on all viewp
       listTop: listHeading.top,
     };
   });
-  expect(desktopLayout.columns).toBe(2);
+  expect(desktopLayout.columns).toBe(1);
   expect(desktopLayout.introGap).toBeGreaterThanOrEqual(24);
   expect(desktopLayout.listTop - desktopLayout.browseBottom).toBeGreaterThanOrEqual(32);
 

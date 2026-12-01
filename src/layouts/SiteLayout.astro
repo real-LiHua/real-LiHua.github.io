@@ -30,7 +30,8 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 const canonicalUrl = new URL(pathname, site);
 const imageUrl = new URL(image, site);
 const isHome = pathname === "/";
-const isPostsSection = pathname.startsWith("/posts") || pathname.startsWith("/topics");
+const isPostsSection = pathname.startsWith("/posts");
+const isTagsSection = pathname.startsWith("/tags") || pathname.startsWith("/topics");
 const isSeriesSection = pathname.startsWith("/series");
 ---
 
@@ -162,6 +163,7 @@ const isSeriesSection = pathname.startsWith("/series");
       <nav aria-label="主导航">
         <a href="/" aria-label="首页" title="首页" aria-current={isHome ? "page" : undefined}><Icon name="home" /></a>
         <a href="/posts/" aria-label="文章" title="文章" aria-current={isPostsSection ? "page" : undefined}><Icon name="fileText" /></a>
+        <a href="/tags/" aria-label="标签" title="标签" aria-current={isTagsSection ? "page" : undefined}><Icon name="tag" /></a>
         <a href="/series/" aria-label="浏览文章系列" title="浏览文章系列" aria-current={isSeriesSection ? "page" : undefined}><Icon name="book" /></a>
         <a href="/rss.xml" aria-label="订阅 RSS" title="订阅 RSS"><Icon name="rss" /></a>
         <a href="/test/group-popup/" aria-label="昵称弹窗测试" title="昵称弹窗测试" aria-current={pathname.startsWith("/test/group-popup") ? "page" : undefined}><Icon name="flask" /></a>

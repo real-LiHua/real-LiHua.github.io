@@ -23,3 +23,30 @@ test("reader pages remain legible and fit desktop and narrow viewports", async (
     expect(layout.articleFontSize).toBeGreaterThanOrEqual(18);
   }
 });
+
+test("main navigation shows eight controls in four columns on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/posts/");
+
+  const layout = await page.getByRole("navigation", { name: "主导航" }).evaluate((navigation) => {
+    const controls = [...navigation.children].filter(
+      (child) => getComputedStyle(child).position !== "absolute",
+    );
+    const rows = new Set(
+      controls.map((control) => {
+        const bounds = control.getBoundingClientRect();
+        return Math.round(bounds.top + bounds.height / 2);
+      }),
+    );
+    return {
+      columns: getComputedStyle(navigation).gridTemplateColumns.split(" ").length,
+      controls: controls.length,
+      rows: rows.size,
+    };
+  });
+
+  expect(layout).toEqual({ columns: 4, controls: 8, rows: 2 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+});
