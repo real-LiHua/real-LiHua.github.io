@@ -92,6 +92,13 @@
       "computedHash": "7d4453f798d7785c945972abe0871493caf884fa3ee82725cc71e783de6176ea",
       "commit": "6f7f7831a625f040a8e06a0e7954826b87ce775a"
     },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "commit": "204afa81a6c726b402cf6631a8058af824b96837",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f"
+    },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",
