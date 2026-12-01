@@ -82,7 +82,6 @@ a[href]:focus-visible {
 /* Icon-only links carry no underline; the glyph and hover state signal the
    affordance. Text links keep the dim hairline underline above. */
 .site-header nav > a,
-.archive-utilities a,
 .archive-lookup,
 .eyebrow a,
 .skip-link {
@@ -171,7 +170,6 @@ main {
 .site-header nav > a,
 .search-nav-trigger,
 .theme-toggle,
-.archive-utilities a,
 .outline-toggle,
 .code-copy,
 .heading-copy,
@@ -181,6 +179,22 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.site-header nav > a,
+.site-header .search-nav-trigger,
+.site-header .theme-toggle {
+  min-block-size: 1.5rem;
+  min-inline-size: 1.5rem;
+}
+
+@media (pointer: coarse) {
+  .site-header nav > a,
+  .site-header .search-nav-trigger,
+  .site-header .theme-toggle {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
 }
 
 .neighbor-direction {
@@ -263,18 +277,9 @@ main {
   text-decoration-color: var(--border);
 }
 
-.archive-link-list a:hover,
-.archive-utilities a:hover {
+.archive-link-list a:hover {
   color: var(--primary);
   text-decoration-color: currentColor;
-}
-
-.archive-utilities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1.25rem;
-  font-size: 0.9rem;
 }
 
 .archive-list-heading {

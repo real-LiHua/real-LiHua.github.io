@@ -30,36 +30,34 @@ test("archive groups browsing links separately from article results on all viewp
   const browseSection = page.getByRole("region", { name: "浏览文章" });
   const yearNavigation = browseSection.getByRole("navigation", { name: "按年份浏览" });
   const topicNavigation = browseSection.getByRole("navigation", { name: "按主题浏览" });
-  const utilityNavigation = browseSection.getByRole("navigation", { name: "其他浏览方式" });
   await expect(yearNavigation.getByRole("link", { name: "2026" })).toBeVisible();
   await expect(topicNavigation.getByRole("link", { name: "技术" })).toBeVisible();
-  await expect(utilityNavigation.getByRole("link", { name: "浏览文章系列" })).toBeVisible();
-  await expect(utilityNavigation.getByRole("link", { name: "订阅 RSS" })).toBeVisible();
 
   const desktopLayout = await page.evaluate(() => {
     const browseGrid = document.querySelector(".archive-browse-grid")!;
     const columns = getComputedStyle(browseGrid).gridTemplateColumns.split(" ").length;
     const intro = document.querySelector(".page-intro")!.getBoundingClientRect();
     const browse = document.querySelector(".archive-discovery")!.getBoundingClientRect();
-    const actions = document.querySelector(".archive-utilities")!.getBoundingClientRect();
     const listHeading = document.querySelector(".archive-list-heading")!.getBoundingClientRect();
     return {
       columns,
       introGap: browse.top - intro.bottom,
-      actionsBottom: actions.bottom,
+      browseBottom: browse.bottom,
       listTop: listHeading.top,
     };
   });
   expect(desktopLayout.columns).toBe(2);
   expect(desktopLayout.introGap).toBeGreaterThanOrEqual(24);
-  expect(desktopLayout.listTop - desktopLayout.actionsBottom).toBeGreaterThanOrEqual(32);
+  expect(desktopLayout.listTop - desktopLayout.browseBottom).toBeGreaterThanOrEqual(32);
 
   await page.setViewportSize({ width: 375, height: 812 });
   const mobileColumns = await page
     .locator(".archive-browse-grid")
     .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(mobileColumns).toBe(1);
-  await expect(page.getByRole("link", { name: "订阅 RSS" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "主导航" }).getByRole("link", { name: "订阅 RSS" }),
+  ).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

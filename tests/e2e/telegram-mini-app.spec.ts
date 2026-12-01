@@ -230,7 +230,7 @@ test("client palette follows the client across in-app page navigations", async (
   await mockTelegram(page, { colorScheme: "dark" });
 
   await expect(page.locator("html")).toHaveClass(/telegram/u);
-  await page.getByRole("link", { name: "文章" }).click();
+  await page.getByRole("link", { name: "文章", exact: true }).click();
   await page.waitForURL("**/posts/**");
 
   // The fragment is gone after navigation; the client mode must survive it.
@@ -256,7 +256,7 @@ test("a theme change persists across in-app page navigations", async ({ page }) 
     lightThemeParams,
   );
 
-  await page.getByRole("link", { name: "文章" }).click();
+  await page.getByRole("link", { name: "文章", exact: true }).click();
   await page.waitForURL("**/posts/**");
 
   await expect(page.locator("html")).not.toHaveClass(/dark/u);

@@ -6,12 +6,36 @@ test("reader routes share navigation", async ({ page }) => {
     const navigation = page.getByRole("navigation", { name: "主导航" });
     await expect(navigation).toBeVisible();
     await expect(navigation.getByRole("link", { name: "首页" })).toHaveAttribute("href", "/");
-    await expect(navigation.getByRole("link", { name: "文章" })).toHaveAttribute("href", "/posts/");
+    await expect(navigation.getByRole("link", { name: "文章", exact: true })).toHaveAttribute(
+      "href",
+      "/posts/",
+    );
+    await expect(navigation.getByRole("link", { name: "浏览文章系列" })).toHaveAttribute(
+      "href",
+      "/series/",
+    );
+    await expect(navigation.getByRole("link", { name: "订阅 RSS" })).toHaveAttribute(
+      "href",
+      "/rss.xml",
+    );
     await expect(navigation.getByRole("button", { name: "搜索" })).toHaveAttribute(
       "aria-haspopup",
       "dialog",
     );
   }
+});
+
+test("main navigation marks the current section", async ({ page }) => {
+  await page.goto("/series/");
+  const navigation = page.getByRole("navigation", { name: "主导航" });
+  const posts = navigation.getByRole("link", { name: "文章", exact: true });
+  const series = navigation.getByRole("link", { name: "浏览文章系列" });
+  await expect(series).toHaveAttribute("aria-current", "page");
+  await expect(posts).not.toHaveAttribute("aria-current", "page");
+
+  await page.goto("/topics/reading/");
+  await expect(posts).toHaveAttribute("aria-current", "page");
+  await expect(series).not.toHaveAttribute("aria-current", "page");
 });
 
 test("missing pages show a helpful page with a truthful 404 response", async ({ page }) => {

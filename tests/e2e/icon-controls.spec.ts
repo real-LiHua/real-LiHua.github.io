@@ -8,8 +8,8 @@ test("reader controls expose decorative Nerd Font icons with accessible names", 
   await page.goto("/posts/first-reading/");
 
   const navigation = page.getByRole("navigation", { name: "主导航" });
-  for (const name of ["首页", "文章"]) {
-    const link = navigation.getByRole("link", { name });
+  for (const name of ["首页", "文章", "浏览文章系列", "订阅 RSS"]) {
+    const link = navigation.getByRole("link", { name, exact: true });
     await expect(link.locator(icon)).toHaveCount(1);
     await expect(link.locator(icon)).toHaveAttribute("aria-hidden", "true");
   }
@@ -33,15 +33,7 @@ test("reader controls expose decorative Nerd Font icons with accessible names", 
   ).toHaveCount(1);
 });
 
-test("archive utilities and secondary links use icons without losing their names", async ({
-  page,
-}) => {
-  await page.goto("/posts/");
-  const utilities = page.getByRole("navigation", { name: "其他浏览方式" });
-  for (const name of ["浏览文章系列", "订阅 RSS"]) {
-    await expect(utilities.getByRole("link", { name }).locator(icon)).toHaveCount(1);
-  }
-
+test("secondary links use icons without losing their names", async ({ page }) => {
   await page.goto("/topics/reading/");
   await expect(page.getByRole("link", { name: "文章索引" }).locator(icon)).toHaveCount(1);
 
