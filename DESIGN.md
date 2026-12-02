@@ -85,6 +85,11 @@ components:
     textColor: "{colors.foreground}"
     rounded: "50%"
     size: "3.5rem"
+  back-to-top-button:
+    backgroundColor: "{colors.card}"
+    textColor: "{colors.foreground}"
+    rounded: "50%"
+    size: "3.5rem"
 ---
 
 # Design System: real-LiHua blog reader
@@ -103,7 +108,7 @@ The system is monospace-first: a single font family, Maple Mono Normal NF CN (wi
 
 **Agent-first priority.** Agent experience ranks above visual polish. Structure, stable anchors, and bounded read-only tools MUST be decided before color, radius, or motion; visual rules still bind presentation and MUST NOT hide or decorate agent-facing meaning (形式追随功能 Form Follows Function). Low-frequency affordances stay on demand (渐进呈现 Progressive Disclosure), and controls stay in a small, grouped set (米勒定律 Miller's Law; 席克定律 Hick's Law) so discovery does not compete with reading.
 
-The signature element is the movable article outline control: a small circular floating toggle that reads as a bookmark at the page edge — flat-page default position on the left at vertical center on wide viewports, lower-right on narrow ones, and it MUST be draggable and persisted per visitor.
+The signature element is the movable article outline control: a small circular floating toggle that reads as a bookmark at the page edge — flat-page default position on the left at vertical center on wide viewports, lower-right on narrow ones, and it MUST be draggable and persisted per visitor. A matching circular back-to-top control MUST stack directly below it, move with it, and stay separated by 1.5rem.
 
 **Key Characteristics:**
 
@@ -179,15 +184,15 @@ Navigation MUST stay a single quiet row of eight icon-only controls (home, posts
 
 ## Elevation & Depth
 
-Flat by default. Depth on the page MUST be expressed by hairline rules and tonal steps between Warm Paper, Raised Card, and Mist — not by shadows. Only elements that float above the page MAY cast shadows, and each MUST have exactly one: the draggable outline toggle (0 2px 12px rgb(0 0 0 / 12%)), the outline panel (0 4px 20px rgb(0 0 0 / 14%)), and the search dialog's dim scrim (rgb(0 0 0 / 45%) on the native dialog backdrop). In dark mode, layering MUST be tonal: Raised Card (0.23 lightness) sits a step above the page (0.19) with translucent white hairlines.
+Flat by default. Depth on the page MUST be expressed by hairline rules and tonal steps between Warm Paper, Raised Card, and Mist — not by shadows. Only elements that float above the page MAY cast shadows, and each MUST have exactly one: the draggable outline toggle and the back-to-top control (both 0 2px 12px rgb(0 0 0 / 12%)), the outline panel (0 4px 20px rgb(0 0 0 / 14%)), and the search dialog's dim scrim (rgb(0 0 0 / 45%) on the native dialog backdrop). In dark mode, layering MUST be tonal: Raised Card (0.23 lightness) sits a step above the page (0.19) with translucent white hairlines.
 
 ### Elevation Rules
 
-**The Floating Ink Rule.** Shadows MUST belong only to elements that float above the page — the outline toggle, its panel, and the search dialog scrim. A surface that is part of the page MUST NOT get a shadow.
+**The Floating Ink Rule.** Shadows MUST belong only to elements that float above the page — the outline toggle, the back-to-top control, its panel, and the search dialog scrim. A surface that is part of the page MUST NOT get a shadow.
 
 ## Shapes
 
-Small, almost-square radii and hairline edges. Controls MUST be rounded at 0.25rem (0.2rem for tiny copy buttons), blocks like code fences and the outline panel at 0.35rem, the search dialog at 0.5rem. The one deliberate exception is the outline toggle: a perfect circle (3.5rem, 50% radius) — the bookmark silhouette. Borders MUST be 1px and always Hairline-colored. Images and code MUST keep their intrinsic ratios; nothing MAY be cropped.
+Small, almost-square radii and hairline edges. Controls MUST be rounded at 0.25rem (0.2rem for tiny copy buttons), blocks like code fences and the outline panel at 0.35rem, the search dialog at 0.5rem. The deliberate exceptions are the outline toggle and the back-to-top control: perfect circles (3.5rem, 50% radius) — the bookmark silhouette. Borders MUST be 1px and always Hairline-colored. Images and code MUST keep their intrinsic ratios; nothing MAY be cropped.
 
 ## Components
 
@@ -228,7 +233,7 @@ These are components of the same system; 一致性 (Consistency) applies to them
 
 ### Outline Widget (signature)
 
-The movable bookmark: a 3.5rem circular toggle (Raised Card background, Hairline border, its soft 0 2px 12px shadow, grab cursor) fixed at the page edge — left vertical-center on wide viewports, lower-right on narrow ones. It MUST be draggable by pointer/touch with a 6px movement threshold that distinguishes drag from click, MUST clamp to the viewport, and MUST persist its position. The panel it opens MUST nest headings beneath their nearest preceding parent with a 1px left rule per level; the current reading position MUST be highlighted with a Mist background, Moss Green text, and `aria-current="location"`, and the panel MUST keep that entry scrolled into view without scrolling the article.
+The movable bookmark: a 3.5rem circular toggle (Raised Card background, Hairline border, its soft 0 2px 12px shadow, grab cursor) fixed at the page edge — left vertical-center on wide viewports, lower-right on narrow ones. It MUST be draggable by pointer/touch with a 6px movement threshold that distinguishes drag from click, MUST clamp to the viewport, and MUST persist its position. A matching 3.5rem back-to-top control MUST sit directly beneath it with a 1.5rem gap (80px center-to-center, wider than a finger pad) and MUST move with the toggle; the viewport clamp MUST include both controls. The panel it opens MUST nest headings beneath their nearest preceding parent with a 1px left rule per level; the current reading position MUST be highlighted with a Mist background, Moss Green text, and `aria-current="location"`, and the panel MUST keep that entry scrolled into view without scrolling the article.
 
 **The Quick Close Rule.** Panels MUST open in 180ms ease-out (a 0.25rem rise and fade) and close in 80ms ease-in (a 0.05rem settle) — dismissal MUST always be quicker and quieter than opening. With reduced motion, nonessential transitions MUST be removed entirely while state changes, focus, and controls stay perceivable; the theme cross-fade (`body` background/color and the theme toggle, 180ms) MUST be retained as an essential state change.
 

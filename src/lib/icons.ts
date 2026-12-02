@@ -9,6 +9,7 @@ export const iconGlyphs = {
   tag: glyph(0xf02c),
   arrowLeft: glyph(0xf060),
   arrowRight: glyph(0xf061),
+  arrowUp: glyph(0xf062),
   list: glyph(0xf03a),
   book: glyph(0xf02d),
   copy: glyph(0xf0c5),
