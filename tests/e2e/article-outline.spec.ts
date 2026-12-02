@@ -197,6 +197,60 @@ test("outline can be dragged with the pointer without toggling and stays in the 
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
+test("back-to-top sits below the outline toggle and returns to the top", async ({ page }) => {
+  await page.setViewportSize({ width: 400, height: 700 });
+  await page.goto("/posts/first-reading/");
+
+  const backToTop = page.getByRole("button", { name: "返回顶部" });
+  await expect(backToTop).toBeVisible();
+
+  const placement = await page.evaluate(() => {
+    const toggleRect = document.querySelector("[data-outline-toggle]")!.getBoundingClientRect();
+    const backRect = document.querySelector("[data-back-to-top]")!.getBoundingClientRect();
+    return {
+      gap: backRect.top - toggleRect.bottom,
+      toggleCenter: toggleRect.left + toggleRect.width / 2,
+      backCenter: backRect.left + backRect.width / 2,
+    };
+  });
+  expect(placement.gap).toBeGreaterThanOrEqual(20);
+  expect(placement.backCenter).toBeCloseTo(placement.toggleCenter, 0);
+
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await backToTop.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test("back-to-top follows a dragged outline toggle and stays inside the viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 400, height: 700 });
+  await page.goto("/posts/first-reading/");
+
+  const toggle = page.locator("[data-outline-toggle]");
+  const backToTop = page.locator("[data-back-to-top]");
+  const initial = await toggle.boundingBox();
+  expect(initial).not.toBeNull();
+  await page.mouse.move(initial!.x + initial!.width / 2, initial!.y + initial!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(395, 695, { steps: 6 });
+  await page.mouse.up();
+
+  const placement = await page.evaluate(() => {
+    const toggleRect = document.querySelector("[data-outline-toggle]")!.getBoundingClientRect();
+    const backRect = document.querySelector("[data-back-to-top]")!.getBoundingClientRect();
+    return {
+      gap: backRect.top - toggleRect.bottom,
+      backBottom: backRect.bottom,
+      viewportHeight: window.innerHeight,
+    };
+  });
+  expect(placement.gap).toBeGreaterThanOrEqual(20);
+  expect(placement.backBottom).toBeLessThanOrEqual(placement.viewportHeight);
+  await expect(backToTop).toBeVisible();
+});
+
 test("outline touch dragging is supported and the panel fits on narrow screens", async ({
   page,
 }) => {

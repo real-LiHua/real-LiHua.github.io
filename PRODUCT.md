@@ -48,7 +48,7 @@ The reading experience itself is the product: a monospace-first editorial system
 ## Capabilities and Constraints
 
 - Light/dark theme MUST persist in `localStorage` (`reader-theme`), default to the system preference, and be applied before first paint.
-- The article outline control MUST be draggable with a persisted, viewport-clamped position; code blocks MUST carry a language badge and copy control; heading anchors MUST be shareable; the Internet Archive lookup beside external links MUST be explicit and MUST NOT probe or retry automatically.
+- The article outline control MUST be draggable with a persisted, viewport-clamped position, and a back-to-top control MUST sit 1.5rem below it and move with it; code blocks MUST carry a language badge and copy control; heading anchors MUST be shareable; the Internet Archive lookup beside external links MUST be explicit and MUST NOT probe or retry automatically.
 - Missing pages MUST return a truthful HTTP 404 with an IIS-inspired presentation only — server identity MUST NOT be forged.
 - OpenSpec (`pnpm run openspec`) MUST remain the source of truth for requirements; behavior changes MUST follow TDD. Agent-facing changes MUST follow the same path — this document MUST NOT invent new routes, endpoints, or tools by itself.
 - Out of scope: logo or wordmark, author profile, comments, authentication, admin or editor UI.
