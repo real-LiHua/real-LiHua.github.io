@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 
 export const telegramSdkUrl = "https://telegram.org/js/telegram-web-app.js?65";
+export const telegramSdkFallbackUrl = "https://real-lihua.github.io/telegram-web-app.js";
 
 const defaultOutputPath = fileURLToPath(
   new URL("../../public/telegram-web-app.js", import.meta.url),
@@ -26,18 +27,39 @@ export interface TelegramSdkFetchOptions {
   outputPath?: string;
 }
 
-export async function fetchTelegramSdk({
-  fetchImpl = globalThis.fetch,
-  outputPath = defaultOutputPath,
-}: TelegramSdkFetchOptions = {}) {
-  const response = await fetchImpl(telegramSdkUrl, fetchOptions);
+async function fetchSdkSource(
+  fetchImpl: NonNullable<TelegramSdkFetchOptions["fetchImpl"]>,
+  url: string,
+) {
+  const response = await fetchImpl(url, fetchOptions);
   if (!response.ok) {
-    throw new Error(`Failed to fetch Telegram SDK (${response.status}): ${telegramSdkUrl}`);
+    throw new Error(`Failed to fetch Telegram SDK (${response.status}): ${url}`);
   }
 
   const source = await response.text();
   if (!webAppAssignment.test(source)) {
-    throw new Error("Fetched response is not the Telegram SDK");
+    throw new Error(`Fetched response is not the Telegram SDK: ${url}`);
+  }
+
+  return source;
+}
+
+export async function fetchTelegramSdk({
+  fetchImpl = globalThis.fetch,
+  outputPath = defaultOutputPath,
+}: TelegramSdkFetchOptions = {}) {
+  let source: string;
+  try {
+    source = await fetchSdkSource(fetchImpl, telegramSdkUrl);
+  } catch (primaryError) {
+    try {
+      source = await fetchSdkSource(fetchImpl, telegramSdkFallbackUrl);
+    } catch (fallbackError) {
+      throw new Error(
+        `Failed to fetch Telegram SDK: ${(primaryError as Error).message}; fallback: ${(fallbackError as Error).message}`,
+        { cause: fallbackError },
+      );
+    }
   }
 
   const temporaryPath = `${outputPath}.tmp-${process.pid}`;

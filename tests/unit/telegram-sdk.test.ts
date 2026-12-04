@@ -5,6 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import {
   fetchTelegramSdk,
+  telegramSdkFallbackUrl,
   telegramSdkIntegration,
   telegramSdkUrl,
 } from "../../src/lib/telegram-sdk";
@@ -43,6 +44,54 @@ test("the Astro build hook fetches the pinned SDK into the public asset", async 
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test("falls back to the mirror when the pinned URL fails", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "telegram-sdk-fallback-"));
+  const outputPath = join(directory, "telegram-web-app.js");
+  const urls: string[] = [];
+  try {
+    await fetchTelegramSdk({
+      fetchImpl: (url) => {
+        urls.push(url);
+        if (url === telegramSdkUrl) {
+          throw new Error("network down");
+        }
+        return response(200, validSdk);
+      },
+      outputPath,
+    });
+
+    assert.deepEqual(urls, [telegramSdkUrl, telegramSdkFallbackUrl]);
+    assert.equal(await readFile(outputPath, "utf8"), validSdk);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("falls back to the mirror when the pinned URL returns an error", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "telegram-sdk-fallback-"));
+  const outputPath = join(directory, "telegram-web-app.js");
+  try {
+    await fetchTelegramSdk({
+      fetchImpl: (url) =>
+        url === telegramSdkUrl ? response(503, validSdk) : response(200, validSdk),
+      outputPath,
+    });
+
+    assert.equal(await readFile(outputPath, "utf8"), validSdk);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("reports both failures when the pin and the mirror fail", async () => {
+  const outputPath = join(tmpdir(), `telegram-sdk-double-error-${process.pid}.js`);
+  const pending = fetchTelegramSdk({
+    fetchImpl: (url) => response(url === telegramSdkUrl ? 503 : 404, validSdk),
+    outputPath,
+  });
+  await assert.rejects(pending, /Telegram SDK \(503\).*Telegram SDK \(404\)/u);
 });
 
 test("rejects an unsuccessful Telegram SDK response", async () => {
