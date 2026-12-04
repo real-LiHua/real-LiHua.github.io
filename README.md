@@ -8,17 +8,20 @@
 [![Tailwind CSS](https://img.shields.io/github/package-json/dependency-version/real-LiHua/real-LiHua.github.io/tailwindcss?style=flat-square&logo=tailwindcss&logoColor=white&label=Tailwind%20CSS)](https://tailwindcss.com/)
 [![TypeScript](https://img.shields.io/github/package-json/dependency-version/real-LiHua/real-LiHua.github.io/typescript?style=flat-square&logo=typescript&logoColor=white&label=TypeScript)](https://www.typescriptlang.org/)
 [![pnpm](https://img.shields.io/github/package-json/packageManager/real-LiHua/real-LiHua.github.io?style=flat-square&logo=pnpm&logoColor=white&label=pnpm)](https://pnpm.io/)
-[![MDX](https://img.shields.io/badge/MDX-1B1F24?style=flat-square&logo=mdx&logoColor=white)](https://mdxjs.com/)
+[![MDX](https://img.shields.io/github/package-json/dependency-version/real-LiHua/real-LiHua.github.io/@astrojs/mdx?style=flat-square&logo=mdx&logoColor=white&label=MDX)](https://mdxjs.com/)
 [![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white)](https://playwright.dev/)
+[![License](https://img.shields.io/badge/license-VibeCoded_AI--Slop_v1.0-blue?style=flat-square)](LICENSE)
 [![Agent Friendly](https://agentfriendlycode.com/api/badge/github/real-LiHua/real-LiHua.github.io.svg)](https://agentfriendlycode.com/score/github/real-LiHua/real-LiHua.github.io)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/real-LiHua/real-LiHua.github.io)
-[![License](https://img.shields.io/badge/license-VibeCoded_AI--Slop_v1.0-blue?style=flat-square)](LICENSE)
 
-A personal Astro site for reading long-form posts in Simplified Chinese. The live site is at [real-lihua.github.io](https://real-lihua.github.io); a mirror is deployed to [lihua.codeberg.page](https://lihua.codeberg.page).
+A personal Astro site for reading long-form posts in Simplified Chinese. It exposes one machine-readable article structure to people and agents, with ordered headings, stable anchors, and read-only WebMCP tools.
 
-The repository currently ships a reader preview. Fixture posts under `tests/fixtures/posts/` are labeled as preview content and are excluded from CI builds; `src/content/posts/` is the production content source (mounted as a git submodule).
+## Use the site
 
-## Quick start
+- Read posts at [real-lihua.github.io](https://real-lihua.github.io). The [Codeberg mirror](https://lihua.codeberg.page) serves the same site.
+- Subscribe with [RSS](https://real-lihua.github.io/rss.xml). Search from `/search/` or the shared search dialog.
+
+## Local development
 
 ```sh
 pnpm install
@@ -26,6 +29,8 @@ pnpm run dev
 ```
 
 Open `http://localhost:4321`. The dev script builds first, then starts Astro.
+
+Local and test builds also load fixture posts from `tests/fixtures/posts/`; production builds (`CI`) exclude them. `src/content/posts/` is the production content source (mounted as a git submodule).
 
 ## Content and routes
 
@@ -37,13 +42,16 @@ Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated 
 | `/posts/`                           | Article archive                                                   |
 | `/posts/<slug>/`                    | Article page with outline, anchors, neighbors, and series context |
 | `/posts/years/<year>/`              | Year archive                                                      |
+| `/tags/`                            | Tag index                                                         |
 | `/topics/<slug>/`                   | Topic archive                                                     |
 | `/series/`, `/series/<id>/`         | Series index and ordered series                                   |
 | `/search/`                          | Direct search page; the shared dialog is the primary entry point  |
-| `/rss.xml`                          | RSS feed for non-preview entries                                  |
+| `/rss.xml`                          | RSS feed for published posts                                      |
 | `/sitemap-index.xml`, `/robots.txt` | Crawler entry points                                              |
 | `/.well-known/ard.json`             | ARD catalog                                                       |
 | `/open-graph/**`                    | Prerendered share cards                                           |
+
+`/test/group-popup/` and `/test/auto-import/` are test-only pages.
 
 Search uses a build-time Orama index at `/search-index.json` with a Mandarin tokenizer. WebMCP exposes read-only post tools only in browsers that support it.
 
@@ -57,16 +65,22 @@ Open Graph cards are prerendered at build time under `/open-graph/**` with `astr
 
 The site can run as a read-only Telegram Mini App. Set the Mini App URL to `https://real-lihua.github.io` in [@BotFather](https://t.me/BotFather). Inside Telegram, the client palette is applied before first paint, theme changes follow the client, and the WebApp SDK loads after `window.load`. Regular browsers are unaffected.
 
+## Deploy
+
+Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which publishes to GitHub Pages and the Codeberg mirror. The build reads `SITE_URL` for the canonical URL. It defaults to `https://real-lihua.github.io`; the mirror sets it to `https://lihua.codeberg.page`.
+
 ## Development
 
-| Command               | Purpose                           |
-| --------------------- | --------------------------------- |
-| `pnpm run check`      | Run Astro/TypeScript checks       |
-| `pnpm run build`      | Build the site and search index   |
-| `pnpm test`           | Run Playwright tests              |
-| `pnpm run test:unit`  | Run Node unit tests               |
-| `pnpm run lint:md`    | Lint Markdown                     |
-| `pnpm run lighthouse` | Audit built pages with Lighthouse |
+| Command                               | Purpose                                   |
+| ------------------------------------- | ----------------------------------------- |
+| `pnpm run check`                      | Run Astro/TypeScript checks               |
+| `pnpm run build`                      | Build the site and search index           |
+| `pnpm test`                           | Run Playwright tests                      |
+| `pnpm run test:unit`                  | Run Node unit tests                       |
+| `pnpm run lint:md`                    | Lint Markdown                             |
+| `pnpm run test:markdown-dependencies` | Reject unified/remark/rehype for Markdown |
+| `pnpm run test:font-output`           | Check generated font CSS                  |
+| `pnpm run lighthouse`                 | Audit built pages with Lighthouse         |
 
 Useful references: [CONTRIBUTING.md](CONTRIBUTING.md), [DESIGN.md](DESIGN.md), [PRODUCT.md](PRODUCT.md), and [openspec/](openspec/).
 

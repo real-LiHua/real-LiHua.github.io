@@ -4,7 +4,7 @@
 
 ## Document contract
 
-This file and `DESIGN.md` are written for execution by AI agents: short, literal rules beat narrative prose. Normative keywords follow RFC 2119/8174. This file states direction; OpenSpec specs remain the source of truth for behavior. A conflict with a spec MUST be resolved in the spec before the direction is relied on.
+This file and `DESIGN.md` are written for execution by AI agents: short, literal rules beat narrative prose. Normative keywords and rule IDs are defined in `AGENTS.md`. This file states direction; OpenSpec specs remain the source of truth for behavior. A conflict with a spec MUST be resolved in the spec before the direction is relied on.
 
 ## Platform
 
@@ -35,13 +35,13 @@ The reading experience itself is the product: a monospace-first editorial system
 
 ## Operating Context
 
-- Content MUST live as Markdown in `src/content/posts/` (Astro Content Collection, zod-validated frontmatter), which is mounted as a git submodule. Preview sample posts live in `tests/fixtures/posts/`, MUST stay visibly labeled and MUST be excluded from RSS; they MUST NOT be part of CI builds (`src/content.config.ts` excludes them when `CI` is set).
+- Content MUST live as Markdown in `src/content/posts/` (Astro Content Collection, zod-validated frontmatter), which is mounted as a git submodule. Fixture posts in `tests/fixtures/posts/` are local and test content; `src/content.config.ts` excludes them from production builds when `CI` is set.
 - Routes: home feed, `/posts/` archive, year/topic/series archives, search, article pages, RSS (`/rss.xml`), custom not-found page.
 - Search: Orama index at `/search-index.json`, with the Mandarin tokenizer shared by build and browser, presented as a native dialog without route change.
 - Markdown MUST render through `satteri`; the unified/remark/rehype ecosystem MUST NOT be used.
 - Fonts: system-installed `Maple Mono Normal NF CN` in development; GitHub Actions MUST fetch and verify the official upstream release and emit local WOFF2 subsets (SIL OFL 1.1, attribution preserved).
 - WebMCP MAY expose read-only post tools (search, sections, navigation, page metadata) to compatible browsers; this MUST stay optional at runtime and MUST NOT mutate content or expose non-public data.
-- Machine-readable surfaces (`/search-index.json`, `/sitemap-index.xml`, `/rss.xml`, semantic headings and anchors) MUST reflect only public, validated posts; preview fixtures MUST stay labeled and excluded.
+- Machine-readable surfaces (`/search-index.json`, `/sitemap-index.xml`, `/rss.xml`, semantic headings and anchors) MUST reflect only public, validated posts; a production build MUST exclude fixture posts.
 - The same site MUST work as a read-only Telegram Mini App: inside Telegram the palette MUST follow the client theme (forced, across in-app navigations), chrome MUST sync to the client, and the WebApp SDK MUST load after `window.load`; browsers MUST stay unaffected. A labeled test page (`/test/group-popup/`) MAY exercise the native-popup path with the user's nickname, without any group-membership check.
 - Site URL MUST be configured as `https://real-lihua.github.io`.
 
@@ -63,14 +63,14 @@ The reading experience itself is the product: a monospace-first editorial system
 ## Evidence on Hand
 
 - Implemented reader UI: `src/layouts/SiteLayout.astro`, `src/pages/**`, `src/styles/global.css`, `src/lib/**`.
-- Four preview posts in `tests/fixtures/posts/`; `src/content/posts/` is empty until the content submodule is mounted. No real published content exists yet — published articles MUST NOT be fabricated and preview entries MUST NOT be presented as real.
+- Four fixture posts in `tests/fixtures/posts/` support local review and tests; `src/content/posts/` is empty until the content submodule is mounted. No real published content exists yet. Published articles MUST NOT be fabricated, and fixture posts MUST NOT enter a production build.
 - OpenSpec changes: `design-blog-reader-ui`, `add-content-discovery-and-rss`, `document-project-dependency-baseline`.
 
 ## Product Principles
 
 1. Agent first — machine-readable structure and bounded tools MUST be settled before visual polish; 倒金字塔 (Inverted Pyramid) puts title and metadata ahead of the body.
 2. Reading first — article typography and code examples MUST carry emphasis; navigation and controls MUST stay quiet.
-3. Truthful states — preview labels MUST be explicit, 404 MUST be real, and feedback MUST be honest; 垃圾进垃圾出 (Garbage In, Garbage Out) means validated input MUST precede published output.
+3. Truthful states — fixture content MUST stay out of production, 404 MUST be real, and feedback MUST be honest; 垃圾进垃圾出 (Garbage In, Garbage Out) means validated input MUST precede published output.
 4. Calm persistence — theme and outline-position choices MUST survive navigation and reload (反馈环 Feedback Loop).
 5. Accessible by default — keyboard operation, visible focus, reduced motion, CJK legibility, and no page-level overflow MUST be maintained.
 6. Restraint — one accent only; choose the simplest sufficient surface (奥卡姆剃刀 Occam's Razor); motion MUST serve state changes; dismissal MUST be quicker than opening.
@@ -79,4 +79,4 @@ The reading experience itself is the product: a monospace-first editorial system
 
 Controls MUST be keyboard-operable with visible 2px focus rings at 3px offset, the skip link MUST be the first focusable control, reduced motion MUST be honored, search tokenization and fonts MUST be CJK-aware, and dark mode MUST retain muted contrast. Agent-visible structure MUST match human-visible structure: one heading order, literal `zh-CN` names for icon-only controls, and no meaning that exists only in color or decoration.
 
-Normative keywords (MUST, MUST NOT, SHOULD, SHOULD NOT, MAY) follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119); see `AGENTS.md`. Secondary design references: [RPDC 52 design principles](https://rpdc.xiaohongshu.com/52-design-principles); only principles relevant to this reader are cited inline.
+Secondary design references: [RPDC 52 design principles](https://rpdc.xiaohongshu.com/52-design-principles); only principles relevant to this reader are cited inline.

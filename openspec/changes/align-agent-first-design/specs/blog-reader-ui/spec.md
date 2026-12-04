@@ -2,23 +2,23 @@
 
 ## Purpose
 
-The blog reader must present one truthful, machine-readable article structure to agents and humans, keep preview content out of public discovery surfaces, and match the recorded visual and interaction rules.
+The blog reader must present one truthful, machine-readable article structure to agents and humans, keep fixture posts out of production builds, and match the recorded visual and interaction rules.
 
 ## ADDED Requirements
 
-### Requirement: Public machine-readable surfaces exclude preview posts
+### Requirement: Production builds exclude fixture posts
 
-The system MUST exclude preview entries from the search index, sitemap, and WebMCP manifest in every build. Human UI MAY still label preview entries.
+Production builds MUST NOT contain fixture content. Local and test builds MAY include `tests/fixtures/posts/**` as ordinary content so the reader UI and test suite have deterministic posts.
 
-#### Scenario: Build with preview fixtures
+#### Scenario: Production build
 
-- **WHEN** a build includes preview fixture posts
-- **THEN** the search index, sitemap, and WebMCP manifest contain no preview slug or body text
+- **WHEN** a build sets `CI`
+- **THEN** the content collection contains only `src/content/posts/**`, and the search index, sitemap, WebMCP manifest, and RSS feed contain no fixture slug or body text
 
-#### Scenario: Human preview display
+#### Scenario: Local fixture display
 
-- **WHEN** a preview post is displayed in the browser UI
-- **THEN** it carries a visible preview label
+- **WHEN** a local build renders a fixture post
+- **THEN** it uses the ordinary article chrome with no preview label
 
 ### Requirement: Article server structure is ordered and scoped
 

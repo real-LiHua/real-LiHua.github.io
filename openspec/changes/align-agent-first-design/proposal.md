@@ -1,5 +1,7 @@
 # Proposal
 
+> **Superseded in part:** `73539e7` removed the `isPreview` flag and the visible preview labels. Fixture posts now stay in local builds as ordinary content and are excluded from production builds when `CI` is set. See `specs/blog-reader-ui/spec.md`.
+
 ## Why
 
 The revised `PRODUCT.md` and `DESIGN.md` make AI agents first-class readers, but the implementation still leaks preview fixtures into public machine-readable surfaces, exposes a polluted heading tree, and drifted from several visual and accessibility rules. This change closes those gaps before the next release.

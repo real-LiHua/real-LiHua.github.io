@@ -14,7 +14,7 @@ point-in-time; re-check before acting on an old entry.
    1,585 repositories.
 3. Keyword filter on name, description, and topics (`astro`, `satteri`,
    `starlight`) → 386 repositories.
-4. `npm view <package> peerDependencies` against this repo's `astro ^7.4.11`.
+4. `npm view <package> peerDependencies` against this repo's `astro` range at scan time (`^7.4.11`; `^7.4.13` today).
 
 To refresh:
 

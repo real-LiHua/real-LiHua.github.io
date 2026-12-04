@@ -96,7 +96,7 @@ components:
 
 ## Document contract
 
-Written for execution by AI agents. Normative keywords follow RFC 2119/8174; cite the exact rule text instead of paraphrasing it. Tokens and rules in the frontmatter are the canonical values. Missing patterns MUST be specified before implementation — do not infer new components from tokens. Where this file conflicts with an OpenSpec spec, the spec wins until amended.
+Written for execution by AI agents. Normative keywords and rule IDs are defined in `AGENTS.md`; cite the exact rule text instead of paraphrasing it. Tokens and rules in the frontmatter are the canonical values. Missing patterns MUST be specified before implementation. Do not infer new components from tokens. Where this file conflicts with an OpenSpec spec, the spec wins until amended.
 
 ## Overview
 
@@ -163,7 +163,7 @@ The shadcn base theme (initialized via `components.json`) still defines dormant 
 - **Title** (weight 500, 1.2rem, line-height 1.4): archive section headings and the search dialog heading.
 - **Body** (regular weight, 1.125rem, line-height 1.85): article prose, held to a 42rem measure with 1.5rem paragraph spacing.
 - **Body UI** (regular weight, 1rem, line-height 1.7): base interface text everywhere outside articles.
-- **Label** (regular weight, 0.9rem, Fog Text color): metadata lines, eyebrows, preview notes, footer.
+- **Label** (regular weight, 0.9rem, Fog Text color): metadata lines, eyebrows, footer.
 - **Code** (regular weight, 0.9rem, line-height 1.6): article code blocks in the same family — the monospace identity is not a special case, it is the norm.
 
 ### Type Rules
@@ -203,7 +203,7 @@ Quiet controls with a single filled button; the article body MUST be where visua
 - **Structure:** one ordered heading tree; outline depth MUST mirror DOM heading depth; heading anchors MUST be stable and shareable.
 - **Tools:** WebMCP tools MUST stay read-only and scoped to public posts, and navigation MUST ask for confirmation; browsers without the API MUST keep the same ordinary UI.
 - **Names:** icon-only controls MUST expose literal Simplified Chinese accessible names; icons MUST NOT be the only machine-readable label.
-- **Boundaries:** preview samples MUST stay labeled and MUST NOT enter public machine-readable surfaces (search index, RSS, sitemap).
+- **Boundaries:** fixture posts (`tests/fixtures/posts/`) MUST NOT enter a production build or public machine-readable surfaces (search index, RSS, sitemap).
 
 These are components of the same system; 一致性 (Consistency) applies to them as strictly as to buttons.
 
@@ -251,7 +251,6 @@ A 0.35rem-radius block that shrink-wraps short code (`width: fit-content; max-wi
 - **Do** keep the open/close asymmetry: 180ms ease-out in, 80ms ease-in out, removed under reduced motion.
 - **Do** keep the 42rem article measure and 48rem shell; generous margins are the design.
 - **Do** contain wide code and tables in their own labeled, keyboard-accessible scroll regions.
-- **Do** label preview content clearly wherever it appears.
 - **Do** settle machine-readable structure and tool boundaries before visual polish (agent-first priority).
 - **Do** keep one heading order, stable anchors, and literal accessible names on every route (一致性 Consistency).
 - **Do** put title and metadata ahead of the body in DOM order (倒金字塔 Inverted Pyramid).
@@ -263,9 +262,9 @@ A 0.35rem-radius block that shrink-wraps short code (`width: fit-content; max-wi
 - **Don't** use looping, bouncing, large-distance, or layout-shifting animation.
 - **Don't** introduce a second font family or synthetic bold for emphasis.
 - **Don't** create page-level horizontal overflow at any viewport down to 20rem.
-- **Don't** present preview articles as published content.
+- **Don't** include fixture posts in a production build or public discovery surface.
 - **Don't** encode state in accent color or icons alone.
 - **Don't** add an agent-facing route, endpoint, or tool that is not in OpenSpec.
 - **Don't** let visual polish delay or hide machine-readable content.
 
-Normative keywords (MUST, MUST NOT, SHOULD, SHOULD NOT, MAY) follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119); see `AGENTS.md`. Secondary design references: [RPDC 52 design principles](https://rpdc.xiaohongshu.com/52-design-principles); only principles relevant to this reader are cited inline.
+Secondary design references: [RPDC 52 design principles](https://rpdc.xiaohongshu.com/52-design-principles); only principles relevant to this reader are cited inline.

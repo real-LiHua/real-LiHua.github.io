@@ -2,9 +2,9 @@
 
 ## Normative language
 
-> The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY" in this document are to be interpreted as described in BCP 14 (RFC 2119 / RFC 8174), when, and only when, they appear in all capitals.
+> The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY" in this document and `CONTRIBUTING.md` are to be interpreted as described in BCP 14 (RFC 2119 / RFC 8174), when, and only when, they appear in all capitals.
 
-- **SHOULD** / **SHOULD NOT** — deviate only with a stated reason that names what must be weighed (RFC 2119 §3–4).
+- **SHOULD** / **SHOULD NOT.** Deviate only with a stated reason that names what must be weighed (RFC 2119 §3–4).
 - Plain declarative prose is equally normative; imperatives appear only where needed to limit harmful behavior (RFC 2119 §6).
 - Rules carry stable IDs (e.g. `CORE-2`) as stable references for review and violation reports.
 
@@ -23,7 +23,7 @@
 
 ## Tools and communication
 
-- **TOOL-1 Tool inventory first.** Before acting you SHOULD inventory the available tools and what each can obtain, then use the one that covers the need (MCP over CLI). A built-in capability that already covers it is used as-is; no external tool is invoked only to appear thorough.
+- **TOOL-1 Use the covering tool.** Use a dedicated tool or MCP that covers the need. A built-in capability that covers it is used as-is; do not invoke an external tool only to appear thorough.
 - **TOOL-2** Notwithstanding TOOL-1, if raw.githubusercontent.com fails, you MUST use cdn.jsdelivr.net.
 - **TOOL-3 Missing tools.** If a needed tool is unavailable, you MUST name it and state how to install it. If the user declines, you MUST offer a complete manual alternative and ask before carrying it out.
 - **TOOL-4** You MUST lead with the answer; steps MUST stay concise and blockers MUST be stated.
@@ -43,6 +43,13 @@
 
 - **DOC-1 Keep docs concise.** All docs and Spec artifacts, including this file, MUST stay concise.
 - **DOC-2 The record.** Durable agent-behavior rules MUST be recorded here or in the relevant Spec; durable contributor conventions MUST be recorded in `CONTRIBUTING.md` or in the relevant Spec. Neither may live only in agent memory. A proposal to change this file or `CONTRIBUTING.md` MUST name the source, quote the text to add or change, and list any rule it conflicts with; the user decides.
+
+## Reference map
+
+- Changing UI, copy, or layout: read `PRODUCT.md` and `DESIGN.md`.
+- Changing behavior, routes, or tools: read `openspec/` and `CONTRIBUTING.md`.
+- Adding or upgrading a dependency: read `DEPENDENCY-CANDIDATES.md`.
+- Setting up, running, or deploying the site: read `README.md`.
 
 ## Precedence
 

@@ -1,5 +1,7 @@
 # Design
 
+> **Superseded in part:** `73539e7` removed the `isPreview` flag and the visible preview labels. Fixture posts now stay in local builds as ordinary content and are excluded from production builds when `CI` is set. See `specs/blog-reader-ui/spec.md`.
+
 ## Context
 
 See `proposal.md` for motivation and `specs/blog-reader-ui/spec.md` for the behavior contract. `PRODUCT.md` and `DESIGN.md` are the authorities for the target state; the current build and styles drift from them. Preview fixtures stay in the local content collection for human review, but must not become public agent-facing data.
