@@ -2,6 +2,7 @@ import type { AstroIntegration } from "astro";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
 import node from "@astrojs/node";
+import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import AutoImport from "astro-auto-import";
 import { markdownProcessor } from "./src/lib/markdown";
@@ -230,6 +231,7 @@ export default defineConfig({
   // shared `mdastPlugins`, so `.md` files stay untouched (they cannot use ESM).
   integrations: [
     telegramSdkIntegration(),
+    react(),
     AutoImport({ imports: ["./src/components/Icon.astro"] }),
     mdx(),
     mapleFontIntegration,
