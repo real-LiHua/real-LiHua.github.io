@@ -1,0 +1,38 @@
+{
+  "enabled": true,
+  "sandboxUserShell": true,
+  "allowBrowserProcess": true,
+  "network": {
+    "allowedDomains": [
+      "npmjs.org",
+      "*.npmjs.org",
+      "registry.npmjs.org",
+      "registry.yarnpkg.com",
+      "pypi.org",
+      "*.pypi.org",
+      "github.com",
+      "*.github.com",
+      "api.github.com",
+      "raw.githubusercontent.com",
+      "radius.pi.dev",
+      "openrouter.ai",
+      "*.openrouter.ai",
+      "api.anthropic.com",
+      "claude.ai",
+      "platform.claude.com",
+      "*.githubcopilot.com",
+      "generativelanguage.googleapis.com",
+      "accounts.google.com",
+      "oauth2.googleapis.com",
+      "*.kimi.com",
+      "*.meta.ai",
+      "auth.meta.com",
+      "api.openai.com",
+      "auth.openai.com"
+    ]
+  },
+  "filesystem": {
+    "allowWrite": [".", "/run/user/1000", "/tmp"],
+    "denyWrite": [".pi", ".env", ".env.*", "*.pem", "*.key", ".husky", ".git/config", ".git/hooks"]
+  }
+}

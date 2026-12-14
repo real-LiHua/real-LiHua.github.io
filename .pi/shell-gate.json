@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "syntaxCheck": true,
+  "shellcheck": true,
+  "eslint": true,
+  "findWholeRoot": true,
+  "scriptSuffixes": [".sh"]
+}

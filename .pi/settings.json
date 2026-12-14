@@ -1,0 +1,14 @@
+{
+  "env": {
+    "PI_SHELL_GATE_CONFIG": ".pi/shell-gate.json"
+  },
+  "packages": [
+    "npm:@diegopetrucci/pi-project-mcp-json",
+    "npm:@e4779/shell-gate",
+    "npm:@gotgenes/pi-permission-system",
+    "npm:pi-sandbox",
+    "npm:pi-tuck",
+    "npm:not-enough-retry",
+    "npm:@pi-lab/env"
+  ]
+}

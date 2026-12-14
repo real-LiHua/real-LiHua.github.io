@@ -1,0 +1,65 @@
+{
+  "permission": {
+    "*": "allow",
+    "bash": {
+      "*": "ask",
+      "[ *": "allow",
+      "awk *": "allow",
+      "cat *": "allow",
+      "cd *": "allow",
+      "echo *": "allow",
+      "env": "allow",
+      "exit *": "allow",
+      "git -C *": "deny",
+      "git add *": "allow",
+      "git commit *": "allow",
+      "git diff *": "allow",
+      "git ls-files *": "allow",
+      "git log *": "allow",
+      "git rev-parse *": "allow",
+      "git status *": "allow",
+      "grep *": "allow",
+      "head *": "allow",
+      "ls *": "allow",
+      "if *": "allow",
+      "node *": "allow",
+      "pnpm config get *": "allow",
+      "pnpm store *": "allow",
+      "printf *": "allow",
+      "pwd": "allow",
+      "sed *": "allow",
+      "sort": "allow",
+      "tail *": "allow",
+      "true": "allow"
+    },
+    "path": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.example": "allow"
+    },
+    "path_read": { "*": "allow" },
+    "path_write": {
+      "*": "ask",
+      "openspec/*": "allow",
+      "scripts/*": "allow",
+      "src/*": "allow",
+      "test/*": "allow",
+      "/dev/null": "allow"
+    },
+    "read": {
+      "*": "allow",
+      "*.env": "deny"
+    },
+    "write": {
+      "*": "allow",
+      "*.env": "deny",
+      ".git/config": "deny"
+    },
+    "external_directory": {
+      "*": "ask",
+      "~/.cargo/registry/*": "allow",
+      "~/.local/share/pnpm/store": "allow",
+      "/tmp": "allow"
+    }
+  }
+}

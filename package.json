@@ -34,10 +34,10 @@
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.3.8",
     "@astrojs/mdx": "^7.0.8",
-    "@astrojs/node": "^11.1.14",
+    "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.9",
-    "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.7",
     "@astrojs/ts-plugin": "^1.11.0",
     "@orama/orama": "^3.1.18",
     "@orama/plugin-astro": "^3.1.18",
@@ -47,7 +47,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@xingwangzhe/satteri-mermaid": "^0.7.9",
     "animate.css": "^4.1.1",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "astro-auto-import": "^0.6.0",
     "astro-og-canvas": "^0.13.3",
     "astro-webmcp": "^0.6.0",
@@ -64,10 +64,12 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@fission-ai/openspec": "^1.17.0",
     "@fontsource/twinkle-star": "^5.3.0",
     "@playwright/mcp": "^0.0.77",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@shadcn/lint": "^0.2.5",
     "@shikijs/colorized-brackets": "^4.6.0",
     "@shikijs/themes": "^4.6.0",
@@ -84,16 +86,16 @@
     "execa": "^10.2.1",
     "husky": "^9.1.7",
     "jsonc-parser": "^3.3.1",
-    "lighthouse": "^13.6.0",
-    "lint-staged": "^17.6.2",
+    "lighthouse": "^13.7.0",
+    "lint-staged": "^17.6.3",
     "markdownlint": "^0.41.1",
     "markdownlint-cli2": "^0.23.3",
-    "modern-web-guidance": "^1.0.2",
+    "modern-web-guidance": "^1.0.3",
     "oxfmt": "^0.57.0",
-    "oxlint": "^1.95.0",
-    "playwright": "^1.65.1",
-    "shadcn": "^4.23.0",
-    "skills": "^1.9.0",
+    "oxlint": "^1.96.0",
+    "playwright": "^1.65.2",
+    "shadcn": "^4.23.1",
+    "skills": "^1.10.0",
     "tinyglobby": "^0.2.17",
     "tsx": "^4.23.15",
     "vite-plugin-font": "^5.1.2"
@@ -118,5 +120,5 @@
       "oxfmt --no-error-on-unmatched-pattern"
     ]
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.26.0"
 }
