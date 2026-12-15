@@ -180,3 +180,63 @@ jobs:
           git add .
           git commit -m "Update" || true
           git push -f origin main
+
+  fix:
+    name: fix
+    needs: [github, codeberg]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history and the content submodule match the deploy jobs so the
+          # agent can reproduce build failures that depend on git log or posts.
+          fetch-depth: 0
+          submodules: true
+          ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 12.16.1
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Set up agent
+        env:
+          AGENT_SETUP_SCRIPT: ${{ secrets.AGENT_SETUP_SCRIPT }}
+        run: |
+          set -euo pipefail
+          if [ -z "${AGENT_SETUP_SCRIPT:-}" ]; then
+            echo "::error::AGENT_SETUP_SCRIPT secret is not set" >&2
+            exit 1
+          fi
+          setup_script="$RUNNER_TEMP/agent-setup.sh"
+          printf '%s\n' "$AGENT_SETUP_SCRIPT" > "$setup_script"
+          chmod 700 "$setup_script"
+          bash "$setup_script"
+          rm -f "$setup_script"
+
+      - name: Fix deploy failure
+        uses: real-LiHua/acpx-thread-agent@main
+        env:
+          AGENT: ${{ secrets.AGENT }}
+        with:
+          # No issue is created: task mode needs no thread and posts no comment.
+          mode: task
+          github-token: ${{ github.token }}
+          prompt: |
+            Deployment of ${{ github.repository }} failed for commit ${{ github.sha }}.
+            Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            Failed jobs: github=${{ needs.github.result }}, codeberg=${{ needs.codeberg.result }}.
+
+            Inspect the failed steps with `gh run view ${{ github.run_id }} --log-failed` and the repository files.
+            Identify the root cause instead of retrying blindly. Fix the code on a new branch and open a pull
+            request; never commit or push directly to the default branch. Do not post comments yourself.
+            Return a concise Markdown summary of the root cause, the fix, and the pull request URL.
