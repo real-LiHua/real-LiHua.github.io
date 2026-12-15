@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "Astro docs": {
+    "Astro-docs": {
       "type": "http",
       "url": "https://mcp.docs.astro.build/mcp"
     },
-    "MDN Web Docs": {
+    "MDN-Web-Docs": {
       "type": "http",
       "url": "https://mcp.mdn.mozilla.net/"
     },

@@ -9,6 +9,7 @@
     "npm:pi-sandbox",
     "npm:pi-tuck",
     "npm:not-enough-retry",
-    "npm:@pi-lab/env"
+    "npm:@pi-lab/env",
+    "npm:pi-web-search"
   ]
 }
