@@ -10,7 +10,7 @@ export interface SearchablePost {
   data: {
     title: string;
     description: string;
-    topics: { name: string }[];
+    tags: { name: string }[];
   };
 }
 
@@ -18,7 +18,7 @@ export interface SearchDocument {
   title: string;
   description: string;
   body: string;
-  topics: string;
+  tags: string;
   url: string;
 }
 
@@ -45,7 +45,7 @@ export function buildSearchIndex(posts: SearchablePost[]): RawData {
         title: post.data.title,
         description: post.data.description,
         body: stripMarkdownForSearch(post.body ?? ""),
-        topics: post.data.topics.map((topic) => topic.name).join(" "),
+        tags: post.data.tags.map((tag) => tag.name).join(" "),
         url: `/posts/${post.id}/`,
       }),
     ),

@@ -9,7 +9,7 @@ describe("buildArticleMetadata", () => {
     const metadata = buildArticleMetadata(
       {
         publishedAt,
-        topics: [{ name: "技术" }, { name: "写作" }],
+        tags: [{ name: "技术" }, { name: "写作" }],
         series: { title: "安静阅读笔记" },
       },
       { author: "李华" },
@@ -21,7 +21,7 @@ describe("buildArticleMetadata", () => {
   });
 
   it("omits section when the post has no series", () => {
-    const metadata = buildArticleMetadata({ publishedAt, topics: [{ name: "阅读" }] });
+    const metadata = buildArticleMetadata({ publishedAt, tags: [{ name: "阅读" }] });
 
     assert.equal(metadata.section, undefined);
     assert.deepEqual(metadata.tags, ["阅读"]);
@@ -31,13 +31,13 @@ describe("buildArticleMetadata", () => {
     const createdAt = new Date("2026-11-09T22:47:14.000Z");
     const updatedAt = new Date("2026-11-12T10:39:24.000Z");
 
-    assert.deepEqual(buildArticleMetadata({ publishedAt: createdAt, updatedAt, topics: [] }), {
+    assert.deepEqual(buildArticleMetadata({ publishedAt: createdAt, updatedAt, tags: [] }), {
       publishedTime: createdAt,
       modifiedTime: updatedAt,
       tags: [],
     });
 
-    assert.deepEqual(buildArticleMetadata({ publishedAt, topics: [] }), {
+    assert.deepEqual(buildArticleMetadata({ publishedAt, tags: [] }), {
       publishedTime: publishedAt,
       modifiedTime: publishedAt,
       tags: [],
@@ -46,7 +46,7 @@ describe("buildArticleMetadata", () => {
 
   it("drops a blank author and blank topic names", () => {
     const metadata = buildArticleMetadata(
-      { publishedAt, topics: [{ name: "  " }, { name: " 阅读 " }] },
+      { publishedAt, tags: [{ name: "  " }, { name: " 阅读 " }] },
       { author: "   " },
     );
 

@@ -10,7 +10,7 @@ const posts = await getCollection("posts");
 assertUniqueSeriesPositions(posts);
 const tags = new Map<string, { name: string; count: number }>();
 for (const post of posts) {
-  for (const topic of post.data.topics) {
+  for (const topic of post.data.tags) {
     const tag = tags.get(topic.slug);
     tags.set(topic.slug, { name: topic.name, count: (tag?.count ?? 0) + 1 });
   }
