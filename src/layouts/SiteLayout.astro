@@ -31,7 +31,7 @@ const canonicalUrl = new URL(pathname, site);
 const imageUrl = new URL(image, site);
 const isHome = pathname === "/";
 const isPostsSection = pathname.startsWith("/posts");
-const isTagsSection = pathname.startsWith("/tags") || pathname.startsWith("/topics");
+const isTagsSection = pathname.startsWith("/tags");
 const isSeriesSection = pathname.startsWith("/series");
 ---
 

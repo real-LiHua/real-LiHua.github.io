@@ -34,7 +34,7 @@ test("reader controls expose decorative Nerd Font icons with accessible names", 
 });
 
 test("secondary links use icons without losing their names", async ({ page }) => {
-  await page.goto("/topics/reading/");
+  await page.goto("/tags/reading/");
   await expect(page.getByRole("link", { name: "文章索引" }).locator(icon)).toHaveCount(1);
 
   await page.goto("/this-page-does-not-exist/");

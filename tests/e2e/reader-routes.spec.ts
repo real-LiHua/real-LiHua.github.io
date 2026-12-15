@@ -43,7 +43,7 @@ test("main navigation marks the current section", async ({ page }) => {
   await expect(tags).toHaveAttribute("aria-current", "page");
   await expect(posts).not.toHaveAttribute("aria-current", "page");
 
-  await page.goto("/topics/reading/");
+  await page.goto("/tags/reading/");
   await expect(tags).toHaveAttribute("aria-current", "page");
   await expect(posts).not.toHaveAttribute("aria-current", "page");
 });

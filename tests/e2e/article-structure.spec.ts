@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("article HTML exposes the title anchor and topics before the body without scripts", async ({
+test("article HTML exposes the title anchor and tags before the body without scripts", async ({
   browser,
 }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
@@ -11,19 +11,19 @@ test("article HTML exposes the title anchor and topics before the body without s
     const structure = await page.evaluate(() => {
       const article = document.querySelector(".article");
       const title = article?.querySelector("h1");
-      const topic = article?.querySelector('a[href="/topics/reading/"]');
+      const tag = article?.querySelector('a[href="/tags/reading/"]');
       const body = article?.querySelector(".article-content");
-      const topicFollowsTitle = Boolean(
-        title && topic && title.compareDocumentPosition(topic) & Node.DOCUMENT_POSITION_FOLLOWING,
+      const tagFollowsTitle = Boolean(
+        title && tag && title.compareDocumentPosition(tag) & Node.DOCUMENT_POSITION_FOLLOWING,
       );
-      const bodyFollowsTopic = Boolean(
-        topic && body && topic.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING,
+      const bodyFollowsTag = Boolean(
+        tag && body && tag.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING,
       );
 
       return {
         titleId: title?.id ?? "",
-        topicsFollowTitle: topicFollowsTitle,
-        bodyFollowsTopics: bodyFollowsTopic,
+        tagsFollowTitle: tagFollowsTitle,
+        bodyFollowsTags: bodyFollowsTag,
         headings: [...document.querySelectorAll("h1, h2, h3")].map((heading) =>
           heading.textContent?.trim(),
         ),
@@ -31,8 +31,8 @@ test("article HTML exposes the title anchor and topics before the body without s
     });
 
     expect(structure.titleId).not.toBe("");
-    expect(structure.topicsFollowTitle).toBe(true);
-    expect(structure.bodyFollowsTopics).toBe(true);
+    expect(structure.tagsFollowTitle).toBe(true);
+    expect(structure.bodyFollowsTags).toBe(true);
     expect(structure.headings).not.toContain("站内查找");
   } finally {
     await context.close();

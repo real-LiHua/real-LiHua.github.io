@@ -119,7 +119,7 @@ The signature element is the movable article outline control: a small circular f
 - Generous margins: 48rem shell, 42rem reading measure
 - Motion MUST be brief, quiet, and asymmetric: open 180ms ease-out, close 80ms ease-in
 - Agent-readable DOM: ordered headings, stable anchors, literal `zh-CN` names for icon-only controls, and meaning that never depends on color alone
-- Content-first metadata: title, date, topics, and series precede the body (倒金字塔 Inverted Pyramid)
+- Content-first metadata: title, date, tags, and series precede the body (倒金字塔 Inverted Pyramid)
 
 ## Colors
 
@@ -172,7 +172,7 @@ The shadcn base theme (initialized via `components.json`) still defines dormant 
 
 **The Hierarchy Spacing Rule.** Display and headline roles MUST use `text-wrap: balance` with slightly negative tracking; supporting copy MUST stay at its own token and recede with Fog Text color. Font size alone MUST NOT carry the distinction between a title and its copy.
 
-**The Front Matter Rule.** Article title, metadata, lede, and topic links MUST be separated from the body by one Hairline rule with 2rem on each side. The rule MUST sit on `.article-content`, and its first child MUST NOT add a second top margin.
+**The Front Matter Rule.** Article title, metadata, lede, and tag links MUST be separated from the body by one Hairline rule with 2rem on each side. The rule MUST sit on `.article-content`, and its first child MUST NOT add a second top margin.
 
 **The Section Rule.** Every article `h2` after the first MUST open with one Hairline rule above it and 1rem inner padding; the first `h2` MUST NOT repeat the front-matter rule. `h3` MUST stay ruleless and rely on the larger top margin so subsection density does not turn into decoration.
 

@@ -12,7 +12,7 @@ web
 
 ## Users
 
-Visitors who come to read long-form posts, primarily in Simplified Chinese (site language `zh-CN`). Two situations: discovering (home feed, archives by year/topic/series, on-page search dialog, RSS) and focused reading (article pages with outline, heading anchors, code copy, archive lookups). AI agents are a first-class audience: compatible browsers MAY invoke read-only post tools, and every public post MUST be discoverable as structured, machine-readable content before it is treated as a visual surface.
+Visitors who come to read long-form posts, primarily in Simplified Chinese (site language `zh-CN`). Two situations: discovering (home feed, archives by year/tag/series, on-page search dialog, RSS) and focused reading (article pages with outline, heading anchors, code copy, archive lookups). AI agents are a first-class audience: compatible browsers MAY invoke read-only post tools, and every public post MUST be discoverable as structured, machine-readable content before it is treated as a visual surface.
 
 ## Product Purpose
 
@@ -36,7 +36,7 @@ The reading experience itself is the product: a monospace-first editorial system
 ## Operating Context
 
 - Content MUST live as Markdown in `src/content/posts/` (Astro Content Collection, zod-validated frontmatter), which is mounted as a git submodule. Fixture posts in `tests/fixtures/posts/` are local and test content; `src/content.config.ts` excludes them from production builds when `CI` is set.
-- Routes: home feed, `/posts/` archive, year/topic/series archives, search, article pages, RSS (`/rss.xml`), custom not-found page.
+- Routes: home feed, `/posts/` archive, year/tag/series archives, search, article pages, RSS (`/rss.xml`), custom not-found page.
 - Search: Orama index at `/search-index.json`, with the Mandarin tokenizer shared by build and browser, presented as a native dialog without route change.
 - Markdown MUST render through `satteri`; the unified/remark/rehype ecosystem MUST NOT be used.
 - Fonts: system-installed `Maple Mono Normal NF CN` in development; GitHub Actions MUST fetch and verify the official upstream release and emit local WOFF2 subsets (SIL OFL 1.1, attribution preserved).
