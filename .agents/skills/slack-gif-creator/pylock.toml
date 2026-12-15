@@ -1,0 +1,98 @@
+lock-version = "1.0"
+created-by = "pnpm"
+environments = [
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_version == '3.12' and sys_platform == 'linux'",
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_version == '3.13' and sys_platform == 'linux'",
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_full_version == '3.14.4' and python_version == '3.14' and sys_platform == 'linux'",
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_full_version == '3.14.9' and python_version == '3.14' and sys_platform == 'linux'",
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_full_version == '3.14.10' and python_version == '3.14' and sys_platform == 'linux'",
+]
+
+[[packages]]
+name = "imageio"
+version = "2.38.2"
+
+[[packages.wheels]]
+name = "imageio-2.38.2-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/30/34/7fb055831d4dd5aa9994cc296b61e341f4cd5221c8119b15b0617c721c61/imageio-2.38.2-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "d71174e7af8369a4f73525c5b1c0d2621eb2827ed3cfd7327560be02ac1b4084"
+
+[[packages]]
+name = "imageio-ffmpeg"
+version = "0.8.2"
+
+[[packages.wheels]]
+name = "imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/5d/14/3b70aad546d18016d41ab45f41046ea0ab857a9b353fdf12f3f07a7a6f15/imageio_ffmpeg-0.8.2-py3-none-manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "4749aa8d7c46c0c194373e97d0dba0b8cee66cd1c4fcea84a91ac37d46f79dc1"
+
+[[packages]]
+name = "numpy"
+version = "2.5.5"
+
+[[packages.wheels]]
+name = "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507"
+
+[[packages.wheels]]
+name = "numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/40/d6/68dd5a83914bbcaf32b3165993f7955979916708cb0156d1e28231e18803/numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "824025655df929268bfe6b47ed91a00d14209a6f760847cf150be446829e1ce4"
+
+[[packages.wheels]]
+name = "numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/a4/1f/fcdce1061fba2bfb2e9bfda01fbd8132d5f7522a4f7c8e2b2f629d54ee38/numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe"
+
+[[packages]]
+name = "pillow"
+version = "13.0.0"
+
+[[packages.wheels]]
+name = "pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca"
+
+[[packages.wheels]]
+name = "pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/ef/fe/f5cdaa2d1c4086e757430f368c271a58ee29cfe7378e7ae7b9d964015c25/pillow-13.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "5f56499c1a74d2b862beb0c33b8016f99d095858455df9d21583bbbc1c15b582"
+
+[[packages.wheels]]
+name = "pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/1d/f2/1371707ce438ba9a43f9d24089828494ec6f9396e28cd7903aa704dd6306/pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d"
+
+[tool.pnpm]
+requirements = [
+    "imageio-ffmpeg>=0.4.9",
+    "imageio>=2.31.0",
+    "numpy>=1.24.0",
+    "pillow>=10.0.0",
+]
+python-versions = [
+    "3.12",
+    "3.13",
+    "3.14.4",
+    "3.14.9",
+    "3.14.10",
+]
+index = "https://pypi.org/simple/"
+constraints = ["langchain-community<0.4"]

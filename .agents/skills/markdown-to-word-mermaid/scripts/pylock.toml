@@ -1,0 +1,94 @@
+lock-version = "1.0"
+created-by = "pnpm"
+environments = [
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_version == '3.12' and sys_platform == 'linux'",
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_version == '3.13' and sys_platform == 'linux'",
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_full_version == '3.14.4' and python_version == '3.14' and sys_platform == 'linux'",
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_full_version == '3.14.9' and python_version == '3.14' and sys_platform == 'linux'",
+    "implementation_name == 'cpython' and platform_machine == 'x86_64' and python_full_version == '3.14.10' and python_version == '3.14' and sys_platform == 'linux'",
+]
+
+[[packages]]
+name = "lxml"
+version = "6.2.1"
+
+[[packages.wheels]]
+name = "lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/34/63/2a5d801dd93a07a04e68fa90dd6ea666c4137607600bc2f4cd341f6be1d0/lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "0871dd64bfd2e230a8ed6d05edcd94add024f8449f973a19dfec53708917ffc8"
+
+[[packages.wheels]]
+name = "lxml-6.2.1-cp313-cp313-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/88/41/0d91bfe45f8a2c6895a2e9e62d9f90b33191d43d1a68b2bdae310e662d58/lxml-6.2.1-cp313-cp313-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "81307344fdc473cb0755f9162dde016dee27eb33de29066b87c35a2c4b6cc169"
+
+[[packages.wheels]]
+name = "lxml-6.2.1-cp314-cp314-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/b0/56/255202d03d5fa53d26c5ddf7e9b867d309a464558ccc04719b346a6886dd/lxml-6.2.1-cp314-cp314-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl"
+
+[packages.wheels.hashes]
+sha256 = "2f42f649a9d5939a73f2a09da4fce97f18f4017a7c54e07f14dcda3e710550a8"
+
+[[packages]]
+name = "markdown-it-py"
+version = "4.3.0"
+
+[[packages.wheels]]
+name = "markdown_it_py-4.3.0-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa"
+
+[[packages]]
+name = "mdurl"
+version = "0.1.2"
+
+[[packages.wheels]]
+name = "mdurl-0.1.2-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+
+[[packages]]
+name = "python-docx"
+version = "1.2.0"
+
+[[packages.wheels]]
+name = "python_docx-1.2.0-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/d0/00/1e03a4989fa5795da308cd774f05b704ace555a70f9bf9d3be057b680bcf/python_docx-1.2.0-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
+
+[[packages]]
+name = "typing-extensions"
+version = "4.16.0"
+
+[[packages.wheels]]
+name = "typing_extensions-4.16.0-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+
+[packages.wheels.hashes]
+sha256 = "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+
+[tool.pnpm]
+requirements = [
+    "lxml>=5.0.0,<7.0.0",
+    "markdown-it-py>=3.0.0,<5.0.0",
+    "python-docx>=1.1.2,<2.0.0",
+]
+python-versions = [
+    "3.12",
+    "3.13",
+    "3.14.4",
+    "3.14.9",
+    "3.14.10",
+]
+index = "https://pypi.org/simple/"
+constraints = ["langchain-community<0.4"]
