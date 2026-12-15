@@ -24,7 +24,7 @@ for (const post of posts) {
   </section>
   <ul class="tag-list">
     {[...tags].sort((first, second) => first[1].name.localeCompare(second[1].name)).map(([slug, tag]) => (
-      <li><a href={`/topics/${slug}/`}>{tag.name}</a><span class="tag-count">{tag.count} 篇</span></li>
+      <li><a href={`/tags/${slug}/`}>{tag.name}</a><span class="tag-count">{tag.count} 篇</span></li>
     ))}
   </ul>
 </SiteLayout>

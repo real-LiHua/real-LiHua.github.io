@@ -12,7 +12,7 @@ export const prerender = true;
 const posts = (await getCollection("posts")).sort(byNewestFirst);
 assertUniqueSeriesPositions(posts);
 
-const topics = new Map(
+const tags = new Map(
   posts.flatMap((post) => post.data.topics.map((topic) => [topic.slug, topic.name] as const)),
 );
 const series = new Map(
@@ -47,10 +47,10 @@ for (const post of posts) {
   };
 }
 
-for (const [slug, name] of topics) {
-  pages[`topics/${slug}`] = {
+for (const [slug, name] of tags) {
+  pages[`tags/${slug}`] = {
     title: name,
-    description: `「${name}」主题下的文章。`,
+    description: `「${name}」标签下的文章。`,
   };
 }
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("archive exposes available years without a topic section", async ({ page }) => {
+test("archive exposes available years without a tag section", async ({ page }) => {
   await page.goto("/posts/");
 
   await expect(page.getByRole("link", { name: "2026" })).toHaveAttribute(
@@ -11,14 +11,14 @@ test("archive exposes available years without a topic section", async ({ page })
   await expect(page.getByRole("heading", { name: "主题" })).toHaveCount(0);
 });
 
-test("tags page lists every topic with its article count", async ({ page }) => {
+test("tags page lists every tag with its article count", async ({ page }) => {
   await page.goto("/tags/");
 
   await expect(page.getByRole("heading", { name: "标签" })).toBeVisible();
   for (const [name, count, href] of [
-    ["阅读", "1 篇", "/topics/reading/"],
-    ["写作", "3 篇", "/topics/writing/"],
-    ["技术", "1 篇", "/topics/technology/"],
+    ["阅读", "1 篇", "/tags/reading/"],
+    ["写作", "3 篇", "/tags/writing/"],
+    ["技术", "1 篇", "/tags/technology/"],
   ]) {
     const item = page.locator(".tag-list li", { has: page.getByRole("link", { name }) });
     await expect(item.getByRole("link", { name })).toHaveAttribute("href", href);
@@ -84,7 +84,7 @@ test("year archive lists only articles from the selected year", async ({ page })
 });
 
 test("topic archive lists only articles assigned to that topic", async ({ page }) => {
-  await page.goto("/topics/writing/");
+  await page.goto("/tags/writing/");
 
   const titles = await page.locator(".post-list h2").allTextContents();
   expect(titles).toEqual(["关于慢慢整理的笔记", "代码片段的阅读节奏", "把复杂问题拆成小步骤"]);
@@ -95,8 +95,8 @@ test("unknown year and topic routes return truthful 404 responses", async ({ pag
   const yearResponse = await page.goto("/posts/years/1999/");
   expect(yearResponse?.status()).toBe(404);
 
-  const topicResponse = await page.goto("/topics/unassigned/");
-  expect(topicResponse?.status()).toBe(404);
+  const tagResponse = await page.goto("/tags/unassigned/");
+  expect(tagResponse?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "页面未找到" })).toBeVisible();
 });
 

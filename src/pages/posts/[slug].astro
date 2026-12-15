@@ -59,9 +59,9 @@ const articleMetadata = buildArticleMetadata(
     <h1 id="article-title">{post.data.title}</h1>
     <p class="article-lede">{post.data.description}</p>
     {post.data.topics.length > 0 && (
-      <nav class="article-topics" aria-label="文章主题">
+      <nav class="article-topics" aria-label="文章标签">
         {post.data.topics.map((topic) => (
-          <a href={`/topics/${topic.slug}/`}>{topic.name}</a>
+          <a href={`/tags/${topic.slug}/`}>{topic.name}</a>
         ))}
       </nav>
     )}

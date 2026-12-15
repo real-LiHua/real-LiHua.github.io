@@ -34,7 +34,7 @@ Local and test builds also load fixture posts from `tests/fixtures/posts/`; prod
 
 ## Content and routes
 
-Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated by `src/content.config.ts` (`title`, `description`, `publishedAt`, `readingTime`, optional `topics`, optional ordered `series`).
+Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated by `src/content.config.ts` (`title`, `description`, `publishedAt`, `readingTime`, optional `topics` (tags), optional ordered `series`).
 
 | Route                               | Purpose                                                           |
 | ----------------------------------- | ----------------------------------------------------------------- |
@@ -43,7 +43,7 @@ Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated 
 | `/posts/<slug>/`                    | Article page with outline, anchors, neighbors, and series context |
 | `/posts/years/<year>/`              | Year archive                                                      |
 | `/tags/`                            | Tag index                                                         |
-| `/topics/<slug>/`                   | Topic archive                                                     |
+| `/tags/<slug>/`                     | Tag archive                                                       |
 | `/series/`, `/series/<id>/`         | Series index and ordered series                                   |
 | `/search/`                          | Direct search page; the shared dialog is the primary entry point  |
 | `/rss.xml`                          | RSS feed for published posts                                      |

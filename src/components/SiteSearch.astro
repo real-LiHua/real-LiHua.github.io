@@ -15,7 +15,7 @@ const { idPrefix, initialSearch = false, autoFocus = false } = Astro.props;
   action="/search/"
   method="get"
   toolname="search_articles"
-  tooldescription="搜索本站文章，按关键词匹配标题、描述、正文与主题，返回匹配的文章列表。"
+  tooldescription="搜索本站文章，按关键词匹配标题、描述、正文与标签，返回匹配的文章列表。"
   toolautosubmit
   data-site-search
   data-initial-search={initialSearch ? "true" : undefined}
