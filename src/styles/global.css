@@ -676,10 +676,61 @@ main {
   color: var(--primary);
 }
 
-.article-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+.article-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.9rem;
+  color: var(--muted-foreground);
+  position: relative;
+}
+
+.breadcrumb-separator {
+  color: var(--muted-foreground);
+}
+
+.breadcrumb-back,
+.breadcrumb-tags > summary,
+.article-breadcrumb > a[aria-label="标签"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.breadcrumb-tags {
+  position: relative;
+  margin: 0;
+}
+
+.breadcrumb-tags > summary {
+  list-style: none;
+}
+
+.breadcrumb-tags > summary::-webkit-details-marker {
+  display: none;
+}
+
+.breadcrumb-tags-menu {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 10;
+  min-width: 10rem;
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.breadcrumb-tags-menu a {
+  color: var(--foreground);
+  text-decoration: none;
 }
 
 .article-lede,

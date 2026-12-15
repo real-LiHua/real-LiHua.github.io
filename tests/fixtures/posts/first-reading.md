@@ -3,7 +3,7 @@ title: 把阅读留给一页纸
 description: 一个用于展示文章列表与阅读版式的示例条目。
 publishedAt: 2026-11-04
 readingTime: 3 分钟
-topics:
+tags:
   - slug: reading
     name: 阅读
 ---

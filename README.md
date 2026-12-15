@@ -34,7 +34,7 @@ Local and test builds also load fixture posts from `tests/fixtures/posts/`; prod
 
 ## Content and routes
 
-Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated by `src/content.config.ts` (`title`, `description`, `publishedAt`, `readingTime`, optional `topics` (tags), optional ordered `series`).
+Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated by `src/content.config.ts` (`title`, `description`, `publishedAt`, `readingTime`, optional `tags`, optional ordered `series`).
 
 | Route                               | Purpose                                                           |
 | ----------------------------------- | ----------------------------------------------------------------- |

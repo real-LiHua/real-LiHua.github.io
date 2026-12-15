@@ -3,7 +3,7 @@ title: 关于慢慢整理的笔记
 description: 用于展示文章索引与首页摘要的另一条示例内容。
 publishedAt: 2026-10-28
 readingTime: 4 分钟
-topics:
+tags:
   - slug: writing
     name: 写作
 series:

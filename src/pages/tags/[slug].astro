@@ -11,18 +11,18 @@ export async function getStaticPaths() {
   const posts = await getCollection("posts");
   assertUniqueSeriesPositions(posts);
   const tags = new Map(
-    posts.flatMap((post) => post.data.topics.map((topic) => [topic.slug, topic.name] as const)),
+    posts.flatMap((post) => post.data.tags.map((topic) => [topic.slug, topic.name] as const)),
   );
   return [...tags.keys()].map((slug) => ({ params: { slug } }));
 }
 
 const slug = Astro.params.slug ?? "";
 const allPosts = await getCollection("posts");
-const tag = allPosts.flatMap((post) => post.data.topics).find((item) => item.slug === slug);
+const tag = allPosts.flatMap((post) => post.data.tags).find((item) => item.slug === slug);
 if (!tag) {throw new Error(`Missing tag "${slug}"`);}
 
 const posts = allPosts
-  .filter((post) => post.data.topics.some((item) => item.slug === slug))
+  .filter((post) => post.data.tags.some((item) => item.slug === slug))
   .sort(byNewestFirst);
 ---
 

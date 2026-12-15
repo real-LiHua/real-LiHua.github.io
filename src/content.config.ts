@@ -3,7 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
-const topicSchema = z.object({
+const tagSchema = z.object({
   slug: z.string().regex(slugPattern),
   name: z.string(),
 });
@@ -35,7 +35,7 @@ const posts = defineCollection({
     description: z.string(),
     publishedAt: z.coerce.date(),
     readingTime: z.string(),
-    topics: z.array(topicSchema).default([]),
+    tags: z.array(tagSchema).default([]),
     series: seriesSchema.optional(),
   }),
 });

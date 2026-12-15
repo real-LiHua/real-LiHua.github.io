@@ -13,7 +13,7 @@ const posts = (await getCollection("posts")).sort(byNewestFirst);
 assertUniqueSeriesPositions(posts);
 
 const tags = new Map(
-  posts.flatMap((post) => post.data.topics.map((topic) => [topic.slug, topic.name] as const)),
+  posts.flatMap((post) => post.data.tags.map((topic) => [topic.slug, topic.name] as const)),
 );
 const series = new Map(
   posts.flatMap((post) =>

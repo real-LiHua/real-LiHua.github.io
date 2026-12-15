@@ -3,7 +3,7 @@ title: 代码片段的阅读节奏
 description: 让代码示例保持易读，也让上下文留在读者视线里。
 publishedAt: 2026-10-20
 readingTime: 5 分钟
-topics:
+tags:
   - slug: technology
     name: 技术
   - slug: writing
