@@ -30,6 +30,12 @@ gh api "orgs/syntax-tree/repos?per_page=100" --paginate \
   --jq '.[] | select(.fork == false and .archived == false)'
 ```
 
+## Rust CLI dependencies
+
+| Package | Version | Use |
+| ------- | ------- | --- |
+| `pinyin` | `0.11.0` | Transliterate Chinese post titles/slugs to ASCII pinyin for `blogctl new` / slug lookup. Chosen over `pinyin_zh` (less maintained) and hand-rolled mapping; `plain()` gives toneless output matching requested `ni-hao` style. |
+
 ## satteri is not a member project
 
 `satteri` lives under the `bruits` organization (1,307★), whose members are

@@ -17,7 +17,7 @@
     "run": "tgcloud run",
     "migrate": "tgcloud migrate",
     "webhook": "tgcloud webhook",
-    "post:edit": "cargo run -p post-edit --",
+    "blogctl": "cargo run -p blogctl --",
     "verify:watermark": "tsx src/scripts/verify-watermark.ts",
     "test": "playwright test",
     "test:unit": "tsx --test tests/unit/*.test.ts",
