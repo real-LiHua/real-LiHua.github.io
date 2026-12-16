@@ -3,6 +3,7 @@ use chrono::Local;
 use clap::{Args, Parser, Subcommand};
 use gray_matter::Matter;
 use gray_matter::engine::YAML;
+use pinyin::ToPinyin;
 use serde::{Deserialize, Serialize};
 use skim::prelude::SkimItem;
 use std::fs;
@@ -188,17 +189,19 @@ fn run(cli: Cli) -> Result<ExitCode> {
 }
 
 fn cmd_new(root: &Path, args: NewArgs) -> Result<ExitCode> {
-    validate_slug(&args.slug).with_context(|| format!("invalid slug '{}'", args.slug))?;
+    let raw = args.slug;
+    let slug = slug_from_input(&raw);
+    validate_slug(&slug).with_context(|| format!("invalid slug '{}'", raw))?;
     if !root.exists() {
         fs::create_dir_all(root).with_context(|| format!("failed to create {}", root.display()))?;
     }
     let ext = if args.mdx { "mdx" } else { "md" };
-    let path = root.join(format!("{}.{}", args.slug, ext));
+    let path = root.join(format!("{}.{}", slug, ext));
     if path.exists() && !args.force {
         bail!("file already exists: {}", path.display());
     }
 
-    let title = args.title.unwrap_or_else(|| humanize_slug(&args.slug));
+    let title = args.title.unwrap_or_else(|| default_title(&raw, &slug));
     let description = args
         .description
         .unwrap_or_else(|| "TODO: 补充文章描述".to_string());
@@ -562,14 +565,65 @@ fn load_post_by_slug(root: &Path, slug: &str) -> Result<PostEntry> {
 }
 
 fn find_post_file(root: &Path, slug: &str) -> Result<PathBuf> {
-    validate_slug(slug).with_context(|| format!("invalid slug '{}'", slug))?;
-    let md = root.join(format!("{slug}.md"));
-    let mdx = root.join(format!("{slug}.mdx"));
-    match (md.exists(), mdx.exists()) {
-        (true, false) => Ok(md),
-        (false, true) => Ok(mdx),
-        (true, true) => bail!("ambiguous post slug '{slug}': both .md and .mdx exist"),
-        (false, false) => bail!("post not found: {slug}"),
+    // 1) exact slug match
+    if validate_slug(slug).is_ok() {
+        let md = root.join(format!("{slug}.md"));
+        let mdx = root.join(format!("{slug}.mdx"));
+        match (md.exists(), mdx.exists()) {
+            (true, false) => return Ok(md),
+            (false, true) => return Ok(mdx),
+            (true, true) => bail!("ambiguous post slug '{slug}': both .md and .mdx exist"),
+            (false, false) => {}
+        }
+    }
+
+    // 2) non-ASCII input: try pinyin-derived slug
+    let derived = slug_from_input(slug);
+    if derived != slug && validate_slug(&derived).is_ok() {
+        let md = root.join(format!("{derived}.md"));
+        let mdx = root.join(format!("{derived}.mdx"));
+        match (md.exists(), mdx.exists()) {
+            (true, false) => return Ok(md),
+            (false, true) => return Ok(mdx),
+            (true, true) => {
+                bail!("ambiguous post slug '{derived}': both .md and .mdx exist")
+            }
+            (false, false) => {}
+        }
+    }
+
+    // 3) title match (supports Chinese input)
+    if let Some(path) = find_post_by_title(root, slug)? {
+        return Ok(path);
+    }
+
+    if validate_slug(slug).is_err() && validate_slug(&derived).is_err() {
+        bail!("invalid slug '{}'", slug);
+    }
+    bail!("post not found: {slug}")
+}
+
+fn find_post_by_title(root: &Path, query: &str) -> Result<Option<PathBuf>> {
+    let q = query.trim();
+    if q.is_empty() {
+        return Ok(None);
+    }
+    let q_lower = q.to_lowercase();
+    let mut matches: Vec<PathBuf> = Vec::new();
+    for path in collect_post_files(root)? {
+        let post = match read_post(&path) {
+            Ok(p) => p,
+            Err(_) => continue,
+        };
+        let title = post.frontmatter.title.trim();
+        if title == q || title.to_lowercase() == q_lower {
+            matches.push(path);
+        }
+    }
+    match matches.len() {
+        0 => Ok(None),
+        1 => Ok(Some(matches.remove(0))),
+        _ => bail!("ambiguous post title '{}': multiple posts match", query),
     }
 }
 
@@ -726,6 +780,79 @@ fn humanize_slug(slug: &str) -> String {
         })
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// Convert user input into a post slug.
+/// - ASCII input is returned as-is (validated later).
+/// - Input containing non-ASCII (e.g. Chinese) is transliterated to pinyin;
+///   digits/ASCII letters are preserved (lowercased), other chars become separators.
+fn slug_from_input(input: &str) -> String {
+    if input.is_ascii() {
+        return input.to_string();
+    }
+    let mut out = String::new();
+    let mut prev_sep = true;
+    let mut prev_was_pinyin = false;
+    for ch in input.chars() {
+        if ch.is_ascii_alphanumeric() {
+            if prev_was_pinyin && !prev_sep && !out.is_empty() {
+                out.push('-');
+            }
+            out.push(ch.to_ascii_lowercase());
+            prev_sep = false;
+            prev_was_pinyin = false;
+            continue;
+        }
+        if let Some(py) = ch.to_pinyin() {
+            if !prev_sep && !out.is_empty() {
+                out.push('-');
+            }
+            out.push_str(py.plain());
+            prev_sep = false;
+            prev_was_pinyin = true;
+            continue;
+        }
+        // separator for spaces/punctuation/other non-han non-ascii
+        if !prev_sep && !out.is_empty() {
+            out.push('-');
+            prev_sep = true;
+        }
+        prev_was_pinyin = false;
+    }
+    while out.ends_with('-') {
+        out.pop();
+    }
+    // collapse repeated dashes
+    let mut collapsed = String::with_capacity(out.len());
+    let mut last_dash = false;
+    for ch in out.chars() {
+        if ch == '-' {
+            if !last_dash {
+                collapsed.push(ch);
+            }
+            last_dash = true;
+        } else {
+            collapsed.push(ch);
+            last_dash = false;
+        }
+    }
+    collapsed
+}
+
+fn contains_cjk(input: &str) -> bool {
+    input.chars().any(|c| {
+        ('\u{4E00}'..='\u{9FFF}').contains(&c)
+            || ('\u{3400}'..='\u{4DBF}').contains(&c)
+            || ('\u{F900}'..='\u{FAFF}').contains(&c)
+    })
+}
+
+fn default_title(raw: &str, slug: &str) -> String {
+    if contains_cjk(raw) || (!raw.is_ascii() && raw.trim() != slug) {
+        raw.trim().to_string()
+    } else {
+        humanize_slug(slug)
+    }
 }
 
 fn render_post(fm: &Frontmatter, body: &str) -> String {
@@ -910,5 +1037,40 @@ mod tests {
     fn humanizes_slug() {
         assert_eq!(humanize_slug("hello-world"), "Hello World");
         assert_eq!(humanize_slug("a"), "A");
+    }
+
+    #[test]
+    fn slug_from_input_handles_chinese_and_mixed() {
+        assert_eq!(slug_from_input("你好世界"), "ni-hao-shi-jie");
+        assert_eq!(slug_from_input("Rust编程"), "rust-bian-cheng");
+        assert_eq!(slug_from_input("hello-world"), "hello-world");
+        assert_eq!(slug_from_input("Hello World"), "Hello World"); // ascii passed through
+        // mixed: ASCII letters/numbers around CJK are preserved (lowercased) with dash boundaries
+        assert_eq!(slug_from_input("My 新Post 2"), "my-xin-post-2");
+        // empty after conversion
+        assert!(slug_from_input("。。。").is_empty());
+    }
+
+    #[test]
+    fn default_title_preserves_chinese() {
+        assert_eq!(default_title("你好世界", "ni-hao-shi-jie"), "你好世界");
+        assert_eq!(default_title("Rust编程", "rust-bian-cheng"), "Rust编程");
+        assert_eq!(default_title("hello-world", "hello-world"), "Hello World");
+    }
+
+    #[test]
+    fn resolves_post_by_title() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("posts");
+        std::fs::create_dir_all(&root).unwrap();
+        let mut post = sample_post().frontmatter;
+        post.title = "你好世界".into();
+        std::fs::write(root.join("ni-hao-shi-jie.md"), render_post(&post, "body\n")).unwrap();
+
+        let found = find_post_file(&root, "你好世界").unwrap();
+        assert!(found.ends_with("ni-hao-shi-jie.md"));
+
+        let found2 = find_post_file(&root, "ni-hao-shi-jie").unwrap();
+        assert!(found2.ends_with("ni-hao-shi-jie.md"));
     }
 }
