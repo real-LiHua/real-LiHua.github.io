@@ -143,6 +143,21 @@ Adopt only when the prerequisite becomes true.
 - `astro-content-devtools` requires `@astrojs/solid-js` and `solid-js`.
 - `astro-remote`: last push 2025-03.
 
+## Live2D (not adopted)
+
+Scan performed **2026-12-17** (`pnpm search`/`pnpm view`, `gh search`/`gh repo view`, README/source inspection). No Live2D dependency is installed. Adding one is a product/design tradeoff: a character is decorative (PRODUCT restraint/feature-creep; DESIGN quiet) and would need OpenSpec + TDD, explicit opt-in, `prefers-reduced-motion` handling, no layout obstruction, and separate model/Cubism EULA license confirmation.
+
+| Package                                  | ★ · pushed     | License · size    | WebMCP fine-grained control | Notes                                                                                                                                                                                                                              |
+| ---------------------------------------- | -------------- | ----------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `l2d` (`hacxy/l2d`, 2.1.1)               | 61 · 2026-05   | MIT · ~1.5 MB     | **Best fit**                | Framework-free canvas API: `load/destroy`, `playMotion`/`getMotions`, `setExpression`/`getExpressions`, `setParams`/`getParams` (per-param), `setPosition/Scale/Volume`, `getHitAreaBounds`, events. Maps cleanly to WebMCP tools. |
+| `l2d-widget` (`hacxy/l2d-widget`, 0.1.2) | 657 · 2026-08  | MIT · ~1.5 MB     | Good (via `widget.l2d`)     | Drop-in widget (`switchModel/sleep/destroy`) with built-in menu/tips; fine control needs the underlying `l2d` instance.                                                                                                            |
+| `easy-live2d` (1.1.0)                    | 224 · 2026-12  | MIT · ~3.9 MB     | Good, higher cost           | Pixi.js v8/WebGL2 + separate Cubism Core script; motion/expression/param/voice/hit APIs.                                                                                                                                           |
+| `untitled-pixi-live2d-engine` (1.5.3)    | 85 · 2026-12   | MIT · ~3.6 MB     | Engine-level                | Low-level Pixi v8 engine; build your own UI/pipeline.                                                                                                                                                                              |
+| `pixi-live2d-display` (0.4.0)            | 1521 · 2024-08 | MIT · ~1.5 MB     | Stale stack                 | Peer-locked to `@pixi/*@^6`; maintenance slowed.                                                                                                                                                                                   |
+| `live2d-widget` (xiazeyu, 3.1.4)         | — · 2019       | GPL-2.0 · ~3.6 MB | Reject                      | GPL-2.0, stale, `opencollective(-postinstall)` deps.                                                                                                                                                                               |
+
+If adopted for agent control, prefer `l2d` directly and expose only explicit, role-scoped WebMCP tools (no content mutation); current WebMCP surface is read-only post tools.
+
 ## Not a fit
 
 - `astro-icon` (1,449★): duplicates `Icon.astro`, which draws icons from the
