@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("article HTML exposes breadcrumb before title and hides inline tag list", async ({
-  browser,
-}) => {
+test("article HTML places tags beside reading time and omits breadcrumb", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
@@ -10,16 +8,21 @@ test("article HTML exposes breadcrumb before title and hides inline tag list", a
 
     const structure = await page.evaluate(() => {
       const article = document.querySelector(".article");
-      const breadcrumb = article?.querySelector(".article-breadcrumb");
-      const back = article?.querySelector('.breadcrumb-back[href="/posts/"]');
-      const tagSummary = article?.querySelector(".breadcrumb-tags > summary");
-      const tagLink = article?.querySelector('.breadcrumb-tags-menu a[href="/tags/reading/"]');
+      const metaRow = article?.querySelector(".article-meta-row");
+      const postMeta = article?.querySelector(".post-meta");
+      const tagSummary = article?.querySelector(".article-tags > summary");
+      const tagLink = article?.querySelector('.article-tags-menu a[href="/tags/reading/"]');
       const title = article?.querySelector("h1");
       const body = article?.querySelector(".article-content");
-      const breadcrumbBeforeTitle = Boolean(
-        breadcrumb &&
+      const tagsAfterReadingTime = Boolean(
+        postMeta &&
+        tagSummary &&
+        postMeta.compareDocumentPosition(tagSummary) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      const metaBeforeTitle = Boolean(
+        metaRow &&
         title &&
-        breadcrumb.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
+        metaRow.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING,
       );
       const titleBeforeBody = Boolean(
         title && body && title.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -27,10 +30,12 @@ test("article HTML exposes breadcrumb before title and hides inline tag list", a
 
       return {
         titleId: title?.id ?? "",
-        hasBack: Boolean(back),
+        hasBreadcrumb: Boolean(article?.querySelector(".article-breadcrumb")),
+        hasTagControl: Boolean(tagSummary),
         tagSummaryLabel: tagSummary?.getAttribute("aria-label") ?? "",
         hasTagLink: Boolean(tagLink),
-        breadcrumbBeforeTitle,
+        tagsAfterReadingTime,
+        metaBeforeTitle,
         titleBeforeBody,
         hasInlineTopicNav: Boolean(article?.querySelector(".article-topics")),
         headings: [...document.querySelectorAll("h1, h2, h3")].map((heading) =>
@@ -40,10 +45,12 @@ test("article HTML exposes breadcrumb before title and hides inline tag list", a
     });
 
     expect(structure.titleId).not.toBe("");
-    expect(structure.hasBack).toBe(true);
+    expect(structure.hasBreadcrumb).toBe(false);
+    expect(structure.hasTagControl).toBe(true);
     expect(structure.tagSummaryLabel).toBe("标签");
     expect(structure.hasTagLink).toBe(true);
-    expect(structure.breadcrumbBeforeTitle).toBe(true);
+    expect(structure.tagsAfterReadingTime).toBe(true);
+    expect(structure.metaBeforeTitle).toBe(true);
     expect(structure.titleBeforeBody).toBe(true);
     expect(structure.hasInlineTopicNav).toBe(false);
     expect(structure.headings).not.toContain("站内查找");

@@ -45,7 +45,6 @@ const articleMetadata = buildArticleMetadata(
   },
   { author: siteAuthor },
 );
-const backHref = "/posts/";
 ---
 
 <SiteLayout
@@ -56,32 +55,27 @@ const backHref = "/posts/";
   article={articleMetadata}
 >
   <article class="article">
-    <nav class="article-breadcrumb" aria-label="面包屑导航">
-      <a class="breadcrumb-back" href={backHref} aria-label="上一级" title="上一级">
-        <Icon name="arrowLeft" />
-        <span class="sr-only">上一级</span>
-      </a>
-      <span class="breadcrumb-separator" aria-hidden="true">&gt;</span>
+    <div class="article-meta-row">
+      <p class="post-meta">{postDates.publishedAt.toISOString().slice(0, 10)} · {post.data.readingTime}</p>
       {post.data.tags.length > 0 ? (
-        <details class="breadcrumb-tags" data-breadcrumb-tags>
+        <details class="article-tags" data-article-tags>
           <summary aria-label="标签" title="标签">
             <Icon name="tag" />
             <span class="sr-only">标签</span>
           </summary>
-          <div class="breadcrumb-tags-menu" aria-label="文章标签">
+          <div class="article-tags-menu" aria-label="文章标签">
             {post.data.tags.map((tag) => (
               <a href={`/tags/${tag.slug}/`}>{tag.name}</a>
             ))}
           </div>
         </details>
       ) : (
-        <a href="/tags/" aria-label="标签" title="标签">
+        <a class="article-tags-link" href="/tags/" aria-label="标签" title="标签">
           <Icon name="tag" />
           <span class="sr-only">标签</span>
         </a>
       )}
-    </nav>
-    <p class="post-meta">{postDates.publishedAt.toISOString().slice(0, 10)} · {post.data.readingTime}</p>
+    </div>
     <h1 id="article-title">{post.data.title}</h1>
     <p class="article-lede">{post.data.description}</p>
     {post.data.series && (
