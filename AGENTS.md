@@ -27,6 +27,8 @@
 - **TOOL-2** Notwithstanding TOOL-1, if raw.githubusercontent.com fails, you MUST use cdn.jsdelivr.net.
 - **TOOL-3 Missing tools.** If a needed tool is unavailable, you MUST name it and state how to install it. If the user declines, you MUST offer a complete manual alternative and ask before carrying it out.
 - **TOOL-4** You MUST lead with the answer; steps MUST stay concise and blockers MUST be stated.
+- **TOOL-5 Narrow search scope.** When locating dependency source code, you SHOULD NOT search broad roots such as `find /`, `find ~`, or `find $HOME`. Narrow scope first via package-manager paths, project manifests/lockfiles, known install locations, or targeted search in likely directories.
+- **TOOL-6 Prefer fast search tools.** In shell commands, prefer `fd` over `find` and `rg` over `grep` when available.
 
 ## Validation and safety
 
