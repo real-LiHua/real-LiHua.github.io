@@ -32,9 +32,10 @@ gh api "orgs/syntax-tree/repos?per_page=100" --paginate \
 
 ## Rust CLI dependencies
 
-| Package | Version | Use |
-| ------- | ------- | --- |
-| `pinyin` | `0.11.0` | Transliterate Chinese post titles/slugs to ASCII pinyin for `blogctl new` / slug lookup. Chosen over `pinyin_zh` (less maintained) and hand-rolled mapping; `plain()` gives toneless output matching requested `ni-hao` style. |
+| Package         | Version  | Use                                                                                                                                                                                                                            |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pinyin`        | `0.11.0` | Transliterate Chinese post titles/slugs to ASCII pinyin for `blogctl new` / slug lookup. Chosen over `pinyin_zh` (less maintained) and hand-rolled mapping; `plain()` gives toneless output matching requested `ni-hao` style. |
+| `clap_complete` | `4.6.12` | Generate bash/fish/zsh completion scripts from the existing clap definition for `blogctl completion <shell>`; no hand-maintained command list.                                                                                 |
 
 ## satteri is not a member project
 

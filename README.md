@@ -55,6 +55,50 @@ Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated 
 
 Search uses a build-time Orama index at `/search-index.json` with a Mandarin tokenizer. WebMCP exposes read-only post tools only in browsers that support it.
 
+## Post management CLI
+
+`pnpm blogctl` manages posts under `src/content/posts/` (`new`, `list`, `edit`, `show`, `check`, `tags`, `series`). It can print shell completion scripts in two forms.
+
+### Complete on `blogctl`
+
+Completions register the command name `blogctl`, so add an alias and load the script:
+
+```sh
+alias blogctl='pnpm blogctl'
+```
+
+| Shell | Load completion                          |
+| ----- | ---------------------------------------- |
+| bash  | `eval "$(pnpm blogctl completion bash)"` |
+| fish  | `pnpm blogctl completion fish \| source` |
+| zsh   | `eval "$(pnpm blogctl completion zsh)"`  |
+
+### Complete directly on `pnpm`
+
+Pass `--pnpm` to register the script on `pnpm` and `pn`, so `pnpm blogctl <Tab>` completes arguments. Load pnpm's completion first; the fish script does this itself.
+
+bash (`~/.bashrc`):
+
+```sh
+eval "$(pnpm completion bash)"
+eval "$(pnpm blogctl completion bash --pnpm)"
+```
+
+fish (`~/.config/fish/config.fish`):
+
+```fish
+pnpm blogctl completion fish --pnpm | source
+```
+
+zsh (`~/.zshrc`):
+
+```sh
+eval "$(pnpm completion zsh)"
+eval "$(pnpm blogctl completion zsh --pnpm)"
+```
+
+This wraps pnpm's generated completion script, so re-check it after pnpm upgrades.
+
 ## Fonts and share cards
 
 Local development uses the installed Maple Mono Normal NF CN system font. GitHub Actions resolves the latest stable Maple Font release, verifies it, caches it by release tag, and prepares it for build-time WOFF2 subsetting. `pnpm run check:font-output` rejects generated CSS that points at remote or missing font files.

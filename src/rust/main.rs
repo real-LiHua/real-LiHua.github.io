@@ -1,6 +1,7 @@
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::Local;
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum};
+use clap_complete::aot::{Shell, generate};
 use gray_matter::Matter;
 use gray_matter::engine::YAML;
 use pinyin::ToPinyin;
@@ -45,6 +46,8 @@ enum Commands {
     Tags(TagsArgs),
     /// 汇总系列
     Series(SeriesArgs),
+    /// 输出 shell 补全脚本
+    Completion(CompletionArgs),
 }
 
 #[derive(Args, Debug)]
@@ -125,6 +128,33 @@ struct SeriesArgs {
     json: bool,
 }
 
+#[derive(Args, Debug)]
+struct CompletionArgs {
+    /// 生成补全脚本的 shell
+    #[arg(value_enum)]
+    shell: CompletionShell,
+    /// 将补全注册到 pnpm/pn 命令上
+    #[arg(long)]
+    pnpm: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum CompletionShell {
+    Bash,
+    Fish,
+    Zsh,
+}
+
+impl From<CompletionShell> for Shell {
+    fn from(shell: CompletionShell) -> Self {
+        match shell {
+            CompletionShell::Bash => Self::Bash,
+            CompletionShell::Fish => Self::Fish,
+            CompletionShell::Zsh => Self::Zsh,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 struct Tag {
     slug: String,
@@ -185,6 +215,141 @@ fn run(cli: Cli) -> Result<ExitCode> {
         Commands::Check(args) => cmd_check(&cli.root, args),
         Commands::Tags(args) => cmd_tags(&cli.root, args),
         Commands::Series(args) => cmd_series(&cli.root, args),
+        Commands::Completion(args) => cmd_completion(args),
+    }
+}
+
+fn completion_script(shell: CompletionShell, pnpm: bool) -> String {
+    let mut out = Vec::new();
+    generate(Shell::from(shell), &mut Cli::command(), "blogctl", &mut out);
+    let script = String::from_utf8(out).expect("completion script is UTF-8");
+    if pnpm {
+        pnpm_completion_script(shell, &script)
+    } else {
+        script
+    }
+}
+
+fn cmd_completion(args: CompletionArgs) -> Result<ExitCode> {
+    io::stdout().write_all(completion_script(args.shell, args.pnpm).as_bytes())?;
+    Ok(ExitCode::SUCCESS)
+}
+
+const BASH_PNPM_COMPLETION: &str = r#"
+_blogctl_for_pnpm() {
+    local offset=2
+    if [[ "${COMP_WORDS[1]:-}" == run && "${COMP_WORDS[2]:-}" == blogctl ]]; then
+        offset=3
+    elif [[ "${COMP_WORDS[1]:-}" != blogctl ]]; then
+        _pnpm_completion "$@"
+        return
+    fi
+
+    local current="${COMP_WORDS[COMP_CWORD]:-}"
+    local -a words=(blogctl "${COMP_WORDS[@]:offset}")
+    local -a COMP_WORDS=("${words[@]}")
+    local COMP_CWORD=$((COMP_CWORD - offset + 1))
+    _blogctl blogctl "$current" "${words[COMP_CWORD-1]}"
+}
+complete -F _blogctl_for_pnpm pnpm pn
+"#;
+
+const FISH_PNPM_COMPLETION: &str = r#"
+pnpm completion fish | source
+complete -C "pnpm " >/dev/null 2>&1
+
+function __fish_blogctl_pnpm_is_active
+    set -l tokens (commandline -opc)
+    if test (count $tokens) -ge 2; and contains -- $tokens[1] pnpm pn; and test "$tokens[2]" = blogctl
+        return 0
+    end
+    if test (count $tokens) -ge 3; and contains -- $tokens[1] pnpm pn; and test "$tokens[2]" = run; and test "$tokens[3]" = blogctl
+        return 0
+    end
+    return 1
+end
+
+function __fish_blogctl_pnpm_active
+    __fish_blogctl_pnpm_is_active
+    or return 1
+    if functions -q __pnpm_completion; and not functions -q __blogctl_orig_pnpm_completion
+        functions -c __pnpm_completion __blogctl_orig_pnpm_completion
+    end
+    if functions -q __blogctl_orig_pnpm_completion
+        function __pnpm_completion
+            if __fish_blogctl_pnpm_is_active
+                return 0
+            end
+            __blogctl_orig_pnpm_completion $argv
+        end
+    else
+        function __pnpm_completion
+            return 0
+        end
+    end
+    return 0
+end
+
+function __fish_blogctl_needs_command
+    set -l cmd (commandline -opc)
+    set -l drop 1
+    if test (count $cmd) -ge 2; and contains -- $cmd[1] pnpm pn; and test "$cmd[2]" = blogctl
+        set drop 2
+    else if test (count $cmd) -ge 3; and contains -- $cmd[1] pnpm pn; and test "$cmd[2]" = run; and test "$cmd[3]" = blogctl
+        set drop 3
+    end
+    set -e cmd[1..$drop]
+    argparse -s (__fish_blogctl_global_optspecs) -- $cmd 2>/dev/null
+    or return
+    if set -q argv[1]
+        echo $argv[1]
+        return 1
+    end
+    return 0
+end
+"#;
+
+const ZSH_PNPM_COMPLETION: &str = r#"
+_blogctl_for_pnpm() {
+    local prefix="${words[CURRENT]:-}"
+    if [[ "${words[2]:-}" == blogctl ]]; then
+        local -a words=(blogctl "${words[@]:2}")
+        local CURRENT=2
+        local PREFIX="$prefix"
+        _blogctl "$@"
+        return
+    fi
+    if [[ "${words[2]:-}" == run && "${words[3]:-}" == blogctl ]]; then
+        local -a words=(blogctl "${words[@]:3}")
+        local CURRENT=2
+        local PREFIX="$prefix"
+        _blogctl "$@"
+        return
+    fi
+    _pnpm_completion "$@"
+}
+compdef _blogctl_for_pnpm pnpm pn
+"#;
+
+fn pnpm_completion_script(shell: CompletionShell, script: &str) -> String {
+    match shell {
+        CompletionShell::Bash => format!("{script}{BASH_PNPM_COMPLETION}"),
+        CompletionShell::Fish => {
+            let mut out = String::from(script);
+            out.push_str(FISH_PNPM_COMPLETION);
+            for line in script.lines() {
+                if let Some(rest) = line.strip_prefix("complete -c blogctl ") {
+                    out.push_str(&format!(
+                        "complete -c pnpm -n '__fish_blogctl_pnpm_active' {rest}\n"
+                    ));
+                    out.push_str(&format!(
+                        "complete -c pn -n '__fish_blogctl_pnpm_active' {rest}\n"
+                    ));
+                }
+            }
+            out
+        }
+        CompletionShell::Zsh => format!("{script}{ZSH_PNPM_COMPLETION}"),
     }
 }
 
@@ -938,6 +1103,51 @@ impl SkimItem for PostSkimItem {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn completion_subcommand_accepts_only_supported_shells() {
+        for (name, expected) in [
+            ("bash", CompletionShell::Bash),
+            ("fish", CompletionShell::Fish),
+            ("zsh", CompletionShell::Zsh),
+        ] {
+            let cli = Cli::try_parse_from(["blogctl", "completion", name]).unwrap();
+            match cli.command {
+                Commands::Completion(args) => assert_eq!(args.shell, expected),
+                other => panic!("unexpected command: {other:?}"),
+            }
+        }
+        assert!(Cli::try_parse_from(["blogctl", "completion", "elvish"]).is_err());
+    }
+
+    #[test]
+    fn completion_scripts_register_blogctl() {
+        assert!(completion_script(CompletionShell::Bash, false).contains("_blogctl"));
+        assert!(completion_script(CompletionShell::Fish, false).contains("complete -c blogctl"));
+        assert!(completion_script(CompletionShell::Zsh, false).contains("#compdef blogctl"));
+    }
+
+    #[test]
+    fn pnpm_completion_scripts_hook_pnpm() {
+        let cli = Cli::try_parse_from(["blogctl", "completion", "bash", "--pnpm"]).unwrap();
+        match cli.command {
+            Commands::Completion(args) => assert!(args.pnpm),
+            other => panic!("unexpected command: {other:?}"),
+        }
+
+        assert!(
+            completion_script(CompletionShell::Bash, true)
+                .contains("complete -F _blogctl_for_pnpm pnpm pn")
+        );
+        let fish = completion_script(CompletionShell::Fish, true);
+        assert!(fish.contains("__fish_blogctl_pnpm_active"));
+        assert!(fish.contains("complete -c pnpm -n '__fish_blogctl_pnpm_active'"));
+        assert!(fish.contains("complete -C \"pnpm \""));
+        assert!(
+            completion_script(CompletionShell::Zsh, true)
+                .contains("compdef _blogctl_for_pnpm pnpm pn")
+        );
+    }
 
     fn sample_post() -> PostEntry {
         PostEntry {
