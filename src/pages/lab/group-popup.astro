@@ -44,12 +44,12 @@ export const prerender = true;
     <button type="button" class="reopen-button" data-nickname-reopen>再弹一次</button>
   </section>
 
-  <dialog class="nickname-dialog" data-nickname-dialog aria-labelledby="nickname-dialog-title">
+  <dialog id="nickname-dialog" class="nickname-dialog" data-nickname-dialog aria-labelledby="nickname-dialog-title">
     <div class="nickname-dialog-body">
       <h2 id="nickname-dialog-title">用户昵称</h2>
       <p class="nickname-line"><strong data-nickname></strong></p>
       <div class="nickname-dialog-actions">
-        <button type="button" data-nickname-close>关闭</button>
+        <button type="button" commandfor="nickname-dialog" command="close" data-nickname-close>关闭</button>
       </div>
     </div>
   </dialog>
@@ -125,7 +125,9 @@ export const prerender = true;
   attempt();
 
   query<HTMLButtonElement>("[data-nickname-reopen]")?.addEventListener("click", attempt);
-  query<HTMLButtonElement>("[data-nickname-close]")?.addEventListener("click", () => dialog?.close());
+  if (!("commandForElement" in HTMLButtonElement.prototype)) {
+    query<HTMLButtonElement>("[data-nickname-close]")?.addEventListener("click", () => dialog?.close());
+  }
 </script>
 
 <style>

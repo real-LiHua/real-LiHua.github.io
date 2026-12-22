@@ -42,7 +42,7 @@ The reading experience itself is the product: a monospace-first editorial system
 - Fonts: system-installed `Maple Mono Normal NF CN` in development; GitHub Actions MUST fetch and verify the official upstream release and emit local WOFF2 subsets (SIL OFL 1.1, attribution preserved).
 - WebMCP MAY expose read-only post tools (search, sections, navigation, page metadata) to compatible browsers; this MUST stay optional at runtime and MUST NOT mutate content or expose non-public data.
 - Machine-readable surfaces (`/search-index.json`, `/sitemap-index.xml`, `/rss.xml`, semantic headings and anchors) MUST reflect only public, validated posts; a production build MUST exclude fixture posts.
-- The same site MUST work as a read-only Telegram Mini App: inside Telegram the palette MUST follow the client theme (forced, across in-app navigations), chrome MUST sync to the client, and the WebApp SDK MUST load after `window.load`; browsers MUST stay unaffected. A labeled test page (`/test/group-popup/`) MAY exercise the native-popup path with the user's nickname, without any group-membership check.
+- The same site MUST work as a read-only Telegram Mini App: inside Telegram the palette MUST follow the client theme (forced, across in-app navigations), chrome MUST sync to the client, and the WebApp SDK MUST load after `window.load`; browsers MUST stay unaffected. A labeled test page (`/lab/group-popup/`) MAY exercise the native-popup path with the user's nickname, without any group-membership check.
 - Site URL MUST be configured as `https://real-lihua.github.io`.
 
 ## Capabilities and Constraints

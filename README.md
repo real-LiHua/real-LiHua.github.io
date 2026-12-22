@@ -51,7 +51,7 @@ Posts live in `src/content/posts/` as `.md` or `.mdx`. Frontmatter is validated 
 | `/.well-known/ard.json`             | ARD catalog                                                       |
 | `/open-graph/**`                    | Prerendered share cards                                           |
 
-`/test/group-popup/` and `/test/auto-import/` are test-only pages.
+`/lab/group-popup/` and `/lab/auto-import/` are test-only pages.
 
 Search uses a build-time Orama index at `/search-index.json` with a Mandarin tokenizer. WebMCP exposes read-only post tools only in browsers that support it.
 

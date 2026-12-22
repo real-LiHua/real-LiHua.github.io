@@ -84,7 +84,7 @@ const mockTelegramPopup = async (
     tgWebAppColorScheme: colorScheme,
     tgWebAppThemeParams: JSON.stringify({ bg_color: "#17212b", text_color: "#f5f5f5" }),
   });
-  await page.goto(`/test/group-popup/#${fragment}`);
+  await page.goto(`/lab/group-popup/#${fragment}`);
 };
 
 const callsOf = (page: Page) =>
@@ -145,7 +145,7 @@ test("markup in the nickname is delivered to showPopup verbatim", async ({ page 
 test("in a plain browser the in-page dialog opens with the placeholder, and re-opens on demand", async ({
   page,
 }) => {
-  await page.goto("/test/group-popup/");
+  await page.goto("/lab/group-popup/");
 
   const dialog = page.locator("[data-nickname-dialog]");
   await expect(dialog).toBeVisible();
@@ -158,7 +158,10 @@ test("in a plain browser the in-page dialog opens with the placeholder, and re-o
   await page.getByRole("button", { name: "再弹一次" }).click();
   await expect(dialog).toBeVisible();
 
-  await page.getByRole("button", { name: "关闭", exact: true }).click();
+  const closeButton = page.getByRole("button", { name: "关闭", exact: true });
+  await expect(closeButton).toHaveAttribute("commandfor", "nickname-dialog");
+  await expect(closeButton).toHaveAttribute("command", "close");
+  await closeButton.click();
   await expect(dialog).not.toBeVisible();
 });
 
@@ -188,7 +191,7 @@ test("the test page is reachable from the navigation and labeled as a test", asy
   const navLink = page.getByRole("link", { name: "昵称弹窗测试" });
   await expect(navLink).toBeVisible();
   await navLink.click();
-  await page.waitForURL("**/test/group-popup/**");
+  await page.waitForURL("**/lab/group-popup/**");
   await expect(page.locator("main")).toContainText("测试页面");
   await expect(page.locator("main")).toContainText("-1002025381790");
 });

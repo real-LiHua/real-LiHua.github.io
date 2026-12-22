@@ -2,6 +2,8 @@
 
 ## Purpose
 
+> **Superseded:** `/test/group-popup/` → `/lab/group-popup/`. See `relocate-lab-pages`.
+
 Provide a labeled test page proving the Telegram Mini App popup path: the user
 enters the page and a window appears with their Telegram nickname. Group
 membership is explicitly out of scope (see design D1).

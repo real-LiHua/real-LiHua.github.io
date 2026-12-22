@@ -1,5 +1,8 @@
 # Proposal
 
+> **Superseded:** `/test/group-popup/` → `/lab/group-popup/` and declarative
+> dialog close. See `relocate-lab-pages`.
+
 ## Why
 
 The original request was a test page that pops up a window showing the user's

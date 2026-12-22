@@ -1,5 +1,7 @@
 # Tasks
 
+> **Superseded:** `/test/auto-import/` → `/lab/auto-import/`. See `relocate-lab-pages`.
+
 ## 1. Wire the integration
 
 - [x] 1.1 Add `astro-auto-import`; confirm its peer range accepts Astro 7.

@@ -1,5 +1,7 @@
 # Tasks
 
+> **Superseded:** `/test/group-popup/` → `/lab/group-popup/`. See `relocate-lab-pages`.
+
 ## 1. Shared nickname logic
 
 - [x] 1.1 Add `src/lib/nickname.ts`: `nicknameOf(user)` (trimmed

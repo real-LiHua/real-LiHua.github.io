@@ -1,5 +1,7 @@
 # Proposal
 
+> **Superseded:** `/test/auto-import/` → `/lab/auto-import/`. See `relocate-lab-pages`.
+
 ## Why
 
 MDX is installed but never registered, and authors must import shared
