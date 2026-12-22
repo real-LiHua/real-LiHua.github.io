@@ -2,13 +2,14 @@
 
 Orientation for AI coding assistants (and humans) working in this project.
 This file is auto-loaded by Claude Code, Cursor, and similar tools — keep it short
-and true. For the full SDK reference (db, Bot API, fetch), see
+and true. For the full SDK reference (db, Bot API, fetch, tasks), see
 [docs/tgcloud-sdk.md](docs/tgcloud-sdk.md).
 
 ## What this project is
 
 A **Telegram Mini App bot** running on Telegram's serverless platform. You write
-JavaScript modules (database schema, shared library code, update handlers); the
+JavaScript modules (database schema, shared library code, update handlers,
+Mini App endpoints, background tasks); the
 platform runs them in a V8 isolate. The `tgcloud` CLI syncs this local project
 with the bot's cloud environment — think `wrangler`/`vercel` + `drizzle-kit`.
 
@@ -27,13 +28,14 @@ project root is yours (a mini-app front-end, config, docs).
 | `tgcloud/lib/`       | Shared modules. Subdirectories allowed (`lib/internal/util.js`).                                                    |
 | `tgcloud/handlers/`  | Update handlers, **one level only**. Names match Telegram Bot API update types (`message`, `callback_query`, …).    |
 | `tgcloud/endpoints/` | Functions the Mini App calls (`POST /api/<name>`), **one level only**.                                              |
-| `tgcloud.jsonc`      | Project config. Its `"static"` block names the build folder hosted as the Mini App.                                 |
+| `tgcloud/tasks/`     | Background tasks, **one level only**. Run when code calls `tasks.enqueue('<name>', …)` or a schedule fires.         |
+| `tgcloud.jsonc`      | Project config. `"static"` names the build folder hosted as the Mini App; `"schedules"` runs tasks on cron.         |
 | `docs/`              | Reference docs (this project's, for you). Not deployed.                                                             |
 | `.tgcloud/`          | CLI state (credentials, snapshot, cached layout). **Never edit or read from here** — it's gitignored machine state. |
 
-Only `.js` files under `tgcloud/` (`schema.js`, `lib/`, `handlers/`, `endpoints/`) are deployed
-as code, plus — when `tgcloud.jsonc` names one — the front-end's build folder as
-the Mini App's static files. Everything else (Markdown, config, `.tgcloud/`, the
+Only `.js` files under `tgcloud/` (`schema.js`, `lib/`, `handlers/`, `endpoints/`, `tasks/`) are deployed
+as code, plus — when `tgcloud.jsonc` declares them — the schedules and the
+front-end's build folder as the Mini App's static files. Everything else (Markdown, config, `.tgcloud/`, the
 front-end's sources) is local-only. Module names are relative to `tgcloud/`: the
 file `tgcloud/handlers/message.js` is the module `handlers/message`.
 
@@ -84,6 +86,40 @@ itself: the database, the Bot API, secrets.
   Scaffold with `npx tgcloud add endpoints/<name>`; test with
   `npx tgcloud run endpoints/<name> '{}' --ctx '{ initData: { user: { id: 1 } } }'`.
 
+## Tasks — background work, delays, cron
+
+`tgcloud/tasks/<name>.js` runs in the background, outside any update or Mini App
+call. **There are no timers in the runtime (`setTimeout` does not exist)** — "do
+it later" is always a task. Full reference: [docs/tgcloud-sdk.md](docs/tgcloud-sdk.md).
+
+- `export default async function (input, ctx)` — `input` is the JSON object that
+  was enqueued; `ctx.task` is `{ name, enqueued_at, run_at }` (unix seconds),
+  plus `schedule: { name, time }` when a schedule started it. No user in `ctx`
+  — pass ids in `input`. The return value is ignored.
+- Enqueue from any module: `await tasks.enqueue('<name>', input, { delay })`
+  (`import { tasks } from 'sdk'`). `delay` is in **seconds**; `at` is **unix
+  seconds** or a `Date` — never `Date.now()` (milliseconds → `AT_MILLISECONDS`).
+  At most 24 h ahead, 10 enqueues per run. A refusal throws `TaskError`
+  (`.type`, `.description`, `.parameters`).
+- The task must be **deployed** before it can be enqueued (`TASK_NOT_FOUND`
+  otherwise) — `push` first.
+- **A task runs at most once. No automatic retries** — a task that throws is
+  not started again.
+- No task id, no cancel, no list. To "cancel", store a marker in the database
+  and make the task check it when it starts. To retry or continue a long job,
+  the task enqueues itself (`tasks.enqueue(ctx.task.name, { cursor }, { delay })`).
+- **Schedules** live in `tgcloud.jsonc`:
+  `"schedules": { "<name>": { "task": "<task>", "cron": "0 6 * * *" } }`
+  (optional `"input"`: a JSON object, `"enabled": false`). Cron has 5 fields,
+  **UTC only**, minimum one minute. The block is the
+  **full set**: `push` removes deployed schedules missing from it, `{}` removes
+  all, and no block at all leaves the deployed ones alone. Only a full
+  `npx tgcloud push` (no file arguments) deploys schedules.
+- Scaffold with `npx tgcloud add tasks/<name>`; test with
+  `npx tgcloud run tasks/<name> '{ chatId: 1 }'` — it runs the local code at
+  once, bypassing the queue (`ctx.task` is empty unless passed via `--ctx`).
+  `npx tgcloud tasks` shows the queue and the schedules.
+
 ## Module system — the rules that bite
 
 - **Import project modules by relative path WITH the `.js` extension; import
@@ -102,8 +138,8 @@ itself: the database, the Bot API, secrets.
   update's **payload** as the first argument — for `handlers/message` that's the
   `Message` (i.e. `update.message`), for `handlers/callback_query` the
   `CallbackQuery`, and so on. The full `Update` (with `update_id`) is on the
-  second argument: `ctx.update`. An endpoint's `export default` gets
-  `(input, ctx)` — see _Endpoints_ above.
+  second argument: `ctx.update`. An endpoint's and a task's `export default`
+  get `(input, ctx)` — see _Endpoints_ and _Tasks_ above.
 
 ## Platform SDK (`import … from 'sdk'`)
 
@@ -119,6 +155,8 @@ itself: the database, the Bot API, secrets.
   A miss is `null`/`false`; a refusal throws `CacheError`/`KvError`.
   Full API: [docs/tgcloud-sdk.md](docs/tgcloud-sdk.md).
 - **`EndpointError`** — the one way an endpoint refuses a call (see _Endpoints_).
+- **`tasks`** — `tasks.enqueue(name, input?, { delay | at }?)` queues a background
+  task; throws **`TaskError`** when refused (see _Tasks_).
 
 ## Database — the rules that bite
 
@@ -142,12 +180,13 @@ the `npm run` scripts in package.json — e.g. `npm run deploy`):
 
 ```
 npx tgcloud status     # what changed locally vs the cloud
-npx tgcloud push       # deploy modules (and the static build) to the cloud
+npx tgcloud push       # deploy modules (and schedules, and the static build) to the cloud
 npx tgcloud migrate    # apply tgcloud/schema.js changes to the database (interactive)
-npx tgcloud run <module> [args]   # execute a handler or endpoint server-side
+npx tgcloud run <module> [args]   # execute a handler, endpoint or task server-side
 npx tgcloud pull       # bring the local project in line with the cloud
 npx tgcloud login      # link this project to a bot
 npx tgcloud webhook    # show the bot's webhook and whether it matches your handlers
+npx tgcloud tasks      # show the task queue and the schedules with their next run (UTC)
 ```
 
 After you change `tgcloud/schema.js`, `push` reports what the DB _would_ change but applies

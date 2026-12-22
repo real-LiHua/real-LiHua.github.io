@@ -8,5 +8,5 @@
       "@orama/orama-real": ["node_modules/@orama/orama/dist/esm/index.d.ts"]
     }
   },
-  "exclude": ["dist", "data", "skills", ".agents"]
+  "exclude": ["dist", "data", "skills", ".agents", "tgcloud"]
 }
