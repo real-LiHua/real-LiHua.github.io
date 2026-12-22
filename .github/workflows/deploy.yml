@@ -88,6 +88,11 @@ jobs:
 
       - run: pnpm run check:font-output
 
+      - name: Deploy tgcloud
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+        run: pnpm exec tgcloud push
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
