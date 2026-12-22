@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 set -eu
 
 pnpm exec lint-staged
@@ -10,3 +10,11 @@ git diff --cached --name-only --diff-filter=ACMRD \
       [ -n "$change" ] || continue
       pnpm exec openspec validate "$change" --strict
     done
+
+
+if git diff --cached --name-only --diff-filter=ACMRD \
+    | grep -Eq '^(src|test)/.+\.(astro|css|tsx?)$'; then
+  modern-web-guidance legacy-scan \
+    | tee /dev/stderr \
+    | grep -q '0 findings'
+fi

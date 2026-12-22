@@ -822,16 +822,36 @@ main {
 .search-dialog-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  justify-content: flex-end;
   margin-bottom: 1rem;
 }
 
-.search-dialog-heading {
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 500;
-  line-height: 1.4;
+.search-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 180ms ease-out;
+}
+
+.search-dialog-close:hover,
+.search-dialog-close:focus-visible {
+  background: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .search-dialog-close {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
 }
 
 .search-form label {
@@ -920,19 +940,34 @@ main {
   }
 }
 
+/* Respect reduced motion: default to static state and opt in to motion
+   for specific animations. This avoids the global 0s duration which can
+   cause jarring effects. See modern-web-guidance "motion" guide. */
 @media (prefers-reduced-motion: reduce) {
+  /* Disable auto-scroll and non-essential animations */
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    animation-duration: 0s !important;
-    transition-duration: 0s !important;
   }
 
-  /* Keep the theme cross-fade perceptible under reduced motion. */
-  body,
+  /* Allow color/background transitions (non-spatial) to remain */
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
   .theme-toggle {
     transition-duration: 180ms !important;
+    transition-property: color, background-color, border-color, outline-color !important;
+  }
+}
+
+/* For animations that should only run when user prefers motion */
+@media (prefers-reduced-motion: no-preference) {
+  /* Spinner and other continuous animations can be defined here */
+  .animate-spin {
+    animation: spin 1s linear infinite;
   }
 }
 

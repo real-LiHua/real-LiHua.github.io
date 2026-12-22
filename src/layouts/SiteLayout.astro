@@ -73,6 +73,13 @@ const isSeriesSection = pathname.startsWith("/series");
     <meta name="twitter:image" content={imageUrl.href} />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
+      try {
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        const v = localStorage.getItem("reader-theme");
+        if (meta) meta.content = v === "light" || v === "dark" ? v : "light dark";
+      } catch {}
+    </script>
+    <script is:inline>
       // Telegram Mini App bootstrap. Runs before first paint and never waits
       // on the network: the launch parameters travel in the URL fragment, so
       // the forced client palette can be applied synchronously. In-app
@@ -171,6 +178,8 @@ const isSeriesSection = pathname.startsWith("/series");
           class="search-nav-trigger"
           type="button"
           data-search-open
+          commandfor="search-dialog"
+          command="show-modal"
           aria-haspopup="dialog"
           aria-label="搜索"
           title="搜索"
@@ -185,13 +194,23 @@ const isSeriesSection = pathname.startsWith("/series");
       </nav>
     </header>
     <dialog
+      id="search-dialog"
       class="search-dialog"
       closedby="any"
-      aria-labelledby="search-dialog-title"
+      aria-label="站内搜索"
       data-search-dialog
     >
       <div class="search-dialog-header">
-        <p class="search-dialog-heading" id="search-dialog-title">站内查找</p>
+        <button
+          type="button"
+          commandfor="search-dialog"
+          command="close"
+          class="search-dialog-close"
+          aria-label="关闭搜索"
+          title="关闭搜索"
+        >
+          <Icon name="close" />
+        </button>
       </div>
       <SiteSearch idPrefix="dialog" autoFocus />
     </dialog>
@@ -306,10 +325,9 @@ const isSeriesSection = pathname.startsWith("/series");
 <script>
   const searchOpener = document.querySelector<HTMLButtonElement>("[data-search-open]");
   const searchDialog = document.querySelector<HTMLDialogElement>("[data-search-dialog]");
+  const searchCloseBtn = document.querySelector<HTMLButtonElement>("[commandfor=\"search-dialog\"][command=\"close\"]");
 
   if (searchOpener && searchDialog) {
-    searchOpener.addEventListener("click", () => searchDialog.showModal());
-
     if (!("closedBy" in HTMLDialogElement.prototype)) {
       const isOutside = (event: PointerEvent) => {
         const rect = searchDialog.getBoundingClientRect();
@@ -336,6 +354,10 @@ const isSeriesSection = pathname.startsWith("/series");
       });
       searchDialog.addEventListener("pointercancel", clearOutsidePress);
       window.addEventListener("blur", clearOutsidePress);
+    }
+
+    if (searchCloseBtn) {
+      searchCloseBtn.addEventListener("click", () => searchDialog.close());
     }
   }
 </script>

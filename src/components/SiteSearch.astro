@@ -20,7 +20,7 @@ const { idPrefix, initialSearch = false, autoFocus = false } = Astro.props;
   data-site-search
   data-initial-search={initialSearch ? "true" : undefined}
 >
-  <label for={`${idPrefix}-search-query`}>搜索文章</label>
+  <label class="sr-only" for={`${idPrefix}-search-query`}>搜索文章</label>
   <div class="search-row">
     <input
       id={`${idPrefix}-search-query`}
