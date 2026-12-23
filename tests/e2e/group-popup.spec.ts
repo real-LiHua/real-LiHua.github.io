@@ -7,6 +7,10 @@ interface PopupMockOptions {
   colorScheme?: "light" | "dark";
   /** Install window.Telegram only after window.load, like the real SDK. */
   delayed?: boolean;
+  /** Result returned by Serverless.call("getGroupNickname"). */
+  membership?: { inGroup: boolean; nickname?: string; status?: string; error?: string };
+  /** Error returned by Serverless.call("getGroupNickname"). */
+  membershipError?: { message: string; type?: string };
 }
 
 const launchInitData = (user: Record<string, unknown>) =>
@@ -18,7 +22,8 @@ const launchInitData = (user: Record<string, unknown>) =>
 
 // Minimal Telegram WebApp mock for the popup test page: the head bootstrap
 // consumes the fragment (palette), and the page consumes initDataUnsafe +
-// showPopup. The local SDK request is aborted so tests never depend on the asset.
+// Serverless.call + showPopup. The local SDK request is aborted so tests never
+// depend on the asset.
 // Note: the initScript callback is serialized and runs in the browser, so
 // everything it references must be defined inside it (no module-scope helpers).
 const mockTelegramPopup = async (
@@ -29,11 +34,21 @@ const mockTelegramPopup = async (
     initData = launchInitData(user ?? {}),
     colorScheme = "dark",
     delayed = false,
+    membership = { inGroup: true, nickname: "Ada Lovelace", status: "member" },
+    membershipError,
   }: PopupMockOptions,
 ) => {
   await page.route("**/telegram-web-app.js*", (route) => route.abort());
   await page.addInitScript(
-    ({ version: tgVersion, tgUser, tgInitData, effectiveColorScheme, installOnLoad }) => {
+    ({
+      version: tgVersion,
+      tgUser,
+      tgInitData,
+      effectiveColorScheme,
+      installOnLoad,
+      membershipResult,
+      membershipErr,
+    }) => {
       const install = () => {
         const calls: string[] = [];
         const webApp = {
@@ -56,6 +71,20 @@ const mockTelegramPopup = async (
             calls.push(`showPopup:${params.message}`);
           },
           onEvent: () => {},
+          Serverless: {
+            call: (
+              name: string,
+              _input: Record<string, unknown>,
+              callback: (err: unknown, result?: unknown) => void,
+            ) => {
+              calls.push(`serverless:${name}`);
+              if (membershipErr) {
+                callback(membershipErr);
+                return;
+              }
+              callback(null, membershipResult);
+            },
+          },
         };
         Object.defineProperty(window, "Telegram", { value: { WebApp: webApp } });
         Object.defineProperty(window, "__tgCalls", { value: calls });
@@ -74,6 +103,8 @@ const mockTelegramPopup = async (
       tgInitData: initData,
       effectiveColorScheme: colorScheme,
       installOnLoad: delayed,
+      membershipResult: membership,
+      membershipErr: membershipError ?? null,
     },
   );
 
@@ -90,50 +121,61 @@ const mockTelegramPopup = async (
 const callsOf = (page: Page) =>
   page.evaluate(() => (window as never as { __tgCalls: string[] }).__tgCalls ?? []);
 
-test("inside Telegram the entry pops the native popup with the resolved nickname", async ({
+test("inside Telegram, a confirmed group member gets the native popup with the resolved nickname", async ({
   page,
 }) => {
   await mockTelegramPopup(page, {
     version: "8.0",
     user: { id: 4242, first_name: "Ada", last_name: "Lovelace" },
+    membership: { inGroup: true, nickname: "Ada Lovelace", status: "member" },
   });
 
+  await expect
+    .poll(() => callsOf(page), { timeout: 5000 })
+    .toContain("serverless:getGroupNickname");
   await expect.poll(() => callsOf(page), { timeout: 5000 }).toContain("showPopup:Ada Lovelace");
   await expect(page.locator("[data-nickname-dialog]")).not.toBeVisible();
   await expect(page.locator("[data-status-env]")).toContainText("Telegram");
+  await expect(page.locator("[data-status-membership]")).toContainText("是群");
   await expect(page.locator("[data-status-nickname]")).toContainText("Ada Lovelace");
 });
 
-test("the nickname comes from initDataUnsafe after the SDK loads late", async ({ page }) => {
+test("the membership check runs after the SDK loads late", async ({ page }) => {
   await mockTelegramPopup(page, {
     version: "8.0",
     user: { id: 4242, first_name: "Ada", last_name: "Lovelace" },
     delayed: true,
+    membership: { inGroup: true, nickname: "Ada Lovelace", status: "member" },
   });
 
-  // The page runs before the SDK: it must re-read initDataUnsafe on retry
-  // instead of keeping the WebApp reference captured at module time.
   await expect.poll(() => callsOf(page), { timeout: 5000 }).toContain("showPopup:Ada Lovelace");
   await expect(page.locator("[data-status-nickname]")).toContainText("Ada Lovelace");
 });
 
-test("a launch without initDataUnsafe.user shows the placeholder, not a raw initData user", async ({
-  page,
-}) => {
+test("a non-member does not get a popup", async ({ page }) => {
   await mockTelegramPopup(page, {
     version: "8.0",
-    initData: launchInitData({ id: 9, first_name: "Mallory" }),
+    user: { id: 9, first_name: "Mallory" },
+    membership: { inGroup: false, nickname: "Mallory", status: "left" },
   });
 
-  await expect.poll(() => callsOf(page), { timeout: 5000 }).toContain("showPopup:未知用户");
-  await expect(page.locator("[data-status-nickname]")).toContainText("未知用户");
+  await expect
+    .poll(() => callsOf(page), { timeout: 5000 })
+    .toContain("serverless:getGroupNickname");
+  await expect(page.locator("[data-status-membership]")).toContainText("不是群");
+  await expect(page.locator("[data-status-path]")).toContainText("未弹窗");
+  expect(await callsOf(page)).not.toContainEqual(expect.stringMatching(/^showPopup:/u));
+  await expect(page.locator("[data-nickname-dialog]")).not.toBeVisible();
 });
 
-test("markup in the nickname is delivered to showPopup verbatim", async ({ page }) => {
+test("markup in the nickname is delivered to showPopup verbatim for group members", async ({
+  page,
+}) => {
   const payload = "<img src=x onerror=window.__pwned=1>";
   await mockTelegramPopup(page, {
     version: "8.0",
     user: { id: 1, first_name: payload },
+    membership: { inGroup: true, nickname: payload, status: "member" },
   });
 
   await expect.poll(() => callsOf(page), { timeout: 5000 }).toContain(`showPopup:${payload}`);
@@ -142,36 +184,26 @@ test("markup in the nickname is delivered to showPopup verbatim", async ({ page 
   ).toBeUndefined();
 });
 
-test("in a plain browser the in-page dialog opens with the placeholder, and re-opens on demand", async ({
+test("in a plain browser no popup is shown and the page explains the limitation", async ({
   page,
 }) => {
   await page.goto("/lab/group-popup/");
 
   const dialog = page.locator("[data-nickname-dialog]");
-  await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("未知用户");
+  await expect(dialog).not.toBeVisible();
   await expect(page.locator("[data-status-env]")).toContainText("浏览器");
-
-  await page.keyboard.press("Escape");
-  await expect(dialog).not.toBeVisible();
-
-  await page.getByRole("button", { name: "再弹一次" }).click();
-  await expect(dialog).toBeVisible();
-
-  const closeButton = page.getByRole("button", { name: "关闭", exact: true });
-  await expect(closeButton).toHaveAttribute("commandfor", "nickname-dialog");
-  await expect(closeButton).toHaveAttribute("command", "close");
-  await closeButton.click();
-  await expect(dialog).not.toBeVisible();
+  await expect(page.locator("[data-status-membership]")).toContainText("无法检查群成员身份");
+  await expect(page.locator("[data-status-path]")).toContainText("未弹窗");
 });
 
-test("inside an older client (Bot API < 6.2) the dialog fallback is used instead of showPopup", async ({
+test("inside an older client a confirmed member gets the in-page dialog fallback", async ({
   page,
 }) => {
   const payload = "<svg onload=window.__pwned=1>";
   await mockTelegramPopup(page, {
     version: "6.0",
     user: { id: 7, first_name: payload, last_name: "Bond" },
+    membership: { inGroup: true, nickname: `${payload} Bond`, status: "member" },
   });
 
   const dialog = page.locator("[data-nickname-dialog]");
