@@ -91,7 +91,10 @@ jobs:
       - name: Deploy tgcloud
         env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: pnpm exec tgcloud push
+        # CI is stateless (no .tgcloud sync state), so tgcloud refuses to push
+        # over a bot revision this workspace has never synced. The repo is the
+        # source of truth for deployments, so overwrite the bot with it.
+        run: pnpm exec tgcloud push --force
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
