@@ -2,8 +2,8 @@
 
 Everything your bot's modules can import from `sdk`: the database (`db`), the
 Telegram Bot API (`api`), HTTP (`fetch`), the key-value stores (`cache`, `kv`),
-and `console` logging. The database is the largest surface, so it comes first;
-the rest is at the end.
+background tasks (`tasks`), and `console` logging. The database is the largest
+surface, so it comes first; the rest is at the end.
 
 > Orientation and project rules live in [../AGENTS.md](../AGENTS.md). This file is
 > the API reference.
@@ -11,13 +11,25 @@ the rest is at the end.
 ## `sdk` at a glance
 
 ```js
-import { db, api, fetch, cache, kv, InputFile, BotApiError, EndpointError } from "sdk";
+import {
+  db,
+  api,
+  fetch,
+  cache,
+  kv,
+  tasks,
+  InputFile,
+  BotApiError,
+  EndpointError,
+  TaskError,
+} from "sdk";
 // or from submodules:
 import { table, integer, text, eq, sql } from "sdk/db";
 import { api } from "sdk/api";
 import { fetch } from "sdk/fetch";
 import { cache } from "sdk/cache";
 import { kv } from "sdk/kv";
+import { tasks, TaskError } from "sdk/tasks";
 ```
 
 - **`db`** — SQLite query builder + schema DSL. → most of this file.
@@ -27,6 +39,7 @@ import { kv } from "sdk/kv";
 - **`kv`** — persistent key-value store. → _Key-value stores_ below.
 - **`InputFile`** — a file (bytes + name) to upload, for `api` or `fetch`. → _Files_ below.
 - **`EndpointError`** — refuse a Mini App's call from an `endpoints/` module. → _Endpoints_ below.
+- **`tasks`** / **`TaskError`** — queue a background task (`tasks/` module), now or later. → _Tasks_ below.
 - **`console`** — logging that surfaces in `npx tgcloud run` output. → _Logging_ below.
 
 ## Rules that bite
@@ -41,6 +54,9 @@ sections below; project rules are in [../AGENTS.md](../AGENTS.md).
 - **A handler's `export default (input, ctx)`** gets the update's _payload_ as `input` — `handlers/message` receives the `Message` (i.e. `update.message`), `handlers/callback_query` the `CallbackQuery`. The full `Update` (with `update_id`) is `ctx.update`.
 - **`cache` may lose a value at any moment** — code must work when `cache.get` returns `null`. What must survive goes to `kv` or the database. For "read, change, write" use `add` / `incr` / `compareAndSwap`, not `get` then `set`. → _Key-value stores_ below.
 - **An endpoint's `export default (input, ctx)`** gets the Mini App's JSON body as `input` and the **verified** init data as `ctx.initData` (`ctx.initData.user` is the caller). There is no `ctx.user`. → _Endpoints_ below.
+- **No timers.** `setTimeout`/`setInterval` do not exist. Anything "later" is `tasks.enqueue(name, input, { delay })`. → _Tasks_ below.
+- **A task runs at most once, with no retries.** To repeat or continue work, the task enqueues itself.
+- **Task times are in seconds.** `delay` = seconds, `at` = unix seconds or a `Date`. `Date.now()` is milliseconds and is refused (`AT_MILLISECONDS`).
 
 # Database (`db`)
 
@@ -625,3 +641,119 @@ Test without the Mini App — `run` passes `--ctx` through unverified:
 ```
 npx tgcloud run endpoints/getProfile '{}' --ctx '{ initData: { user: { id: 1 } } }'
 ```
+
+# Tasks (`tasks/`) and schedules
+
+A module in `tgcloud/tasks/<name>.js` is run by the platform **in the
+background**: when code enqueues it, or when a schedule fires. The file name is
+the task name (`tasks/sendReminder.js` → `sendReminder`); names are
+identifier-like, as for endpoints. A task cannot be called from outside — a Mini
+App calls an endpoint, and the endpoint enqueues.
+
+```js
+// tgcloud/tasks/sendReminder.js
+import { api } from "sdk";
+
+export default async function (input, ctx) {
+  await api.sendMessage({ chat_id: input.chatId, text: input.text });
+}
+```
+
+- `input` — the JSON object from `enqueue` (or the schedule's `input`); `{}` if none.
+- `ctx.task` — `{ name, enqueued_at, run_at }`, times in unix seconds; for a
+  schedule run also `schedule: { name, time }`, where `time` is the nominal
+  minute of the tick. Nothing else is in `ctx`: no user, no id, no attempt number.
+- The return value is ignored.
+
+## `tasks.enqueue(name, input?, options?)`
+
+```js
+import { tasks, TaskError } from "sdk";
+
+await tasks.enqueue("sendReminder", { chatId, text }); // as soon as possible
+await tasks.enqueue("sendReminder", input, { delay: 3600 }); // in an hour (seconds)
+await tasks.enqueue("sendReminder", input, { at: message.date + 86400 }); // unix seconds, or a Date
+```
+
+- Callable from a handler, an endpoint, a `lib/` module, another task, the task itself.
+- `name` — a task that is **already deployed**; otherwise `TASK_NOT_FOUND`, at the call.
+- `input` — a JSON **object** (no array/string/number/`null`); default `{}`. It
+  is passed through JSON, so a `Date` arrives as a string.
+- `options` — `{ delay }` (integer seconds ≥ 0) **or** `{ at }` (unix seconds or
+  a `Date`), not both; neither = as soon as possible. An `at` in the past runs
+  right away.
+- Resolves with `undefined`. No task id, no cancel, no list.
+- Not tied to the caller: if the handler throws after a successful `enqueue`,
+  the task still runs.
+
+Malformed arguments reject with a `TypeError` before anything is sent. A refusal
+by the platform rejects with `TaskError` — `.type` (`TASK_NOT_FOUND`: no such
+task is deployed; `LIMIT_EXCEEDED`; `AT_MILLISECONDS`: `at` was `Date.now()`),
+`.description`, `.parameters`.
+
+## Guarantees
+
+- **At most once.** No automatic retries, whatever the outcome.
+- A waiting task survives deploys and runs the code deployed **when it starts**.
+  If its module was deleted or renamed meanwhile, it does not run.
+- Never starts before its time; may start later. Order is not guaranteed.
+- At most 24 h ahead, and at most 10 enqueues per module run.
+
+## Patterns
+
+- **Retry / long job** — the task enqueues itself and carries its position in
+  `input`: `await tasks.enqueue(ctx.task.name, { cursor }, { delay })`. On a
+  Bot API `429`, use `delay: e.parameters.retry_after`. Process a batch per run
+  (not one task per recipient — 10 enqueues per run). Keep progress in the
+  database too: an uncaught error ends the chain.
+- **Cancel / reschedule** — there is no cancel. Write the expected value to the
+  database, pass the same value in `input`, and return early in the task when
+  they no longer match.
+- **More than 24 h ahead, or "per user" timing** — store the time in the
+  database and let a schedule pick up what is due.
+
+## Schedules (`tgcloud.jsonc`)
+
+```jsonc
+{
+  "schedules": {
+    "morning-digest": { "task": "sendDigest", "cron": "0 6 * * *" },
+    "weekly-report": { "task": "sendDigest", "cron": "0 10 * * MON", "input": { "weekly": true } },
+    "cleanup": { "task": "cleanup", "cron": "*/15 * * * *", "enabled": false },
+  },
+}
+```
+
+- Key = schedule name (letters, digits, `_`, `-`). `task` = a module in
+  `tasks/` (must exist). `input` = optional small JSON object.
+  `enabled: false` = declared but not running.
+- `cron` — 5 fields: minute, hour, day of month, month, day of week. `*` `,` `-`
+  `/`, names `JAN`–`DEC` / `MON`–`SUN`; day of week `0`–`7` (0 and 7 = Sunday);
+  day of month + day of week both set = either matches. No seconds field, no
+  `@daily`, no `L`/`W`/`#`/`?`. An expression that never fires is rejected.
+- **UTC only.** No time zone, no daylight saving.
+- A run starts within the minute, not at `:00`; the exact second is not
+  guaranteed. `ctx.task.schedule.time` is the nominal minute.
+- A tick is **skipped** while the previous run of the same schedule is still
+  waiting or running. Missed ticks are not backfilled. A failed run is not
+  repeated.
+- Scheduled runs of a bot go **one at a time**: a slow scheduled task delays
+  the other schedules. Keep it short; hand heavy work to `tasks.enqueue`.
+- Deploy: the block is the **full set**. A full `npx tgcloud push` removes
+  deployed schedules missing from it; `"schedules": {}` removes all; **no block
+  = not managed** (deployed schedules stay, `status` warns). A push with file
+  arguments never touches schedules. `npx tgcloud pull` offers to write the
+  deployed schedules into the config.
+
+## Testing
+
+```
+npx tgcloud add tasks/sendReminder
+npx tgcloud run tasks/sendReminder '{ chatId: 1, text: "hi" }'
+npx tgcloud run tasks/sendDigest '{ weekly: true }' --ctx '{ task: { name: "sendDigest" } }'
+npx tgcloud tasks        # queue counters + schedules with their next run (UTC)
+```
+
+`run` executes the **local** code at once, bypassing the queue; `ctx.task` is
+whatever `--ctx` passes. The run is real: a `tasks.enqueue` inside it puts a real
+task in the bot's queue, and that task runs the **deployed** code.

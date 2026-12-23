@@ -307,8 +307,8 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
       '@tgcloud/cli':
-        specifier: ^0.1.2
-        version: 0.1.2
+        specifier: 0.3.0
+        version: 0.3.0
       '@types/hast':
         specifier: ^3.0.5
         version: 3.0.5
@@ -2508,8 +2508,8 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tgcloud/cli@0.1.2':
-    resolution: {integrity: sha512-KoLBIxZmQ/wWG5SeFp44dLh4WsrscFoxOI9HRHmHjZsdXJoUC2RjRlek4PVlxOu/m3I/bhTWYt16yb/2q7FQJA==}
+  '@tgcloud/cli@0.3.0':
+    resolution: {integrity: sha512-/RitNeSQ3TEbr8gSlHTs47NQGqxQMGfzIPzF5asvHW4wbhMPn7sk5cEKREnLVG093F6UEW/Ef3YkcndnVbem4g==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
@@ -7449,7 +7449,7 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)
 
-  '@tgcloud/cli@0.1.2':
+  '@tgcloud/cli@0.3.0':
     dependencies:
       chalk: 5.6.2
       commander: 12.1.0
