@@ -1,11 +1,10 @@
 {
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@content": ["src/components/content/registry.ts"],
-      "@orama/orama-real": ["node_modules/@orama/orama/dist/esm/index.d.ts"]
+      "@/*": ["./src/*"],
+      "@content": ["./src/components/content/registry.ts"],
+      "@orama/orama-real": ["./node_modules/@orama/orama/dist/esm/index.d.ts"]
     }
   },
   "exclude": ["dist", "data", "skills", ".agents", "tgcloud"]
