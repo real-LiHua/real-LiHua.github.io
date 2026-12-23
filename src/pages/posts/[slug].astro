@@ -1,6 +1,7 @@
 ---
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import Icon from "../../components/Icon.astro";
+import CommentsSection from "../../components/CommentsSection.astro";
 import { getCollection, render } from "astro:content";
 import { assertUniqueSeriesPositions } from "../../lib/content-validation";
 import { buildArticleMetadata } from "../../lib/article-metadata";
@@ -124,6 +125,7 @@ const articleMetadata = buildArticleMetadata(
         </a>
       )}
     </nav>
+    <CommentsSection slug={`/posts/${post.id}/`} />
   </article>
   <aside class="outline-widget" data-outline-widget>
     <button

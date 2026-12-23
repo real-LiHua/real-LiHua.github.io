@@ -1,0 +1,35 @@
+---
+import GiscusComments from "./GiscusComments";
+import TelegramComments from "./TelegramComments.astro";
+import { giscusConfig } from "../lib/comments-config";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<section class="comments-section" data-comments-section aria-labelledby="comments-title">
+  <h2 id="comments-title">评论</h2>
+
+  <div class="comments-block" data-giscus-comments>
+    <h3 class="comments-block-title">GitHub 讨论</h3>
+    <p class="comments-block-note">通过 GitHub Discussions（giscus）加载，需使用 GitHub 账号参与。</p>
+    <div
+      class="giscus-root"
+      data-giscus-root
+      data-repo={giscusConfig.repo}
+      data-repo-id={giscusConfig.repoId}
+      data-category={giscusConfig.category}
+      data-category-id={giscusConfig.categoryId}
+      data-mapping={giscusConfig.mapping}
+      data-strict={giscusConfig.strict}
+      data-lang={giscusConfig.lang}
+    >
+      <GiscusComments client:visible />
+    </div>
+  </div>
+
+  <TelegramComments slug={slug} />
+</section>

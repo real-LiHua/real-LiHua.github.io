@@ -1,0 +1,189 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")}`;
+---
+
+<div class="comments-block" data-telegram-comments data-slug={slug}>
+  <h3 class="comments-block-title">Telegram 评论</h3>
+  <p class="comments-block-note" data-telegram-comments-status>正在检查 Telegram 小程序环境…</p>
+
+  <ul class="telegram-comments-list" data-telegram-comments-list aria-label="Telegram 评论列表"></ul>
+
+  <form class="telegram-comment-form" data-telegram-comment-form hidden>
+    <label class="telegram-comment-label" for={inputId}>发表评论</label>
+    <textarea
+      id={inputId}
+      class="telegram-comment-input"
+      name="body"
+      rows="4"
+      maxlength="1000"
+      required
+      data-telegram-comment-input
+    ></textarea>
+    <div class="telegram-comment-actions">
+      <button type="submit" class="telegram-comment-submit" data-telegram-comment-submit>发送评论</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  import { getTelegram } from "../lib/telegram";
+  import { nicknameFromTelegramUser } from "../lib/telegram-comments";
+
+  type CommentItem = {
+    id: number;
+    slug: string;
+    nickname: string;
+    body: string;
+    createdAt: number;
+  };
+
+  type ServerlessWebApp = {
+    initData?: string;
+    initDataUnsafe?: { user?: { id?: number; first_name?: string; last_name?: string; username?: string } };
+    Serverless?: {
+      call: (
+        name: string,
+        input: Record<string, unknown>,
+        callback: (err: { message?: string; type?: string } | null, result?: unknown) => void,
+      ) => void;
+    };
+  };
+
+  const roots = document.querySelectorAll<HTMLElement>("[data-telegram-comments]");
+
+  const callEndpoint = (tg: ServerlessWebApp, name: string, input: Record<string, unknown>) =>
+    new Promise<unknown>((resolve, reject) => {
+      const serverless = tg.Serverless;
+      if (!serverless || typeof serverless.call !== "function") {
+        reject(new Error("Serverless API unavailable"));
+        return;
+      }
+      serverless.call(name, input, (err, result) => {
+        if (err) reject(new Error(err.message || "endpoint error"));
+        else resolve(result);
+      });
+    });
+
+  const renderItems = (list: HTMLUListElement, items: CommentItem[]) => {
+    list.replaceChildren();
+    if (items.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "telegram-comment-empty";
+      empty.textContent = "还没有 Telegram 评论。";
+      list.append(empty);
+      return;
+    }
+
+    for (const item of items) {
+      const li = document.createElement("li");
+      li.className = "telegram-comment-item";
+
+      const meta = document.createElement("p");
+      meta.className = "telegram-comment-meta";
+
+      const nick = document.createElement("strong");
+      nick.className = "telegram-comment-nickname";
+      nick.setAttribute("data-comment-nickname", "");
+      nick.textContent = item.nickname;
+
+      const time = document.createElement("span");
+      time.className = "telegram-comment-time";
+      const date = new Date((item.createdAt ?? 0) * 1000);
+      time.textContent = Number.isNaN(date.getTime()) ? "" : date.toLocaleString("zh-CN");
+
+      meta.append(nick);
+      if (time.textContent) {
+        meta.append(document.createTextNode(" · "));
+        meta.append(time);
+      }
+
+      const body = document.createElement("p");
+      body.className = "telegram-comment-body";
+      body.setAttribute("data-comment-body", "");
+      body.textContent = item.body;
+
+      li.append(meta, body);
+      list.append(li);
+    }
+  };
+
+  const getServerlessWebApp = (): ServerlessWebApp | null => {
+    const tg = getTelegram() as unknown as ServerlessWebApp | null;
+    if (tg && tg.initData && tg.Serverless?.call) return tg;
+    return null;
+  };
+
+  const waitForTelegram = async (): Promise<ServerlessWebApp | null> => {
+    const existing = getServerlessWebApp();
+    if (existing) return existing;
+
+    const maybeTelegram = document.documentElement.classList.contains("telegram");
+    if (!maybeTelegram) return null;
+
+    // SDK loads after window.load; wait briefly.
+    for (let i = 0; i < 30; i += 1) {
+      await new Promise((resolve) => window.setTimeout(resolve, 100));
+      const tg = getServerlessWebApp();
+      if (tg) return tg;
+    }
+    return null;
+  };
+
+  for (const root of roots) {
+    const slug = root.dataset.slug ?? "";
+    const status = root.querySelector<HTMLElement>("[data-telegram-comments-status]");
+    const list = root.querySelector<HTMLUListElement>("[data-telegram-comments-list]");
+    const form = root.querySelector<HTMLFormElement>("[data-telegram-comment-form]");
+    const input = root.querySelector<HTMLTextAreaElement>("[data-telegram-comment-input]");
+    const submit = root.querySelector<HTMLButtonElement>("[data-telegram-comment-submit]");
+    if (!status || !list || !form || !input || !submit) continue;
+
+    void (async () => {
+      const tg = await waitForTelegram();
+      if (!tg) {
+        status.textContent = "Telegram 评论仅在 Telegram 小程序中可用；在网页中可查看 GitHub 讨论。";
+        form.hidden = true;
+        list.replaceChildren();
+        return;
+      }
+
+      const nickname = nicknameFromTelegramUser(tg.initDataUnsafe?.user);
+      status.textContent = `已连接 Telegram（${nickname}）。`;
+      form.hidden = false;
+
+      const load = async () => {
+        const result = (await callEndpoint(tg, "commentsList", { slug })) as { items?: CommentItem[] };
+        renderItems(list, Array.isArray(result.items) ? result.items : []);
+      };
+
+      try {
+        await load();
+      } catch (error) {
+        status.textContent = `Telegram 评论加载失败：${error instanceof Error ? error.message : String(error)}`;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const body = input.value.trim();
+        if (!body) return;
+        submit.disabled = true;
+        status.textContent = "正在发送…";
+        try {
+          await callEndpoint(tg, "commentsAdd", { slug, body });
+          input.value = "";
+          await load();
+          status.textContent = `已发送（${nickname}）。`;
+        } catch (error) {
+          status.textContent = `发送失败：${error instanceof Error ? error.message : String(error)}`;
+        } finally {
+          submit.disabled = false;
+        }
+      });
+    })();
+  }
+</script>

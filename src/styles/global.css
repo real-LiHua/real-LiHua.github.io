@@ -1089,6 +1089,90 @@ main {
   display: none;
 }
 
+.comments-section {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.comments-section h2 {
+  margin: 0 0 1rem;
+}
+
+.comments-block + .comments-block {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.comments-block-title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.comments-block-note {
+  margin: 0 0 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.telegram-comments-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.telegram-comment-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.telegram-comment-meta {
+  margin: 0 0 0.35rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.telegram-comment-body {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.telegram-comment-empty {
+  color: var(--muted-foreground);
+}
+
+.telegram-comment-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.telegram-comment-input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  resize: vertical;
+}
+
+.telegram-comment-submit,
+.telegram-comment-form button {
+  justify-self: start;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--secondary);
+  color: var(--foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
