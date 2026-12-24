@@ -66,7 +66,7 @@ const ogRoute = await OGImageRoute({
   getImageOptions: (_path, page) => ogImageOptions(page),
 });
 
-export const getStaticPaths = ogRoute.getStaticPaths;
+export const { getStaticPaths } = ogRoute;
 
 // `OGImageRoute` returns the encoded image without a content type. Static
 // builds serve the prerendered file with `image/png`; the dev server and any

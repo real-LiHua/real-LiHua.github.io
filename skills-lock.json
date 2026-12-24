@@ -1988,6 +1988,20 @@
       "source": "github/awesome-copilot",
       "sourceType": "github"
     },
+    "migrate-oxfmt": {
+      "commit": "3648a701b9f05831173e0128b74db4ca02747fa3",
+      "computedHash": "1de6c1c5a1180c557fd03c95819d72b9459256dfa60a839b32b5b24d6daa78cf",
+      "skillPath": ".agents/skills/migrate-oxfmt/SKILL.md",
+      "source": "oxc-project/oxc",
+      "sourceType": "github"
+    },
+    "migrate-oxlint": {
+      "commit": "3648a701b9f05831173e0128b74db4ca02747fa3",
+      "computedHash": "bb1371a15f1248a9a929cc4f5277a7dd5347d1e0ddb7fcbd7338176f268728f6",
+      "skillPath": ".agents/skills/migrate-oxlint/SKILL.md",
+      "source": "oxc-project/oxc",
+      "sourceType": "github"
+    },
     "migrate-radix-to-base": {
       "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
       "computedHash": "7644de21e9aa533904def58c30f809ae6574c3cabc6396ab8b03dee751e8ffbe",
@@ -2189,6 +2203,13 @@
       "computedHash": "6221bc87297bacbee693f46d6bb081b5e385ede64017c66a6b40dddddf4ffddf",
       "skillPath": "skills/in-progress/perfect-docs/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "performance-lint-rules": {
+      "commit": "3648a701b9f05831173e0128b74db4ca02747fa3",
+      "computedHash": "5a18f84191cf2a3386637d55ed40cd65f7c77598f5a6b0af50e6cb425e08e36f",
+      "skillPath": ".agents/skills/performance-lint-rules/SKILL.md",
+      "source": "oxc-project/oxc",
       "sourceType": "github"
     },
     "performance-review-writer": {

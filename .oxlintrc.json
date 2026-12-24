@@ -9,6 +9,7 @@
     ".*/skills/",
     "skills-lock.json",
     "tgcloud/",
+    "skills/",
     "src/scripts/*.mjs",
     "src/scripts/*.cjs"
   ],
@@ -46,6 +47,7 @@
     "nursery": "warn"
   },
   "rules": {
+    "new-cap": ["warn", { "capIsNewExceptions": ["OGImageRoute", "GET"] }],
     "no-console": "warn",
     "no-alert": "error",
     "no-debugger": "error",

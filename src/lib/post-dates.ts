@@ -21,7 +21,7 @@ export const resolvePostDates = (publishedAt: Date, gitTimes: GitTimes | null): 
 // git dates are repo-maintenance artifacts, not publication dates. They are
 // excluded here so their frontmatter publishedAt applies, mirroring the real
 // articles in the content submodule (invisible to the parent `git log`).
-const FIXTURE_PATTERN = /(^|[\\/])tests[\\/]fixtures[\\/]/u;
+const FIXTURE_PATTERN = /(?:^|[\\/])tests[\\/]fixtures[\\/]/u;
 
 export const getPostDates = (post: PostDateSource): PostDates => {
   const gitTimes =

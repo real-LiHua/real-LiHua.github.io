@@ -76,7 +76,7 @@ test("Telegram comment markup renders as text", async ({ page }) => {
         Serverless: {
           call: (name: string, input: unknown, cb: (err: unknown, result?: unknown) => void) => {
             calls.push(name);
-            if (name === "commentsList")
+            if (name === "commentsList") {
               cb(null, {
                 items: [
                   {
@@ -88,7 +88,9 @@ test("Telegram comment markup renders as text", async ({ page }) => {
                   },
                 ],
               });
-            else cb(new Error("unexpected"));
+            } else {
+              cb(new Error("unexpected"));
+            }
           },
         },
       },

@@ -4,7 +4,7 @@ interface Props {
 }
 
 const { slug } = Astro.props;
-const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")}`;
+const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
 ---
 
 <div class="comments-block" data-telegram-comments data-slug={slug}>
@@ -34,15 +34,15 @@ const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")
   import { getTelegram } from "../lib/telegram";
   import { nicknameFromTelegramUser } from "../lib/telegram-comments";
 
-  type CommentItem = {
+  interface CommentItem {
     id: number;
     slug: string;
     nickname: string;
     body: string;
     createdAt: number;
-  };
+  }
 
-  type ServerlessWebApp = {
+  interface ServerlessWebApp {
     initData?: string;
     initDataUnsafe?: { user?: { id?: number; first_name?: string; last_name?: string; username?: string } };
     Serverless?: {
@@ -52,7 +52,7 @@ const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")
         callback: (err: { message?: string; type?: string } | null, result?: unknown) => void,
       ) => void;
     };
-  };
+  }
 
   const roots = document.querySelectorAll<HTMLElement>("[data-telegram-comments]");
 
@@ -64,8 +64,8 @@ const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")
         return;
       }
       serverless.call(name, input, (err, result) => {
-        if (err) reject(new Error(err.message || "endpoint error"));
-        else resolve(result);
+        if (err) {reject(new Error(err.message || "endpoint error"));}
+        else {resolve(result);}
       });
     });
 
@@ -88,7 +88,7 @@ const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")
 
       const nick = document.createElement("strong");
       nick.className = "telegram-comment-nickname";
-      nick.setAttribute("data-comment-nickname", "");
+      nick.dataset.commentNickname = "";
       nick.textContent = item.nickname;
 
       const time = document.createElement("span");
@@ -104,7 +104,7 @@ const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")
 
       const body = document.createElement("p");
       body.className = "telegram-comment-body";
-      body.setAttribute("data-comment-body", "");
+      body.dataset.commentBody = "";
       body.textContent = item.body;
 
       li.append(meta, body);
@@ -114,22 +114,24 @@ const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")
 
   const getServerlessWebApp = (): ServerlessWebApp | null => {
     const tg = getTelegram() as unknown as ServerlessWebApp | null;
-    if (tg && tg.initData && tg.Serverless?.call) return tg;
+    if (tg && tg.initData && tg.Serverless?.call) {return tg;}
     return null;
   };
 
   const waitForTelegram = async (): Promise<ServerlessWebApp | null> => {
     const existing = getServerlessWebApp();
-    if (existing) return existing;
+    if (existing) {return existing;}
 
     const maybeTelegram = document.documentElement.classList.contains("telegram");
-    if (!maybeTelegram) return null;
+    if (!maybeTelegram) {return null;}
 
     // SDK loads after window.load; wait briefly.
     for (let i = 0; i < 30; i += 1) {
-      await new Promise((resolve) => window.setTimeout(resolve, 100));
+      await new Promise<void>((resolve) => {
+        window.setTimeout(resolve, 100);
+      });
       const tg = getServerlessWebApp();
-      if (tg) return tg;
+      if (tg) {return tg;}
     }
     return null;
   };
@@ -141,7 +143,7 @@ const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")
     const form = root.querySelector<HTMLFormElement>("[data-telegram-comment-form]");
     const input = root.querySelector<HTMLTextAreaElement>("[data-telegram-comment-input]");
     const submit = root.querySelector<HTMLButtonElement>("[data-telegram-comment-submit]");
-    if (!status || !list || !form || !input || !submit) continue;
+    if (!status || !list || !form || !input || !submit) {continue;}
 
     void (async () => {
       const tg = await waitForTelegram();
@@ -170,7 +172,7 @@ const inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/g, "-")
       form.addEventListener("submit", async (event) => {
         event.preventDefault();
         const body = input.value.trim();
-        if (!body) return;
+        if (!body) {return;}
         submit.disabled = true;
         status.textContent = "正在发送…";
         try {

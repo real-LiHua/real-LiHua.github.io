@@ -19,7 +19,9 @@ export default function GiscusComments() {
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onMedia = () => {
-      if (!localStorage.getItem("reader-theme")) sync();
+      if (!localStorage.getItem("reader-theme")) {
+        sync();
+      }
     };
     media.addEventListener("change", onMedia);
 

@@ -31,7 +31,7 @@ export interface InstalledSkill {
 }
 
 const MAX_DESCRIPTION_LENGTH = 200;
-const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---/u;
+const FRONTMATTER_PATTERN = /^---\r?\n(?<frontmatter>[\s\S]*?)\r?\n---/u;
 const GITHUB_SOURCE_PATTERN = /^(?<owner>[^/]+)\/[^/]+$/u;
 
 /**
@@ -42,7 +42,7 @@ const GITHUB_SOURCE_PATTERN = /^(?<owner>[^/]+)\/[^/]+$/u;
  */
 export function summarizeDescription(description: string): string {
   const text = description.replaceAll(/\s+/gu, " ").trim();
-  const sentence = /^(.*?[.!?])(?:\s|$)/su.exec(text)?.[1] ?? text;
+  const sentence = /^(?<sentence>.*?[.!?])(?:\s|$)/su.exec(text)?.groups?.sentence ?? text;
 
   if (sentence.length <= MAX_DESCRIPTION_LENGTH) {
     return sentence;
@@ -54,7 +54,7 @@ export function summarizeDescription(description: string): string {
 
 function readFrontmatter(skillFile: string, name: string): SkillFrontmatter {
   const source = readFileSync(skillFile, "utf8");
-  const block = FRONTMATTER_PATTERN.exec(source)?.[1];
+  const block = FRONTMATTER_PATTERN.exec(source)?.groups?.frontmatter;
 
   if (!block) {
     throw new Error(`Skill "${name}" has no YAML frontmatter: ${skillFile}`);

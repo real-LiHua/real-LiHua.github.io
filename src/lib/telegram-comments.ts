@@ -30,39 +30,57 @@ export const isValidPostSlug = (value: unknown): value is string =>
   typeof value === "string" && POST_SLUG_PATTERN.test(value);
 
 export const normalizeCommentBody = (value: unknown): string | null => {
-  if (typeof value !== "string") return null;
+  if (typeof value !== "string") {
+    return null;
+  }
   const trimmed = value.trim();
-  if (!trimmed) return null;
-  if (trimmed.length > TELEGRAM_COMMENT_MAX_LENGTH) return null;
+  if (!trimmed) {
+    return null;
+  }
+  if (trimmed.length > TELEGRAM_COMMENT_MAX_LENGTH) {
+    return null;
+  }
   return trimmed;
 };
 
 export const normalizeTelegramCommentInput = (
   input: TelegramCommentInput,
 ): NormalizedTelegramComment | null => {
-  if (!isValidPostSlug(input.slug)) return null;
+  if (!isValidPostSlug(input.slug)) {
+    return null;
+  }
   const body = normalizeCommentBody(input.body);
-  if (!body) return null;
+  if (!body) {
+    return null;
+  }
   return { slug: input.slug, body };
 };
 
 export const nicknameFromTelegramUser = (
   user: TelegramCommentUserLike | null | undefined,
 ): string => {
-  if (!user || typeof user !== "object") return "未知用户";
+  if (!user || typeof user !== "object") {
+    return "未知用户";
+  }
   const first = typeof user.first_name === "string" ? user.first_name.trim() : "";
   const last = typeof user.last_name === "string" ? user.last_name.trim() : "";
   const full = [first, last].filter(Boolean).join(" ").trim();
-  if (full) return full;
+  if (full) {
+    return full;
+  }
   const username = typeof user.username === "string" ? user.username.trim() : "";
-  if (username) return `@${username}`;
+  if (username) {
+    return `@${username}`;
+  }
   return "未知用户";
 };
 
 export const getTelegramUserId = (
   user: TelegramCommentUserLike | null | undefined,
 ): number | null => {
-  if (!user || typeof user !== "object") return null;
+  if (!user || typeof user !== "object") {
+    return null;
+  }
   const { id } = user as { id?: unknown };
   return typeof id === "number" && Number.isInteger(id) ? id : null;
 };
