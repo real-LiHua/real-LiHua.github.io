@@ -20,6 +20,8 @@ import { parse as parseYaml } from "yaml";
 import type { fontPlugin } from "vite-plugin-font";
 import githubDark from "@shikijs/themes/github-dark";
 
+const isTelegramBuild = process.env.TELEGRAM_BUILD === "true";
+
 // GitHub Dark keeps code surfaces matching the design system, but its comment
 // color (#6a737d, 3.05:1 on #24292e) fails WCAG AA. Swap comments to GitHub's
 // current github-dark comment color (#8b949e, 4.77:1).
@@ -161,17 +163,19 @@ const mapleFontIntegration: AstroIntegration = {
   },
 };
 
-const webmcpIntegration = astroWebMCP({
-  collections: ["posts"],
-  declarativeCSS: false,
-  skills: false,
-  search: {
-    backend: "orama",
-    oramaIndexUrl: "/search-index.json",
-  },
-});
-const webmcpSetup = webmcpIntegration.hooks["astro:config:setup"];
-if (webmcpSetup) {
+const webmcpIntegration = isTelegramBuild
+  ? undefined
+  : astroWebMCP({
+      collections: ["posts"],
+      declarativeCSS: false,
+      skills: false,
+      search: {
+        backend: "orama",
+        oramaIndexUrl: "/search-index.json",
+      },
+    });
+const webmcpSetup = webmcpIntegration?.hooks["astro:config:setup"];
+if (webmcpIntegration && webmcpSetup) {
   webmcpIntegration.hooks["astro:config:setup"] = async (context) => {
     await webmcpSetup({
       ...context,
@@ -189,8 +193,8 @@ if (webmcpSetup) {
     });
   };
 }
-const webmcpBuildDone = webmcpIntegration.hooks["astro:build:done"];
-if (webmcpBuildDone) {
+const webmcpBuildDone = webmcpIntegration?.hooks["astro:build:done"];
+if (webmcpIntegration && webmcpBuildDone) {
   webmcpIntegration.hooks["astro:build:done"] = async (context) => {
     await webmcpBuildDone(context);
     const manifestPath = join(fileURLToPath(context.dir), "_webmcp/manifest.json");
@@ -230,15 +234,19 @@ export default defineConfig({
   // inject imports into MDX files. The satteri processor is patched through its
   // shared `mdastPlugins`, so `.md` files stay untouched (they cannot use ESM).
   integrations: [
-    telegramSdkIntegration(),
+    ...(isTelegramBuild ? [telegramSdkIntegration()] : []),
     react(),
     AutoImport({ imports: ["./src/components/Icon.astro"] }),
     mdx(),
     mapleFontIntegration,
-    webmcpIntegration,
-    sitemap({
-      filter: (url) => !previewPostRoutes.has(new URL(url).pathname),
-    }),
+    ...(webmcpIntegration ? [webmcpIntegration] : []),
+    ...(isTelegramBuild
+      ? []
+      : [
+          sitemap({
+            filter: (url) => !previewPostRoutes.has(new URL(url).pathname),
+          }),
+        ]),
   ],
   markdown: {
     processor: markdownProcessor,

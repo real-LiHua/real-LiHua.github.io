@@ -7,6 +7,10 @@ import { createRssItems } from "../lib/rss-items";
 export const prerender = true;
 
 export const GET: APIRoute = async (context) => {
+  if (process.env.TELEGRAM_BUILD === "true") {
+    return new Response(null, { status: 404 });
+  }
+
   if (!context.site) {
     throw new Error("The Astro site URL must be configured to generate RSS.");
   }

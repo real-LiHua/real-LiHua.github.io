@@ -1,0 +1,88 @@
+---
+// Telegram Mini App bootstrap. Rendered only in TELEGRAM_BUILD.
+---
+<script is:inline>
+  // Telegram Mini App bootstrap. Runs before first paint and never waits
+  // on the network: the launch parameters travel in the URL fragment, so
+  // the forced client palette can be applied synchronously. In-app
+  // navigations are full page loads that drop the fragment, so the
+  // launch parameters are persisted to sessionStorage (per tab) and a
+  // later page in the same session restores them from there. The SDK
+  // (injected after window.load) only adds ready()/expand()/chrome sync.
+  const isTgHost = window.location.hostname.endsWith(".tgcloud.ai");
+  const TGLAUNCH_KEY = "tg-launch";
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/u, ""));
+  let tgParams = hashParams;
+  let inTelegram = isTgHost && (tgParams.has("tgWebAppPlatform") || tgParams.has("tgWebAppData"));
+
+  if (inTelegram) {
+    // First paint of a launch: remember the fragment for in-app navigations.
+    try {
+      const subset = new URLSearchParams();
+      for (const [key, value] of hashParams) {
+        if (key.startsWith("tgWebApp")) {
+          subset.set(key, value);
+        }
+      }
+      sessionStorage.setItem(TGLAUNCH_KEY, subset.toString());
+    } catch {
+      // Storage unavailable (e.g. private mode) — this page still works;
+      // later navigations degrade to the regular browser palette.
+    }
+  } else if (isTgHost) {
+    // Navigated within the Mini App: restore the persisted launch fragment.
+    try {
+      const stored = sessionStorage.getItem(TGLAUNCH_KEY);
+      if (stored) {
+        const storedParams = new URLSearchParams(stored);
+        if (storedParams.has("tgWebAppPlatform") || storedParams.has("tgWebAppData")) {
+          tgParams = storedParams;
+          inTelegram = true;
+        }
+      }
+    } catch {
+      // Storage unavailable — regular browser path.
+    }
+  }
+  const colorSchemeMetaEarly = document.querySelector('meta[name="color-scheme"]');
+
+  if (inTelegram) {
+    // Telegram forced mode: the client owns the palette and color scheme;
+    // the reader-theme preference and system media query are ignored.
+    const tgScheme = tgParams.get("tgWebAppColorScheme") === "dark" ? "dark" : "light";
+    const root = document.documentElement;
+    root.classList.add("telegram");
+    root.classList.toggle("dark", tgScheme === "dark");
+    if (colorSchemeMetaEarly) {
+      colorSchemeMetaEarly.content = tgScheme;
+    }
+    try {
+      const themeParams = JSON.parse(tgParams.get("tgWebAppThemeParams") || "{}");
+      for (const [key, value] of Object.entries(themeParams)) {
+        if (typeof value === "string") {
+          root.style.setProperty(`--tg-theme-${key.replaceAll("_", "-")}`, value);
+        }
+      }
+    } catch {
+      // Missing/invalid theme params fall back to the site's light tokens.
+    }
+  } else {
+    let savedTheme = null;
+    try {
+      const value = localStorage.getItem("reader-theme");
+      if (value === "light" || value === "dark") {
+        savedTheme = value;
+      }
+    } catch {
+      savedTheme = null;
+    }
+
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const theme = savedTheme ?? (prefersDark ? "dark" : "light");
+    const colorSchemeMeta = colorSchemeMetaEarly;
+    if (colorSchemeMeta) {
+      colorSchemeMeta.content = savedTheme ?? "light dark";
+    }
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }
+</script>

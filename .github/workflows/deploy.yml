@@ -88,14 +88,6 @@ jobs:
 
       - run: pnpm run check:font-output
 
-      - name: Deploy tgcloud
-        env:
-          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        # CI is stateless (no .tgcloud sync state), so tgcloud refuses to push
-        # over a bot revision this workspace has never synced. The repo is the
-        # source of truth for deployments, so overwrite the bot with it.
-        run: pnpm exec tgcloud push --force
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
@@ -111,6 +103,86 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+
+  tgcloud:
+    name: tgcloud
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Article publication/modification times come from `git log`; a
+          # shallow clone would collapse every file onto the HEAD commit.
+          fetch-depth: 0
+          # Same private `content` submodule as the other jobs.
+          submodules: true
+          ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
+
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 12.26.0
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Resolve latest stable Maple Font release
+        id: maple-font
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { data: release } = await github.rest.repos.getLatestRelease({
+              owner: "subframe7536",
+              repo: "maple-font",
+            });
+            core.setOutput("tag", release.tag_name);
+            core.info(`Using Maple Font release ${release.tag_name}`);
+
+      - name: Cache Maple Font archive by release tag
+        uses: actions/cache@v6
+        with:
+          path: .cache/maple-font
+          key: ${{ runner.os }}-maple-font-${{ steps.maple-font.outputs.tag }}
+
+      - name: Download and verify Maple Font
+        run: pnpm run prepare:font
+        env:
+          MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
+
+      - name: Resolve Telegram Mini App site URL
+        id: telegram-site
+        env:
+          TGCLOUD_SITE_URL: ${{ vars.TGCLOUD_SITE_URL }}
+          TGCLOUD_APP_ID: ${{ vars.TGCLOUD_APP_ID }}
+        run: |
+          set -euo pipefail
+          if [ -n "${TGCLOUD_SITE_URL:-}" ]; then
+            echo "url=${TGCLOUD_SITE_URL}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${TGCLOUD_APP_ID:-}" ]; then
+            echo "url=https://app${TGCLOUD_APP_ID}.tgcloud.ai" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Set repository variable TGCLOUD_SITE_URL or TGCLOUD_APP_ID" >&2
+            exit 1
+          fi
+
+      - run: pnpm run build
+        env:
+          MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
+          # Telegram Mini App is hosted at app<app_id>.tgcloud.ai.
+          SITE_URL: ${{ steps.telegram-site.outputs.url }}
+          TELEGRAM_BUILD: "true"
+
+      - run: pnpm run check:font-output
+
+      - name: Deploy tgcloud
+        env:
+          TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+        # CI is stateless (no .tgcloud sync state), so tgcloud refuses to push
+        # over a bot revision this workspace has never synced. The repo is the
+        # source of truth for deployments, so overwrite the bot with it.
+        run: pnpm exec tgcloud push --force
 
   codeberg:
     name: codeberg
@@ -191,7 +263,7 @@ jobs:
 
   fix:
     name: fix
-    needs: [github, codeberg]
+    needs: [github, tgcloud, codeberg]
     if: failure()
     runs-on: ubuntu-latest
     permissions:
