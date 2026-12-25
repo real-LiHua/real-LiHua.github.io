@@ -17,10 +17,10 @@
     "lighthouse": "node scripts/lighthouse-audit.mjs",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
     "prepare:font": "node scripts/prepare-maple-font.mjs",
-    "test:font": "node --test scripts/prepare-maple-font.test.mjs",
+    "test:font": "vp test scripts/prepare-maple-font.test.mjs",
     "check:font-output": "node scripts/check-font-output.mjs",
-    "test:font-output": "node --test scripts/check-font-output.test.mjs",
-    "test:markdown-dependencies": "node --test scripts/check-markdown-dependencies.test.mjs"
+    "test:font-output": "vp test scripts/check-font-output.test.mjs",
+    "test:markdown-dependencies": "vp test scripts/check-markdown-dependencies.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.3.8",

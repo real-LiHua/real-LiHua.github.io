@@ -67,8 +67,14 @@ async function listFiles(directory) {
   return files.flat();
 }
 
-async function extractMapleFont(archivePath, outputDir, { extractZip = tc.extractZip } = {}) {
-  const extractedDir = await extractZip(archivePath);
+export async function extractMapleFont(
+  archivePath,
+  outputDir,
+  { extractZip = tc.extractZip } = {},
+) {
+  // @actions/tool-cache's extractZip runs unzip from a temporary directory, so a
+  // relative archive path would not resolve there.
+  const extractedDir = await extractZip(path.resolve(archivePath));
   try {
     const files = (await listFiles(extractedDir)).map((file) => path.relative(extractedDir, file));
     const fontPath = selectFontEntry(files);
