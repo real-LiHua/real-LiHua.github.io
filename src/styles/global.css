@@ -1148,6 +1148,12 @@ main {
   color: var(--muted-foreground);
 }
 
+.comment-source {
+  margin-left: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
 .telegram-comment-form {
   display: grid;
   gap: 0.5rem;

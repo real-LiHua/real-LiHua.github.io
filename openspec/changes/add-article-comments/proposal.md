@@ -9,18 +9,22 @@ is no connection between GitHub-hosted discussion and Telegram-native identity.
 ## What Changes
 
 - Add a comment section to every article page (`/posts/<slug>/`).
-- Show GitHub Discussions comments through giscus (public, read and write via
-  GitHub), configured for `real-LiHua/real-LiHua.github.io`.
+- Show GitHub Discussions comments through giscus (public, read via GitHub,
+  write via giscus OAuth in a regular browser), configured for
+  `real-LiHua/real-LiHua.github.io`.
 - Show Telegram comments through tgcloud (read and write inside Telegram Mini
   App), stored in the project's tgcloud database.
 - Add tgcloud endpoints for listing and adding Telegram comments.
-- Keep the two sources visually separate but co-located in one comment section
-  (2a: no merge/sync into one data stream).
+- Inside the Telegram Mini App, merge giscus comments (fetched from the public
+  `giscus.app/api/discussions` API, no token) and Telegram comments into one
+  chronological comment flow, each with its source label. Only the Telegram
+  comment input box is shown (no GitHub/giscus input box). In a regular browser,
+  only giscus is shown (with its input box).
 
 ## Non-Goals
 
-- No GitHub <-> tgcloud synchronization.
-- No unified merged comment list.
+- No GitHub <-> tgcloud data synchronization.
+- No shared identity between GitHub and Telegram users.
 - No GitHub OAuth/write path implemented by this project.
 - No anonymous browser write path for Telegram comments.
 - No moderation/admin UI.
@@ -48,13 +52,19 @@ decision to allow comments and a spec delta before implementation.
 ## Impact
 
 - `src/pages/posts/[slug].astro`: mount comment section.
-- `src/components/GiscusComments.tsx` (new): giscus React island.
-- `src/components/TgComments.astro` or `.tsx` (new): tgcloud comment UI.
-- `src/lib/comments-config.ts` (new): public giscus config constants.
-- `src/lib/telegram-comments.ts` (new, optional): pure normalize/validation
+- `src/components/GiscusComments.tsx` (existing): giscus React island; **not
+  mounted inside the Telegram Mini App** (no GitHub comment input box there).
+- `src/components/TelegramComments.astro` (existing): tgcloud comment UI;
+  inside the Mini App it fetches giscus comments from the public
+  `giscus.app/api/discussions` API, merges them with `Serverless.call(
+  'commentsList')` results into one chronological flow, and renders only the
+  Telegram comment input box.
+- `src/lib/comments-config.ts` (existing): public giscus config constants.
+- `src/lib/telegram-comments.ts` (existing): pure normalize/validation
   helpers for tests.
-- `tgcloud/schema.js`: `comments` table export.
-- `tgcloud/endpoints/commentsList.js`, `tgcloud/endpoints/commentsAdd.js`: list/add.
+- `tgcloud/schema.js` (existing): `comments` table export.
+- `tgcloud/endpoints/commentsList.js`, `tgcloud/endpoints/commentsAdd.js`
+  (existing): list/add.
 - Tests: unit tests for pure helpers; Playwright/e2e for article comment UI;
   tgcloud endpoint checks via `tgcloud run`/node tests as applicable.
 - Docs: `README.md` / `PRODUCT.md` only if product decision is accepted.

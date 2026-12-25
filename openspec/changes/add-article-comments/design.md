@@ -2,16 +2,25 @@
 
 ## Decisions
 
-### D1. Two sources, two blocks (2a)
+### D1. Two sources, one comment section (2a)
 
-The comment section contains two clearly labeled blocks:
+The comment section is a single container (`data-comments-section`) holding two
+independently sourced comment streams:
 
 - **GitHub 讨论（giscus）**: official giscus client (`@giscus/react`) backed by
-  GitHub Discussions.
+  GitHub Discussions. Visible **only in a regular browser**; inside the Telegram
+  Mini App the giscus React island is not mounted (so no GitHub comment input
+  box appears there).
 - **Telegram 评论（tgcloud）**: project-owned list/write flow backed by tgcloud
-  DB/endpoints.
+  DB/endpoints. Visible **only inside the Telegram Mini App**; outside it the
+  block is not rendered (no "unavailable" message, no empty placeholder).
 
-No merge, no sync, no shared identity.
+Inside the Telegram Mini App the comment section merges both streams into one
+chronological flow: giscus comments are fetched from the public
+`https://giscus.app/api/discussions` API (no token needed), Telegram comments
+from `Serverless.call('commentsList')`. Each comment retains its source label
+(GitHub / Telegram). No data merge, no sync, no shared identity — the streams
+are merged at render time only.
 
 ### D2. giscus configuration is public and fixed
 
@@ -75,20 +84,45 @@ static site on GitHub Pages/Codeberg has no such API.
 - GitHub giscus block: works wherever giscus/GitHub can load.
 - Telegram block:
   - inside Telegram Mini App: can list and add (Serverless.call).
-  - outside Mini App / no WebApp: show a truthful message that Telegram
-    comments are available in the Telegram Mini App; do not attempt a write.
+  - outside Mini App / no WebApp: the whole Telegram block is **not rendered** —
+    no fallback message, no placeholder. The comment section shows giscus only.
 
-This avoids fake empty/success states.
+This avoids fake empty/success states and keeps the Telegram surface strictly
+Mini App–only.
 
 ### D7. Rendering and safety
 
 - Telegram comment bodies render as plain text (`textContent` / normal text node),
   never `innerHTML`.
 - Nickname/body are length-limited.
-- giscus is loaded as a client island (`client:visible`) to avoid affecting
-  article first paint.
+- giscus is loaded as a client island (`client:load`) so the comment input
+  box renders reliably in regular browsers; the giscus iframe itself still
+  lazy-loads via `loading="lazy"` to protect article first paint.
 
-### D8. Theme
+### D8. giscus public API (no token)
+
+Inside the Telegram Mini App giscus comments are read from the public
+`https://giscus.app/api/discussions` endpoint:
+
+`GET /api/discussions?repo=<owner/repo>&term=<slug>&number=0&strict=true&first=15`
+
+Returns `{ discussion.comments: [{ id, bodyHTML, createdAt, author: { login, avatarUrl }, reactions, replies }] }`.
+No GitHub token or OAuth is required. The API is called from the browser
+(fetch) inside the Mini App; the static site itself never calls it.
+
+### D9. Rendering and safety
+
+- Telegram comment bodies render as plain text (`textContent` / normal text
+  node), never `innerHTML`.
+- Giscus comments come as `bodyHTML`; before rendering they are converted to
+  plain text (DOM parse → `textContent`) so no HTML/JS from GitHub Discussions
+  is executed in the Mini App.
+- Nickname/body are length-limited.
+- giscus is loaded as a client island (`client:load`) so the comment input
+  box renders reliably in regular browsers; the giscus iframe itself still
+  lazy-loads via `loading="lazy"` to protect article first paint.
+
+### D10. Theme
 
 Giscus `theme` follows the site theme (`light`/`dark`) by observing the
 existing `html.dark` class / theme state. Telegram block uses existing site

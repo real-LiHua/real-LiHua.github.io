@@ -48,10 +48,11 @@ interface TelegramUser {
 }
 
 interface CommentRow {
+  authorLogin: string;
+  avatarUrl?: string;
   body: string;
   createdAt: number;
   id: number;
-  nickname: string;
   slug: string;
 }
 
@@ -83,21 +84,23 @@ const requireValidSlugBody = (input: EndpointInput | undefined): { body: string;
 };
 
 async function insertComment(input: {
+  authorLogin: string;
+  avatarUrl?: string;
   body: string;
   createdAt: number;
-  nickname: string;
   slug: string;
   tgUserId: number;
 }): Promise<CommentRow | undefined> {
-  const { body, createdAt, nickname, slug, tgUserId } = input;
+  const { authorLogin, avatarUrl, body, createdAt, slug, tgUserId } = input;
   return db
     .insert(comments)
-    .values({ body, createdAt, nickname, slug, tgUserId })
+    .values({ authorLogin, avatarUrl, body, createdAt, nickname: authorLogin, slug, tgUserId })
     .returning({
+      authorLogin: comments.authorLogin,
+      avatarUrl: comments.avatarUrl,
       body: comments.body,
       createdAt: comments.createdAt,
       id: comments.id,
-      nickname: comments.nickname,
       slug: comments.slug,
     })
     .get();
@@ -112,7 +115,7 @@ export default async function commentsAdd(
   const item = await insertComment({
     body,
     createdAt: Math.floor(Date.now() / MILLISECONDS_PER_SECOND),
-    nickname: nicknameOf(ctx?.initData?.user),
+    authorLogin: nicknameOf(ctx?.initData?.user),
     slug,
     tgUserId,
   });

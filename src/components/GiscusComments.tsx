@@ -2,6 +2,7 @@ import React, { useEffect, useState, type JSX } from "react";
 import Giscus from "@giscus/react";
 
 import { giscusConfig } from "../lib/comments-config";
+import { isTelegram } from "../lib/telegram";
 
 type GiscusTheme = "light" | "dark";
 
@@ -33,6 +34,13 @@ export default function GiscusComments(): JSX.Element {
       media.removeEventListener("change", onMedia);
     };
   }, []);
+
+  // Inside the Telegram Mini App, TelegramComments renders the merged giscus +
+  // Telegram flow, so the giscus input box must not appear here.
+  // Regular browsers render giscus normally.
+  if (isTelegram()) {
+    return null as unknown as JSX.Element;
+  }
 
   return (
     <Giscus
