@@ -10,7 +10,7 @@ const POST_SLUG_PATTERN = /^\/posts\/[A-Za-z0-9._~-]+\/$/u,
     typeof value === "string" && POST_SLUG_PATTERN.test(value);
 
 export default async function commentsList(input?: EndpointInput): Promise<{
-  items: { body: string; createdAt: number; id: number; nickname: string; slug: string }[];
+  items: { authorLogin: string; avatarUrl?: string; body: string; createdAt: number; id: number; slug: string; tgUserId: number }[];
 }> {
   const slug = input?.slug;
   if (!isValidPostSlug(slug)) {
@@ -19,11 +19,13 @@ export default async function commentsList(input?: EndpointInput): Promise<{
 
   const rows = await db
     .select({
+      authorLogin: comments.authorLogin,
+      avatarUrl: comments.avatarUrl,
       body: comments.body,
       createdAt: comments.createdAt,
       id: comments.id,
-      nickname: comments.nickname,
       slug: comments.slug,
+      tgUserId: comments.tgUserId,
     })
     .from(comments)
     .where(eq(comments.slug, slug))

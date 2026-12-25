@@ -29,7 +29,7 @@ const { slug } = Astro.props;
       data-strict={giscusConfig.strict}
       data-lang={giscusConfig.lang}
     >
-      <GiscusComments client:visible />
+      <GiscusComments client:load />
     </div>
   </div>
 

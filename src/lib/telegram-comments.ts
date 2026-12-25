@@ -18,9 +18,10 @@ export interface NormalizedTelegramComment {
 export interface TelegramCommentRecord {
   id: number;
   slug: string;
-  nickname: string;
+  authorLogin: string;
   body: string;
   createdAt: number;
+  avatarUrl?: string;
 }
 
 const POST_SLUG_PATTERN = /^\/posts\/[A-Za-z0-9._~-]+\/$/u;
