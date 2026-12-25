@@ -50,17 +50,18 @@ const telegramMockInitScript = (comments: CommentItem[]): void => {
             cb(null, {
               items: comments.map((comment) => ({
                 ...comment,
+                isOwn: true,
                 slug: (input as { slug?: string }).slug ?? "",
               })),
             });
           } else if (name === "commentsDelete") {
             cb(null, { ok: true });
           } else if (name === "commentsEdit") {
+            const editId = (input as { id?: number }).id;
+            const editBody = (input as { body?: string }).body ?? "";
+            const target = comments.find((c) => c.id === editId);
             cb(null, {
-              item: {
-                ...mockedComments[0],
-                body: (input as { body?: string }).body ?? "",
-              },
+              item: target ? { ...target, body: editBody } : undefined,
             });
           } else {
             cb(new Error("unexpected"));
@@ -219,4 +220,7 @@ test("Telegram comment edit flow calls commentsEdit endpoint", async ({ page }) 
     () => (window as { __calls?: string[] }).__calls ?? [],
   );
   expect(calls).toContain("commentsEdit");
+
+  // 验证编辑模式已关闭（textarea 消失）
+  await expect(telegram.locator("textarea[data-edit-body]")).toHaveCount(0);
 });

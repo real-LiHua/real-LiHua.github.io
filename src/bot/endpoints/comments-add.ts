@@ -94,7 +94,7 @@ async function insertComment(input: {
   const { authorLogin, avatarUrl, body, createdAt, slug, tgUserId } = input;
   return db
     .insert(comments)
-    .values({ authorLogin, avatarUrl, body, createdAt, slug, tgUserId })
+    .values({ authorLogin, avatarUrl, body, createdAt, nickname: authorLogin, slug, tgUserId })
     .returning({
       authorLogin: comments.authorLogin,
       avatarUrl: comments.avatarUrl,

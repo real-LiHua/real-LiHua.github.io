@@ -95,8 +95,9 @@ Mini App–only.
 - Telegram comment bodies render as plain text (`textContent` / normal text node),
   never `innerHTML`.
 - Nickname/body are length-limited.
-- giscus is loaded as a client island (`client:visible`) to avoid affecting
-  article first paint.
+- giscus is loaded as a client island (`client:load`) so the comment input
+  box renders reliably in regular browsers; the giscus iframe itself still
+  lazy-loads via `loading="lazy"` to protect article first paint.
 
 ### D8. giscus public API (no token)
 
@@ -117,8 +118,9 @@ No GitHub token or OAuth is required. The API is called from the browser
   plain text (DOM parse → `textContent`) so no HTML/JS from GitHub Discussions
   is executed in the Mini App.
 - Nickname/body are length-limited.
-- giscus is loaded as a client island (`client:visible`) to avoid affecting
-  article first paint.
+- giscus is loaded as a client island (`client:load`) so the comment input
+  box renders reliably in regular browsers; the giscus iframe itself still
+  lazy-loads via `loading="lazy"` to protect article first paint.
 
 ### D10. Theme
 
