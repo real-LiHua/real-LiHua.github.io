@@ -82,7 +82,7 @@ function saveOutlinePosition(widget: HTMLElement, status: HTMLElement): void {
   const rect = widget.getBoundingClientRect();
   try {
     localStorage.setItem(
-      "article-outline-position",
+      "article-outline-position-v2",
       JSON.stringify({ left: rect.left, top: rect.top }),
     );
   } catch {
@@ -97,7 +97,7 @@ function saveOutlinePosition(widget: HTMLElement, status: HTMLElement): void {
  */
 function restoreOutlinePosition(widget: HTMLElement, status: HTMLElement): void {
   try {
-    const savedPosition = localStorage.getItem("article-outline-position");
+    const savedPosition = localStorage.getItem("article-outline-position-v2");
     let position: { left: number; top: number } | null = null;
     if (savedPosition !== null && savedPosition !== "") {
       position = parseSavedOutlinePosition(JSON.parse(savedPosition));
