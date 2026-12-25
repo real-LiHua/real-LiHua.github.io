@@ -76,7 +76,7 @@ jobs:
         env:
           MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
 
-      - run: pnpm run build
+      - run: vp run build
         env:
           MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
 
@@ -150,7 +150,7 @@ jobs:
             exit 1
           fi
 
-      - run: vp build
+      - run: vp run build
         env:
           MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
           # Telegram Mini App is hosted at app<app_id>.tgcloud.ai.
@@ -203,7 +203,7 @@ jobs:
           path: .cache/maple-font
           key: ${{ runner.os }}-maple-font-${{ steps.maple-font.outputs.tag }}
 
-      - run: vp build
+      - run: vp run build
         env:
           MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
           SITE_URL: https://lihua.codeberg.page
