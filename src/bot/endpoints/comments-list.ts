@@ -22,7 +22,15 @@ export default async function commentsList(
   input?: EndpointInput,
   ctx?: EndpointContext,
 ): Promise<{
-  items: { authorLogin: string; avatarUrl?: string; body: string; createdAt: number; id: number; isOwn: boolean; slug: string }[];
+  items: {
+    authorLogin: string;
+    avatarUrl?: string;
+    body: string;
+    createdAt: number;
+    id: number;
+    isOwn: boolean;
+    slug: string;
+  }[];
 }> {
   const slug = input?.slug;
   if (!isValidPostSlug(slug)) {
@@ -38,6 +46,7 @@ export default async function commentsList(
       body: comments.body,
       createdAt: comments.createdAt,
       id: comments.id,
+      nickname: comments.nickname,
       slug: comments.slug,
       tgUserId: comments.tgUserId,
     })
