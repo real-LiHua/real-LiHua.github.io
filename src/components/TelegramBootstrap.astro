@@ -10,17 +10,37 @@
   // Launch parameters are persisted to sessionStorage (per tab) and a
   // Later page in the same session restores them from there. The SDK
   // (injected after window.load) only adds ready()/expand()/chrome sync.
-  const isTgHost = window.location.hostname.endsWith(".tgcloud.ai"),
-    TGLAUNCH_KEY = "tg-launch",
+  const TGLAUNCH_KEY = "tg-launch",
     hashParams = new URLSearchParams(window.location.hash.replace(/^#/u, ""));
+  const hasLaunchKeys = (params) => params.has("tgWebAppPlatform") || params.has("tgWebAppData");
   let tgParams = hashParams,
-    inTelegram = isTgHost && (tgParams.has("tgWebAppPlatform") || tgParams.has("tgWebAppData"));
+    inTelegram = hasLaunchKeys(tgParams);
+
+  if (!inTelegram) {
+    // In-app navigations are full page loads that drop the fragment, so the
+    // launch record is restored from this tab's sessionStorage before first
+    // paint. Do not gate this on the hostname: the Mini App can be served from
+    // a custom domain, and the record only exists in a launch session anyway.
+    try {
+      const stored = sessionStorage.getItem(TGLAUNCH_KEY);
+      if (stored !== null) {
+        const storedParams = new URLSearchParams(stored);
+        if (hasLaunchKeys(storedParams)) {
+          tgParams = storedParams;
+          inTelegram = true;
+        }
+      }
+    } catch {
+      // Storage unavailable (private mode, quota) — page works with the
+      // regular browser palette.
+    }
+  }
 
   if (inTelegram) {
     // First paint of a launch: remember the fragment for in-app navigations.
     try {
       const subset = new URLSearchParams();
-      for (const [key, value] of hashParams) {
+      for (const [key, value] of tgParams) {
         if (key.startsWith("tgWebApp")) {
           subset.set(key, value);
         }
@@ -28,21 +48,7 @@
       sessionStorage.setItem(TGLAUNCH_KEY, subset.toString());
     } catch {
       // Storage unavailable (e.g. private mode) — this page still works;
-      // Later navigations degrade to the regular browser palette.
-    }
-  } else if (isTgHost) {
-    // Navigated within the Mini App: restore the persisted launch fragment.
-    try {
-      const stored = sessionStorage.getItem(TGLAUNCH_KEY);
-      if (stored) {
-        const storedParams = new URLSearchParams(stored);
-        if (storedParams.has("tgWebAppPlatform") || storedParams.has("tgWebAppData")) {
-          tgParams = storedParams;
-          inTelegram = true;
-        }
-      }
-    } catch {
-      // Storage unavailable — regular browser path.
+      // later navigations degrade to the regular browser palette.
     }
   }
   const colorSchemeMetaEarly = document.querySelector('meta[name="color-scheme"]');

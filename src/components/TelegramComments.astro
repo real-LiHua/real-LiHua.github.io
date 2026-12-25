@@ -13,11 +13,7 @@ const { slug } = Astro.props,
     正在加载评论…
   </p>
 
-  <ul
-    class="telegram-comments-list"
-    data-telegram-comments-list
-    aria-label="评论列表"
-  ></ul>
+  <ul class="telegram-comments-list" data-telegram-comments-list aria-label="评论列表"></ul>
 
   <form class="telegram-comment-form" data-telegram-comment-form hidden>
     <label class="telegram-comment-label" for={inputId}>
@@ -113,35 +109,16 @@ const { slug } = Astro.props,
   }
 
   async function fetchGiscusComments(slug: string): Promise<CommentItem[]> {
-<<<<<<< HEAD
-    const url = `https://giscus.app/api/discussions?repo=${encodeURIComponent(
-      GISCUS_REPO,
-    )}&term=${encodeURIComponent(slug)}&number=0&strict=true&first=15`;
-=======
     // Giscus pathname mapping uses window.location.pathname; the API term
     // matches after stripping the leading slash (CodeRabbit finding).
     const term = slug.replace(/^\/+/, "");
     const url = `https://giscus.app/api/discussions?repo=${encodeURIComponent(
       GISCUS_REPO,
     )}&term=${encodeURIComponent(term)}&number=0&strict=true&first=15`;
->>>>>>> refs/remotes/origin/main
     const response = await fetch(url);
     if (!response.ok) {
       throw new Error(`giscus API ${response.status}`);
     }
-<<<<<<< HEAD
-    const data = (await response.json()) as GiscusApiResult;
-    const comments = data.discussion?.comments ?? [];
-    return comments.map((c) => ({
-      avatarUrl: c.author.avatarUrl,
-      authorLogin: c.author.login,
-      body: htmlToText(c.bodyHTML),
-      createdAt: isoToUnixSeconds(c.createdAt),
-      id: c.id,
-      slug,
-      source: "github" as const,
-    }));
-=======
     function flattenGiscusComments(comments: GiscusComment[], commentSlug: string): CommentItem[] {
       const result: CommentItem[] = [];
       for (const c of comments) {
@@ -164,7 +141,6 @@ const { slug } = Astro.props,
     const data = (await response.json()) as GiscusApiResult;
     const comments = data.discussion?.comments ?? [];
     return flattenGiscusComments(comments, slug);
->>>>>>> refs/remotes/origin/main
   }
 
   function rootElements(root: HTMLElement): RootElements | null {
@@ -201,10 +177,6 @@ const { slug } = Astro.props,
     });
   }
 
-<<<<<<< HEAD
-  let currentTgUserId: number | null = null;
-=======
->>>>>>> refs/remotes/origin/main
   let editingId: number | null = null;
   let mergedItemsSnapshot: CommentItem[] = [];
 
@@ -250,15 +222,7 @@ const { slug } = Astro.props,
 
       li.append(meta);
 
-      const isOwnTelegram =
-<<<<<<< HEAD
-        item.source === "telegram" &&
-        currentTgUserId !== null &&
-        item.tgUserId !== undefined &&
-        item.tgUserId === currentTgUserId;
-=======
-        item.source === "telegram" && item.isOwn === true;
->>>>>>> refs/remotes/origin/main
+      const isOwnTelegram = item.source === "telegram" && item.isOwn === true;
 
       if (editingId !== null && isOwnTelegram && item.id === editingId) {
         // 编辑态：textarea + 保存 / 取消
@@ -369,13 +333,6 @@ const { slug } = Astro.props,
     }
 
     const currentUser = tg.initDataUnsafe?.user;
-<<<<<<< HEAD
-    currentTgUserId =
-      typeof currentUser?.id === "number" && Number.isInteger(currentUser.id)
-        ? currentUser.id
-        : null;
-=======
->>>>>>> refs/remotes/origin/main
     const nickname = nicknameFromTelegramUser(currentUser);
     status.textContent = `已连接 Telegram（${nickname}）。`;
     form.hidden = false;
@@ -424,9 +381,7 @@ const { slug } = Astro.props,
 
       if (action === "save") {
         const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
-        const textarea = li?.querySelector<HTMLTextAreaElement>(
-          "textarea[data-edit-body]",
-        );
+        const textarea = li?.querySelector<HTMLTextAreaElement>("textarea[data-edit-body]");
         if (!textarea) return;
         const newBody = textarea.value.trim();
         if (!newBody) {
@@ -456,26 +411,6 @@ const { slug } = Astro.props,
       }
     });
 
-<<<<<<< HEAD
-    async function load(): Promise<void> {
-      let githubItems: CommentItem[] = [];
-      try {
-        githubItems = await fetchGiscusComments(rootSlug);
-      } catch (error) {
-        status.textContent = `GitHub 评论加载失败：${error instanceof Error ? error.message : String(error)}`;
-      }
-
-      let telegramItems: CommentItem[] = [];
-      try {
-        const result = await callEndpoint(tg as ServerlessWebApp, "commentsList", {
-          slug: rootSlug,
-        });
-        telegramItems = Array.isArray(result.items)
-          ? result.items.map((item) => ({ ...item, source: "telegram" as const }))
-          : [];
-      } catch (error) {
-        status.textContent = `Telegram 评论加载失败：${error instanceof Error ? error.message : String(error)}`;
-=======
     async function load(): Promise<string> {
       const [githubResult, telegramResult] = await Promise.allSettled([
         fetchGiscusComments(rootSlug),
@@ -502,30 +437,23 @@ const { slug } = Astro.props,
         errors.push(
           `Telegram 评论加载失败：${telegramResult.reason instanceof Error ? telegramResult.reason.message : String(telegramResult.reason)}`,
         );
->>>>>>> refs/remotes/origin/main
       }
 
       const merged = [...githubItems, ...telegramItems].toSorted(
         (a, b) => a.createdAt - b.createdAt,
       );
       renderItems(list, merged);
-<<<<<<< HEAD
-=======
 
       const errorText = errors.join("；");
       if (errorText) {
         status.textContent = errorText;
       }
       return errorText;
->>>>>>> refs/remotes/origin/main
     }
 
     // 进入编辑模式：把评论 body 换成 textarea + 保存/取消按钮
     function enterEditMode(commentId: number): void {
-<<<<<<< HEAD
-=======
       // 取消当前编辑态，避免并发 save 覆盖
->>>>>>> refs/remotes/origin/main
       editingId = commentId;
       renderItems(list, mergedItemsSnapshot);
     }

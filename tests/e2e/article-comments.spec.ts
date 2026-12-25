@@ -44,7 +44,11 @@ const telegramMockInitScript = (comments: CommentItem[]): void => {
   (window as { Telegram?: { WebApp?: TelegramWebApp } }).Telegram = {
     WebApp: {
       Serverless: {
-        call: (name: string, input: unknown, cb: (err: unknown, result?: unknown) => void): void => {
+        call: (
+          name: string,
+          input: unknown,
+          cb: (err: unknown, result?: unknown) => void,
+        ): void => {
           calls.push(name);
           if (name === "commentsList") {
             cb(null, {
@@ -97,6 +101,135 @@ const routeCommentsList = async (page: Page): Promise<void> => {
 
   await page.addInitScript(telegramMockInitScript, mockedComments);
 };
+
+/**
+ * Simulates the Telegram WebView: launch params arrive in the fragment on the
+ * first page, then the SDK/page keeps them in sessionStorage for in-app
+ * navigations (which are full page loads and drop the fragment). Telegram is
+ * only exposed when a launch is present, matching the real environment.
+ */
+const telegramLaunchMockInitScript = (comments: CommentItem[]): void => {
+  const launch = (() => {
+    const hash = new URLSearchParams(window.location.hash.replace(/^#/u, ""));
+    if (hash.has("tgWebAppData") || hash.has("tgWebAppPlatform")) {
+      return hash;
+    }
+    const stored = window.sessionStorage.getItem("tg-launch");
+    return stored === null ? null : new URLSearchParams(stored);
+  })();
+  if (launch === null || !launch.has("tgWebAppData")) {
+    return;
+  }
+
+  let themeParams: Record<string, string> = {};
+  try {
+    themeParams = JSON.parse(launch.get("tgWebAppThemeParams") ?? "{}") as Record<string, string>;
+  } catch {
+    themeParams = {};
+  }
+
+  const store = comments.map((comment) => ({ ...comment }));
+  const calls: string[] = [];
+  (window as unknown as { __calls?: string[] }).__calls = calls;
+  (window as unknown as { Telegram?: unknown }).Telegram = {
+    WebApp: {
+      Serverless: {
+        call: (
+          name: string,
+          input: unknown,
+          callback: (err: unknown, result?: unknown) => void,
+        ): void => {
+          calls.push(name);
+          if (name === "commentsList") {
+            const slug = (input as { slug?: string }).slug ?? "";
+            callback(null, {
+              items: store
+                .filter((comment) => comment.slug === slug)
+                .map((comment) => ({ ...comment, isOwn: true })),
+            });
+            return;
+          }
+          if (name === "commentsAdd") {
+            const body = (input as { body?: string }).body ?? "";
+            const item = {
+              id: 900 + store.length,
+              slug: (input as { slug?: string }).slug ?? "",
+              authorLogin: "Test User",
+              body,
+              createdAt: Math.floor(Date.now() / 1000),
+              tgUserId: 42,
+              isOwn: true,
+            };
+            store.push(item);
+            callback(null, { item });
+            return;
+          }
+          callback(new Error("unexpected endpoint"));
+        },
+      },
+      colorScheme: launch.get("tgWebAppColorScheme") === "dark" ? "dark" : "light",
+      expand: (): void => undefined,
+      initData: launch.get("tgWebAppData") ?? "",
+      initDataUnsafe: { user: { id: 42, first_name: "Test", username: "tester" } },
+      isExpanded: true,
+      isVersionAtLeast: (): boolean => true,
+      onEvent: (): void => undefined,
+      platform: "ios",
+      ready: (): void => undefined,
+      setBackgroundColor: (): void => undefined,
+      setHeaderColor: (): void => undefined,
+      themeParams,
+      version: "8.0",
+    },
+  };
+};
+
+const routeEmptyGiscus = (page: Page): Promise<unknown> =>
+  page.route("**/giscus.app/api/discussions**", (route) =>
+    route.fulfill({
+      body: JSON.stringify({ discussion: { comments: [] } }),
+      contentType: "application/json",
+      status: 200,
+    }),
+  );
+
+test("Telegram comments survive in-app page navigation without the launch fragment", async ({
+  page,
+}) => {
+  await routeEmptyGiscus(page);
+  await page.addInitScript(telegramLaunchMockInitScript, mockedComments);
+
+  const launch = new URLSearchParams({
+    tgWebAppColorScheme: "dark",
+    tgWebAppData: "user=%7B%22id%22%3A42%7D&auth_date=1700000000&hash=abc",
+    tgWebAppPlatform: "ios",
+    tgWebAppThemeParams: JSON.stringify({
+      bg_color: "#17212b",
+      text_color: "#f5f5f5",
+    }),
+  });
+
+  await page.goto(`/posts/first-reading/#${launch.toString()}`);
+  const telegram = page.locator("[data-telegram-comments]");
+  await expect(telegram).toBeVisible();
+  await expect(telegram.getByRole("button", { name: "发送评论" })).toBeVisible();
+  await expect(telegram.locator("[data-comment-body]")).toHaveText("<b>hello</b>");
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem("tg-launch")))
+    .toContain("tgWebAppData");
+
+  // In-app navigation is a full page load and drops the launch fragment.
+  await page.goto("/posts/first-reading/");
+  await expect(page.locator("html")).toHaveClass(/telegram/u);
+  await expect(telegram).toBeVisible();
+  await expect(telegram.getByRole("button", { name: "发送评论" })).toBeVisible();
+  await expect(telegram.locator("[data-comment-body]")).toHaveText("<b>hello</b>");
+
+  // The write path still works after the navigation.
+  await telegram.locator("textarea[name=body]").fill("after navigation");
+  await telegram.getByRole("button", { name: "发送评论", exact: true }).click();
+  await expect(telegram.locator("[data-telegram-comments-list]")).toContainText("after navigation");
+});
 
 test("article page renders a comment section with GitHub and Telegram blocks", async ({ page }) => {
   await page.goto("/posts/first-reading/");
@@ -189,9 +322,7 @@ test("Telegram comment delete flow calls commentsDelete endpoint", async ({ page
   await telegram.getByRole("button", { name: "确认删除？" }).click();
 
   // 验证 commentsDelete 端点被调用
-  const calls = await page.evaluate(
-    () => (window as { __calls?: string[] }).__calls ?? [],
-  );
+  const calls = await page.evaluate(() => (window as { __calls?: string[] }).__calls ?? []);
   expect(calls).toContain("commentsDelete");
 });
 
@@ -216,9 +347,7 @@ test("Telegram comment edit flow calls commentsEdit endpoint", async ({ page }) 
   await telegram.getByRole("button", { name: "保存" }).click();
 
   // 验证 commentsEdit 端点被调用
-  const calls = await page.evaluate(
-    () => (window as { __calls?: string[] }).__calls ?? [],
-  );
+  const calls = await page.evaluate(() => (window as { __calls?: string[] }).__calls ?? []);
   expect(calls).toContain("commentsEdit");
 
   // 验证编辑模式已关闭（textarea 消失）
