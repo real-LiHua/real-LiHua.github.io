@@ -1,0 +1,16 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import CommentsSection from "../../components/CommentsSection.astro";
+
+export const prerender = true;
+---
+
+<SiteLayout title="评论测试" description="测试页面：评论功能。">
+  <section class="page-intro">
+    <p class="eyebrow">测试页面</p>
+    <h1>评论测试</h1>
+    <p>用于验证 Giscus 与 Telegram 评论组件。</p>
+  </section>
+
+  <CommentsSection slug="/lab/comments/" />
+</SiteLayout>
