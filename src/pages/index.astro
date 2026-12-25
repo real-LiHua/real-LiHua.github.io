@@ -12,3 +12,24 @@ const collectionPosts = await getCollection("posts").then((posts) => {
 });
 const posts = collectionPosts.toSorted(byNewestFirst);
 ---
+
+<SiteLayout title="首页" description="全部文章。">
+  <section class="page-intro">
+    <h1>首页</h1>
+  </section>
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li>
+        <article>
+          <p class="post-meta">
+            {getPostDates(post).publishedAt.toISOString().slice(0, 10)}
+          </p>
+          <h2>
+            <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+          </h2>
+          <p>{post.data.description}</p>
+        </article>
+      </li>
+    ))}
+  </ul>
+</SiteLayout>

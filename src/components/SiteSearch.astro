@@ -31,8 +31,14 @@ const { idPrefix, initialSearch = false, autoFocus = false } = Astro.props;
       autofocus={autoFocus}
       toolparamdescription="搜索关键词"
       data-search-input
+      class="flex h-8 w-full rounded-lg border border-input bg-card px-2.5 py-1 text-sm transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     />
-    <button type="submit" aria-label="搜索" title="搜索">
+    <button
+      type="submit"
+      aria-label="搜索"
+      title="搜索"
+      class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-all hover:bg-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
       <Icon name="search" />
     </button>
   </div>
@@ -44,10 +50,9 @@ const { idPrefix, initialSearch = false, autoFocus = false } = Astro.props;
   import { searchProperties, searchSchema } from "../lib/search-config";
   import type { SearchDocument } from "../lib/search";
 
-  type SearchDatabase = Awaited<ReturnType<typeof createSearch>>;
-  let searchPromise: Promise<SearchDatabase> | undefined;
+  let searchPromise: Promise<any> | undefined;
 
-  async function createSearch(): Promise<SearchDatabase> {
+  async function createSearch() {
     const [{ create, load, search }, { createSearchTokenizer }] = await Promise.all([
         import("@orama/orama"),
         import("../lib/search-tokenizer"),
@@ -67,7 +72,7 @@ const { idPrefix, initialSearch = false, autoFocus = false } = Astro.props;
     return { database, search };
   }
 
-  async function getSearch(): Promise<SearchDatabase> {
+  async function getSearch(): Promise<any> {
     if (searchPromise === undefined) {
       try {
         searchPromise = createSearch();
@@ -116,8 +121,8 @@ const { idPrefix, initialSearch = false, autoFocus = false } = Astro.props;
       return message;
     }
 
-    let database: SearchDatabase;
-    let result: Awaited<ReturnType<SearchDatabase["search"]>>;
+    let database: any;
+    let result: any;
     try {
       ({ database, search: result } = await getSearch());
       result = await database.search({

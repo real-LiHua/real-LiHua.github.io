@@ -54,7 +54,11 @@ if (!isTelegramBuild) {
       </div>
     </dl>
 
-    <button type="button" class="reopen-button" data-nickname-reopen>
+    <button
+      type="button"
+      class="reopen-button inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-primary px-2.5 text-primary-foreground transition-all hover:bg-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+      data-nickname-reopen
+    >
       再检查一次
     </button>
   </section>
@@ -71,7 +75,13 @@ if (!isTelegramBuild) {
         <strong data-nickname></strong>
       </p>
       <div class="nickname-dialog-actions">
-        <button type="button" commandfor="nickname-dialog" command="close" data-nickname-close>
+        <button
+          type="button"
+          commandfor="nickname-dialog"
+          command="close"
+          class="inline-flex h-8 shrink-0 items-center justify-center rounded-lg transition-all hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          data-nickname-close
+        >
           关闭
         </button>
       </div>

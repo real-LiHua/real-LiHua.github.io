@@ -25,7 +25,7 @@ const { slug } = Astro.props,
     </label>
     <textarea
       id={inputId}
-      class="telegram-comment-input"
+      class="telegram-comment-input flex min-h-16 w-full rounded-lg border border-input bg-card px-2.5 py-1.5 text-sm transition-all outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       name="body"
       rows="4"
       maxlength="1000"
@@ -33,7 +33,11 @@ const { slug } = Astro.props,
       data-telegram-comment-input
     ></textarea>
     <div class="telegram-comment-actions">
-      <button type="submit" class="telegram-comment-submit" data-telegram-comment-submit>
+      <button
+        type="submit"
+        class="telegram-comment-submit inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-primary px-2.5 text-primary-foreground transition-all hover:bg-primary/80 focus-visible:ring-3 focus-visible:ring-ring/50"
+        data-telegram-comment-submit
+      >
         发送评论
       </button>
     </div>
@@ -207,7 +211,7 @@ const { slug } = Astro.props,
     form.hidden = false;
 
     async function load(): Promise<void> {
-      const result = await callEndpoint(tg, "commentsList", { slug: rootSlug });
+      const result = await callEndpoint(tg as ServerlessWebApp, "commentsList", { slug: rootSlug });
       renderItems(list, Array.isArray(result.items) ? result.items : []);
     }
 
@@ -226,7 +230,7 @@ const { slug } = Astro.props,
       submit.disabled = true;
       status.textContent = "正在发送…";
       try {
-        await callEndpoint(tg, "commentsAdd", { body, slug: rootSlug });
+        await callEndpoint(tg as ServerlessWebApp, "commentsAdd", { body, slug: rootSlug });
         input.value = "";
         await load();
         status.textContent = `已发送（${nickname}）。`;

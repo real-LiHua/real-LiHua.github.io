@@ -3,7 +3,7 @@ import Icon from "../components/Icon.astro";
 import SiteSearch from "../components/SiteSearch.astro";
 import TelegramBootstrap from "../components/TelegramBootstrap.astro";
 import type { ArticleMetadata } from "../lib/article-metadata";
-import globalCss from "../styles/global.css";
+import "../styles/global.css";
 import blogMapleFont from "virtual:blog-maple-font";
 
 interface Props {
@@ -157,7 +157,7 @@ const {
           </a>
         )}
         <button
-          class="search-nav-trigger"
+          class="search-nav-trigger inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-all hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           type="button"
           data-search-open
           commandfor="search-dialog"
@@ -168,7 +168,12 @@ const {
         >
           <Icon name="search" />
         </button>
-        <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换主题">
+        <button
+          class="theme-toggle inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-all hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          type="button"
+          data-theme-toggle
+          aria-label="切换主题"
+        >
           <Icon name="sun" class="theme-icon theme-icon-sun" />
           <Icon name="moon" class="theme-icon theme-icon-moon" />
         </button>
@@ -187,7 +192,7 @@ const {
           type="button"
           commandfor="search-dialog"
           command="close"
-          class="search-dialog-close"
+          class="search-dialog-close inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-all hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-label="关闭搜索"
           title="关闭搜索"
         >

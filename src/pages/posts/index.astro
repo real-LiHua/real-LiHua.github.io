@@ -15,3 +15,33 @@ const years = [
   ...new Set(posts.map((post) => getPostDates(post).publishedAt.getUTCFullYear())),
 ].toSorted((first, second) => second - first);
 ---
+
+<SiteLayout title="文章索引" description="按时间浏览全部文章。" image="/open-graph/posts.png">
+  <section class="page-intro">
+    <h1>文章索引</h1>
+  </section>
+  {years.map((year) => (
+    <section class="archive-year">
+      <h2>
+        <a href={`/posts/years/${year}/`}>{year}</a>
+      </h2>
+      <ul class="post-list">
+        {posts
+          .filter((post) => getPostDates(post).publishedAt.getUTCFullYear() === year)
+          .map((post) => (
+            <li>
+              <article>
+                <p class="post-meta">
+                  {getPostDates(post).publishedAt.toISOString().slice(0, 10)}
+                </p>
+                <h3>
+                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                </h3>
+                <p>{post.data.description}</p>
+              </article>
+            </li>
+          ))}
+      </ul>
+    </section>
+  ))}
+</SiteLayout>
