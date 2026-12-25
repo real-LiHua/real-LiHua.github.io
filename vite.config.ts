@@ -12,6 +12,7 @@ const ignorePatterns = [
   "dist/**",
   "skills/**",
   "skills-lock.json",
+  "src/components/ui/**",
   "target/**",
   "tgcloud/**",
 ];
