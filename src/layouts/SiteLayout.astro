@@ -146,16 +146,14 @@ const {
         <a href="/rss.xml" aria-label="订阅 RSS" title="订阅 RSS">
           <Icon name="rss" />
         </a>
-        {import.meta.env.TELEGRAM_BUILD === "true" && (
-          <a
-            href="/lab/group-popup/"
-            aria-label="昵称弹窗测试"
-            title="昵称弹窗测试"
-            aria-current={pathname.startsWith("/lab/group-popup") ? "page" : undefined}
-          >
-            <Icon name="flask" />
-          </a>
-        )}
+        <a
+          href="/lab/"
+          aria-label="实验室"
+          title="实验室"
+          aria-current={pathname.startsWith("/lab") ? "page" : undefined}
+        >
+          <Icon name="flask" />
+        </a>
         <button
           class="search-nav-trigger inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-all hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
           type="button"
@@ -225,9 +223,8 @@ const {
         } catch {
           return false;
         }
-      })(),
-      isTelegramHost = window.location.hostname.endsWith(".tgcloud.ai");
-    if (isTelegramLaunch || isTelegramHost) {
+      })();
+    if (isTelegramLaunch) {
       window.addEventListener("load", (): void => {
         initTelegram();
         const sdk = document.createElement("script");

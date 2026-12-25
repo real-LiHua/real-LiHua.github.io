@@ -1,0 +1,61 @@
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+
+export const prerender = true;
+---
+
+<SiteLayout title="实验室" description="测试页面：站内实验与组件验证。">
+  <section class="page-intro">
+    <p class="eyebrow">测试页面</p>
+    <h1>实验室</h1>
+  </section>
+
+  <section class="lab-list" aria-labelledby="lab-pages">
+    <h2 id="lab-pages">测试页面</h2>
+    <ul>
+      <li>
+        <a href="/lab/group-popup/">昵称弹窗</a>
+        <p>检查 Telegram Mini App 中的群成员身份与昵称弹窗。</p>
+      </li>
+      <li>
+        <a href="/lab/auto-import/">MDX 自动导入</a>
+        <p>检查 astro-auto-import 是否为 MDX 注入组件导入。</p>
+      </li>
+    </ul>
+  </section>
+</SiteLayout>
+
+<style>
+  .lab-list {
+    max-width: 42rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lab-list > h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .lab-list li {
+    padding-block: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .lab-list li:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lab-list a {
+    font-size: 1.2rem;
+  }
+
+  .lab-list p {
+    margin: 0.25rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.9rem;
+  }
+</style>
