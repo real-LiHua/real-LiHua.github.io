@@ -6,11 +6,12 @@ import { index, integer, table, text } from "sdk/db";
 export const comments = table(
   "comments",
   {
+    authorLogin: text("author_login"),
     avatarUrl: text("avatar_url"),
     body: text("body").notNull(),
-    authorLogin: text("author_login").notNull(),
     createdAt: integer("created_at").notNull(),
     id: integer("id").primaryKey({ autoIncrement: true }),
+    nickname: text("nickname").notNull(),
     slug: text("slug").notNull(),
     tgUserId: integer("tg_user_id").notNull(),
   },

@@ -84,5 +84,9 @@ export default async function commentsEdit(
     })
     .get();
 
+  if (!item) {
+    throw new EndpointError("Comment not found", { code: "NOT_FOUND" });
+  }
+
   return { item };
 }
