@@ -26,16 +26,16 @@ A scanner finding is an indicator, not a verdict. Review the actual behavior and
 
 ## Conflict model
 
-| Type | Example | Preferred resolution |
-|---|---|---|
-| Identity | Same Skill name from two sources | Keep one canonical pinned source |
-| Recall | Similar descriptions claim the same request | Narrow roles; choose one primary; project-scope one |
-| Instruction | One auto-publishes while another requires approval | Keep the approval gate and explicit handoff |
-| Resource | Both own the same file, port, browser profile, or connector | Assign one owner or isolate them |
-| Dependency | Incompatible runtime or package versions | Pin compatible versions or choose an alternative |
-| Data | Adjacent steps use incompatible formats | Add a clear adapter and success check |
-| Permission | A helper asks for broader access than the main task | Remove it or reduce its scope |
-| Compliance | Different retention, attribution, or platform rules | Apply the stricter verified rule |
+| Type        | Example                                                     | Preferred resolution                                |
+| ----------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| Identity    | Same Skill name from two sources                            | Keep one canonical pinned source                    |
+| Recall      | Similar descriptions claim the same request                 | Narrow roles; choose one primary; project-scope one |
+| Instruction | One auto-publishes while another requires approval          | Keep the approval gate and explicit handoff         |
+| Resource    | Both own the same file, port, browser profile, or connector | Assign one owner or isolate them                    |
+| Dependency  | Incompatible runtime or package versions                    | Pin compatible versions or choose an alternative    |
+| Data        | Adjacent steps use incompatible formats                     | Add a clear adapter and success check               |
+| Permission  | A helper asks for broader access than the main task         | Remove it or reduce its scope                       |
+| Compliance  | Different retention, attribution, or platform rules         | Apply the stricter verified rule                    |
 
 Description overlap is a routing risk, not proof of a conflict. Read both Skills before deciding.
 

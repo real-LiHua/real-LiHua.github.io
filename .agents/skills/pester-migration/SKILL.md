@@ -1,6 +1,6 @@
 ---
 name: pester-migration
-description: 'Pester migration skill for upgrading PowerShell Pester test suites across major versions — v3→v4, v4→v5, and v5→v6. Covers the Discovery/Run two-phase model, moving setup into BeforeAll, $PSScriptRoot vs $MyInvocation, mock changes (Assert-MockCalled → Should -Invoke, removed fall-through), Invoke-Pester parameters → PesterConfiguration, data-driven -ForEach/-TestCases, and the v6 breaking changes. Use when the user asks to upgrade, migrate, or modernize Pester tests, fix *.Tests.ps1 files that broke after bumping the Pester version, or convert legacy Should / Invoke-Pester syntax.'
+description: "Pester migration skill for upgrading PowerShell Pester test suites across major versions — v3→v4, v4→v5, and v5→v6. Covers the Discovery/Run two-phase model, moving setup into BeforeAll, $PSScriptRoot vs $MyInvocation, mock changes (Assert-MockCalled → Should -Invoke, removed fall-through), Invoke-Pester parameters → PesterConfiguration, data-driven -ForEach/-TestCases, and the v6 breaking changes. Use when the user asks to upgrade, migrate, or modernize Pester tests, fix *.Tests.ps1 files that broke after bumping the Pester version, or convert legacy Should / Invoke-Pester syntax."
 ---
 
 # Pester Migration
@@ -10,7 +10,7 @@ Pester is the test framework for PowerShell. Test files end in `*.Tests.ps1` and
 suite from one major Pester version to the next and gets it green again.
 
 > **Mental model:** each major jump has a different character. **v3→v4** is mostly a syntax
-> rename. **v4→v5** is a *fundamental runtime change* (the Discovery/Run split) and is the hard
+> rename. **v4→v5** is a _fundamental runtime change_ (the Discovery/Run split) and is the hard
 > one. **v5→v6** is largely backwards-compatible — a handful of previously-deprecated things now
 > throw. Migrate **one major at a time**; never skip a version.
 
@@ -18,12 +18,12 @@ Detailed, symptom-driven guides live in `references/` — load the one(s) for th
 
 ## References
 
-| Reference | When to load |
-|---|---|
-| [v3-to-v4.md](references/v3-to-v4.md) | `Should Be` → `Should -Be`, `Contain` → `FileContentMatch`, `Assert-VerifiableMocks` → `Assert-VerifiableMock`, array-assertion edge cases. |
-| [v4-to-v5.md](references/v4-to-v5.md) | The big one. Discovery/Run phases, `BeforeAll` setup, `$PSScriptRoot`, `BeforeDiscovery`, `-ForEach`, mock scoping, `Should -Throw` wildcards, `Invoke-Pester` → `New-PesterConfiguration`. |
-| [v5-to-v6.md](references/v5-to-v6.md) | PowerShell 5.1/7.4+ only, per-file discovery+run, empty `-ForEach` throws, duplicate setup blocks throw, name `<...>` templates evaluate, `Assert-MockCalled` removed, mocks no longer fall through, code-coverage tracer, legacy `Invoke-Pester` params removed. |
-| [verifying-a-migration.md](references/verifying-a-migration.md) | Any jump, read it before you start. How to baseline so a silent loss of tests cannot hide, comparing runs by test name, converting the CI gate, and what the Discovery pass runs for real. Measured on eleven repositories. |
+| Reference                                                       | When to load                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [v3-to-v4.md](references/v3-to-v4.md)                           | `Should Be` → `Should -Be`, `Contain` → `FileContentMatch`, `Assert-VerifiableMocks` → `Assert-VerifiableMock`, array-assertion edge cases.                                                                                                                       |
+| [v4-to-v5.md](references/v4-to-v5.md)                           | The big one. Discovery/Run phases, `BeforeAll` setup, `$PSScriptRoot`, `BeforeDiscovery`, `-ForEach`, mock scoping, `Should -Throw` wildcards, `Invoke-Pester` → `New-PesterConfiguration`.                                                                       |
+| [v5-to-v6.md](references/v5-to-v6.md)                           | PowerShell 5.1/7.4+ only, per-file discovery+run, empty `-ForEach` throws, duplicate setup blocks throw, name `<...>` templates evaluate, `Assert-MockCalled` removed, mocks no longer fall through, code-coverage tracer, legacy `Invoke-Pester` params removed. |
+| [verifying-a-migration.md](references/verifying-a-migration.md) | Any jump, read it before you start. How to baseline so a silent loss of tests cannot hide, comparing runs by test name, converting the CI gate, and what the Discovery pass runs for real. Measured on eleven repositories.                                       |
 
 Canonical source: the official migration guides at https://pester.dev/docs/migrations/ — this skill
 mirrors them. When in doubt, prefer the website.
@@ -42,13 +42,13 @@ Get-Module Pester -ListAvailable | Select-Object Name, Version, Path
 
 Tell the source version from the **test code** with these heuristics:
 
-| You see in `*.Tests.ps1` / build scripts | Suite was written for |
-|---|---|
-| `Should Be` / `Should Contain` (no dash) | v3 **or v4** — Pester 4 still accepted the dashless form, so a v4 suite is often full of it. v5 removes it. Convert with the map in [v3-to-v4](references/v3-to-v4.md) as part of the v4→v5 pass. |
-| `$MyInvocation.MyCommand.Path` + dot-source at the **top** of the file; arbitrary code directly under `Describe` | v4 → [v4-to-v5](references/v4-to-v5.md) |
-| `Assert-MockCalled`, `Assert-VerifiableMock`, `Set-ItResult -Pending` | v4 / early-v5 (these are **removed in v6**) |
-| `Invoke-Pester -Script … -OutputFile … -CodeCoverage …` (legacy params) | v4 invocation → map to config |
-| `BeforeAll { . $PSScriptRoot/… }`, `New-PesterConfiguration`, `Should -Invoke` | already v5-style → [v5-to-v6](references/v5-to-v6.md) |
+| You see in `*.Tests.ps1` / build scripts                                                                         | Suite was written for                                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Should Be` / `Should Contain` (no dash)                                                                         | v3 **or v4** — Pester 4 still accepted the dashless form, so a v4 suite is often full of it. v5 removes it. Convert with the map in [v3-to-v4](references/v3-to-v4.md) as part of the v4→v5 pass. |
+| `$MyInvocation.MyCommand.Path` + dot-source at the **top** of the file; arbitrary code directly under `Describe` | v4 → [v4-to-v5](references/v4-to-v5.md)                                                                                                                                                           |
+| `Assert-MockCalled`, `Assert-VerifiableMock`, `Set-ItResult -Pending`                                            | v4 / early-v5 (these are **removed in v6**)                                                                                                                                                       |
+| `Invoke-Pester -Script … -OutputFile … -CodeCoverage …` (legacy params)                                          | v4 invocation → map to config                                                                                                                                                                     |
+| `BeforeAll { . $PSScriptRoot/… }`, `New-PesterConfiguration`, `Should -Invoke`                                   | already v5-style → [v5-to-v6](references/v5-to-v6.md)                                                                                                                                             |
 
 Install the target version when ready:
 
@@ -100,15 +100,16 @@ Run this loop for each major jump. **Do not jump two majors at once** — go v4�
 
 ## What actually changes (scope per jump)
 
-| Jump | Difficulty | Nature |
-|---|---|---|
-| v3 → v4 | Low | Assertion-syntax rename (`Should -Be`). Largely script-automatable. |
-| v4 → v5 | **High** | New two-phase runtime. Test **structure** changes: setup must move into `BeforeAll`, discovery-time code into `BeforeDiscovery`, file location via `$PSScriptRoot`. Not a pure find-replace. |
-| v5 → v6 | Low–Medium | Backwards-compatible runtime; deprecated features now throw. Mostly small, targeted fixes. Your `Should -Be` assertions keep working unchanged. |
+| Jump    | Difficulty | Nature                                                                                                                                                                                       |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v3 → v4 | Low        | Assertion-syntax rename (`Should -Be`). Largely script-automatable.                                                                                                                          |
+| v4 → v5 | **High**   | New two-phase runtime. Test **structure** changes: setup must move into `BeforeAll`, discovery-time code into `BeforeDiscovery`, file location via `$PSScriptRoot`. Not a pure find-replace. |
+| v5 → v6 | Low–Medium | Backwards-compatible runtime; deprecated features now throw. Mostly small, targeted fixes. Your `Should -Be` assertions keep working unchanged.                                              |
 
 ## Quick cheat sheets
 
 ### v4 → v5 (most common fixes)
+
 ```powershell
 # 1. Move file import into BeforeAll, use $PSScriptRoot (NOT $MyInvocation.MyCommand.Path)
 # BEFORE
@@ -125,9 +126,11 @@ BeforeDiscovery { $cases = Get-Content $PSScriptRoot/cases.json | ConvertFrom-Js
 
 # 4. Invoke-Pester legacy params → New-PesterConfiguration (see reference for full map)
 ```
+
 Full details, scoping rules, and the parameter→config table: [references/v4-to-v5.md](references/v4-to-v5.md).
 
 ### v5 → v6 (most common fixes)
+
 ```powershell
 # 1. Mock assertions: removed verbs — rename (old -> new):
 #    Assert-MockCalled     -> Should -Invoke
@@ -144,6 +147,7 @@ Describe 'Optional' -ForEach $cases -AllowNullOrEmptyForEach { }
 
 # 4. Combine duplicate BeforeAll/BeforeEach/AfterAll/AfterEach in the same block into one
 ```
+
 Full breaking-change list with symptoms and fixes: [references/v5-to-v6.md](references/v5-to-v6.md).
 
 ## Safety rules

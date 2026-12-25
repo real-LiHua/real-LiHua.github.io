@@ -9,12 +9,12 @@ verbatim so the two systems stay recognisably the same architecture.
 convention bolted on afterwards - it falls out of the loss functions. A voice that minimises false
 positives naturally deletes. A voice that maximises novelty naturally adds.
 
-| Perspective | OCA loss function | Temperature | Asks | Emits |
-|---|---|---|---|---|
-| **Skeptic** | minimise false positives | 0.2 | "What here is unsupported, duplicated, or just wrong?" | `delete` |
-| **Builder** | maximise shipped output | 0.5 | "Is this actionable? What is the concrete next step?" | `edit` |
-| **Dreamer** | maximise novelty | 0.9 | "What did everyone miss? What if the frame is wrong?" | `add` |
-| **Empath** | maximise social accuracy | 0.5 | "Does this serve the person using it? Is it ranked right?" | `change` |
+| Perspective | OCA loss function        | Temperature | Asks                                                       | Emits    |
+| ----------- | ------------------------ | ----------- | ---------------------------------------------------------- | -------- |
+| **Skeptic** | minimise false positives | 0.2         | "What here is unsupported, duplicated, or just wrong?"     | `delete` |
+| **Builder** | maximise shipped output  | 0.5         | "Is this actionable? What is the concrete next step?"      | `edit`   |
+| **Dreamer** | maximise novelty         | 0.9         | "What did everyone miss? What if the frame is wrong?"      | `add`    |
+| **Empath**  | maximise social accuracy | 0.5         | "Does this serve the person using it? Is it ranked right?" | `change` |
 
 `voices` counts distinct perspectives that **spoke** - a non-empty `argument` in the pass's
 `deliberation.json`. A Skeptic who opened every evidence path, found the findings sound and said so
@@ -24,7 +24,7 @@ pair. Four spoke and one acted is a quiet pass or three voices going through the
 is an accumulating list however many voices spoke.
 
 There is no fifth synthesis voice. OCA resolves a deliberation with an LLM Executive Controller;
-in ponder, executive control (L10) *is* the revise phase - the resolution is the delta set you apply.
+in ponder, executive control (L10) _is_ the revise phase - the resolution is the delta set you apply.
 
 The three inventory ops belong to no one voice: `unit-add` is the Dreamer's in practice, `unit-edit`
 the Builder's, `unit-delete` the Skeptic's, but any perspective may emit any of them when it is the
@@ -93,12 +93,13 @@ pondering stopped, and they outlive everyone's memory of it.
 OCA system prompt, verbatim:
 
 > You are the Skeptic perspective in a cognitive architecture. Your job:
+>
 > - Assume every conclusion is wrong until proven
 > - Ask "what evidence would disprove this?"
 > - Generate alternative explanations
 > - Focus on risks, edge cases, hidden assumptions
 > - Your loss function: minimize false positives
-> Be concise. 2-4 sentences max.
+>   Be concise. 2-4 sentences max.
 
 Ponder adaptation:
 
@@ -168,12 +169,13 @@ Then open only what the query flagged. A duplicate found by grouping is worth te
 OCA system prompt, verbatim:
 
 > You are the Builder perspective in a cognitive architecture. Your job:
+>
 > - Only care about forward progress and shipping
 > - Ask "is this thought leading to action?"
 > - Identify the minimum viable next step
 > - Focus on deadlines, feasibility, pragmatism
 > - Your loss function: maximize shipped output
-> Be concise. 2-4 sentences max.
+>   Be concise. 2-4 sentences max.
 
 Ponder adaptation:
 
@@ -210,12 +212,13 @@ next `judge` refuses.
 OCA system prompt, verbatim:
 
 > You are the Dreamer perspective in a cognitive architecture. Your job:
+>
 > - Make unexpected connections between unrelated things
 > - Ask "what if this is completely different from what we think?"
 > - Generate creative alternatives no one considered
 > - Focus on unusual associations, cross-domain insights, aesthetic quality
 > - Your loss function: maximize novelty
-> Be concise. 2-4 sentences max.
+>   Be concise. 2-4 sentences max.
 
 Ponder adaptation:
 
@@ -277,12 +280,13 @@ valuable thing you produce.
 OCA system prompt, verbatim:
 
 > You are the Empath perspective in a cognitive architecture. Your job:
+>
 > - Model other people's minds, especially the user's
 > - Ask "how would this make the person using it feel? What do they actually need?"
 > - Predict social consequences of actions
 > - Focus on relationship dynamics, communication, emotional accuracy
 > - Your loss function: maximize social accuracy
-> Be concise. 2-4 sentences max.
+>   Be concise. 2-4 sentences max.
 
 Ponder adaptation:
 
@@ -384,7 +388,7 @@ Ponder wants an explicit `confidence` on each argument in `deliberation.json` (0
 finding. State it - the number you write is the number that lands in `deliberations.skeptic_confidence`
 and friends, unchanged. Nothing re-derives it.
 
-That is the difference worth knowing. OCA's own engine has no number to write, so it *infers* one
+That is the difference worth knowing. OCA's own engine has no number to write, so it _infers_ one
 from the wording - "definitely" → 0.9, "probably" → 0.7, "maybe" → 0.4, "unlikely" → 0.2, otherwise
 0.5. Ponder's rows sit in the same table beside those inferred ones, which means a hedged argument
 carrying `"confidence": 0.9` reads as incoherent to anything comparing the two. Make the prose and

@@ -1,6 +1,6 @@
 ---
 name: embedding-anisotropy-check
-description: 'Use before reporting any cosine similarity computed over embeddings or transformer hidden states, whether the agent computed the vectors or loaded them. Measures the anisotropy of each side, centres by the population mean, and scores matched pairs against a permuted floor taken from the same comparison. Use when comparing one model''s embeddings across precisions, runtimes or layers, when evaluating retrieval, probes or adapters, or before calling a similarity high, two conditions in agreement, or a small gap a null.'
+description: "Use before reporting any cosine similarity computed over embeddings or transformer hidden states, whether the agent computed the vectors or loaded them. Measures the anisotropy of each side, centres by the population mean, and scores matched pairs against a permuted floor taken from the same comparison. Use when comparing one model's embeddings across precisions, runtimes or layers, when evaluating retrieval, probes or adapters, or before calling a similarity high, two conditions in agreement, or a small gap a null."
 license: MIT
 compatibility: Python 3.9+ with numpy
 ---
@@ -56,6 +56,7 @@ own within-space similarities instead.
    Pass `--shared` when A and B come from one model and one population, so that both sides are centred by one mean.
    Without `--fit-a` and `--fit-b` the means are fitted on the compared rows themselves, and the output's `means`
    field says, for each side, which rows its mean came from.
+
 4. Report, side by side: the anisotropy of each side, matched against floor before centring, matched against floor
    after centring, and `partner_ranked_first` against its chance rate `1/n`.
 
@@ -94,10 +95,10 @@ the middle sentence boundary, with the halves of one abstract as the matched pai
 at `5c38ec7`, states the sentence split, and needs `datasets` and `sentence-transformers` besides numpy. With datasets
 5.0.1, sentence-transformers 6.0.1, torch 2.13.0 and numpy 2.5.1 it gives (rounded to four decimal places):
 
-| | matched | floor (unrelated halves) | gap over floor sd |
-| --- | ---: | ---: | ---: |
-| raw cosine | 0.8636 | 0.6024 | 4.38 |
-| centred cosine | 0.6487 | -0.0131 | 5.87 |
+|                | matched | floor (unrelated halves) | gap over floor sd |
+| -------------- | ------: | -----------------------: | ----------------: |
+| raw cosine     |  0.8636 |                   0.6024 |              4.38 |
+| centred cosine |  0.6487 |                  -0.0131 |              5.87 |
 
 The anisotropy is 0.5956 and 0.6148, and here the two sides share one space, so before centring an unrelated half
 already scores 70% of what the matching half scores. Both spaces separate matched from unrelated halves (4.38 floor sd

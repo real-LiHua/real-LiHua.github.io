@@ -28,13 +28,7 @@ const edgeCandidates = [
     "Application",
     "msedge.exe",
   ),
-  path.join(
-    process.env.ProgramFiles ?? "",
-    "Microsoft",
-    "Edge",
-    "Application",
-    "msedge.exe",
-  ),
+  path.join(process.env.ProgramFiles ?? "", "Microsoft", "Edge", "Application", "msedge.exe"),
 ].filter(Boolean);
 
 const edgePath = edgeCandidates.find((candidate) => existsSync(candidate));
@@ -42,14 +36,10 @@ const profilePath =
   process.env.PARTNER_CENTER_PROFILE ??
   path.join(os.homedir(), ".copilot", "browser-profiles", "partner-center");
 const port = Number.parseInt(process.env.PARTNER_CENTER_DEBUG_PORT ?? "9223", 10);
-const endpoint =
-  process.env.PARTNER_CENTER_CDP_ENDPOINT ?? `http://127.0.0.1:${port}`;
+const endpoint = process.env.PARTNER_CENTER_CDP_ENDPOINT ?? `http://127.0.0.1:${port}`;
 
 function requireWriteAccess(command) {
-  if (
-    writeCommands.has(command) &&
-    process.env.PARTNER_CENTER_ALLOW_WRITE !== "1"
-  ) {
+  if (writeCommands.has(command) && process.env.PARTNER_CENTER_ALLOW_WRITE !== "1") {
     throw new Error(
       `${command} can change Partner Center state. Obtain the required user approval, ` +
         "then set PARTNER_CENTER_ALLOW_WRITE=1 for this one action.",
@@ -149,18 +139,12 @@ if (command === "help") {
 
 if (command === "launch") {
   if (!edgePath) {
-    throw new Error(
-      "Microsoft Edge was not found. Set PARTNER_CENTER_EDGE_PATH to msedge.exe.",
-    );
+    throw new Error("Microsoft Edge was not found. Set PARTNER_CENTER_EDGE_PATH to msedge.exe.");
   }
   const context = await chromium.launchPersistentContext(profilePath, {
     executablePath: edgePath,
     headless: false,
-    args: [
-      `--remote-debugging-port=${port}`,
-      "--no-first-run",
-      "--start-maximized",
-    ],
+    args: [`--remote-debugging-port=${port}`, "--no-first-run", "--start-maximized"],
   });
   const page = context.pages()[0] ?? (await context.newPage());
   await page.goto("https://storedeveloper.microsoft.com", {
@@ -181,9 +165,7 @@ if (command === "launch") {
 const { browser, page } = await connect();
 try {
   if (command === "status") {
-    console.log(
-      JSON.stringify({ title: await page.title(), url: page.url() }),
-    );
+    console.log(JSON.stringify({ title: await page.title(), url: page.url() }));
   } else if (command === "pages") {
     console.log(JSON.stringify(await listPages(browser)));
   } else if (command === "goto") {
@@ -195,14 +177,10 @@ try {
       waitUntil: "domcontentloaded",
       timeout: 120000,
     });
-    console.log(
-      JSON.stringify({ title: await page.title(), url: page.url() }),
-    );
+    console.log(JSON.stringify({ title: await page.title(), url: page.url() }));
   } else if (command === "reload") {
     await page.reload({ waitUntil: "domcontentloaded", timeout: 120000 });
-    console.log(
-      JSON.stringify({ title: await page.title(), url: page.url() }),
-    );
+    console.log(JSON.stringify({ title: await page.title(), url: page.url() }));
   } else if (command === "text") {
     await page.waitForLoadState("domcontentloaded");
     console.log((await page.locator("body").innerText()).slice(0, 50000));
@@ -237,8 +215,7 @@ try {
         }))
         .filter(
           (anchor) =>
-            anchor.ariaLabel?.includes("Status:") ||
-            anchor.ariaLabel === "Submission Options",
+            anchor.ariaLabel?.includes("Status:") || anchor.ariaLabel === "Submission Options",
         ),
     );
     console.log(
@@ -247,15 +224,12 @@ try {
         url: page.url(),
         productInDraft: body.includes("In draft"),
         productInCertification: body.includes("In certification"),
-        productPublished:
-          body.includes("In the Store") || body.includes("Published"),
+        productPublished: body.includes("In the Store") || body.includes("Published"),
         packageValidated: body.includes("Validated"),
         sectionLinks,
         submitButton: {
           count: submitButtonCount,
-          disabled: submitButtonCount
-            ? await submitButton.first().isDisabled()
-            : null,
+          disabled: submitButtonCount ? await submitButton.first().isDisabled() : null,
         },
         bodyText: body.slice(0, 30000),
       }),
@@ -267,12 +241,15 @@ try {
     const controls = [];
     for (let index = 0; index < Math.min(acceptCount, 20); index += 1) {
       controls.push(
-        await acceptControls.nth(index).evaluate((element, matchIndex) => ({
-          index: matchIndex,
-          tag: element.tagName,
-          testid: element.getAttribute("testid"),
-          outerHTML: element.outerHTML.slice(0, 1200),
-        }), index),
+        await acceptControls.nth(index).evaluate(
+          (element, matchIndex) => ({
+            index: matchIndex,
+            tag: element.tagName,
+            testid: element.getAttribute("testid"),
+            outerHTML: element.outerHTML.slice(0, 1200),
+          }),
+          index,
+        ),
       );
     }
     console.log(
@@ -291,9 +268,7 @@ try {
     await target.waitFor({ state: "visible", timeout: 30000 });
     await target.click();
     await page.waitForTimeout(1500);
-    console.log(
-      JSON.stringify({ title: await page.title(), url: page.url() }),
-    );
+    console.log(JSON.stringify({ title: await page.title(), url: page.url() }));
   } else if (command === "click-role") {
     const [role, ...nameParts] = args;
     const name = nameParts.join(" ");
@@ -301,9 +276,7 @@ try {
     await target.waitFor({ state: "visible", timeout: 30000 });
     await target.click();
     await page.waitForTimeout(1500);
-    console.log(
-      JSON.stringify({ title: await page.title(), url: page.url() }),
-    );
+    console.log(JSON.stringify({ title: await page.title(), url: page.url() }));
   } else if (command === "click-text-index") {
     const index = Number.parseInt(args[0], 10);
     const text = args.slice(1).join(" ");
@@ -329,14 +302,10 @@ try {
     );
     await ancestor.click();
     await page.waitForTimeout(1500);
-    console.log(
-      JSON.stringify({ title: await page.title(), url: page.url() }),
-    );
+    console.log(JSON.stringify({ title: await page.title(), url: page.url() }));
   } else if (command === "fill-label") {
     const [label, ...valueParts] = args;
-    await page
-      .getByLabel(label, { exact: true })
-      .fill(valueParts.join(" "));
+    await page.getByLabel(label, { exact: true }).fill(valueParts.join(" "));
     console.log(JSON.stringify({ label, filled: true }));
   } else if (command === "fill-selector") {
     const [selector, ...valueParts] = args;
@@ -358,10 +327,7 @@ try {
   } else if (command === "upload-file-index") {
     const index = Number.parseInt(args[0], 10);
     const filePaths = args.slice(1);
-    await page
-      .locator("input[type='file']")
-      .nth(index)
-      .setInputFiles(filePaths);
+    await page.locator("input[type='file']").nth(index).setInputFiles(filePaths);
     await page.waitForTimeout(2000);
     console.log(JSON.stringify({ index, filePaths, url: page.url() }));
   } else if (command === "check-name") {
@@ -398,15 +364,18 @@ try {
     const elements = [];
     for (let index = 0; index < Math.min(count, 20); index += 1) {
       elements.push(
-        await matches.nth(index).evaluate((element, matchIndex) => ({
-          index: matchIndex,
-          tag: element.tagName,
-          role: element.getAttribute("role"),
-          testid: element.getAttribute("testid"),
-          href: element.getAttribute("href"),
-          disabled: "disabled" in element ? element.disabled : null,
-          outerHTML: element.outerHTML.slice(0, 1000),
-        }), index),
+        await matches.nth(index).evaluate(
+          (element, matchIndex) => ({
+            index: matchIndex,
+            tag: element.tagName,
+            role: element.getAttribute("role"),
+            testid: element.getAttribute("testid"),
+            href: element.getAttribute("href"),
+            disabled: "disabled" in element ? element.disabled : null,
+            outerHTML: element.outerHTML.slice(0, 1000),
+          }),
+          index,
+        ),
       );
     }
     console.log(JSON.stringify({ text, count, elements }));
@@ -421,11 +390,7 @@ try {
           let current = element;
           for (let depth = 0; current && depth < 10; depth += 1) {
             const value = current.innerText?.trim();
-            if (
-              value &&
-              value !== element.innerText?.trim() &&
-              value.length < 4000
-            ) {
+            if (value && value !== element.innerText?.trim() && value.length < 4000) {
               return {
                 index: matchIndex,
                 tag: element.tagName,
@@ -458,18 +423,9 @@ try {
               name: element.getAttribute("name"),
               id: element.id,
               ariaLabel: element.getAttribute("aria-label"),
-              value:
-                "value" in element
-                  ? element.value
-                  : element.getAttribute("value"),
-              checked:
-                "checked" in element
-                  ? element.checked
-                  : element.getAttribute("checked"),
-              disabled:
-                "disabled" in element
-                  ? element.disabled
-                  : element.hasAttribute("disabled"),
+              value: "value" in element ? element.value : element.getAttribute("value"),
+              checked: "checked" in element ? element.checked : element.getAttribute("checked"),
+              disabled: "disabled" in element ? element.disabled : element.hasAttribute("disabled"),
               outerHTML: element.outerHTML.slice(0, 1200),
             })),
           ),
@@ -498,26 +454,18 @@ try {
   } else if (command === "comboboxes") {
     console.log(
       JSON.stringify(
-        await page
-          .locator("[role='combobox'], select")
-          .evaluateAll((elements) =>
-            elements.map((element, index) => ({
-              index,
-              tag: element.tagName,
-              ariaLabel: element.getAttribute("aria-label"),
-              placeholder: element.getAttribute("placeholder"),
-              value: "value" in element ? element.value : null,
-              disabled:
-                "disabled" in element
-                  ? element.disabled
-                  : element.hasAttribute("disabled"),
-              parentText: element.parentElement?.parentElement?.innerText?.slice(
-                0,
-                1000,
-              ),
-              outerHTML: element.outerHTML.slice(0, 1500),
-            })),
-          ),
+        await page.locator("[role='combobox'], select").evaluateAll((elements) =>
+          elements.map((element, index) => ({
+            index,
+            tag: element.tagName,
+            ariaLabel: element.getAttribute("aria-label"),
+            placeholder: element.getAttribute("placeholder"),
+            value: "value" in element ? element.value : null,
+            disabled: "disabled" in element ? element.disabled : element.hasAttribute("disabled"),
+            parentText: element.parentElement?.parentElement?.innerText?.slice(0, 1000),
+            outerHTML: element.outerHTML.slice(0, 1500),
+          })),
+        ),
       ),
     );
   } else if (command === "combo-options") {
@@ -534,8 +482,7 @@ try {
             .map((option) => ({
               text: option.innerText,
               value: option.getAttribute("value"),
-              selected:
-                option.getAttribute("aria-selected") ?? option.selected,
+              selected: option.getAttribute("aria-selected") ?? option.selected,
             })),
         ),
       }),
@@ -548,9 +495,7 @@ try {
       await combo.selectOption({ label: optionText });
     } else {
       await combo.click();
-      await page
-        .getByRole("option", { name: optionText, exact: true })
-        .click();
+      await page.getByRole("option", { name: optionText, exact: true }).click();
     }
     console.log(JSON.stringify({ index, optionText }));
   } else if (command === "add-combo-token") {

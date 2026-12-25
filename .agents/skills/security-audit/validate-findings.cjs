@@ -11,14 +11,14 @@
  * report-schema.json, plus finding-specific checks that are clearer in code.
  */
 
-const fs = require("fs");
-const path = require("path");
-const { TextDecoder } = require("util");
-const { SafeOpenError: SafeInputError, openWithoutFollowing } = require("./safe-open.cjs");
+const fs = require("node:fs");
+const path = require("node:path");
+const { TextDecoder } = require("node:util");
+const { SafeOpenError: SafeInputError, openWithoutFollowing } = require("./safe-open.cjs"),
 
-const hasOwn = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
-const SUPPORTED_TYPES = new Set(["object", "array", "string", "integer", "number", "boolean", "null"]);
-const SUPPORTED_KEYWORDS = new Set([
+ hasOwn = (value, key) => Object.hasOwn(value, key),
+ SUPPORTED_TYPES = new Set(["object", "array", "string", "integer", "number", "boolean", "null"]),
+ SUPPORTED_KEYWORDS = new Set([
   "$comment",
   "additionalProperties",
   "const",
@@ -35,15 +35,15 @@ const SUPPORTED_KEYWORDS = new Set([
   "type",
   "uniqueItems",
   "visibleContent",
-]);
-const SEVERITY_RANK = new Map([
+]),
+ SEVERITY_RANK = new Map([
   ["informational", 0],
   ["low", 1],
   ["medium", 2],
   ["high", 3],
   ["critical", 4],
-]);
-const LIMITS = Object.freeze({
+]),
+ LIMITS = Object.freeze({
   inputBytes: 5 * 1024 * 1024,
   nestingDepth: 64,
   arrayItems: 1000,
@@ -53,12 +53,12 @@ const LIMITS = Object.freeze({
   validationErrors: 100,
   sourceFileBytes: 64 * 1024 * 1024,
   // Line numbers above this are not real source locations, and a consumer
-  // reading the report into a 32-bit integer cannot hold them. The schema only
-  // bounds `line` from below, and `Number.isInteger` is true for 1e21 and
+  // Reading the report into a 32-bit integer cannot hold them. The schema only
+  // Bounds `line` from below, and `Number.isInteger` is true for 1e21 and
   // 1e308, which JSON re-serializes in exponential form.
-  sourceLine: 2147483647,
-});
-const USAGE = [
+  sourceLine: 2_147_483_647,
+}),
+ USAGE = [
   "Usage: node validate-findings.cjs [--repo <dir>] [--unsafe-open] <path-to-findings.json>",
   "  --repo <dir>   Also check each trace and evidence location against the source",
   "                 in <dir>. The file must be a regular file inside <dir>. The line",
@@ -67,20 +67,27 @@ const USAGE = [
   "                 other than Windows that cannot open files without following",
   "                 links (no O_NOFOLLOW). Both use a weaker check; use at your own",
   "                 risk. SECURITY_AUDIT_UNSAFE_OPEN=1 has the same effect.",
-].join("\n");
-const VISIBLE_CONTENT = /[^\p{White_Space}\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
-const PATH_FORBIDDEN_CHARACTER = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u;
-const WINDOWS_RESERVED_COMPONENT = /^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3])(?:\.|$)/iu;
-const UTF8_DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
-const UNSAFE_DIAGNOSTIC_CHARACTER = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu;
-const MAX_DIAGNOSTIC_STRING_LENGTH = 256;
+  "It checks the findings.json of a six-phase audit: a top-level array. The",
+  "findings.json of a unit review is an object, and this validator does not check it.",
+].join("\n"),
+// The findings.json of a unit review (unit-review/merge-units.cjs): an object with `summary.units` and `findings`.
+ UNIT_REVIEW_FINDINGS = "$: this is a unit-review findings.json (an object); the validators check the files of a six-phase audit (findings.json is a top-level array)",
+ isUnitReviewFindings = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
+  && Array.isArray(value.findings) && value.summary !== null && typeof value.summary === "object" && value.summary.units !== undefined,
+ PATH_FORBIDDEN_CHARACTER = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u,
+ VISIBLE_CONTENT = /[^\p{White_Space}\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u,
+ WINDOWS_RESERVED_COMPONENT = /^(?:con|prn|aux|nul|clock\$|conin\$|conout\$|com[1-9\u00B9\u00B2\u00B3]|lpt[1-9\u00B9\u00B2\u00B3])(?:\.|$)/iu;
+
+const UTF8_DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }),
+ MAX_DIAGNOSTIC_STRING_LENGTH = 256,
+ UNSAFE_DIAGNOSTIC_CHARACTER = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu;
 
 class JsonStructureError extends Error {}
 
 function escapeUnsafeDiagnosticCharacters(value) {
-  return String(value).replace(UNSAFE_DIAGNOSTIC_CHARACTER, (character) => {
+  return String(value).replaceAll(UNSAFE_DIAGNOSTIC_CHARACTER, (character) => {
     const codePoint = character.codePointAt(0);
-    return codePoint <= 0xffff
+    return codePoint <= 0xFF_FF
       ? `\\u${codePoint.toString(16).padStart(4, "0")}`
       : `\\u{${codePoint.toString(16)}}`;
   });
@@ -124,20 +131,20 @@ function createErrorList() {
 }
 
 function typeOf(value) {
-  if (Array.isArray(value)) return "array";
-  if (value === null) return "null";
+  if (Array.isArray(value)) {return "array";}
+  if (value === null) {return "null";}
   return typeof value;
 }
 
 function deepEqual(left, right) {
-  if (left === right) return true;
-  if (typeOf(left) !== typeOf(right)) return false;
+  if (left === right) {return true;}
+  if (typeOf(left) !== typeOf(right)) {return false;}
   if (Array.isArray(left)) {
     return left.length === right.length && left.every((value, index) => deepEqual(value, right[index]));
   }
   if (left !== null && typeof left === "object") {
-    const leftKeys = Object.keys(left);
-    const rightKeys = Object.keys(right);
+    const leftKeys = Object.keys(left),
+     rightKeys = Object.keys(right);
     return leftKeys.length === rightKeys.length &&
       leftKeys.every((key) => hasOwn(right, key) && deepEqual(left[key], right[key]));
   }
@@ -145,13 +152,13 @@ function deepEqual(left, right) {
 }
 
 function codePointLength(value) {
-  let length = 0;
-  let index = 0;
+  let index = 0,
+   length = 0;
   while (index < value.length) {
     const first = value.charCodeAt(index++);
-    if (first >= 0xd800 && first <= 0xdbff && index < value.length) {
+    if (first >= 0xD8_00 && first <= 0xDB_FF && index < value.length) {
       const second = value.charCodeAt(index);
-      if (second >= 0xdc00 && second <= 0xdfff) index++;
+      if (second >= 0xDC_00 && second <= 0xDF_FF) {index++;}
     }
     length++;
   }
@@ -162,11 +169,11 @@ function hasValidUnicodeScalarValues(value) {
   let index = 0;
   while (index < value.length) {
     const first = value.charCodeAt(index++);
-    if (first >= 0xd800 && first <= 0xdbff) {
-      if (index >= value.length) return false;
+    if (first >= 0xD8_00 && first <= 0xDB_FF) {
+      if (index >= value.length) {return false;}
       const second = value.charCodeAt(index++);
-      if (second < 0xdc00 || second > 0xdfff) return false;
-    } else if (first >= 0xdc00 && first <= 0xdfff) {
+      if (second < 0xDC_00 || second > 0xDF_FF) {return false;}
+    } else if (first >= 0xDC_00 && first <= 0xDF_FF) {
       return false;
     }
   }
@@ -202,14 +209,14 @@ function canonicalKey(value) {
     } else if (type === "array") {
       append("array:[");
       item.forEach((entry, index) => {
-        if (index > 0) append(",");
+        if (index > 0) {append(",");}
         encode(entry);
       });
       append("]");
     } else if (type === "object") {
       append("object:{");
       Object.keys(item).sort().forEach((key, index) => {
-        if (index > 0) append(",");
+        if (index > 0) {append(",");}
         append(JSON.stringify(key));
         append(":");
         encode(item[key]);
@@ -221,16 +228,16 @@ function canonicalKey(value) {
   }
 
   encode(value);
-  return { key: chunks.join(""), bytes };
+  return { bytes, key: chunks.join("") };
 }
 
 function collectDataLimitErrors(value, location = "$data") {
-  const stack = [{ value, location, depth: value !== null && typeof value === "object" ? 1 : 0 }];
-  const seen = new WeakSet();
+  const stack = [{ depth: value !== null && typeof value === "object" ? 1 : 0, location, value }],
+   seen = new WeakSet();
 
   while (stack.length > 0) {
     const current = stack.pop();
-    if (current.value === null || typeof current.value !== "object") continue;
+    if (current.value === null || typeof current.value !== "object") {continue;}
     if (current.depth > LIMITS.nestingDepth) {
       return [escapeUnsafeDiagnosticCharacters(`${current.location}: exceeds ${LIMITS.nestingDepth} level nesting depth limit`)];
     }
@@ -246,7 +253,7 @@ function collectDataLimitErrors(value, location = "$data") {
       for (let index = current.value.length - 1; index >= 0; index--) {
         const child = current.value[index];
         if (child !== null && typeof child === "object") {
-          stack.push({ value: child, location: `${current.location}[${index}]`, depth: current.depth + 1 });
+          stack.push({ depth: current.depth + 1, location: `${current.location}[${index}]`, value: child });
         }
       }
     } else {
@@ -255,10 +262,10 @@ function collectDataLimitErrors(value, location = "$data") {
         return [escapeUnsafeDiagnosticCharacters(`${current.location}: exceeds ${LIMITS.objectFields} object fields`)];
       }
       for (let index = keys.length - 1; index >= 0; index--) {
-        const key = keys[index];
-        const child = current.value[key];
+        const key = keys[index],
+         child = current.value[key];
         if (child !== null && typeof child === "object") {
-          stack.push({ value: child, location: propertyPath(current.location, key), depth: current.depth + 1 });
+          stack.push({ depth: current.depth + 1, location: propertyPath(current.location, key), value: child });
         }
       }
     }
@@ -277,7 +284,7 @@ function collectSchemaErrors(schema, location = "schema") {
     }
 
     for (const key of Object.keys(node)) {
-      if (!SUPPORTED_KEYWORDS.has(key)) errors.push(`${p}: unsupported schema keyword ${safeQuote(key)}`);
+      if (!SUPPORTED_KEYWORDS.has(key)) {errors.push(`${p}: unsupported schema keyword ${safeQuote(key)}`);}
     }
 
     if (hasOwn(node, "$comment") && typeof node.$comment !== "string") {
@@ -293,7 +300,7 @@ function collectSchemaErrors(schema, location = "schema") {
       if (node.properties === null || typeof node.properties !== "object" || Array.isArray(node.properties)) {
         errors.push(`${p}.properties: expected object`);
       } else {
-        for (const key of Object.keys(node.properties)) check(node.properties[key], propertyPath(`${p}.properties`, key));
+        for (const key of Object.keys(node.properties)) {check(node.properties[key], propertyPath(`${p}.properties`, key));}
       }
     }
     if (hasOwn(node, "required")) {
@@ -327,7 +334,7 @@ function collectSchemaErrors(schema, location = "schema") {
         }
       }
     }
-    if (hasOwn(node, "items")) check(node.items, `${p}.items`);
+    if (hasOwn(node, "items")) {check(node.items, `${p}.items`);}
     for (const keyword of ["minItems", "minLength"]) {
       if (hasOwn(node, keyword) && (!Number.isInteger(node[keyword]) || node[keyword] < 0)) {
         errors.push(`${p}.${keyword}: expected a non-negative integer`);
@@ -337,14 +344,14 @@ function collectSchemaErrors(schema, location = "schema") {
       errors.push(`${p}.minimum: expected a finite number`);
     }
     if (hasOwn(node, "pattern")) {
-      if (typeof node.pattern !== "string") {
-        errors.push(`${p}.pattern: expected string`);
-      } else {
+      if (typeof node.pattern === "string") {
         try {
           new RegExp(node.pattern);
-        } catch (error) {
+        } catch {
           errors.push(`${p}.pattern: invalid regular expression`);
         }
+      } else {
+        errors.push(`${p}.pattern: expected string`);
       }
     }
     if (hasOwn(node, "uniqueItems") && typeof node.uniqueItems !== "boolean") {
@@ -361,7 +368,7 @@ function collectSchemaErrors(schema, location = "schema") {
       if (!Array.isArray(node.oneOf) || node.oneOf.length === 0) {
         errors.push(`${p}.oneOf: expected a non-empty array`);
       } else {
-        node.oneOf.forEach((branch, index) => check(branch, `${p}.oneOf[${index}]`));
+        node.oneOf.forEach((branch, index) =>{  check(branch, `${p}.oneOf[${index}]`); });
       }
     }
   }
@@ -371,7 +378,7 @@ function collectSchemaErrors(schema, location = "schema") {
 }
 
 function findDiscriminator(schema) {
-  if (!hasOwn(schema, "properties") || typeof schema.properties !== "object") return null;
+  if (!hasOwn(schema, "properties") || typeof schema.properties !== "object") {return null;}
   for (const key of Object.keys(schema.properties)) {
     const subSchema = schema.properties[key];
     if (subSchema && typeof subSchema === "object" && hasOwn(subSchema, "const")) {
@@ -382,10 +389,10 @@ function findDiscriminator(schema) {
 }
 
 function validate(value, schema, p, errors) {
-  if (errors.length >= LIMITS.validationErrors) return;
+  if (errors.length >= LIMITS.validationErrors) {return;}
   if (hasOwn(schema, "oneOf")) {
-    const results = schema.oneOf.map((branch) => collectUnchecked(value, branch, p));
-    const passingIndexes = results
+    const results = schema.oneOf.map((branch) => collectUnchecked(value, branch, p)),
+     passingIndexes = results
       .map((branchErrors, index) => branchErrors.length === 0 ? index : -1)
       .filter((index) => index !== -1);
 
@@ -393,14 +400,14 @@ function validate(value, schema, p, errors) {
       errors.push(`${p}: must match exactly one schema in oneOf; matched ${passingIndexes.length}`);
       if (passingIndexes.length === 0 && value !== null && typeof value === "object" && !Array.isArray(value)) {
         const discriminators = schema.oneOf
-          .map((branch, index) => ({ discriminator: findDiscriminator(branch), index }));
-        const matchingDiscriminators = discriminators
+          .map((branch, index) => ({ discriminator: findDiscriminator(branch), index })),
+         matchingDiscriminators = discriminators
           .filter(({ discriminator }) => discriminator && hasOwn(value, discriminator.key) && deepEqual(value[discriminator.key], discriminator.value));
         if (matchingDiscriminators.length === 1) {
           errors.push(...results[matchingDiscriminators[0].index]);
         } else if (matchingDiscriminators.length === 0 && discriminators.every(({ discriminator }) => discriminator && discriminator.key === discriminators[0].discriminator.key)) {
           // No branch claims this value, so name the shared discriminator instead of leaving only "matched 0".
-          const key = discriminators[0].discriminator.key;
+          const {key} = discriminators[0].discriminator;
           if (hasOwn(value, key)) {
             const allowed = discriminators.map(({ discriminator }) => safeQuote(discriminator.value)).join(", ");
             errors.push(`${propertyPath(p, key)}: invalid value ${safeQuote(value[key])} (expected one of ${allowed})`);
@@ -427,10 +434,10 @@ function validate(value, schema, p, errors) {
 
   if (typeOf(value) === "object") {
     for (const req of hasOwn(schema, "required") ? schema.required : []) {
-      if (!hasOwn(value, req)) errors.push(`${p}: missing required field ${safeQuote(req)}`);
+      if (!hasOwn(value, req)) {errors.push(`${p}: missing required field ${safeQuote(req)}`);}
     }
     for (const key of Object.keys(value)) {
-      if (errors.length >= LIMITS.validationErrors) break;
+      if (errors.length >= LIMITS.validationErrors) {break;}
       if (hasOwn(schema, "properties") && hasOwn(schema.properties, key)) {
         validate(value[key], schema.properties[key], propertyPath(p, key), errors);
       } else if (hasOwn(schema, "additionalProperties") && schema.additionalProperties === false) {
@@ -467,7 +474,7 @@ function validate(value, schema, p, errors) {
       }
     }
     if (hasOwn(schema, "items")) {
-      value.forEach((item, index) => validate(item, schema.items, `${p}[${index}]`, errors));
+      value.forEach((item, index) =>{  validate(item, schema.items, `${p}[${index}]`, errors); });
     }
   }
 
@@ -500,13 +507,13 @@ function collectUnchecked(value, schema, p) {
 
 function collect(value, schema, p = "$data") {
   const limitErrors = collectDataLimitErrors(value, p);
-  if (limitErrors.length > 0) return limitErrors;
+  if (limitErrors.length > 0) {return limitErrors;}
   return collectUnchecked(value, schema, p);
 }
 
 function isSafeRelativeSourcePath(value) {
-  if (typeof value !== "string" || value.length === 0 || !hasValidUnicodeScalarValues(value) || value.trim() !== value || PATH_FORBIDDEN_CHARACTER.test(value) || value.includes("\\") || value.includes(":")) return false;
-  if (path.posix.isAbsolute(value) || path.win32.isAbsolute(value) || /^[A-Za-z]:/.test(value) || value.startsWith("~")) return false;
+  if (typeof value !== "string" || value.length === 0 || !hasValidUnicodeScalarValues(value) || value.trim() !== value || PATH_FORBIDDEN_CHARACTER.test(value) || value.includes("\\") || value.includes(":")) {return false;}
+  if (path.posix.isAbsolute(value) || path.win32.isAbsolute(value) || /^[A-Za-z]:/.test(value) || value.startsWith("~")) {return false;}
   const segments = value.split("/");
   return segments.every((segment) =>
     segment !== "" &&
@@ -518,13 +525,13 @@ function isSafeRelativeSourcePath(value) {
 
 function collectFindingSemanticErrors(findings) {
   const errors = createErrorList();
-  if (!Array.isArray(findings)) return errors;
+  if (!Array.isArray(findings)) {return errors;}
 
   const fingerprints = new Map();
   let previousFingerprint = null;
   findings.forEach((finding, index) => {
-    if (errors.length >= LIMITS.validationErrors) return;
-    if (!finding || typeof finding !== "object" || Array.isArray(finding)) return;
+    if (errors.length >= LIMITS.validationErrors) {return;}
+    if (!finding || typeof finding !== "object" || Array.isArray(finding)) {return;}
     const base = `$[${index}]`;
 
     if (hasOwn(finding, "fingerprint") && typeof finding.fingerprint === "string") {
@@ -540,9 +547,9 @@ function collectFindingSemanticErrors(findings) {
     }
 
     for (const field of ["trace", "evidence"]) {
-      if (!hasOwn(finding, field) || !Array.isArray(finding[field])) continue;
+      if (!hasOwn(finding, field) || !Array.isArray(finding[field])) {continue;}
       finding[field].forEach((entry, entryIndex) => {
-        if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) {return;}
         if (hasOwn(entry, "line") && (!Number.isInteger(entry.line) || entry.line < 1 || entry.line > LIMITS.sourceLine)) {
           errors.push(`${base}.${field}[${entryIndex}].line: must be a positive integer no greater than ${LIMITS.sourceLine}`);
         }
@@ -560,7 +567,7 @@ function collectFindingSemanticErrors(findings) {
     }
 
     if (Array.isArray(finding.trace) && finding.trace.length === 1) {
-      const kind = finding.trace[0] && finding.trace[0].kind;
+      const kind = finding.trace[0]?.kind;
       if (kind !== "entrypoint" && kind !== "sink") {
         errors.push(`${base}.trace[0].kind: a one-line trace must be "entrypoint" or "sink"`);
       }
@@ -579,10 +586,10 @@ function collectFindingSemanticErrors(findings) {
       }
     }
 
-    const verdict = finding.verdict;
+    const {verdict} = finding;
     if (verdict === "confirmed") {
       for (const forbidden of ["claimed_root_cause", "blockers", "validation_plan", "reason"]) {
-        if (hasOwn(finding, forbidden)) errors.push(`${base}: confirmed finding must not contain ${safeQuote(forbidden)}`);
+        if (hasOwn(finding, forbidden)) {errors.push(`${base}: confirmed finding must not contain ${safeQuote(forbidden)}`);}
       }
       if (!finding.execution || typeof finding.execution !== "object" || typeof finding.execution.observed_result !== "string" || !hasVisibleProse(finding.execution.observed_result)) {
         errors.push(`${base}: confirmed finding requires a visible execution observed_result`);
@@ -590,25 +597,25 @@ function collectFindingSemanticErrors(findings) {
       if (!finding.remediation || typeof finding.remediation !== "object" || typeof finding.remediation.strategy !== "string" || !hasVisibleProse(finding.remediation.strategy)) {
         errors.push(`${base}: confirmed finding requires visible remediation`);
       }
-      const overall = finding.severity && finding.severity.overall_severity;
-      const impact = finding.severity && finding.severity.impact && finding.severity.impact.score;
+      const overall = finding.severity?.overall_severity,
+       impact = finding.severity?.impact?.score;
       if (SEVERITY_RANK.has(overall) && SEVERITY_RANK.has(impact) && SEVERITY_RANK.get(overall) > SEVERITY_RANK.get(impact)) {
         errors.push(`${base}.severity.overall_severity: cannot exceed demonstrated impact ${safeQuote(impact)}`);
       }
     } else if (verdict === "needs_validation") {
-      if (hasOwn(finding, "severity")) errors.push(`${base}: needs_validation finding must not contain "severity"`);
+      if (hasOwn(finding, "severity")) {errors.push(`${base}: needs_validation finding must not contain "severity"`);}
       for (const forbidden of ["execution", "remediation", "reason", "root_cause"]) {
-        if (hasOwn(finding, forbidden)) errors.push(`${base}: needs_validation finding must not contain ${safeQuote(forbidden)}`);
+        if (hasOwn(finding, forbidden)) {errors.push(`${base}: needs_validation finding must not contain ${safeQuote(forbidden)}`);}
       }
-      const plan = finding.validation_plan;
-      const hasLocalPlan = plan && typeof plan.local === "string" && hasVisibleProse(plan.local);
-      const hasDeploymentPlan = plan && typeof plan.deployment === "string" && hasVisibleProse(plan.deployment);
+      const plan = finding.validation_plan,
+       hasLocalPlan = plan && typeof plan.local === "string" && hasVisibleProse(plan.local),
+       hasDeploymentPlan = plan && typeof plan.deployment === "string" && hasVisibleProse(plan.deployment);
       if (!hasLocalPlan && !hasDeploymentPlan) {
         errors.push(`${base}.validation_plan: requires at least one visible local or deployment plan`);
       }
     } else if (verdict === "rejected") {
       for (const forbidden of ["severity", "execution", "remediation", "blockers", "validation_plan", "root_cause"]) {
-        if (hasOwn(finding, forbidden)) errors.push(`${base}: rejected finding must not contain ${safeQuote(forbidden)}`);
+        if (hasOwn(finding, forbidden)) {errors.push(`${base}: rejected finding must not contain ${safeQuote(forbidden)}`);}
       }
     }
   });
@@ -616,12 +623,13 @@ function collectFindingSemanticErrors(findings) {
   return errors;
 }
 
-// options.unsafeOpen: see safe-open.cjs.
+// Options.unsafeOpen: see safe-open.cjs.
 function validateDocument(findings, schema, repoRoot = null, options = {}) {
   const schemaErrors = collectSchemaErrors(schema);
-  if (schemaErrors.length > 0) return schemaErrors;
+  if (schemaErrors.length > 0) {return schemaErrors;}
   const limitErrors = collectDataLimitErrors(findings, "$");
-  if (limitErrors.length > 0) return limitErrors;
+  if (limitErrors.length > 0) {return limitErrors;}
+  if (isUnitReviewFindings(findings)) {return [UNIT_REVIEW_FINDINGS];}
   const errors = collectUnchecked(findings, schema, "$");
   if (errors.length < LIMITS.validationErrors) {
     errors.push(...collectFindingSemanticErrors(findings));
@@ -633,9 +641,9 @@ function validateDocument(findings, schema, repoRoot = null, options = {}) {
 }
 
 function loadSchema(schemaPath) {
-  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8"));
-  const errors = collectSchemaErrors(schema);
-  if (errors.length > 0) throw new Error(`unsupported or invalid report schema:\n${errors.join("\n")}`);
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8")),
+   errors = collectSchemaErrors(schema);
+  if (errors.length > 0) {throw new Error(`unsupported or invalid report schema:\n${errors.join("\n")}`);}
   return schema;
 }
 
@@ -650,12 +658,12 @@ function readFileWithinLimit(file, unsafeOpen = false) {
       throw new SafeInputError(`input exceeds ${LIMITS.inputBytes} byte limit`);
     }
 
-    const chunks = [];
-    const buffer = Buffer.allocUnsafe(64 * 1024);
+    const chunks = [],
+     buffer = Buffer.allocUnsafe(64 * 1024);
     let bytesRead = 0;
     while (true) {
       const count = fs.readSync(descriptor, buffer, 0, buffer.length, null);
-      if (count === 0) break;
+      if (count === 0) {break;}
       bytesRead += count;
       if (bytesRead > LIMITS.inputBytes) {
         throw new SafeInputError(`input exceeds ${LIMITS.inputBytes} byte limit`);
@@ -686,30 +694,30 @@ function countLinesWithinLimit(file, label, unsafeOpen) {
     // A line ends at a line feed, at a carriage return, or at the pair of the two.
     // Bytes after the last line end are one more line.
     const buffer = Buffer.allocUnsafe(64 * 1024);
-    let bytesRead = 0;
-    let lines = 0;
-    let lastByte = 0x0a;
+    let bytesRead = 0,
+     lastByte = 0x0A,
+     lines = 0;
     while (true) {
       const count = fs.readSync(descriptor, buffer, 0, buffer.length, null);
-      if (count === 0) break;
+      if (count === 0) {break;}
       bytesRead += count;
       if (bytesRead > LIMITS.sourceFileBytes) {
         throw new SafeInputError(`${label} exceeds ${LIMITS.sourceFileBytes} byte limit`);
       }
       for (let index = 0; index < count; index++) {
         const byte = buffer[index];
-        if (byte === 0x0d || (byte === 0x0a && lastByte !== 0x0d)) lines++;
+        if (byte === 0x0D || (byte === 0x0A && lastByte !== 0x0D)) {lines++;}
         lastByte = byte;
       }
     }
-    return lastByte === 0x0a || lastByte === 0x0d ? lines : lines + 1;
+    return lastByte === 0x0A || lastByte === 0x0D ? lines : lines + 1;
   } finally {
     fs.closeSync(descriptor);
   }
 }
 
 function resolveRepositoryRoot(directory) {
-  if (typeof directory !== "string" || directory.length === 0) return null;
+  if (typeof directory !== "string" || directory.length === 0) {return null;}
   try {
     const root = fs.realpathSync(directory);
     return fs.statSync(root).isDirectory() ? root : null;
@@ -745,7 +753,7 @@ function inspectSourceFile(root, file, unsafeOpen) {
 
 function collectSourceLocationErrors(findings, repoRoot, unsafeOpen) {
   const errors = createErrorList();
-  if (!Array.isArray(findings)) return errors;
+  if (!Array.isArray(findings)) {return errors;}
   const root = resolveRepositoryRoot(repoRoot);
   if (root === null) {
     errors.push("$: repository directory must be an existing directory");
@@ -754,19 +762,19 @@ function collectSourceLocationErrors(findings, repoRoot, unsafeOpen) {
 
   const inspected = new Map();
   findings.forEach((finding, index) => {
-    if (errors.length >= LIMITS.validationErrors) return;
-    if (!finding || typeof finding !== "object" || Array.isArray(finding)) return;
+    if (errors.length >= LIMITS.validationErrors) {return;}
+    if (!finding || typeof finding !== "object" || Array.isArray(finding)) {return;}
     for (const field of ["trace", "evidence"]) {
-      if (!hasOwn(finding, field) || !Array.isArray(finding[field])) continue;
+      if (!hasOwn(finding, field) || !Array.isArray(finding[field])) {continue;}
       finding[field].forEach((entry, entryIndex) => {
-        if (errors.length >= LIMITS.validationErrors) return;
-        if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
+        if (errors.length >= LIMITS.validationErrors) {return;}
+        if (!entry || typeof entry !== "object" || Array.isArray(entry)) {return;}
         // The schema and semantic checks already report a missing or malformed file or line.
-        if (!hasOwn(entry, "file") || !isSafeRelativeSourcePath(entry.file)) return;
-        if (!hasOwn(entry, "line") || !Number.isInteger(entry.line) || entry.line < 1 || entry.line > LIMITS.sourceLine) return;
+        if (!hasOwn(entry, "file") || !isSafeRelativeSourcePath(entry.file)) {return;}
+        if (!hasOwn(entry, "line") || !Number.isInteger(entry.line) || entry.line < 1 || entry.line > LIMITS.sourceLine) {return;}
 
         const base = `$[${index}].${field}[${entryIndex}]`;
-        if (!inspected.has(entry.file)) inspected.set(entry.file, inspectSourceFile(root, entry.file, unsafeOpen));
+        if (!inspected.has(entry.file)) {inspected.set(entry.file, inspectSourceFile(root, entry.file, unsafeOpen));}
         const source = inspected.get(entry.file);
         if (hasOwn(source, "reason")) {
           errors.push(`${base}.file: ${source.reason}`);
@@ -782,12 +790,12 @@ function collectSourceLocationErrors(findings, repoRoot, unsafeOpen) {
 
 function enforceJsonTextLimits(contents) {
   const containers = [];
-  let inString = false;
-  let escaped = false;
-  let keyStart = -1;
+  let escaped = false,
+   inString = false,
+   keyStart = -1;
 
   function checkObjectKey(end) {
-    const container = containers[containers.length - 1];
+    const container = containers.at(-1);
     let key;
     try {
       key = JSON.parse(`"${contents.slice(keyStart, end)}"`);
@@ -801,8 +809,8 @@ function enforceJsonTextLimits(contents) {
   }
 
   function markArrayItem() {
-    const container = containers[containers.length - 1];
-    if (!container || container.type !== "array" || !container.expectsItem) return;
+    const container = containers.at(-1);
+    if (container?.type !== "array" || !container.expectsItem) {return;}
     container.expectsItem = false;
     container.items++;
     if (container.items > LIMITS.arrayItems) {
@@ -828,8 +836,8 @@ function enforceJsonTextLimits(contents) {
     }
 
     if (character === "\"") {
-      const container = containers[containers.length - 1];
-      if (container && container.type === "object" && container.expectsKey) {
+      const container = containers.at(-1);
+      if (container?.type === "object" && container.expectsKey) {
         container.expectsKey = false;
         container.fields++;
         if (container.fields > LIMITS.objectFields) {
@@ -846,14 +854,14 @@ function enforceJsonTextLimits(contents) {
         throw new JsonStructureError(`input exceeds ${LIMITS.nestingDepth} level nesting depth limit`);
       }
       containers.push(character === "["
-        ? { type: "array", expectsItem: true, items: 0 }
-        : { type: "object", expectsKey: true, fields: 0, keys: new Set() });
+        ? { expectsItem: true, items: 0, type: "array" }
+        : { expectsKey: true, fields: 0, keys: new Set(), type: "object" });
     } else if (character === "]" || character === "}") {
       containers.pop();
     } else if (character === ",") {
-      const container = containers[containers.length - 1];
-      if (container && container.type === "array") container.expectsItem = true;
-      if (container && container.type === "object") container.expectsKey = true;
+      const container = containers.at(-1);
+      if (container?.type === "array") {container.expectsItem = true;}
+      if (container?.type === "object") {container.expectsKey = true;}
     } else if (!/\s/.test(character)) {
       markArrayItem();
     }
@@ -861,17 +869,17 @@ function enforceJsonTextLimits(contents) {
 }
 
 // Returns null for an argument list that is not exactly one input path plus an
-// optional --repo <dir>. --unsafe-open may appear any number of times.
+// Optional --repo <dir>. --unsafe-open may appear any number of times.
 function parseArguments(argv) {
-  let file = null;
-  let repo = null;
-  let unsafeOpen = false;
+  let file = null,
+   repo = null,
+   unsafeOpen = false;
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index];
     if (argument === "--unsafe-open") {
       unsafeOpen = true;
     } else if (argument === "--repo") {
-      if (repo !== null || index + 1 >= argv.length || argv[index + 1] === "") return null;
+      if (repo !== null || index + 1 >= argv.length || argv[index + 1] === "") {return null;}
       repo = argv[++index];
     } else if (argument === "" || argument.startsWith("-") || file !== null) {
       return null;
@@ -939,7 +947,7 @@ function run(argv) {
     console.error("Failed to validate findings JSON: unexpected validation error");
     return 1;
   }
-  for (const message of errors) console.error("ERROR:", escapeUnsafeDiagnosticCharacters(message));
+  for (const message of errors) {console.error("ERROR:", escapeUnsafeDiagnosticCharacters(message));}
   if (errors.length > 0) {
     const cap = errors.length === LIMITS.validationErrors ? `; output capped at ${LIMITS.validationErrors}` : "";
     console.error(`FAIL: ${errors.length} validation error(s)${cap}`);
@@ -963,4 +971,4 @@ module.exports = {
   validateDocument,
 };
 
-if (require.main === module) process.exit(run(process.argv.slice(2)));
+if (require.main === module) {process.exit(run(process.argv.slice(2)));}

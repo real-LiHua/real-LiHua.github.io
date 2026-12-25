@@ -130,7 +130,7 @@ missing property, long after the malformed data has been partially processed or 
 
 **Device**: a schema at every edge, zod/valibot, Pydantic, `encoding/json` into a typed
 struct with validation, serde. Parse once, then work with parsed types. **Control.**
-This applies to *your own* services' responses too; "internal" is not a guarantee.
+This applies to _your own_ services' responses too; "internal" is not a guarantee.
 
 ### C8. Bag-of-optionals structs
 
@@ -275,7 +275,7 @@ the canonical version and they are expensive and public.
 `(entity, key)`. **Control.** An optional idempotency key is rung zero wearing a costume.
 
 The constraint is necessary and not sufficient. Rejecting the duplicate is not the same as
-being idempotent: the key has to be *reserved in the same transaction as the effect*, bound
+being idempotent: the key has to be _reserved in the same transaction as the effect_, bound
 to the request payload so a different payload under a reused key is an error rather than a
 silent no-op, and the stored result replayed to the second caller. A caller that retries and
 gets a constraint violation has learned nothing about whether the first attempt worked.

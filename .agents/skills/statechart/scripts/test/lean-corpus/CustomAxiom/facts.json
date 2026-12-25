@@ -10,9 +10,7 @@
     "endLine": 8,
     "endColumn": 16
   },
-  "axioms": [
-    "CustomAxiom.oracle"
-  ],
+  "axioms": ["CustomAxiom.oracle"],
   "decls": [
     {
       "name": "CustomAxiom.main",
@@ -23,14 +21,8 @@
       "module": "CustomAxiom",
       "line": 7,
       "statement": "∀ (n : Nat), n = n",
-      "group": [
-        "CustomAxiom.main"
-      ],
-      "uses": [
-        "Eq",
-        "Nat",
-        "CustomAxiom.helper"
-      ],
+      "group": ["CustomAxiom.main"],
+      "uses": ["Eq", "Nat", "CustomAxiom.helper"],
       "sorries": []
     },
     {
@@ -42,14 +34,8 @@
       "module": "CustomAxiom",
       "line": 5,
       "statement": "∀ (n : Nat), n = n",
-      "group": [
-        "CustomAxiom.helper"
-      ],
-      "uses": [
-        "Eq",
-        "Nat",
-        "CustomAxiom.oracle"
-      ],
+      "group": ["CustomAxiom.helper"],
+      "uses": ["Eq", "Nat", "CustomAxiom.oracle"],
       "sorries": []
     },
     {
@@ -61,13 +47,8 @@
       "module": "CustomAxiom",
       "line": 3,
       "statement": "∀ (n : Nat), n = n",
-      "group": [
-        "CustomAxiom.oracle"
-      ],
-      "uses": [
-        "Eq",
-        "Nat"
-      ],
+      "group": ["CustomAxiom.oracle"],
+      "uses": ["Eq", "Nat"],
       "sorries": []
     }
   ],
@@ -83,9 +64,7 @@
     "goals": [
       {
         "id": 0,
-        "hyps": [
-          0
-        ],
+        "hyps": [0],
         "target": "n = n",
         "final": "assigned",
         "closedBy": "proof"
@@ -108,28 +87,17 @@
           "endLine": 8,
           "endColumn": 16
         },
-        "names": [
-          "CustomAxiom.helper"
-        ]
+        "names": ["CustomAxiom.helper"]
       }
     ],
     "events": [
       {
         "step": 0,
-        "before": [
-          0
-        ],
+        "before": [0],
         "after": [],
-        "assigned": [
-          0
-        ],
+        "assigned": [0],
         "declared": [],
-        "reach": [
-          [
-            0,
-            []
-          ]
-        ],
+        "reach": [[0, []]],
         "children": []
       }
     ],

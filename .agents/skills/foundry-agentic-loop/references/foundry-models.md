@@ -8,38 +8,38 @@ Choose the model, version, SKU, capacity and region for each deployment the solu
 
 Recommend the first fit, then offer alternatives only when cost, region, quota or registration blocks it. Prefer GA for production and flag Preview or registration-required models before deploying.
 
-| Task | Start with | Consider when needed |
-| --- | --- | --- |
-| Chat, agents, tools | `gpt-5.4-mini` (SDD default) | a nano tier for cost; a flagship tier for hard reasoning or very long context |
-| Deep reasoning | the current GPT flagship | an o-series mini for cost |
-| Coding | the current Codex model | `gpt-4.1` for very large contexts |
-| Multimodal input | `gpt-5.4-mini` | the flagship for long context |
-| Embeddings | `text-embedding-3-large` | `text-embedding-3-small` for cost |
-| Rerank | Cohere rerank (current version) | its fast tier for latency |
-| Image, audio, video, document AI | the current GA model in that family | Preview models only with approval |
-| Cost-optimized routing | `model-router` | only where it is offered (few regions) |
+| Task                             | Start with                          | Consider when needed                                                          |
+| -------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------- |
+| Chat, agents, tools              | `gpt-5.4-mini` (SDD default)        | a nano tier for cost; a flagship tier for hard reasoning or very long context |
+| Deep reasoning                   | the current GPT flagship            | an o-series mini for cost                                                     |
+| Coding                           | the current Codex model             | `gpt-4.1` for very large contexts                                             |
+| Multimodal input                 | `gpt-5.4-mini`                      | the flagship for long context                                                 |
+| Embeddings                       | `text-embedding-3-large`            | `text-embedding-3-small` for cost                                             |
+| Rerank                           | Cohere rerank (current version)     | its fast tier for latency                                                     |
+| Image, audio, video, document AI | the current GA model in that family | Preview models only with approval                                             |
+| Cost-optimized routing           | `model-router`                      | only where it is offered (few regions)                                        |
 
 ## Joint region and capacity preflight
 
 Treat placement as one subscription-specific decision, not a static model lookup. Before persisting `AZURE_LOCATION` or declaring a deployment, validate every required resource in each candidate region:
 
-| Resource | Validate live |
-| --- | --- |
-| Foundry model | Exact model, version, SKU, requested capacity/quota, and registration status |
-| Azure AI Search | Required SKU availability and regional feature support |
-| Foundry hosted agents | Hosted-agent availability for the target project/account shape |
-| Preview dependencies | Required provider/feature registration and regional availability |
+| Resource              | Validate live                                                                |
+| --------------------- | ---------------------------------------------------------------------------- |
+| Foundry model         | Exact model, version, SKU, requested capacity/quota, and registration status |
+| Azure AI Search       | Required SKU availability and regional feature support                       |
+| Foundry hosted agents | Hosted-agent availability for the target project/account shape               |
+| Preview dependencies  | Required provider/feature registration and regional availability             |
 
 Start with the preferred region, then use the target subscription's live availability and quota checks through the maintained `microsoft-foundry` guidance. If any required resource fails, reject that candidate and rank alternatives that satisfy the **complete** resource set; do not move one resource independently unless the architecture explicitly supports cross-region placement.
 
 Write the placement decision to `./.azure/deployment-plan.md`:
 
-| Field | Value |
-| --- | --- |
-| Preferred location | User/data-residency preference |
-| Deployed location | First candidate that passed the joint preflight |
-| Evidence | Model/version/SKU/capacity, Search SKU, hosted-agent, and preview checks |
-| Variance | Reason deployed location differs, or `none` |
+| Field              | Value                                                                    |
+| ------------------ | ------------------------------------------------------------------------ |
+| Preferred location | User/data-residency preference                                           |
+| Deployed location  | First candidate that passed the joint preflight                          |
+| Evidence           | Model/version/SKU/capacity, Search SKU, hosted-agent, and preview checks |
+| Variance           | Reason deployed location differs, or `none`                              |
 
 When the deployed location differs from the preferred location, update `./docs/spec.md` (SDD) before implementation continues.
 

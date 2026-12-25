@@ -56,7 +56,7 @@ export function CandleDetails({
   const seriesRef = useRef<SeriesApiRef<"Candlestick">>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<Hover | null>(null);
-  const byTime = useMemo(() => new Map(data.map(bar => [bar.time, bar])), [data]);
+  const byTime = useMemo(() => new Map(data.map((bar) => [bar.time, bar])), [data]);
   const selected = hover ? byTime.get(hover.time) : undefined;
   // Leaving the plot, missing data, and an empty dataset are distinct states.
   const legend = selected ?? data[data.length - 1];
@@ -91,10 +91,8 @@ export function CandleDetails({
     const next = { time: param.time as UTCTimestamp, x, y };
     // Native updates can emit the same crosshair event without pointer movement.
     // Preserve state identity in that case; current data still refreshes OHLC.
-    setHover(previous =>
-      previous?.time === next.time && previous.x === x && previous.y === y
-        ? previous
-        : next
+    setHover((previous) =>
+      previous?.time === next.time && previous.x === x && previous.y === y ? previous : next,
     );
   }, []);
 

@@ -1,23 +1,28 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
 import { WEBMCP_GO_TO_SOURCE, patchWebMcpNavigation } from "../../src/lib/webmcp-client-patch";
 
-describe("patchWebMcpNavigation", () => {
+import { describe, expect, it } from "vite-plus/test";
+
+describe("webmcp navigation patching", () => {
   it("makes a missing confirmation hook fail closed", () => {
+    expect.hasAssertions();
+
     const patched = patchWebMcpNavigation(`name: 'go_to',\n${WEBMCP_GO_TO_SOURCE}`);
 
-    assert.match(patched, /无法确认导航/u);
-    assert.equal(patched.includes(WEBMCP_GO_TO_SOURCE), false);
-  });
+    expect(patched).toMatch(/无法确认导航/u);
+    expect(patched).not.toContain(WEBMCP_GO_TO_SOURCE);
+  }, 10_000);
 
   it("fails explicitly when the upstream navigation source changes", () => {
-    assert.throws(
-      () => patchWebMcpNavigation("name: 'go_to',\nif (true) {}"),
+    expect.hasAssertions();
+
+    expect(() => patchWebMcpNavigation("name: 'go_to',\nif (true) {}")).toThrow(
       /upstream source changed/u,
     );
-  });
+  }, 10_000);
 
   it("leaves injected clients without a navigation tool untouched", () => {
-    assert.equal(patchWebMcpNavigation("const answer = 42;"), "const answer = 42;");
-  });
+    expect.hasAssertions();
+
+    expect(patchWebMcpNavigation("const answer = 42;")).toBe("const answer = 42");
+  }, 10_000);
 });

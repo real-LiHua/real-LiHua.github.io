@@ -33,7 +33,7 @@
  */
 
 export function parseInputSchema(raw) {
-  return typeof raw === 'string' ? JSON.parse(raw) : raw ?? { type: 'object', properties: {} };
+  return typeof raw === "string" ? JSON.parse(raw) : (raw ?? { type: "object", properties: {} });
 }
 
 /**
@@ -46,7 +46,7 @@ export function parseInputSchema(raw) {
  * retry, so a mutation cannot execute twice.
  */
 export function isStubTool(tool) {
-  return typeof tool?.execute === 'function';
+  return typeof tool?.execute === "function";
 }
 
 export function isStubObjectExecute(mc) {
@@ -54,5 +54,5 @@ export function isStubObjectExecute(mc) {
 }
 
 export function normalizeResult(r) {
-  return r == null ? null : typeof r === 'string' ? r : JSON.stringify(r);
+  return r == null ? null : typeof r === "string" ? r : JSON.stringify(r);
 }

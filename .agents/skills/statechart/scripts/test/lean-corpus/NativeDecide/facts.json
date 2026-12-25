@@ -10,9 +10,7 @@
     "endLine": 4,
     "endColumn": 15
   },
-  "axioms": [
-    "NativeDecide.main._native.native_decide.ax_1"
-  ],
+  "axioms": ["NativeDecide.main._native.native_decide.ax_1"],
   "decls": [
     {
       "name": "NativeDecide.main",
@@ -23,9 +21,7 @@
       "module": "NativeDecide",
       "line": 3,
       "statement": "2 + 2 = 4",
-      "group": [
-        "NativeDecide.main"
-      ],
+      "group": ["NativeDecide.main"],
       "uses": [
         "Eq",
         "Nat",
@@ -49,9 +45,7 @@
       "module": "NativeDecide",
       "line": 4,
       "statement": "decide (2 + 2 = 4) = true",
-      "group": [
-        "NativeDecide.main._native.native_decide.ax_1"
-      ],
+      "group": ["NativeDecide.main._native.native_decide.ax_1"],
       "uses": [
         "Bool",
         "Eq",
@@ -105,29 +99,17 @@
           "endLine": 4,
           "endColumn": 15
         },
-        "names": [
-          "of_decide_eq_true",
-          "NativeDecide.main._native.native_decide.ax_1"
-        ]
+        "names": ["of_decide_eq_true", "NativeDecide.main._native.native_decide.ax_1"]
       }
     ],
     "events": [
       {
         "step": 0,
-        "before": [
-          0
-        ],
+        "before": [0],
         "after": [],
-        "assigned": [
-          0
-        ],
+        "assigned": [0],
         "declared": [],
-        "reach": [
-          [
-            0,
-            []
-          ]
-        ],
+        "reach": [[0, []]],
         "children": []
       }
     ],

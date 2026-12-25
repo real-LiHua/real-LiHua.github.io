@@ -1,8 +1,8 @@
 ---
 name: markstream-install
-description: 'Install and configure Markstream streaming Markdown renderers for Vue, React, Svelte, Angular, Nuxt, and Vue 2 applications. Use for package selection, minimal peer dependencies, CSS order, SSR boundaries, streaming mode, and renderer setup.'
+description: "Install and configure Markstream streaming Markdown renderers for Vue, React, Svelte, Angular, Nuxt, and Vue 2 applications. Use for package selection, minimal peer dependencies, CSS order, SSR boundaries, streaming mode, and renderer setup."
 license: MIT
-compatibility: 'JavaScript or TypeScript frontend project using Vue 3, Nuxt 3/4, Vue 2.6/2.7, React 18+, Next.js, Angular 20+, or Svelte 5.'
+compatibility: "JavaScript or TypeScript frontend project using Vue 3, Nuxt 3/4, Vue 2.6/2.7, React 18+, Next.js, Angular 20+, or Svelte 5."
 metadata:
   source: https://github.com/Simon-He95/markstream-vue
   documentation: https://markstream.simonhe.me/
@@ -61,19 +61,19 @@ Import application resets before Markstream styles. Import package CSS explicitl
 For Tailwind or UnoCSS, use the relevant package subpath in a component layer:
 
 ```css
-@import 'markstream-vue/index.css' layer(components);
+@import "markstream-vue/index.css" layer(components);
 ```
 
 Use the matching package name for React, Svelte, Angular, or Vue 2. If math rendering is enabled, also import:
 
 ```css
-@import 'katex/dist/katex.min.css';
+@import "katex/dist/katex.min.css";
 ```
 
 Vue CLI 4 and other Webpack 4-based Vue 2 applications cannot resolve package export maps. In those projects, import the published file directly:
 
 ```ts
-import 'markstream-vue2/dist/index.css'
+import "markstream-vue2/dist/index.css";
 ```
 
 ### 4. Add the smallest working renderer

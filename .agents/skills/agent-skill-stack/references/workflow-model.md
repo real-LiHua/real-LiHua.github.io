@@ -77,16 +77,16 @@ Present the same information to a novice as a simple sentence: `先用已有资�
 
 For each derived step, consider only the helpers that matter:
 
-| Need | Ask internally | Possible capability terms |
-|---|---|---|
-| Quality/style | Does the result need a particular voice or finish? | humanizer, brand voice, proofreading |
-| Accuracy | Could unsupported facts or numbers cause harm? | fact check, grounded research, citation verification |
-| Compliance | Do platform, copyright, advertising, or industry rules apply? | compliance, policy audit, copyright |
-| Privacy/security | Are private data, cookies, keys, or accounts involved? | secret handling, PII redaction, permission audit |
-| Localization | Must language, terminology, or culture be adapted? | localization, translation QA |
-| Data quality | Can records duplicate or use inconsistent formats? | dedupe, validation, schema mapping |
-| Coordination | Are handoffs, schedules, retries, or approvals needed? | workflow, scheduler, human approval |
-| Visibility | Must failures or outcomes be observed? | logging, analytics, monitoring |
+| Need             | Ask internally                                                | Possible capability terms                            |
+| ---------------- | ------------------------------------------------------------- | ---------------------------------------------------- |
+| Quality/style    | Does the result need a particular voice or finish?            | humanizer, brand voice, proofreading                 |
+| Accuracy         | Could unsupported facts or numbers cause harm?                | fact check, grounded research, citation verification |
+| Compliance       | Do platform, copyright, advertising, or industry rules apply? | compliance, policy audit, copyright                  |
+| Privacy/security | Are private data, cookies, keys, or accounts involved?        | secret handling, PII redaction, permission audit     |
+| Localization     | Must language, terminology, or culture be adapted?            | localization, translation QA                         |
+| Data quality     | Can records duplicate or use inconsistent formats?            | dedupe, validation, schema mapping                   |
+| Coordination     | Are handoffs, schedules, retries, or approvals needed?        | workflow, scheduler, human approval                  |
+| Visibility       | Must failures or outcomes be observed?                        | logging, analytics, monitoring                       |
 
 Match helpers through their capability signature. A Skill that transforms a rough draft into natural writing may support any writing outcome without naming the user's domain.
 

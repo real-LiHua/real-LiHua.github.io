@@ -1,7 +1,7 @@
 import type { OGImageOptions } from "astro-og-canvas";
 import { OG_FONT_FAMILY, resolveMapleFontPath } from "./og-font";
 
-type RGBColor = [r: number, g: number, b: number];
+type RGBColor = [red: number, green: number, blue: number];
 
 /** Design tokens from DESIGN.md converted to the RGB values CanvasKit expects. */
 const colors = {
@@ -20,31 +20,37 @@ export interface OgImageContent {
 let mapleFontPath: string | undefined;
 const mapleFont = (): string => (mapleFontPath ??= resolveMapleFontPath());
 
-/** Build the branded 1200×630 card shared by every OpenGraph image. */
+/**
+ * Build the branded 1200×630 card shared by every OpenGraph image.
+ *
+ * @param {OgImageContent} content - The article or page content to render.
+ * @param {string} fontPath - The absolute path to the Maple Mono font file.
+ * @returns {OGImageOptions} OpenGraph image options for `astro-og-canvas`.
+ */
 export function ogImageOptions(
   { title, description }: OgImageContent,
   fontPath: string = mapleFont(),
 ): OGImageOptions {
   return {
-    title,
-    description,
     bgGradient: [colors.card, colors.background],
-    border: { color: colors.primary, width: 12, side: "inline-start" },
-    padding: 72,
-    fonts: [fontPath],
+    border: { color: colors.primary, side: "inline-start", width: 12 },
+    description,
     font: {
-      title: {
-        color: colors.foreground,
-        size: 64,
-        lineHeight: 1.25,
-        families: [OG_FONT_FAMILY],
-      },
       description: {
         color: colors.mutedForeground,
-        size: 34,
-        lineHeight: 1.5,
         families: [OG_FONT_FAMILY],
+        lineHeight: 1.5,
+        size: 34,
+      },
+      title: {
+        color: colors.foreground,
+        families: [OG_FONT_FAMILY],
+        lineHeight: 1.25,
+        size: 64,
       },
     },
+    fonts: [fontPath],
+    padding: 72,
+    title,
   };
 }

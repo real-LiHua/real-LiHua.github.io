@@ -5,22 +5,22 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { check, PINNED_FLAGS } from "../run.ts";
+import { PINNED_FLAGS, check } from "../run.ts";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const corpus = path.join(here, "corpus");
-const skip = !process.env.TLA2TOOLS && "set TLA2TOOLS to the path of tla2tools.jar to run TLC";
-const read = (file: string) => fs.readFileSync(file, "utf8");
+const here = import.meta.dirname,
+ corpus = path.join(here, "corpus"),
+ skip = !process.env.TLA2TOOLS && "set TLA2TOOLS to the path of tla2tools.jar to run TLC",
+ read = (file: string) => fs.readFileSync(file, "utf8");
 
 for (const name of fs.readdirSync(corpus)) {
   test(`${name} gives the committed chart and report when TLC runs`, { skip }, () => {
-    const dir = path.join(corpus, name);
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-"));
-    const tlc = path.join(tmp, "tlc");
-    const out = path.join(tmp, "out");
+    const dir = path.join(corpus, name),
+     tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-")),
+     tlc = path.join(tmp, "tlc"),
+     out = path.join(tmp, "out");
     fs.mkdirSync(tlc);
-    const view = path.join(dir, "view.mjs");
-    const r = spawnSync(
+    const view = path.join(dir, "view.mjs"),
+     r = spawnSync(
       process.execPath,
       [
         path.join(here, "../statechart.ts"),
@@ -42,15 +42,15 @@ for (const name of fs.readdirSync(corpus)) {
     assert.equal(r.stderr, "");
     if (process.env.STATECHART_UPDATE) {
       for (const f of fs.readdirSync(dir))
-        if (/\.(out|exit|dot|mmd|md)$/.test(f)) fs.rmSync(path.join(dir, f));
-      for (const f of fs.readdirSync(tlc)) fs.copyFileSync(path.join(tlc, f), path.join(dir, f));
+        {if (/\.(out|exit|dot|mmd|md)$/.test(f)) {fs.rmSync(path.join(dir, f));}}
+      for (const f of fs.readdirSync(tlc)) {fs.copyFileSync(path.join(tlc, f), path.join(dir, f));}
       for (const f of ["chart.mmd", "report.md"])
-        fs.copyFileSync(path.join(out, f), path.join(dir, f));
+        {fs.copyFileSync(path.join(out, f), path.join(dir, f));}
     }
-    const report = read(path.join(out, "report.md"));
-    const first = path.join(dir, "verdict-1.exit");
-    const plain = fs.existsSync(first) ? Number(read(first)) : 0;
-    assert.equal(r.status, plain === 0 ? 0 : [11, 12, 13].includes(plain) ? 1 : 2);
+    const report = read(path.join(out, "report.md")),
+     first = path.join(dir, "verdict-1.exit"),
+     plain = fs.existsSync(first) ? Number(read(first)) : 0;
+    assert.equal(r.status, plain === 0 ? 0 : ([11, 12, 13].includes(plain) ? 1 : 2));
     assert.equal(report, read(path.join(dir, "report.md")));
     assert.equal(read(path.join(out, "chart.mmd")), read(path.join(dir, "chart.mmd")));
   });
@@ -59,8 +59,8 @@ for (const name of fs.readdirSync(corpus)) {
 test("a spec in a folder whose name is not ASCII checks under the POSIX locale", { skip }, () => {
   const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-")), "spec-é");
   fs.cpSync(path.join(corpus, "Login"), dir, { recursive: true });
-  const out = path.join(dir, "out");
-  const r = spawnSync(
+  const out = path.join(dir, "out"),
+   r = spawnSync(
     process.execPath,
     [
       path.join(here, "../statechart.ts"),
@@ -70,7 +70,7 @@ test("a spec in a folder whose name is not ASCII checks under the POSIX locale",
       "--out",
       out,
     ],
-    { encoding: "utf8", env: { ...process.env, LC_ALL: "POSIX", LC_CTYPE: "", LANG: "" } },
+    { encoding: "utf8", env: { ...process.env, LANG: "", LC_ALL: "POSIX", LC_CTYPE: "" } },
   );
   assert.equal(r.stderr, "");
   assert.equal(r.status, 0);
@@ -78,8 +78,8 @@ test("a spec in a folder whose name is not ASCII checks under the POSIX locale",
 });
 
 test("an invariant named NoDeadlock and a deadlock break as two rules", { skip }, () => {
-  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-")), "out");
-  const r = spawnSync(
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-")), "out"),
+   r = spawnSync(
     process.execPath,
     [
       path.join(here, "../statechart.ts"),
@@ -107,18 +107,18 @@ const writeSpec = (name: string, tla: string[], cfg: string) => {
   fs.writeFileSync(`${base}.tla`, `${tla.join("\n")}\n`);
   fs.writeFileSync(`${base}.cfg`, cfg);
   return base;
-};
-const login = path.join(corpus, "Login", "Login");
-const broken = () =>
+},
+ login = path.join(corpus, "Login", "Login"),
+ broken = () =>
   writeSpec(
     "Broken",
     ["---- MODULE Broken ----", "VARIABLE x", "Init == x = 0", "Next == x' = y", "===="],
     "INIT Init\nNEXT Next\n",
-  );
+  ),
 
-const plainTlc = (base: string) => {
-  const name = path.basename(base);
-  const r = spawnSync(
+ plainTlc = (base: string) => {
+  const name = path.basename(base),
+   r = spawnSync(
     process.env.JAVA ?? "java",
     [
       "-cp",
@@ -132,20 +132,20 @@ const plainTlc = (base: string) => {
     { cwd: path.dirname(base), encoding: "utf8" },
   );
   return {
-    exit: r.status === 0 ? 0 : [11, 12, 13].includes(r.status ?? -1) ? 1 : 2,
-    rule: r.stdout.match(/^Error: Invariant (\w+) is violated\.$/m)?.[1],
+    exit: r.status === 0 ? 0 : ([11, 12, 13].includes(r.status ?? -1) ? 1 : 2),
     path: [...r.stdout.matchAll(/^State \d+: <(\w+) line/gm)].map((m) => m[1]),
+    rule: r.stdout.match(/^Error: Invariant (\w+) is violated\.$/m)?.[1],
   };
-};
+},
 
-const counter = (name: string, before: string[], variables: string[]) => [
+ counter = (name: string, before: string[], variables: string[]) => [
   ...before,
   `---- MODULE ${name} ----`,
   "EXTENDS Naturals",
   ...variables,
   "Init == x = 0",
-  "Next == x < 2 /\\ x' = x + 1",
-  "Spec == Init /\\ [][Next]_x",
+  String.raw`Next == x < 2 /\ x' = x + 1`,
+  String.raw`Spec == Init /\ [][Next]_x`,
   "Low == x < 2",
   "====",
 ];
@@ -157,12 +157,12 @@ for (const [input, name, tla] of [
     [
       "---- MODULE Paren ----",
       "EXTENDS Naturals",
-      "\\* The reader calls f(*) on each tick.",
+      String.raw`\* The reader calls f(*) on each tick.`,
       "VARIABLES x, y",
-      "Init == x = 0 /\\ y = 0",
-      "Tick == x < 2 /\\ x' = x + 1 /\\ UNCHANGED y",
+      String.raw`Init == x = 0 /\ y = 0`,
+      String.raw`Tick == x < 2 /\ x' = x + 1 /\ UNCHANGED y`,
       "Next == Tick",
-      "Spec == Init /\\ [][Next]_<<x, y>>",
+      String.raw`Spec == Init /\ [][Next]_<<x, y>>`,
       "(* x never passes 1 *)",
       "Low == x < 2",
       "====",
@@ -183,9 +183,9 @@ for (const [input, name, tla] of [
       'Open == "(*"',
       "VARIABLE y",
       'Close == "*)"',
-      "Init == x = 0 /\\ y = 0",
-      "Next == x < 2 /\\ x' = x + 1 /\\ UNCHANGED y",
-      "Spec == Init /\\ [][Next]_<<x, y>>",
+      String.raw`Init == x = 0 /\ y = 0`,
+      String.raw`Next == x < 2 /\ x' = x + 1 /\ UNCHANGED y`,
+      String.raw`Spec == Init /\ [][Next]_<<x, y>>`,
       "Low == x < 2",
       "====",
     ],
@@ -197,11 +197,11 @@ for (const [input, name, tla] of [
   ],
 ] as const) {
   test(`a spec with ${input} gives plain TLC's exit and path`, { skip }, () => {
-    const base = writeSpec(name, [...tla], "SPECIFICATION Spec\nINVARIANT Low\n");
-    const tlc = plainTlc(base);
+    const base = writeSpec(name, [...tla], "SPECIFICATION Spec\nINVARIANT Low\n"),
+     tlc = plainTlc(base);
     assert.equal(tlc.rule, "Low");
-    const out = path.join(path.dirname(base), "out");
-    const r = spawnSync(
+    const out = path.join(path.dirname(base), "out"),
+     r = spawnSync(
       process.execPath,
       [path.join(here, "../statechart.ts"), `${base}.tla`, "--out", out],
       { encoding: "utf8" },
@@ -231,14 +231,14 @@ test("a property that breaks on a loop draws the loop and reports it", { skip },
       "VARIABLE x",
       "Init == x = 0",
       "Next == x' = (x + 1) % 3",
-      "Spec == Init /\\ [][Next]_x /\\ WF_x(Next)",
+      String.raw`Spec == Init /\ [][Next]_x /\ WF_x(Next)`,
       "Prop == <>(x = 5)",
       "====",
     ],
     "SPECIFICATION Spec\nPROPERTY Prop\n",
-  );
-  const out = path.join(path.dirname(base), "out");
-  const r = spawnSync(
+  ),
+   out = path.join(path.dirname(base), "out"),
+   r = spawnSync(
     process.execPath,
     [path.join(here, "../statechart.ts"), `${base}.tla`, "--out", out],
     { encoding: "utf8" },
@@ -262,22 +262,22 @@ test(
         "---- MODULE SlowLoop ----",
         "EXTENDS Integers, TLC",
         "VARIABLE x",
-        'Late(v) == IF \\E i \\in 1..2000000000 : TLCGet("duration") >= 6 THEN v ELSE v',
+        String.raw`Late(v) == IF \E i \in 1..2000000000 : TLCGet("duration") >= 6 THEN v ELSE v`,
         "Init == x = 0",
-        "Deep == x \\in 0..14 /\\ x' = IF x = 5 THEN Late(x + 1) ELSE x + 1",
-        "Turn == x = 15 /\\ x' = 16",
-        "Back == x = 16 /\\ x' = 15",
-        "Leave == x = 0 /\\ x' = -1",
-        "Return == x = -1 /\\ x' = 0",
-        "Next == Deep \\/ Turn \\/ Back \\/ Leave \\/ Return",
-        "Spec == Init /\\ [][Next]_x /\\ WF_x(Next)",
+        String.raw`Deep == x \in 0..14 /\ x' = IF x = 5 THEN Late(x + 1) ELSE x + 1`,
+        String.raw`Turn == x = 15 /\ x' = 16`,
+        String.raw`Back == x = 16 /\ x' = 15`,
+        String.raw`Leave == x = 0 /\ x' = -1`,
+        String.raw`Return == x = -1 /\ x' = 0`,
+        String.raw`Next == Deep \/ Turn \/ Back \/ Leave \/ Return`,
+        String.raw`Spec == Init /\ [][Next]_x /\ WF_x(Next)`,
         "Prop == <>(x = 99)",
         "====",
       ],
       "SPECIFICATION Spec\nPROPERTY Prop\n",
-    );
-    const out = path.join(path.dirname(base), "out");
-    const r = spawnSync(
+    ),
+     out = path.join(path.dirname(base), "out"),
+     r = spawnSync(
       process.execPath,
       [path.join(here, "../statechart.ts"), `${base}.tla`, "--out", out],
       { encoding: "utf8" },
@@ -338,7 +338,7 @@ for (const [width, height, config, status, drawn, chart, header] of [
     "TLC reached more states than the chart budget of 500, so the chart draws only the bug paths: 79 states and 78 arrows.",
   ],
 ] as const)
-  test(
+  {test(
     `TLC keeps the chart within its budget of 500 states on a ${width} by ${height} grid with ${config}`,
     { skip },
     () => {
@@ -348,19 +348,19 @@ for (const [width, height, config, status, drawn, chart, header] of [
           "---- MODULE Wide ----",
           "EXTENDS Naturals",
           "VARIABLES x, y",
-          "Init == x = 0 /\\ y = 0",
+          String.raw`Init == x = 0 /\ y = 0`,
           `IncX == x < ${width - 1} /\\ x' = x + 1 /\\ y' = y`,
           `IncY == y < ${height - 1} /\\ y' = y + 1 /\\ x' = x`,
-          "Next == IncX \\/ IncY",
-          "Typed == x \\in 0..39",
-          "Near == ~(x = 2 /\\ y = 1)",
+          String.raw`Next == IncX \/ IncY`,
+          String.raw`Typed == x \in 0..39`,
+          String.raw`Near == ~(x = 2 /\ y = 1)`,
           `Far == ~(x = ${width - 1} /\\ y = ${height - 1})`,
           "====",
         ],
         `INIT Init\nNEXT Next\n${config}\nCHECK_DEADLOCK FALSE\n`,
-      );
-      const tlc = path.join(path.dirname(base), "tlc");
-      const out = path.join(path.dirname(base), "out");
+      ),
+       tlc = path.join(path.dirname(base), "tlc"),
+       out = path.join(path.dirname(base), "out");
       fs.mkdirSync(tlc);
       const r = spawnSync(
         process.execPath,
@@ -381,7 +381,7 @@ for (const [width, height, config, status, drawn, chart, header] of [
       assert.equal(fs.existsSync(path.join(out, "chart.mmd")), chart);
       assert.equal(read(path.join(out, "report.md")).split("\n")[2], header);
     },
-  );
+  );}
 
 for (const [what, tla, where] of [
   [
@@ -407,7 +407,7 @@ for (const [what, tla, where] of [
     /^\*\*\* Errors: 12\n+line 4, col 7 to line 4, col 8 of module Broken\n+Unknown operator: `u0'\.$/m,
   ],
 ] as const)
-  test(
+  {test(
     `a spec with ${what} gets SANY's line and column, not a Java stack trace`,
     { skip },
     async () => {
@@ -419,22 +419,22 @@ for (const [what, tla, where] of [
         return true;
       });
     },
-  );
+  );}
 
 test(
   "check() leaves no statechart- folder in the temp dir when it returns and when it throws",
   { skip },
   async () => {
-    const base = broken();
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-"));
-    const saved = process.env.TMPDIR;
+    const base = broken(),
+     tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-corpus-")),
+     saved = process.env.TMPDIR;
     process.env.TMPDIR = tmp;
     try {
       await check(`${login}.tla`, `${login}.cfg`);
       await assert.rejects(check(`${base}.tla`, `${base}.cfg`), /SANY could not read/);
     } finally {
-      if (saved === undefined) delete process.env.TMPDIR;
-      else process.env.TMPDIR = saved;
+      if (saved === undefined) {delete process.env.TMPDIR;}
+      else {process.env.TMPDIR = saved;}
     }
     assert.deepEqual(fs.readdirSync(tmp), []);
   },

@@ -14,26 +14,26 @@ One paragraph: what is built, for whom, why, and the measurable outcome.
 
 ## 3. Users and scenarios
 
-| Persona | Scenario | Success criteria |
-| --- | --- | --- |
+| Persona   | Scenario   | Success criteria     |
+| --------- | ---------- | -------------------- |
 | {persona} | {scenario} | {observable outcome} |
 
 ## 4. Functional requirements
 
-| ID | Requirement | Acceptance criteria (EARS) | Priority |
-| --- | --- | --- | --- |
-| FR-001 | The system shall {capability} so that {benefit}. | When {trigger}, the {component} shall {response}. | Must |
+| ID     | Requirement                                      | Acceptance criteria (EARS)                        | Priority |
+| ------ | ------------------------------------------------ | ------------------------------------------------- | -------- |
+| FR-001 | The system shall {capability} so that {benefit}. | When {trigger}, the {component} shall {response}. | Must     |
 
 ## 5. Non-functional requirements
 
-| Category | Requirement | Measure |
-| --- | --- | --- |
-| Performance | {e.g. first token < 3 s at p95} | {how measured} |
-| Security | Keyless managed identities; least-privilege RBAC; no secrets in code | RBAC contract rows |
-| Responsible AI | Foundry guardrails on; grounded answers cite sources; refusal when evidence is insufficient | Evaluation metrics |
-| Observability | OpenTelemetry from every component into one Application Insights | Correlated trace |
-| Privacy and compliance | {data classification, residency} | {control} |
-| Cost | {budget or main drivers} | {estimate} |
+| Category               | Requirement                                                                                 | Measure            |
+| ---------------------- | ------------------------------------------------------------------------------------------- | ------------------ |
+| Performance            | {e.g. first token < 3 s at p95}                                                             | {how measured}     |
+| Security               | Keyless managed identities; least-privilege RBAC; no secrets in code                        | RBAC contract rows |
+| Responsible AI         | Foundry guardrails on; grounded answers cite sources; refusal when evidence is insufficient | Evaluation metrics |
+| Observability          | OpenTelemetry from every component into one Application Insights                            | Correlated trace   |
+| Privacy and compliance | {data classification, residency}                                                            | {control}          |
+| Cost                   | {budget or main drivers}                                                                    | {estimate}         |
 
 ## 6. Architecture
 
@@ -50,15 +50,15 @@ flowchart LR
 
 ## 7. Agents
 
-| Agent | Purpose | Framework | Protocol | Model | Toolbox, skills and tools | Grounding | Guardrails |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| {name} | {job} | Copilot SDK or MAF | Responses | {deployment} | {toolbox and items} | {Foundry IQ source or none} | {policy} |
+| Agent  | Purpose | Framework          | Protocol  | Model        | Toolbox, skills and tools | Grounding                   | Guardrails |
+| ------ | ------- | ------------------ | --------- | ------------ | ------------------------- | --------------------------- | ---------- |
+| {name} | {job}   | Copilot SDK or MAF | Responses | {deployment} | {toolbox and items}       | {Foundry IQ source or none} | {policy}   |
 
 ## 8. Components and Azure services
 
-| Component | Technology | Azure service and SKU | Identity |
-| --- | --- | --- | --- |
-| {frontend} | React + Vite | Container Apps (Consumption) | {uami} |
+| Component  | Technology   | Azure service and SKU        | Identity |
+| ---------- | ------------ | ---------------------------- | -------- |
+| {frontend} | React + Vite | Container Apps (Consumption) | {uami}   |
 
 ## 9. Data
 
@@ -74,22 +74,22 @@ Service names, environment variables, endpoints, protocols, request, response an
 
 ## 11. Workstreams
 
-| # | Workstream | Goal | Exclusive files | Depends on | Acceptance |
-| --- | --- | --- | --- | --- | --- |
-| 1 | {name} | {goal} | `src/{dir}/**` | Foundation | {checks} |
+| #   | Workstream | Goal   | Exclusive files | Depends on | Acceptance |
+| --- | ---------- | ------ | --------------- | ---------- | ---------- |
+| 1   | {name}     | {goal} | `src/{dir}/**`  | Foundation | {checks}   |
 
 At most four. The phase lead owns the foundation, the contract, shared configuration and integration.
 
 ## 12. Verification plan
 
-| Requirement | Check | Level | Evidence |
-| --- | --- | --- | --- |
-| FR-001 | {probe} | unit, contract, E2E, evaluation or trace | {artifact} |
+| Requirement | Check   | Level                                    | Evidence   |
+| ----------- | ------- | ---------------------------------------- | ---------- |
+| FR-001      | {probe} | unit, contract, E2E, evaluation or trace | {artifact} |
 
 **Evaluation:** {n} scenarios from section 3 with expected behaviour; metrics: task adherence, groundedness (when grounded) and safety.
 
 ## 13. Assumptions and open questions
 
-| # | Item | Default or decision | Owner | Status |
-| --- | --- | --- | --- | --- |
-| 1 | {assumption} | {default taken} | {owner} | assumed |
+| #   | Item         | Default or decision | Owner   | Status  |
+| --- | ------------ | ------------------- | ------- | ------- |
+| 1   | {assumption} | {default taken}     | {owner} | assumed |

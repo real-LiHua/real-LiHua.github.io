@@ -15,7 +15,7 @@ first if unsure what "good" looks like.
 Every README answers, in order, with no detours:
 
 1. **What is this?** — one sentence a stranger understands.
-2. **How do I use it?** — smallest real install + a quickstart that *proves the pitch*.
+2. **How do I use it?** — smallest real install + a quickstart that _proves the pitch_.
 3. **Progressively more complex** — each section assumes the previous one; deep
    reference material moves to `docs/` (or the docs site) and gets linked.
 
@@ -80,7 +80,7 @@ Per ecosystem, add what applies:
 - **License**: `https://img.shields.io/github/license/OWNER/REPO?style=flat-square`
 - **Homebrew**: static badge linking the tap, when a formula/cask exists.
 
-Use the repo's *actual* workflow filename and default branch in the CI badge.
+Use the repo's _actual_ workflow filename and default branch in the CI badge.
 Verify every badge URL renders (HTTP 200 and not the shields "invalid" card)
 before shipping.
 

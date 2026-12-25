@@ -1,51 +1,61 @@
 ---
-import SiteLayout from "../../layouts/SiteLayout.astro";
-import Icon from "../../components/Icon.astro";
-import CommentsSection from "../../components/CommentsSection.astro";
-import { getCollection, render } from "astro:content";
+import { getCollection, render, type CollectionEntry } from "astro:content";
 import { assertUniqueSeriesPositions } from "../../lib/content-validation";
 import { buildArticleMetadata } from "../../lib/article-metadata";
 import { byNewestFirst, getPostDates } from "../../lib/post-dates";
 import { siteAuthor } from "../../lib/site-metadata";
+import Icon from "../../components/Icon.astro";
+import CommentsSection from "../../components/CommentsSection.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
 
 export const prerender = true;
 
-export async function getStaticPaths() {
-  const posts = (await getCollection("posts")).sort(byNewestFirst);
+export async function getStaticPaths(): Promise<
+  {
+    params: { slug: string };
+    props: {
+      nextPost?: CollectionEntry<"posts">;
+      nextSeriesPost?: CollectionEntry<"posts">;
+      post: CollectionEntry<"posts">;
+      previousPost?: CollectionEntry<"posts">;
+      previousSeriesPost?: CollectionEntry<"posts">;
+    };
+  }[]
+> {
+  const collection = await getCollection("posts");
+  const posts = collection.toSorted(byNewestFirst);
   assertUniqueSeriesPositions(posts);
   return posts.map((post, index) => {
     const seriesPosts = post.data.series
-      ? posts
-          .filter((entry) => entry.data.series?.id === post.data.series?.id)
-          .sort((first, second) => first.data.series!.order - second.data.series!.order)
-      : [];
-    const seriesIndex = seriesPosts.findIndex((entry) => entry.id === post.id);
+        ? posts.filter((entry) => entry.data.series?.id === post.data.series?.id)
+        : [],
+      seriesIndex = seriesPosts.findIndex((entry) => entry.id === post.id);
 
     return {
       params: { slug: post.id },
       props: {
+        nextPost: posts[index - 1],
+        nextSeriesPost: seriesPosts[seriesIndex + 1],
         post,
         previousPost: posts[index + 1],
-        nextPost: posts[index - 1],
         previousSeriesPost: seriesPosts[seriesIndex - 1],
-        nextSeriesPost: seriesPosts[seriesIndex + 1],
       },
     };
   });
 }
 
-const { post, previousPost, nextPost, previousSeriesPost, nextSeriesPost } = Astro.props;
-const { Content } = await render(post);
-const postDates = getPostDates(post);
-const articleMetadata = buildArticleMetadata(
-  {
-    publishedAt: postDates.publishedAt,
-    updatedAt: postDates.updatedAt,
-    tags: post.data.tags,
-    series: post.data.series,
-  },
-  { author: siteAuthor },
-);
+const { post, previousPost, nextPost, previousSeriesPost, nextSeriesPost } = Astro.props,
+  { Content } = await render(post),
+  postDates = getPostDates(post),
+  articleMetadata = buildArticleMetadata(
+    {
+      publishedAt: postDates.publishedAt,
+      series: post.data.series,
+      tags: post.data.tags,
+      updatedAt: postDates.updatedAt,
+    },
+    { author: siteAuthor },
+  );
 ---
 
 <SiteLayout
@@ -57,7 +67,9 @@ const articleMetadata = buildArticleMetadata(
 >
   <article class="article">
     <div class="article-meta-row">
-      <p class="post-meta">{postDates.publishedAt.toISOString().slice(0, 10)} · {post.data.readingTime}</p>
+      <p class="post-meta">
+        {postDates.publishedAt.toISOString().slice(0, 10)} · {post.data.readingTime}
+      </p>
       {post.data.tags.length > 0 ? (
         <details class="article-tags" data-article-tags>
           <summary aria-label="标签" title="标签">
@@ -82,26 +94,30 @@ const articleMetadata = buildArticleMetadata(
     {post.data.series && (
       <p class="series-context">
         系列：
-        <a href={`/series/${post.data.series.id}/`}>{post.data.series.title}</a>
-        · 第 {post.data.series.order} 篇
+        <a href={`/series/${post.data.series.id}/`}>{post.data.series.title}</a>· 第{" "}
+        {post.data.series.order} 篇
       </p>
     )}
-    <div class="article-content"><Content /></div>
+    <div class="article-content">
+      <Content />
+    </div>
     {post.data.series && (
       <nav class="series-navigation article-neighbors" aria-label="系列文章" data-series-navigation>
         {previousSeriesPost && (
           <a href={`/posts/${previousSeriesPost.id}/`}>
-            <span class="neighbor-direction"
-              ><Icon name="arrowLeft" /><span class="sr-only">系列上一篇</span></span
-            >
+            <span class="neighbor-direction">
+              <Icon name="arrowLeft" />
+              <span class="sr-only">系列上一篇</span>
+            </span>
             <span>{previousSeriesPost.data.title}</span>
           </a>
         )}
         {nextSeriesPost && (
           <a href={`/posts/${nextSeriesPost.id}/`}>
-            <span class="neighbor-direction"
-              ><Icon name="arrowRight" /><span class="sr-only">系列下一篇</span></span
-            >
+            <span class="neighbor-direction">
+              <Icon name="arrowRight" />
+              <span class="sr-only">系列下一篇</span>
+            </span>
             <span>{nextSeriesPost.data.title}</span>
           </a>
         )}
@@ -110,17 +126,19 @@ const articleMetadata = buildArticleMetadata(
     <nav class="article-neighbors" aria-label="相邻文章">
       {previousPost && (
         <a href={`/posts/${previousPost.id}/`}>
-          <span class="neighbor-direction"
-            ><Icon name="arrowLeft" /><span class="sr-only">上一篇</span></span
-          >
+          <span class="neighbor-direction">
+            <Icon name="arrowLeft" />
+            <span class="sr-only">上一篇</span>
+          </span>
           <span>{previousPost.data.title}</span>
         </a>
       )}
       {nextPost && (
         <a href={`/posts/${nextPost.id}/`}>
-          <span class="neighbor-direction"
-            ><Icon name="arrowRight" /><span class="sr-only">下一篇</span></span
-          >
+          <span class="neighbor-direction">
+            <Icon name="arrowRight" />
+            <span class="sr-only">下一篇</span>
+          </span>
           <span>{nextPost.data.title}</span>
         </a>
       )}
@@ -148,476 +166,14 @@ const articleMetadata = buildArticleMetadata(
     >
       <Icon name="arrowUp" />
     </button>
-    <nav
-      class="outline-panel"
-      id="article-outline"
-      data-outline-panel
-      aria-label="文章目录"
-      hidden
-    >
+    <nav class="outline-panel" id="article-outline" data-outline-panel aria-label="文章目录" hidden>
       <ul class="outline-list" data-outline-list></ul>
     </nav>
   </aside>
 </SiteLayout>
 
 <script>
-  import { iconGlyphs, type IconName } from "../../lib/icons";
+  import { enhancePost } from "../../lib/post-enhancements";
 
-  const createIcon = (name: IconName) => {
-    const icon = document.createElement("span");
-    icon.className = "nf-icon";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = iconGlyphs[name];
-    return icon;
-  };
-
-  const parseSavedOutlinePosition = (value: unknown): { left: number; top: number } | null => {
-    if (typeof value !== "object" || value === null) {return null;}
-    if (!("left" in value) || !("top" in value)) {return null;}
-    const { left, top } = value;
-    if (typeof left !== "number" || !Number.isFinite(left)) {return null;}
-    if (typeof top !== "number" || !Number.isFinite(top)) {return null;}
-    return { left, top };
-  };
-
-  const article = document.querySelector(".article");
-  const articleContent = article?.querySelector(".article-content");
-
-  if (article && articleContent) {
-    const status = document.createElement("span");
-    status.className = "sr-only";
-    status.setAttribute("role", "status");
-    status.setAttribute("aria-live", "polite");
-    articleContent.append(status);
-
-    for (const link of articleContent.querySelectorAll<HTMLAnchorElement>("a[href]")) {
-      const originalUrl = new URL(link.href, window.location.href);
-      const isHttp = originalUrl.protocol === "http:" || originalUrl.protocol === "https:";
-      const isInternal = originalUrl.origin === window.location.origin;
-      const isArchiveHost =
-        originalUrl.hostname === "archive.org" ||
-        originalUrl.hostname.endsWith(".archive.org");
-      if (!isHttp || isInternal || isArchiveHost) {continue;}
-
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-
-      const group = document.createElement("span");
-      group.className = "external-link-group";
-      link.before(group);
-      group.append(link);
-
-      const archiveLink = document.createElement("a");
-      archiveLink.className = "archive-lookup";
-      archiveLink.href = `https://web.archive.org/web/*/${encodeURIComponent(originalUrl.href)}`;
-      archiveLink.target = "_blank";
-      archiveLink.rel = "noopener noreferrer";
-      archiveLink.setAttribute("aria-label", "查看 Internet Archive 快照");
-      archiveLink.append(createIcon("archive"));
-      group.append(archiveLink);
-    }
-
-    for (const pre of articleContent.querySelectorAll("pre")) {
-      const code = pre.querySelector("code");
-      if (!code) {continue;}
-
-      const block = document.createElement("div");
-      block.className = "code-block";
-      pre.before(block);
-
-      const scroller = document.createElement("div");
-      scroller.className = "code-scroll";
-      scroller.setAttribute("role", "region");
-      scroller.setAttribute("aria-label", "可横向滚动的代码");
-      scroller.tabIndex = 0;
-      block.append(scroller);
-      scroller.append(pre);
-
-      const controls = document.createElement("div");
-      controls.className = "code-controls";
-
-      if (pre.dataset.language) {
-        const badge = document.createElement("span");
-        badge.className = "code-language";
-        badge.textContent = pre.dataset.language;
-        controls.append(badge);
-      }
-
-      const copyButton = document.createElement("button");
-      copyButton.className = "code-copy";
-      copyButton.type = "button";
-      copyButton.setAttribute("aria-label", "复制代码");
-      copyButton.title = "复制代码";
-      copyButton.append(createIcon("copy"));
-      copyButton.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(code.textContent?.replace(/\n$/u, "") ?? "");
-          status.textContent = "已复制到剪贴板";
-        } catch {
-          status.textContent = "复制失败";
-        }
-      });
-
-      controls.append(copyButton);
-      block.append(controls);
-    }
-
-    const headingIds = new Set<string>();
-    for (const [index, heading] of [...article.querySelectorAll("h1, h2, h3, h4, h5, h6")].entries()) {
-      const baseId =
-        heading.id ||
-        heading.textContent
-          ?.trim()
-          .toLowerCase()
-          .replaceAll(/[^\p{L}\p{N}]+/gu, "-")
-          .replaceAll(/^-|-$/gu, "") ||
-        `heading-${index + 1}`;
-      let id = baseId;
-      let suffix = 1;
-      while (headingIds.has(id)) {
-        id = `${baseId}-${suffix++}`;
-      }
-      heading.id = id;
-      headingIds.add(id);
-
-      const copyButton = document.createElement("button");
-      copyButton.className = "heading-copy";
-      copyButton.type = "button";
-      copyButton.setAttribute("aria-label", "复制标题链接");
-      copyButton.title = "复制标题链接";
-      copyButton.append(createIcon("link"));
-      copyButton.addEventListener("click", async () => {
-        try {
-          const headingUrl = new URL(window.location.href);
-          headingUrl.hash = heading.id;
-          await navigator.clipboard.writeText(headingUrl.toString());
-          status.textContent = "标题链接已复制";
-        } catch {
-          status.textContent = "复制失败";
-        }
-      });
-
-      const headingGroup = document.createElement("div");
-      headingGroup.className = "heading-group";
-      heading.before(headingGroup);
-      headingGroup.append(heading, copyButton);
-    }
-
-    for (const table of articleContent.querySelectorAll("table")) {
-      const region = document.createElement("div");
-      region.className = "table-scroll";
-      region.setAttribute("role", "region");
-      region.setAttribute("aria-label", "可横向滚动的表格");
-      region.tabIndex = 0;
-      table.before(region);
-      region.append(table);
-    }
-
-    const outlineHeadings = [...article.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")];
-    const outlineWidget = document.querySelector<HTMLElement>("[data-outline-widget]");
-    const outlineToggle = document.querySelector<HTMLButtonElement>("[data-outline-toggle]");
-    const outlinePanel = document.querySelector<HTMLElement>("[data-outline-panel]");
-    const outlineList = document.querySelector<HTMLUListElement>("[data-outline-list]");
-    const backToTop = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
-
-    if (backToTop) {
-      backToTop.addEventListener("click", () => {
-        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-      });
-    }
-
-    if (outlineWidget && outlineToggle && outlinePanel && outlineList) {
-      const outlineLevels: { level: number; item: HTMLLIElement }[] = [];
-      const appendOutlineItem = (parent: HTMLLIElement | undefined, item: HTMLLIElement) => {
-        if (!parent) {
-          outlineList.append(item);
-          return;
-        }
-        let children = parent.querySelector<HTMLUListElement>(":scope > ul");
-        if (!children) {
-          children = document.createElement("ul");
-          children.className = "outline-children";
-          parent.append(children);
-        }
-        children.append(item);
-      };
-      for (const heading of outlineHeadings) {
-        const clone = heading.cloneNode(true) as HTMLElement;
-        clone.querySelectorAll("button").forEach((button) => button.remove());
-        const text = clone.textContent?.trim() ?? "";
-        if (!text) {continue;}
-
-        const level = Number(heading.tagName.slice(1));
-        let parentLevel = outlineLevels.at(-1);
-        while (parentLevel && parentLevel.level >= level) {
-          outlineLevels.pop();
-          parentLevel = outlineLevels.at(-1);
-        }
-
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = `#${heading.id}`;
-        link.dataset.outlineTarget = heading.id;
-        link.textContent = text;
-        item.append(link);
-
-        appendOutlineItem(outlineLevels.at(-1)?.item, item);
-        outlineLevels.push({ level, item });
-      }
-
-      const positionOutlinePanel = () => {
-        if (outlinePanel.hidden) {return;}
-
-        const toggleRect = outlineToggle.getBoundingClientRect();
-        const margin = 8;
-        const gap = 8;
-        const leftSpace = Math.max(0, toggleRect.left - margin - gap);
-        const rightSpace = Math.max(0, window.innerWidth - toggleRect.right - margin - gap);
-        const side = leftSpace >= rightSpace ? "left" : "right";
-        const availableSpace = side === "left" ? leftSpace : rightSpace;
-        const width = Math.min(320, availableSpace);
-        const left =
-          side === "left" ? toggleRect.left - gap - width : toggleRect.right + gap;
-
-        outlinePanel.style.width = `${width}px`;
-        outlinePanel.style.left = `${left}px`;
-        outlinePanel.style.maxHeight = `${Math.max(
-          0,
-          Math.min(window.innerHeight * 0.65, window.innerHeight - margin * 2),
-        )}px`;
-        outlinePanel.style.top = `${Math.min(
-          Math.max(margin, toggleRect.top),
-          Math.max(margin, window.innerHeight - outlinePanel.offsetHeight - margin),
-        )}px`;
-      };
-
-      const setExpanded = (expanded: boolean) => {
-        outlineToggle.setAttribute("aria-expanded", String(expanded));
-        const label = expanded ? "关闭文章目录" : "打开文章目录";
-        outlineToggle.setAttribute("aria-label", label);
-        outlineToggle.title = label;
-
-        if (expanded) {
-          outlinePanel.hidden = false;
-          positionOutlinePanel();
-          requestAnimationFrame(() => activeLink?.scrollIntoView({ block: "nearest" }));
-          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            outlinePanel.dataset.state = "open";
-            return;
-          }
-          outlinePanel.dataset.state = "opening";
-          requestAnimationFrame(() => {
-            if (!outlinePanel.hidden) {outlinePanel.dataset.state = "open";}
-          });
-          return;
-        }
-
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          outlinePanel.hidden = true;
-          outlinePanel.dataset.state = "closed";
-          return;
-        }
-
-        outlinePanel.dataset.state = "closing";
-        window.setTimeout(() => {
-          if (outlinePanel.dataset.state === "closing") {
-            outlinePanel.hidden = true;
-            outlinePanel.dataset.state = "closed";
-          }
-        }, 80);
-      };
-
-      outlinePanel.addEventListener("keydown", (event) => {
-        if (event.key !== "Escape") {
-          return;
-        }
-        event.preventDefault();
-        setExpanded(false);
-        outlineToggle.focus();
-      });
-
-      const outlineLinks = [...outlineList.querySelectorAll<HTMLAnchorElement>("a")];
-      let activeHeading: HTMLElement | undefined;
-      let activeLink: HTMLAnchorElement | undefined;
-      // Incremental tracking: only headings near the current position are read,
-      // instead of measuring every heading on every animation frame.
-      let activeIndex = 0;
-      const updateCurrentHeading = () => {
-        const readingLine = window.innerHeight * 0.35;
-        while (activeIndex + 1 < outlineHeadings.length) {
-          const next = outlineHeadings[activeIndex + 1];
-          if (!next || next.getBoundingClientRect().top > readingLine) {break;}
-          activeIndex += 1;
-        }
-        while (activeIndex > 0) {
-          const current = outlineHeadings[activeIndex];
-          if (!current || current.getBoundingClientRect().top <= readingLine) {break;}
-          activeIndex -= 1;
-        }
-        const heading = outlineHeadings[activeIndex] ?? outlineHeadings[0];
-        if (!heading || heading === activeHeading) {return;}
-
-        activeHeading = heading;
-        activeLink = outlineLinks.find((link) => link.dataset.outlineTarget === heading.id);
-        for (const link of outlineLinks) {
-          if (link === activeLink) {
-            link.setAttribute("aria-current", "location");
-          } else {
-            link.removeAttribute("aria-current");
-          }
-        }
-
-        if (outlineToggle.getAttribute("aria-expanded") === "true") {
-          activeLink?.scrollIntoView({ block: "nearest" });
-        }
-      };
-
-      let updateFrame = 0;
-      const scheduleCurrentHeadingUpdate = () => {
-        if (updateFrame) {return;}
-        updateFrame = requestAnimationFrame(() => {
-          updateFrame = 0;
-          updateCurrentHeading();
-        });
-      };
-
-      if (outlineList.childElementCount === 0) {
-        outlineWidget.hidden = true;
-      } else {
-        outlineToggle.addEventListener("click", (event) => {
-          if (skipToggleClick) {
-            skipToggleClick = false;
-            event.preventDefault();
-            return;
-          }
-          setExpanded(outlineToggle.getAttribute("aria-expanded") !== "true");
-        });
-
-        let activePointer: number | null = null;
-        let startX = 0;
-        let startY = 0;
-        let offsetX = 0;
-        let offsetY = 0;
-        let isDragging = false;
-        let skipToggleClick = false;
-        const outlinePositionStorageKey = "article-outline-position";
-
-        const resetDragState = (suppressNextClick: boolean) => {
-          skipToggleClick = suppressNextClick;
-          isDragging = false;
-          activePointer = null;
-          delete outlineToggle.dataset.dragging;
-          // The click generated by a finished drag is suppressed only if it
-          // arrives in the same task; later keyboard activation must still work.
-          if (suppressNextClick) {
-            window.setTimeout(() => {
-              skipToggleClick = false;
-            }, 0);
-          }
-        };
-
-        const setOutlinePosition = (left: number, top: number) => {
-          const rect = outlineWidget.getBoundingClientRect();
-          outlineWidget.style.transform = "none";
-          outlineWidget.style.left = `${Math.min(
-            Math.max(0, left),
-            Math.max(0, window.innerWidth - rect.width),
-          )}px`;
-          outlineWidget.style.top = `${Math.min(
-            Math.max(0, top),
-            Math.max(0, window.innerHeight - rect.height),
-          )}px`;
-          outlineWidget.style.right = "auto";
-          outlineWidget.style.bottom = "auto";
-        };
-
-        const saveOutlinePosition = () => {
-          const rect = outlineWidget.getBoundingClientRect();
-          try {
-            localStorage.setItem(
-              outlinePositionStorageKey,
-              JSON.stringify({ left: rect.left, top: rect.top }),
-            );
-          } catch {
-            status.textContent = "无法保存目录按钮位置，刷新后将恢复默认位置";
-          }
-        };
-
-        const restoreOutlinePosition = () => {
-          try {
-            const savedPosition = localStorage.getItem(outlinePositionStorageKey);
-            const position = savedPosition
-              ? parseSavedOutlinePosition(JSON.parse(savedPosition))
-              : null;
-            if (position) {
-              setOutlinePosition(position.left, position.top);
-            }
-          } catch {
-            status.textContent = "无法读取已保存的目录按钮位置";
-          }
-        };
-        restoreOutlinePosition();
-
-        outlineToggle.addEventListener("pointerdown", (event) => {
-          if (event.button !== 0 || activePointer !== null) {return;}
-          activePointer = event.pointerId;
-          startX = event.clientX;
-          startY = event.clientY;
-          const rect = outlineWidget.getBoundingClientRect();
-          offsetX = event.clientX - rect.left;
-          offsetY = event.clientY - rect.top;
-        });
-
-        window.addEventListener("pointermove", (event) => {
-          if (event.pointerId !== activePointer) {return;}
-          const deltaX = event.clientX - startX;
-          const deltaY = event.clientY - startY;
-          if (!isDragging && Math.hypot(deltaX, deltaY) > 6) {
-            isDragging = true;
-            outlineToggle.dataset.dragging = "true";
-          }
-          if (!isDragging) {return;}
-
-          setOutlinePosition(event.clientX - offsetX, event.clientY - offsetY);
-          positionOutlinePanel();
-        });
-
-        const finishDrag = (event: PointerEvent) => {
-          if (event.pointerId !== activePointer) {
-            return;
-          }
-          const wasDragging = isDragging;
-          if (wasDragging) {
-            saveOutlinePosition();
-          }
-          resetDragState(wasDragging);
-        };
-        window.addEventListener("pointerup", finishDrag);
-        window.addEventListener("pointercancel", (event) => {
-          if (event.pointerId === activePointer) {
-            resetDragState(false);
-          }
-        });
-        window.addEventListener("blur", () => resetDragState(false));
-
-        window.addEventListener("resize", () => {
-          if (outlineWidget.style.left && outlineWidget.style.top) {
-            const rect = outlineWidget.getBoundingClientRect();
-            const left = Math.min(rect.left, Math.max(0, window.innerWidth - rect.width));
-            const top = Math.min(rect.top, Math.max(0, window.innerHeight - rect.height));
-            setOutlinePosition(left, top);
-            saveOutlinePosition();
-          }
-          positionOutlinePanel();
-        });
-
-        window.addEventListener("scroll", scheduleCurrentHeadingUpdate, { passive: true });
-        window.addEventListener("resize", scheduleCurrentHeadingUpdate);
-        window.addEventListener("hashchange", scheduleCurrentHeadingUpdate);
-        scheduleCurrentHeadingUpdate();
-        setExpanded(window.matchMedia("(min-width: 64rem)").matches);
-      }
-    }
-  }
+  enhancePost();
 </script>

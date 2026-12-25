@@ -79,14 +79,14 @@ mysite/
 
 ## CLI Commands
 
-| Command | Description |
-|---------|-------------|
-| `hugo new site <name>` | Create new site |
-| `hugo new content <path>` | Create content file |
-| `hugo` | Build to `public/` |
-| `hugo server` | Start dev server |
-| `hugo mod init` | Initialize Hugo Modules |
-| `hugo mod tidy` | Clean up modules |
+| Command                   | Description             |
+| ------------------------- | ----------------------- |
+| `hugo new site <name>`    | Create new site         |
+| `hugo new content <path>` | Create content file     |
+| `hugo`                    | Build to `public/`      |
+| `hugo server`             | Start dev server        |
+| `hugo mod init`           | Initialize Hugo Modules |
+| `hugo mod tidy`           | Clean up modules        |
 
 ### Build Options
 
@@ -140,48 +140,48 @@ theme = 'ananke'
 
 # Build settings
 [build]
-  writeStats = true
+writeStats = true
 
 # Markdown configuration
 [markup]
-  [markup.goldmark]
-    [markup.goldmark.extensions]
-      definitionList = true
-      footnote = true
-      linkify = true
-      strikethrough = true
-      table = true
-      taskList = true
-    [markup.goldmark.parser]
-      autoHeadingID = true
-      autoHeadingIDType = 'github'
-    [markup.goldmark.renderer]
-      unsafe = false
-  [markup.highlight]
-    style = 'monokai'
-    lineNos = true
+[markup.goldmark]
+[markup.goldmark.extensions]
+definitionList = true
+footnote = true
+linkify = true
+strikethrough = true
+table = true
+taskList = true
+[markup.goldmark.parser]
+autoHeadingID = true
+autoHeadingIDType = 'github'
+[markup.goldmark.renderer]
+unsafe = false
+[markup.highlight]
+style = 'monokai'
+lineNos = true
 
 # Taxonomies
 [taxonomies]
-  category = 'categories'
-  tag = 'tags'
-  author = 'authors'
+category = 'categories'
+tag = 'tags'
+author = 'authors'
 
 # Menus
 [menus]
-  [[menus.main]]
-    name = 'Home'
-    pageRef = '/'
-    weight = 10
-  [[menus.main]]
-    name = 'Posts'
-    pageRef = '/posts'
-    weight = 20
+[[menus.main]]
+name = 'Home'
+pageRef = '/'
+weight = 10
+[[menus.main]]
+name = 'Posts'
+pageRef = '/posts'
+weight = 20
 
 # Parameters
 [params]
-  description = 'My awesome site'
-  author = 'John Doe'
+description = 'My awesome site'
+author = 'John Doe'
 ```
 
 ## Front Matter
@@ -223,17 +223,15 @@ Content here...
 ```html
 <!DOCTYPE html>
 <html>
-<head>
-  <title>{{ .Title }} | {{ .Site.Title }}</title>
-  {{ partial "head.html" . }}
-</head>
-<body>
-  {{ partial "header.html" . }}
-  <main>
-    {{ block "main" . }}{{ end }}
-  </main>
-  {{ partial "footer.html" . }}
-</body>
+  <head>
+    <title>{{ .Title }} | {{ .Site.Title }}</title>
+    {{ partial "head.html" . }}
+  </head>
+  <body>
+    {{ partial "header.html" . }}
+    <main>{{ block "main" . }}{{ end }}</main>
+    {{ partial "footer.html" . }}
+  </body>
 </html>
 ```
 
@@ -255,12 +253,11 @@ Content here...
 {{ define "main" }}
 <h1>{{ .Title }}</h1>
 {{ range .Pages }}
-  <article>
-    <h2><a href="{{ .Permalink }}">{{ .Title }}</a></h2>
-    <p>{{ .Summary }}</p>
-  </article>
-{{ end }}
-{{ end }}
+<article>
+  <h2><a href="{{ .Permalink }}">{{ .Title }}</a></h2>
+  <p>{{ .Summary }}</p>
+</article>
+{{ end }} {{ end }}
 ```
 
 ## Shortcodes
@@ -311,9 +308,8 @@ content/
 ### Accessing Resources
 
 ```html
-{{ $image := .Resources.GetMatch "image.jpg" }}
-{{ with $image }}
-  <img src="{{ .RelPermalink }}" alt="...">
+{{ $image := .Resources.GetMatch "image.jpg" }} {{ with $image }}
+<img src="{{ .RelPermalink }}" alt="..." />
 {{ end }}
 ```
 
@@ -323,7 +319,7 @@ content/
 
 ```html
 {{ $styles := resources.Get "scss/main.scss" | toCSS | minify }}
-<link rel="stylesheet" href="{{ $styles.RelPermalink }}">
+<link rel="stylesheet" href="{{ $styles.RelPermalink }}" />
 ```
 
 ### JavaScript Bundling
@@ -339,8 +335,8 @@ content/
 
 ```toml
 [taxonomies]
-  tag = 'tags'
-  category = 'categories'
+tag = 'tags'
+category = 'categories'
 ```
 
 ### Use in Front Matter
@@ -356,7 +352,7 @@ categories = ['tutorials']
 
 ```html
 {{ range .Site.Taxonomies.tags }}
-  <a href="{{ .Page.Permalink }}">{{ .Page.Title }} ({{ .Count }})</a>
+<a href="{{ .Page.Permalink }}">{{ .Page.Title }} ({{ .Count }})</a>
 {{ end }}
 ```
 
@@ -366,24 +362,24 @@ categories = ['tutorials']
 defaultContentLanguage = 'en'
 
 [languages]
-  [languages.en]
-    title = 'My Site'
-    weight = 1
-  [languages.es]
-    title = 'Mi Sitio'
-    weight = 2
+[languages.en]
+title = 'My Site'
+weight = 1
+[languages.es]
+title = 'Mi Sitio'
+weight = 2
 ```
 
 ## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| Page not found | Check `baseURL` configuration |
-| Theme not loading | Verify theme path in config |
-| Raw HTML not showing | Set `unsafe = true` in goldmark config |
-| Slow builds | Use `--templateMetrics` to debug |
-| Module errors | Run `hugo mod tidy` |
-| CSS not updating | Clear browser cache or use fingerprinting |
+| Issue                | Solution                                  |
+| -------------------- | ----------------------------------------- |
+| Page not found       | Check `baseURL` configuration             |
+| Theme not loading    | Verify theme path in config               |
+| Raw HTML not showing | Set `unsafe = true` in goldmark config    |
+| Slow builds          | Use `--templateMetrics` to debug          |
+| Module errors        | Run `hugo mod tidy`                       |
+| CSS not updating     | Clear browser cache or use fingerprinting |
 
 ## Resources
 

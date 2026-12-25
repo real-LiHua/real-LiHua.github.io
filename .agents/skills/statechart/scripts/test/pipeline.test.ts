@@ -6,29 +6,22 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { inspect } from "node:util";
 import { checkView } from "../frontends/view.ts";
-import {
-  type CheckResult,
-  EC,
-  LEVEL,
-  type Rule,
-  type Spec,
-  stateRules,
-  type Verdict,
-} from "../ir.ts";
+import { EC, LEVEL, stateRules } from '../ir.ts';
+import type { CheckResult, Rule, Spec, Verdict } from '../ir.ts';
 import { compile } from "../pipeline.ts";
 
-const scripts = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const scripts = path.join(import.meta.dirname, ".."),
 
-const sources = (target: string) => {
+ sources = (target: string) => {
   const full = path.join(scripts, target);
-  if (!fs.statSync(full).isDirectory()) return [target];
+  if (!fs.statSync(full).isDirectory()) {return [target];}
   return fs
-    .readdirSync(full, { recursive: true, encoding: "utf8" })
+    .readdirSync(full, { encoding: "utf8", recursive: true })
     .map((entry) => path.join(target, entry))
     .filter((file) => fs.statSync(path.join(scripts, file)).isFile());
-};
+},
 
-const RECORD = `
+ RECORD = `
 import { registerHooks } from "node:module";
 const edges = [];
 registerHooks({
@@ -40,27 +33,27 @@ registerHooks({
 });
 for (const url of process.argv.slice(1)) await import(url);
 console.log(JSON.stringify(edges));
-`;
-const loads = (...targets: string[]) => {
-  const urls = targets.flatMap(sources).map((file) => pathToFileURL(path.join(scripts, file)).href);
-  const out = execFileSync(process.execPath, ["--input-type=module", "-e", RECORD, ...urls], {
+`,
+ loads = (...targets: string[]) => {
+  const urls = targets.flatMap(sources).map((file) => pathToFileURL(path.join(scripts, file)).href),
+   out = execFileSync(process.execPath, ["--input-type=module", "-e", RECORD, ...urls], {
     encoding: "utf8",
-  });
-  const name = (url: string) =>
+  }),
+   name = (url: string) =>
     url.startsWith("file:") ? path.relative(scripts, fileURLToPath(url)) : url;
   return (JSON.parse(out) as string[][]).map(([from, to]) => [name(from), name(to)]);
-};
+},
 
-const COMMENT =
-  /("(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|`(?:[^`\\]|\\[\s\S])*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
-const codeOf = (file: string) =>
-  fs.readFileSync(path.join(scripts, file), "utf8").replace(COMMENT, (_, text) => text ?? " ");
+ COMMENT =
+  /("(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|`(?:[^`\\]|\\[\s\S])*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+ codeOf = (file: string) =>
+  fs.readFileSync(path.join(scripts, file), "utf8").replaceAll(COMMENT, (_, text) => text ?? " "),
 
-const RUNTIME =
-  /\b(?:process|require|globalThis|global|Deno|Bun|Buffer|setImmediate|clearImmediate|fetch)\b|\bimport\s*\(/g;
-const TYPE_IMPORT =
-  /\b(?:import|export)\s+type\b\s*(?:[\w$]+|\*(?:\s*as\s+[\w$]+)?|\{[^}]*\})\s*from\s*["']([^"']*)["']/g;
-const typeImports = (file: string) =>
+ RUNTIME =
+  /\b(?:process|require|globalThis|global|Deno|Bun|Buffer|setImmediate|clearImmediate|fetch)\b|\bimport\s*\(/g,
+ TYPE_IMPORT =
+  /\b(?:import|export)\s+type\b\s*(?:[\w$]+|\*(?:\s*as\s+[\w$]+)?|\{[^}]*\})\s*from\s*["']([^"']*)["']/g,
+ typeImports = (file: string) =>
   Array.from(codeOf(file).matchAll(TYPE_IMPORT), (m) => path.join(path.dirname(file), m[1]));
 
 test("ir.ts imports nothing", () => {
@@ -76,10 +69,10 @@ test("each pass imports only ir.ts", () => {
   );
   const found = loads("passes");
   assert.ok(found.length > 0);
-  for (const [from, to] of found) assert.equal(to, "ir.ts", `${from} imports ${to}`);
+  for (const [from, to] of found) {assert.equal(to, "ir.ts", `${from} imports ${to}`);}
   for (const file of files)
-    for (const to of typeImports(file))
-      assert.equal(to, "ir.ts", `${file} imports types from ${to}`);
+    {for (const to of typeImports(file))
+      {assert.equal(to, "ir.ts", `${file} imports types from ${to}`);}}
 });
 
 test("pipeline.ts reaches no node: module", () => {
@@ -88,18 +81,18 @@ test("pipeline.ts reaches no node: module", () => {
     [],
   );
   for (const to of typeImports("pipeline.ts"))
-    assert.equal(to, "ir.ts", `pipeline.ts imports types from ${to}`);
+    {assert.equal(to, "ir.ts", `pipeline.ts imports types from ${to}`);}
 });
 
 test("ir.ts, the passes, pipeline.ts, the frontends, the backends, and every file they load are .ts files that name no listed runtime global and call no import()", () => {
-  const targets = ["ir.ts", "passes", "pipeline.ts", "frontends", "backends"];
-  const reached = loads(...targets).flatMap(([, to]) => (to.startsWith("node:") ? [] : [to]));
-  const files = [...new Set([...targets.flatMap(sources), ...reached])];
+  const targets = ["ir.ts", "passes", "pipeline.ts", "frontends", "backends"],
+   reached = loads(...targets).flatMap(([, to]) => (to.startsWith("node:") ? [] : [to])),
+   files = [...new Set([...targets.flatMap(sources), ...reached])];
   assert.deepEqual(
     files.filter((file) => !file.endsWith(".ts")),
     [],
   );
-  for (const file of files) assert.deepEqual(codeOf(file).match(RUNTIME), null, file);
+  for (const file of files) {assert.deepEqual(codeOf(file).match(RUNTIME), null, file);}
 });
 
 test("no frontend or backend loads a node: module when imported, even through another file", () => {
@@ -109,67 +102,67 @@ test("no frontend or backend loads a node: module when imported, even through an
       .filter((f) => f.endsWith(".ts"));
     assert.ok(files.length > 0, folder);
     for (const f of files)
-      for (const [, to] of loads(path.join(folder, f)))
-        assert.ok(!to.startsWith("node:"), `${folder}/${f} reaches ${to}`);
+      {for (const [, to] of loads(path.join(folder, f)))
+        {assert.ok(!to.startsWith("node:"), `${folder}/${f} reaches ${to}`);}}
   }
 });
 
-const small: Rule = { kind: "invariant", name: "Small" };
+const small: Rule = { kind: "invariant", name: "Small" },
 
-const noView = checkView({}, inspect);
+ noView = checkView({}, inspect),
 
-const holding = (spec: Spec) => {
+ holding = (spec: Spec) => {
   const verdicts: Verdict[] = [];
   for (const rule of stateRules(spec))
-    verdicts.push({ rule, outcome: "holds", messages: undefined });
+    {verdicts.push({ messages: undefined, outcome: "holds", rule });}
   return verdicts;
-};
+},
 
-const twoStates = (breaks: Rule[], property = "Settles"): CheckResult => ({
-  spec: {
-    module: "Two",
-    variables: ["x"],
-    invariants: ["Small"],
-    properties: [property],
-    deadlock: false,
-    written: [],
-    folder: "",
-  },
-  paths: undefined,
+ twoStates = (breaks: Rule[], property = "Settles"): CheckResult => ({
+  drawing: undefined,
+  exit: breaks.length > 0 ? 1 : 0,
   graph: {
     states: new Map([
-      ["1", { vars: { x: 0 }, start: true, breaks: [] }],
-      ["2", { vars: { x: 1 }, start: false, breaks }],
+      ["1", { breaks: [], start: true, vars: { x: 0 } }],
+      ["2", { breaks, start: false, vars: { x: 1 } }],
     ]),
-    steps: [{ from: "1", to: "2", action: "Grow" }],
+    steps: [{ action: "Grow", from: "1", to: "2" }],
   },
-  rules: [{ rule: small, outcome: breaks.length ? "broken" : "holds", messages: undefined }],
+  messages: [{ body: ["Finished in 394ms at (T)"], code: EC.TLC_FINISHED, level: LEVEL.NONE }],
+  paths: undefined,
   properties: [
     {
-      rule: { kind: "property", name: property },
-      outcome: breaks.length ? "broken" : "holds",
-      messages: [
-        {
-          code: EC.TLC_STATE_PRINT2,
-          level: LEVEL.STATE,
-          body: ["1: <Initial predicate>", "x = 0"],
-        },
-      ],
       bug: undefined,
       initialOnly: false,
+      messages: [
+        {
+          body: ["1: <Initial predicate>", "x = 0"],
+          code: EC.TLC_STATE_PRINT2,
+          level: LEVEL.STATE,
+        },
+      ],
+      outcome: breaks.length > 0 ? "broken" : "holds",
+      rule: { kind: "property", name: property },
     },
   ],
-  exit: breaks.length ? 1 : 0,
+  rules: [{ messages: undefined, outcome: breaks.length > 0 ? "broken" : "holds", rule: small }],
+  spec: {
+    deadlock: false,
+    folder: "",
+    invariants: ["Small"],
+    module: "Two",
+    properties: [property],
+    variables: ["x"],
+    written: [],
+  },
+  states: { complete: true, cut: false, distinct: 2, initial: 1 },
   stop: undefined,
-  drawing: undefined,
-  states: { distinct: 2, initial: 1, complete: true, cut: false },
-  messages: [{ code: EC.TLC_FINISHED, level: LEVEL.NONE, body: ["Finished in 394ms at (T)"] }],
-});
+}),
 
-const body = (files: Map<string, Iterable<string | Uint8Array>>, name: string) => {
+ body = (files: Map<string, Iterable<string | Uint8Array>>, name: string) => {
   let text = "";
   for (const part of files.get(name) ?? [])
-    text += typeof part === "string" ? part : new TextDecoder().decode(part);
+    {text += typeof part === "string" ? part : new TextDecoder().decode(part);}
   return text;
 };
 
@@ -213,21 +206,21 @@ test("the pipeline turns a hand-built graph into the out folder's files with no 
 
 test("an invariant and a property with one name stay two rules", () => {
   const reportWithSmallProperty = (breaks: Rule[]) => {
-    const result = twoStates(breaks);
-    const step = result.graph.steps[0];
+    const result = twoStates(breaks),
+     step = result.graph.steps[0];
     result.spec.properties = ["Small"];
     result.properties = [
       {
-        rule: { kind: "property", name: "Small" },
-        outcome: "broken",
-        messages: [],
-        bug: { start: "1", path: [{ action: "Grow", state: "2", step }], loop: 1, stutters: true },
+        bug: { loop: 1, path: [{ action: "Grow", state: "2", step }], start: "1", stutters: true },
         initialOnly: false,
+        messages: [],
+        outcome: "broken",
+        rule: { kind: "property", name: "Small" },
       },
     ];
     return compile(result, noView).report;
-  };
-  const both = reportWithSmallProperty([small]);
+  },
+   both = reportWithSmallProperty([small]);
   assert.match(both, /^## Small breaks\nThe shortest path has 1 step:$/m);
   assert.match(
     both,
@@ -252,8 +245,8 @@ test("a rule named NoDeadlock leaves the deadlock rule a name of its own", () =>
     result.spec.deadlock = true;
     result.rules = holding(result.spec);
     return compile(result, noView).report.match(/^## Rules that hold\n(.*)$/m)?.[1];
-  };
-  const invariant = twoStates([]);
+  },
+   invariant = twoStates([]);
   invariant.spec.invariants = ["NoDeadlock"];
   assert.equal(holds(invariant), "NoDeadlock, CHECK_DEADLOCK, Settles");
   assert.equal(holds(twoStates([], "NoDeadlock")), "Small, CHECK_DEADLOCK, NoDeadlock");
@@ -282,10 +275,10 @@ test("each lean pass imports only lean/ir.ts", () => {
   );
   const found = loads("lean/passes");
   assert.ok(found.length > 0);
-  for (const [from, to] of found) assert.equal(to, "lean/ir.ts", `${from} imports ${to}`);
+  for (const [from, to] of found) {assert.equal(to, "lean/ir.ts", `${from} imports ${to}`);}
   for (const file of files)
-    for (const to of typeImports(file))
-      assert.equal(to, "lean/ir.ts", `${file} imports types from ${to}`);
+    {for (const to of typeImports(file))
+      {assert.equal(to, "lean/ir.ts", `${file} imports types from ${to}`);}}
 });
 
 test("lean/pipeline.ts reaches no node: module", () => {
@@ -294,7 +287,7 @@ test("lean/pipeline.ts reaches no node: module", () => {
     [],
   );
   for (const to of typeImports("lean/pipeline.ts"))
-    assert.equal(to, "lean/ir.ts", `lean/pipeline.ts imports types from ${to}`);
+    {assert.equal(to, "lean/ir.ts", `lean/pipeline.ts imports types from ${to}`);}
 });
 
 test("lean pure modules name no listed runtime global and call no import()", () => {
@@ -305,14 +298,14 @@ test("lean pure modules name no listed runtime global and call no import()", () 
     "lean/pipeline.ts",
     "lean/frontends",
     "lean/backends",
-  ];
-  const reached = loads(...targets).flatMap(([, to]) => (to.startsWith("node:") ? [] : [to]));
-  const files = [...new Set([...targets.flatMap(sources), ...reached])];
+  ],
+   reached = loads(...targets).flatMap(([, to]) => (to.startsWith("node:") ? [] : [to])),
+   files = [...new Set([...targets.flatMap(sources), ...reached])];
   assert.deepEqual(
     files.filter((file) => !file.endsWith(".ts")),
     [],
   );
-  for (const file of files) assert.deepEqual(codeOf(file).match(RUNTIME), null, file);
+  for (const file of files) {assert.deepEqual(codeOf(file).match(RUNTIME), null, file);}
 });
 
 test("no lean frontend or backend loads a node: module when imported", () => {
@@ -322,7 +315,7 @@ test("no lean frontend or backend loads a node: module when imported", () => {
       .filter((f) => f.endsWith(".ts"));
     assert.ok(files.length > 0, folder);
     for (const f of files)
-      for (const [, to] of loads(path.join(folder, f)))
-        assert.ok(!to.startsWith("node:"), `${folder}/${f} reaches ${to}`);
+      {for (const [, to] of loads(path.join(folder, f)))
+        {assert.ok(!to.startsWith("node:"), `${folder}/${f} reaches ${to}`);}}
   }
 });

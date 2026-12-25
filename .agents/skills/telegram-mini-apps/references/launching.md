@@ -37,8 +37,8 @@ You MUST use an `InlineKeyboardButton` with `web_app: { url }` under a bot messa
 
 ## 3. Menu button
 
-Configure the chat menu button globally in BotFather (`/setmenubutton` or *Bot Settings →
-Menu Button*), or per chat with `setChatMenuButton`:
+Configure the chat menu button globally in BotFather (`/setmenubutton` or _Bot Settings →
+Menu Button_), or per chat with `setChatMenuButton`:
 
 ```json
 {
@@ -103,8 +103,8 @@ Pass a `button` of type `web_app` in `answerInlineQuery` (an
 Attachment-menu integration is limited to major advertisers on the Telegram Ad Platform,
 but **all bots can use it on the test server**.
 
-You MUST enable it in BotFather (test-server account) with `/setattach` or *Bot Settings →
-Configure Attachment Menu*, then set the URL.
+You MUST enable it in BotFather (test-server account) with `/setattach` or _Bot Settings →
+Configure Attachment Menu_, then set the URL.
 
 Add links:
 
@@ -146,8 +146,9 @@ You MUST handle `start_param` early, before rendering the first screen, so the a
 flash a home screen before redirecting:
 
 ```ts
-const startParam = new URLSearchParams(location.search).get('tgWebAppStartParam')
-  ?? window.Telegram?.WebApp.initDataUnsafe.start_param;
+const startParam =
+  new URLSearchParams(location.search).get("tgWebAppStartParam") ??
+  window.Telegram?.WebApp.initDataUnsafe.start_param;
 ```
 
 You SHOULD prefer `tgWebAppStartParam` for first paint (available in the URL), then
@@ -188,6 +189,7 @@ Telegram's own guidance, with the practical implication:
   ```
 
   You SHOULD parse `LOW` / `AVERAGE` / `HIGH` and reduce effects on low-end devices.
+
 - **Keep the first screen fast.** The loading placeholder hides on `ready()`; you MUST
   render the essential UI before calling it.
 

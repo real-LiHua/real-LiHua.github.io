@@ -6,12 +6,12 @@ These rules are defaults. Where the site's own conventions or the author's voice
 
 ## Levels
 
-| Level | When | Apply |
-| --- | --- | --- |
-| `full` | A published blog or site | Everything below |
-| `light` | A plain file, or a chat draft with no known destination | Title, description, slug, and tags. Skip internal links and structured data, so the post stays portable if it is published later. |
-| `venue` | A gist or other page with no front matter | Title, description, slug, and the opening paragraph at full strength. Skip tags, internal links, and structured data. External links still apply. |
-| `internal` | A documentation set | Plain descriptive headings, the code's own identifiers, and a title that reads well in a file listing. Skip keyword phrasing that would look out of place in docs. |
+| Level      | When                                                    | Apply                                                                                                                                                              |
+| ---------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `full`     | A published blog or site                                | Everything below                                                                                                                                                   |
+| `light`    | A plain file, or a chat draft with no known destination | Title, description, slug, and tags. Skip internal links and structured data, so the post stays portable if it is published later.                                  |
+| `venue`    | A gist or other page with no front matter               | Title, description, slug, and the opening paragraph at full strength. Skip tags, internal links, and structured data. External links still apply.                  |
+| `internal` | A documentation set                                     | Plain descriptive headings, the code's own identifiers, and a title that reads well in a file listing. Skip keyword phrasing that would look out of place in docs. |
 
 Pick the level from the destination. A level the user asks for, including none at all, wins.
 

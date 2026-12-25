@@ -16,10 +16,10 @@ generate(subtitle, { variant: "small-text" });
 
 ## How it looks
 
-| Phase | Window (of `duration`) | What happens |
-| --- | --- | --- |
-| Lines | 0.12 to 0.78 | One dotted line per line of text, drawn left to right with a moving head and end caps, the lines one after another along `sequenceEase`. |
-| Ink | per character | Each character fades in `fadeDelay` after the line's stroke reaches it, over `fade` (or per word with `fadeBy: "word"`, or a gradient sweep with `fadeBy: "gradient"`). |
+| Phase | Window (of `duration`) | What happens                                                                                                                                                            |
+| ----- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lines | 0.12 to 0.78           | One dotted line per line of text, drawn left to right with a moving head and end caps, the lines one after another along `sequenceEase`.                                |
+| Ink   | per character          | Each character fades in `fadeDelay` after the line's stroke reaches it, over `fade` (or per word with `fadeBy: "word"`, or a gradient sweep with `fadeBy: "gradient"`). |
 
 ## Notes
 

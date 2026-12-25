@@ -1,20 +1,19 @@
+import * as io from "@actions/io";
+import * as tc from "@actions/tool-cache";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, rename, rm, stat } from "node:fs/promises";
-import { execFile as execFileCallback } from "node:child_process";
+import { readdir, stat } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
-import { promisify } from "node:util";
-import { basename, join } from "node:path";
+import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const execFile = promisify(execFileCallback);
 const releaseBaseUrl = "https://api.github.com/repos/subframe7536/maple-font/releases";
 const archiveName = "MapleMonoNormal-NF-CN.zip";
 const checksumName = "MapleMonoNormal-NF-CN.sha256";
 
-async function hashFile(path) {
+async function hashFile(filePath) {
   const hash = createHash("sha256");
-  for await (const chunk of createReadStream(path)) {
+  for await (const chunk of createReadStream(filePath)) {
     hash.update(chunk);
   }
   return hash.digest("hex");
@@ -27,7 +26,7 @@ function parseChecksum(text) {
     throw new Error(`Invalid SHA-256 checksum file for ${archiveName}`);
   }
   const groups = match.groups ?? {};
-  if (groups.name && basename(groups.name.trim()) !== archiveName) {
+  if (groups.name && path.basename(groups.name.trim()) !== archiveName) {
     throw new Error(`Checksum file does not name ${archiveName}`);
   }
   return (groups.hash ?? "").toLowerCase();
@@ -47,33 +46,100 @@ async function request(fetchImpl, url, accept) {
 }
 
 export function selectFontEntry(files) {
-  const matches = files.filter((path) =>
-    /(?:^|\/)MapleMonoNormal-NF-CN[^/]*\.(?:ttf|otf)$/iu.test(path),
+  const matches = files.filter((entry) =>
+    /(?:^|\/)MapleMonoNormal-NF-CN[^/]*\.(?:ttf|otf)$/iu.test(entry),
   );
   return (
-    matches.find((path) => /-Regular\.ttf$/iu.test(path)) ??
-    matches.find((path) => /-Regular\.otf$/iu.test(path)) ??
+    matches.find((entry) => /-Regular\.ttf$/iu.test(entry)) ??
+    matches.find((entry) => /-Regular\.otf$/iu.test(entry)) ??
     matches[0]
   );
 }
 
-async function extractMapleFont(archivePath, outputDir) {
-  const { stdout } = await execFile("unzip", ["-Z1", archivePath]);
-  const files = stdout.split(/\r?\n/u).filter(Boolean);
-  const fontPath = selectFontEntry(files);
-  if (!fontPath) {
-    throw new Error("The verified font archive contains no MapleMonoNormal-NF-CN TTF or OTF");
+async function listFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = await Promise.all(
+    entries.map(async (entry) => {
+      const filePath = path.join(directory, entry.name);
+      return entry.isDirectory() ? listFiles(filePath) : [filePath];
+    }),
+  );
+  return files.flat();
+}
+
+async function extractMapleFont(archivePath, outputDir, { extractZip = tc.extractZip } = {}) {
+  const extractedDir = await extractZip(archivePath);
+  try {
+    const files = (await listFiles(extractedDir)).map((file) => path.relative(extractedDir, file));
+    const fontPath = selectFontEntry(files);
+    if (!fontPath) {
+      throw new Error("The verified font archive contains no MapleMonoNormal-NF-CN TTF or OTF");
+    }
+
+    await io.rmRF(outputDir);
+    await io.mkdirP(outputDir);
+    await io.cp(path.join(extractedDir, fontPath), path.join(outputDir, path.basename(fontPath)));
+  } finally {
+    await io.rmRF(extractedDir);
+  }
+}
+
+const resolveReleaseUrl = (releaseTag) =>
+  releaseTag
+    ? `${releaseBaseUrl}/tags/${encodeURIComponent(releaseTag)}`
+    : `${releaseBaseUrl}/latest`;
+
+const isInvalidRelease = (release, releaseTag) =>
+  Boolean(
+    !release.tag_name || release.prerelease || (releaseTag && release.tag_name !== releaseTag),
+  );
+
+const validateArchiveAssets = (release) => {
+  const { assets } = release,
+    archiveAsset = assets.find(({ name }) => name === archiveName),
+    checksumAsset = assets.find(({ name }) => name === checksumName);
+  if (!archiveAsset?.browser_download_url || !checksumAsset?.browser_download_url) {
+    throw new Error(`Release ${release.tag_name} is missing ${archiveName} or ${checksumName}`);
+  }
+  return { archive: archiveAsset, checksum: checksumAsset };
+};
+
+async function pathExists(filePath) {
+  try {
+    await stat(filePath);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return false;
+    }
+    throw error;
+  }
+}
+
+const downloadArchiveIfNeeded = async (fetchImpl, archiveUrl, cachedArchive) => {
+  if (await pathExists(cachedArchive)) {
+    return true;
   }
 
-  await rm(outputDir, { recursive: true, force: true });
-  await mkdir(outputDir, { recursive: true });
-  await execFile("unzip", ["-j", "-o", "-qq", archivePath, fontPath, "-d", outputDir]);
-}
+  const archiveResponse = await request(fetchImpl, archiveUrl, "application/octet-stream"),
+    temporaryArchive = `${cachedArchive}.tmp-${process.pid}`;
+  try {
+    if (!archiveResponse.body) {
+      throw new Error("Font archive response was empty for release");
+    }
+    await pipeline(archiveResponse.body, createWriteStream(temporaryArchive, { flags: "wx" }));
+    await io.mv(temporaryArchive, cachedArchive);
+  } catch (error) {
+    await io.rmRF(temporaryArchive);
+    throw error;
+  }
+  return false;
+};
 
 export async function prepareMapleFont({
   isGitHubActions = process.env.GITHUB_ACTIONS === "true",
   cacheDir = ".cache/maple-font",
-  outputDir = join(cacheDir, "input"),
+  outputDir = path.join(cacheDir, "input"),
   releaseTag = process.env.MAPLE_FONT_RELEASE_TAG,
   fetchImpl = globalThis.fetch,
   extractArchive = extractMapleFont,
@@ -82,24 +148,17 @@ export async function prepareMapleFont({
     return { status: "skipped" };
   }
 
-  const releaseUrl = releaseTag
-    ? `${releaseBaseUrl}/tags/${encodeURIComponent(releaseTag)}`
-    : `${releaseBaseUrl}/latest`;
-  const releaseResponse = await request(fetchImpl, releaseUrl, "application/vnd.github+json");
-  const release = await releaseResponse.json();
-  if (!release.tag_name || release.prerelease || (releaseTag && release.tag_name !== releaseTag)) {
+  const releaseUrl = resolveReleaseUrl(releaseTag),
+    releaseResponse = await request(fetchImpl, releaseUrl, "application/vnd.github+json"),
+    release = await releaseResponse.json();
+  if (isInvalidRelease(release, releaseTag)) {
     throw new Error("Could not resolve a stable Maple Font release");
   }
   if (!/^[\w.-]+$/u.test(release.tag_name)) {
     throw new Error(`Unexpected Maple Font release tag: ${release.tag_name}`);
   }
 
-  const assets = release.assets ?? [];
-  const archiveAsset = assets.find(({ name }) => name === archiveName);
-  const checksumAsset = assets.find(({ name }) => name === checksumName);
-  if (!archiveAsset?.browser_download_url || !checksumAsset?.browser_download_url) {
-    throw new Error(`Release ${release.tag_name} is missing ${archiveName} or ${checksumName}`);
-  }
+  const { archive: archiveAsset, checksum: checksumAsset } = validateArchiveAssets(release);
 
   const checksumResponse = await request(
     fetchImpl,
@@ -107,38 +166,15 @@ export async function prepareMapleFont({
     "text/plain",
   );
   const expectedHash = parseChecksum(await checksumResponse.text());
-  const releaseCacheDir = join(cacheDir, release.tag_name);
-  const cachedArchive = join(releaseCacheDir, archiveName);
-  await mkdir(releaseCacheDir, { recursive: true });
+  const releaseCacheDir = path.join(cacheDir, release.tag_name);
+  const cachedArchive = path.join(releaseCacheDir, archiveName);
+  await io.mkdirP(releaseCacheDir);
 
-  let cached = false;
-  try {
-    await stat(cachedArchive);
-    cached = true;
-  } catch (error) {
-    if (error.code !== "ENOENT") {
-      throw error;
-    }
-  }
-
-  if (!cached) {
-    const archiveResponse = await request(
-      fetchImpl,
-      archiveAsset.browser_download_url,
-      "application/octet-stream",
-    );
-    const temporaryArchive = `${cachedArchive}.tmp-${process.pid}`;
-    try {
-      if (!archiveResponse.body) {
-        throw new Error(`Font archive response was empty for release ${release.tag_name}`);
-      }
-      await pipeline(archiveResponse.body, createWriteStream(temporaryArchive, { flags: "wx" }));
-      await rename(temporaryArchive, cachedArchive);
-    } catch (error) {
-      await rm(temporaryArchive, { force: true });
-      throw error;
-    }
-  }
+  const cached = await downloadArchiveIfNeeded(
+    fetchImpl,
+    archiveAsset.browser_download_url,
+    cachedArchive,
+  );
 
   const actualHash = await hashFile(cachedArchive);
   if (actualHash !== expectedHash) {
@@ -147,11 +183,11 @@ export async function prepareMapleFont({
 
   await extractArchive(cachedArchive, outputDir);
   return {
+    archivePath: cachedArchive,
+    cached,
+    outputDir,
     status: "prepared",
     tag: release.tag_name,
-    archivePath: cachedArchive,
-    outputDir,
-    cached,
   };
 }
 

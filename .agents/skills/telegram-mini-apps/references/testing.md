@@ -63,8 +63,8 @@ const tg = window.Telegram?.WebApp;
 
 if (!tg) {
   renderPreview({
-    user: { id: 0, first_name: 'Preview' },
-    theme: 'light',
+    user: { id: 0, first_name: "Preview" },
+    theme: "light",
   });
 }
 ```
@@ -85,15 +85,15 @@ target, but it is not a substitute for iOS/Android WebViews.
 
 At minimum:
 
-| Target | Why |
-|---|---|
-| iOS, small screen (SE-class) | Safe areas, keyboard, bottom button, WebView quirks |
-| iOS, large screen | Layout stretching, fullscreen |
-| Android, low performance class | Animation smoothness, sensor availability |
-| Android, modern device | Baseline behavior |
-| Telegram Desktop | Wide layout, mouse/keyboard, context menu |
-| Telegram Web | Desktop browser engine, different chrome |
-| Browser preview | Fast iteration and accessibility checks |
+| Target                         | Why                                                 |
+| ------------------------------ | --------------------------------------------------- |
+| iOS, small screen (SE-class)   | Safe areas, keyboard, bottom button, WebView quirks |
+| iOS, large screen              | Layout stretching, fullscreen                       |
+| Android, low performance class | Animation smoothness, sensor availability           |
+| Android, modern device         | Baseline behavior                                   |
+| Telegram Desktop               | Wide layout, mouse/keyboard, context menu           |
+| Telegram Web                   | Desktop browser engine, different chrome            |
+| Browser preview                | Fast iteration and accessibility checks             |
 
 Also test:
 
@@ -106,21 +106,21 @@ Also test:
 
 ## Symptom → cause
 
-| Symptom | Check |
-|---|---|
-| Blank page | SDK blocked by CSP/adblock; JS error before `ready()`; wrong build output |
-| Stuck on loading placeholder | `ready()` never called, or called before the script loaded |
-| `initData` empty | Launched from keyboard button or inline mode; expected |
-| Auth fails only in Telegram | Test/production bot token mismatch; validating `initDataUnsafe`; hash built with wrong field set |
-| MainButton missing | Attachment-menu launch before interaction; `show()` before `ready()`; button hidden by app logic |
-| MainButton disabled after loading | `showProgress()` disabled it and only `hideProgress()` was called |
-| Bottom content clipped | Fixed `bottom: 0`; use safe-area insets and `viewportStableHeight` |
-| Theme half-applied | Hard-coded colors mixed with `--tg-theme-*` |
-| Fullscreen content under the header | Ignoring `contentSafeAreaInset` |
-| Sensors never start | Unsupported device; `start()` callback returned `false`; permission not granted |
-| `openLink` ignored | Called outside a user gesture |
-| Back button dead | No `onClick` handler, or handler bound before SDK ready |
-| Old client ignores a method | Bot API version below the feature gate; check `isVersionAtLeast` |
+| Symptom                             | Check                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Blank page                          | SDK blocked by CSP/adblock; JS error before `ready()`; wrong build output                        |
+| Stuck on loading placeholder        | `ready()` never called, or called before the script loaded                                       |
+| `initData` empty                    | Launched from keyboard button or inline mode; expected                                           |
+| Auth fails only in Telegram         | Test/production bot token mismatch; validating `initDataUnsafe`; hash built with wrong field set |
+| MainButton missing                  | Attachment-menu launch before interaction; `show()` before `ready()`; button hidden by app logic |
+| MainButton disabled after loading   | `showProgress()` disabled it and only `hideProgress()` was called                                |
+| Bottom content clipped              | Fixed `bottom: 0`; use safe-area insets and `viewportStableHeight`                               |
+| Theme half-applied                  | Hard-coded colors mixed with `--tg-theme-*`                                                      |
+| Fullscreen content under the header | Ignoring `contentSafeAreaInset`                                                                  |
+| Sensors never start                 | Unsupported device; `start()` callback returned `false`; permission not granted                  |
+| `openLink` ignored                  | Called outside a user gesture                                                                    |
+| Back button dead                    | No `onClick` handler, or handler bound before SDK ready                                          |
+| Old client ignores a method         | Bot API version below the feature gate; check `isVersionAtLeast`                                 |
 
 ## Diagnostic snippet
 

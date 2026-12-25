@@ -8,11 +8,11 @@ import { fileURLToPath } from "node:url";
 import { compileLean } from "../lean/pipeline.ts";
 import { extractFacts, extractFactsBatch } from "../lean/run.ts";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const corpus = path.join(here, "lean-corpus");
-const entryTs = path.join(here, "../statechart.ts");
-const read = (file: string) => fs.readFileSync(file, "utf8");
-const skipLive = !process.env.LEAN_SYSROOT;
+const here = import.meta.dirname,
+ corpus = path.join(here, "lean-corpus"),
+ entryTs = path.join(here, "../statechart.ts"),
+ read = (file: string) => fs.readFileSync(file, "utf8"),
+ skipLive = !process.env.LEAN_SYSROOT;
 
 function runLiveCli(file: string, theorem: string, out: string) {
   return spawnSync(process.execPath, [entryTs, file, theorem, "--out", out], {
@@ -23,16 +23,16 @@ function runLiveCli(file: string, theorem: string, out: string) {
 
 for (const name of fs.readdirSync(corpus).sort()) {
   const dir = path.join(corpus, name);
-  if (!fs.statSync(dir).isDirectory()) continue;
+  if (!fs.statSync(dir).isDirectory()) {continue;}
 
   test(`live Lean v4.34.1 corpus parity: ${name}`, { skip: skipLive }, () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `statechart-live-${name}-`));
     try {
       const leanFile = path.join(tmp, `${name}.lean`);
       fs.copyFileSync(path.join(dir, `${name}.lean`), leanFile);
-      const out = path.join(tmp, "out");
-      const r = runLiveCli(leanFile, "main", out);
-      const expectedExit = Number(read(path.join(dir, "expected.exit")).trim());
+      const out = path.join(tmp, "out"),
+       r = runLiveCli(leanFile, "main", out),
+       expectedExit = Number(read(path.join(dir, "expected.exit")).trim());
       assert.equal(r.stderr, "");
       assert.equal(r.status, expectedExit);
       assert.equal(read(path.join(out, "report.md")), read(path.join(dir, "report.md")));
@@ -52,7 +52,7 @@ for (const name of fs.readdirSync(corpus).sort()) {
         assert.equal(fs.existsSync(path.join(out, "proof.mmd")), false);
       }
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   });
 }
@@ -80,7 +80,7 @@ test(
       assert.equal(out.exit, 0);
       assert.ok(out.files.has("proof.mmd"));
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   },
 );
@@ -110,7 +110,7 @@ test(
       assert.equal(out.exit, 0);
       assert.match(out.report, /Clean\. Closed proof/);
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   },
 );
@@ -183,8 +183,8 @@ test(
       ];
 
       for (const thm of singleFileCases) {
-        const facts = await extractFacts({ file, theorem: thm });
-        const out = compileLean(facts);
+        const facts = await extractFacts({ file, theorem: thm }),
+         out = compileLean(facts);
         assert.equal(out.exit, 1, `${thm} must exit 1`);
         assert.doesNotMatch(out.report, /^Clean\./m, `${thm} report must not claim Clean`);
         const proofMmd = out.files.get("proof.mmd") ?? "";
@@ -205,8 +205,8 @@ test(
         }
       }
 
-      const baseDir = path.join(tmp, "base-pkg");
-      const extDir = path.join(tmp, "ext-pkg");
+      const baseDir = path.join(tmp, "base-pkg"),
+       extDir = path.join(tmp, "ext-pkg");
       fs.mkdirSync(baseDir, { recursive: true });
       fs.mkdirSync(extDir, { recursive: true });
       fs.writeFileSync(
@@ -223,8 +223,8 @@ test(
       const extFile = path.join(extDir, "ExtLib.lean");
       fs.writeFileSync(extFile, "import BaseLib\ntheorem ext : 1 = 2 := by exact baseBad\n");
 
-      const extFacts = await extractFacts({ file: extFile, theorem: "ext" });
-      const extOut = compileLean(extFacts);
+      const extFacts = await extractFacts({ file: extFile, theorem: "ext" }),
+       extOut = compileLean(extFacts);
       assert.equal(extOut.exit, 1);
       assert.match(
         extOut.files.get("proof.mmd") ?? "",
@@ -237,7 +237,7 @@ test(
         "cross-package sorry must name baseBad (BaseLib)",
       );
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   },
 );
@@ -330,7 +330,7 @@ test(
         /not a theorem/,
       );
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   },
 );
@@ -473,7 +473,7 @@ test(
         assert.match(out.report, /fail to show termination/);
       }
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   },
 );
@@ -484,8 +484,8 @@ test(
   async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-mutual-edges-"));
     try {
-      const r1File = path.join(tmp, "MutualEdges.lean");
-      const pBlocks = Array.from({ length: 10 }, (_, i) =>
+      const r1File = path.join(tmp, "MutualEdges.lean"),
+       pBlocks = Array.from({ length: 10 }, (_, i) =>
         [
           `theorem p${i} (n m : Nat) : True := by`,
           "  exact go n m",
@@ -551,12 +551,12 @@ test(
         ].join("\n"),
       );
 
-      const pNames = Array.from({ length: 10 }, (_, i) => `p${i}`);
-      const batch = await extractFactsBatch({
+      const pNames = Array.from({ length: 10 }, (_, i) => `p${i}`),
+       batch = await extractFactsBatch({
         file: r1File,
         theorems: ["c1", "c2", "useC", "a1", "a3", "useA", "b1", "b3", "useB", ...pNames],
-      });
-      const byTarget = new Map(batch.map((f) => [f.target, compileLean(f)]));
+      }),
+       byTarget = new Map(batch.map((f) => [f.target, compileLean(f)]));
 
       for (const name of ["c1", "c2", "useC", "a1", "a3", "useA", "b1", "b3", "useB"]) {
         const out = byTarget.get(name)!;
@@ -641,8 +641,8 @@ test(
       const topBatch = await extractFactsBatch({
         file: path.join(pkgDir, "CrossPkg", "Top.lean"),
         theorems: ["CrossPkg.innocent", "CrossPkg.top"],
-      });
-      const innocentOut = compileLean(topBatch[0]);
+      }),
+       innocentOut = compileLean(topBatch[0]);
       assert.equal(innocentOut.exit, 0);
       assert.match(innocentOut.report, /Clean\. Closed proof/);
 
@@ -661,7 +661,7 @@ test(
       assert.equal(userOut.exit, 1);
       assert.match(userOut.report, /CrossPkg\.user -> CrossPkg\.imp/);
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   },
 );
@@ -755,8 +755,8 @@ test(
           "useAx",
           "useNat",
         ],
-      });
-      const byTarget = new Map(batch.map((f) => [f.target, compileLean(f)]));
+      }),
+       byTarget = new Map(batch.map((f) => [f.target, compileLean(f)]));
 
       for (const name of ["q1", "q2", "s1", "s2"]) {
         const out = byTarget.get(name)!;
@@ -812,7 +812,7 @@ test(
       assert.match(useNatOut.files.get("lemmas.mmd") ?? "", /Depends on native_decide/);
       assert.doesNotMatch(useNatOut.files.get("lemmas.mmd") ?? "", /Depends on unproven gap/);
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   },
 );
@@ -959,10 +959,10 @@ test(
           "p4DottedMissing",
           "p5Mix",
         ],
-      });
-      const byTarget = new Map(batch.map((f) => [f.target, compileLean(f)]));
+      }),
+       byTarget = new Map(batch.map((f) => [f.target, compileLean(f)])),
 
-      const n2 = byTarget.get("host.two")!;
+       n2 = byTarget.get("host.two")!;
       assert.equal(n2.exit, 1);
       assert.match(n2.files.get("proof.mmd") ?? "", /uses three|uses host\.three/);
       assert.match(n2.files.get("proof.mmd") ?? "", /Depends on unproven gap/);
@@ -991,8 +991,8 @@ test(
       assert.doesNotMatch(p1.files.get("proof.mmd") ?? "", /Failing step: Unknown identifier/);
       assert.doesNotMatch(p1.files.get("proof.mmd") ?? "", /\bProven\b/);
 
-      const mcA = byTarget.get("mcA")!;
-      const mcB = byTarget.get("mcB")!;
+      const mcA = byTarget.get("mcA")!,
+       mcB = byTarget.get("mcB")!;
       assert.equal(mcB.exit, 0);
       assert.equal(mcA.exit, 1);
       assert.doesNotMatch(mcA.files.get("proof.mmd") ?? "", /Depends on unproven gap/);
@@ -1017,7 +1017,7 @@ test(
       assert.match(p5.files.get("lemmas.mmd") ?? "", /Depends on custom axiom \/ native_decide/);
       assert.match(p5.files.get("proof.mmd") ?? "", /Depends on custom axiom \/ native_decide/);
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   },
 );

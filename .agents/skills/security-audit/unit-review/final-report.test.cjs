@@ -3,18 +3,22 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
-const { build, render } = require("./final-report.cjs");
+const { build, render } = require("./final-report.cjs"),
 
-const checked = { check: { verdict: "confirmed" } };
-const f = (id, file, line, severity, extra = {}) => ({ id, file, line, severity, confidence: "high", title: `T ${id}`, category: "c", attacker: "a", path: "p", missing_control: "m", impact: "i", fix: "x", ...extra });
+ checked = { check: { verdict: "confirmed" } },
+ f = (id, file, line, severity, extra = {}) => ({ attacker: "a", category: "c", confidence: "high", file, fix: "x", id, impact: "i", line, missing_control: "m", path: "p", severity, title: `T ${id}`, ...extra }),
 
-function audit({ passes = [], failed = 0, checkout } = {}) {
+// F-1 is a confirmed high finding: it needs a variant search (UNIT-REVIEW.md), so the default audit has a merged one.
+ variantsPass = ["variants", { findings: [], kind: "variants", missing: [], resolutions: [] }];
+
+function audit({ passes = [], failed = 0, checkout, variants = true } = {}) {
+  if (variants && !passes.some(([, d]) => d.kind === "variants")) {passes = [...passes, variantsPass];}
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "final-"));
   fs.mkdirSync(path.join(dir, "report"));
   fs.writeFileSync(path.join(dir, "report", "findings.json"), JSON.stringify({
-    commit: "abc", health: { model: "m/x", skill_version: "123", second_check: true },
-    summary: { units: { total: 3, reviewed: 3 - failed, failed } }, units: { failed: failed ? [{ id: "u003" }] : [] }, ...(checkout ? { checkout } : {}),
-    findings: [f("F-1", "src/a.py", 10, "medium", { check: { verdict: "confirmed", severity: "high" } }), f("F-2", "src/b.py", 5, "low", { check: { verdict: "refuted", reason: "guarded" } })],
+    commit: "abc", health: { model: "m/x", second_check: true, skill_version: "123" },
+    summary: { units: { failed, reviewed: 3 - failed, total: 3 } }, units: { failed: failed ? [{ id: "u003" }] : [] }, ...(checkout ? { checkout } : {}),
+    findings: [f("F-1", "src/a.py", 10, "medium", { check: { severity: "high", verdict: "confirmed" } }), f("F-2", "src/b.py", 5, "low", { check: { reason: "guarded", verdict: "refuted" } })],
   }));
   for (const [sub, data] of passes) {
     fs.mkdirSync(path.join(dir, "report", sub), { recursive: true });
@@ -24,9 +28,9 @@ function audit({ passes = [], failed = 0, checkout } = {}) {
 }
 
 test("one ranked list: the second check sets the severity, a refuted finding leaves the list, a finding at the same place is joined", () => {
-  const dir = audit({ passes: [["", { kind: "round1", findings: [f("X-1", "src/a.py", 12, "low"), f("X-2", "src/c.py", 1, "medium", checked)], resolutions: [{ id: "O-1", verdict: "unresolved", claim: "c", decides: "a gateway fact" }], missing: [] }],
-    ["r2", { kind: "round2", findings: [], resolutions: [{ id: "O-1", verdict: "no-defect", claim: "c", reason: "read it" }], missing: [] }]] });
-  const r = build({ out: dir });
+  const dir = audit({ passes: [["", { findings: [f("X-1", "src/a.py", 12, "low"), f("X-2", "src/c.py", 1, "medium", checked)], kind: "round1", missing: [], resolutions: [{ claim: "c", decides: "a gateway fact", id: "O-1", verdict: "unresolved" }] }],
+    ["r2", { findings: [], kind: "round2", missing: [], resolutions: [{ claim: "c", id: "O-1", reason: "read it", verdict: "no-defect" }] }]] }),
+   r = build({ out: dir });
   assert.deepEqual(r.findings.map((x) => [x.id, x.severity]), [["F-1", "high"], ["X-2", "medium"]]);
   assert.deepEqual(r.findings[0].also, ["X-1 (cross-unit pass)"]);
   assert.equal(r.refuted.length, 1);
@@ -38,8 +42,8 @@ test("one ranked list: the second check sets the severity, a refuted finding lea
 });
 
 test("sameDefect: same file and near lines, the same title words, or the same category with near lines and most title words", () => {
-  const { sameDefect } = require("./merge-units.cjs");
-  const g = (file, line, title, category = "c") => ({ file, line, title, category });
+  const { sameDefect } = require("./merge-units.cjs"),
+   g = (file, line, title, category = "c") => ({ category, file, line, title });
   assert.ok(sameDefect(g("a.py", 10, "One"), g("a.py", 13, "Two")), "lines within 3");
   assert.ok(!sameDefect(g("a.py", 10, "One"), g("a.py", 13, "Two", "d")), "lines within 3, but another category");
   const ok = { check: { verdict: "confirmed" } };
@@ -61,26 +65,26 @@ test("sameDefect: same file and near lines, the same title words, or the same ca
 });
 
 test("the final report joins one defect that two steps report with other words and lines; the higher-ranked one stays", () => {
-  const dir = audit({ passes: [["", { kind: "round1", resolutions: [], missing: [], findings: [
-    f("X-1", "src/a.py", 22, "high", { title: "T F-1", category: "sqli" }),
+  const dir = audit({ passes: [["", { findings: [
+    f("X-1", "src/a.py", 22, "high", { category: "sqli", title: "T F-1" }),
     f("X-2", "src/a.py", 90, "low", { title: "t f-1!" }),
     f("X-3", "src/a.py", 50, "low", { title: "Other defect" }),
-  ] }]] });
-  const r = build({ out: dir });
+  ], kind: "round1", missing: [], resolutions: [] }]] }),
+   r = build({ out: dir });
   // F-1 is confirmed: it wins over X-1 (category c and sqli differ, but line 10 and 22 are 12 apart and the titles are the same words).
   assert.deepEqual(r.findings.map((x) => [x.id, x.also]), [["F-1", ["X-1 (cross-unit pass)", "X-2 (cross-unit pass)"]], ["X-3", []]]);
 });
 
 test("--repo: each finding gets a location check; a bad one stays in the list, has a marker, and is a gap", () => {
-  const dir = audit({ passes: [["", { kind: "round1", findings: [f("X-2", "src/c.py", 1, "medium", { ...checked, path: "c.py:1 -> src/gone.py:4" }), f("X-3", "src/d.py", 3, "low", { ...checked, title: "`farAway` is unchecked" })], resolutions: [], missing: [] }]] });
-  const repo = path.join(dir, "checkout");
+  const dir = audit({ passes: [["", { findings: [f("X-2", "src/c.py", 1, "medium", { ...checked, path: "c.py:1 -> src/gone.py:4" }), f("X-3", "src/d.py", 3, "low", { ...checked, title: "`farAway` is unchecked" })], kind: "round1", missing: [], resolutions: [] }]] }),
+   repo = path.join(dir, "checkout");
   fs.mkdirSync(path.join(repo, "src"), { recursive: true });
   fs.writeFileSync(path.join(repo, "src", "a.py"), "x\n".repeat(20));
   fs.writeFileSync(path.join(repo, "src", "c.py"), "x\n");
   fs.writeFileSync(path.join(repo, "src", "d.py"), `${"x\n".repeat(99)}def farAway():\n`);
   const r = build({ out: dir, repo });
   assert.deepEqual(r.findings.map((x) => [x.id, x.location_check.status]), [["F-1", "ok"], ["X-2", "bad"], ["X-3", "soft"]]);
-  assert.deepEqual(r.location_check, { ok: 1, soft: 1, dependency: 0, bad: 1 });
+  assert.deepEqual(r.location_check, { bad: 1, dependency: 0, ok: 1, soft: 1 });
   assert.deepEqual(r.gaps, ["1 finding cites a file or line that does not exist."]);
   const text = render(r);
   assert.match(text, /^# Security audit \(INCOMPLETE\) — 3 of 3 source units reviewed; 3 findings/);
@@ -97,14 +101,14 @@ test("--repo: each finding gets a location check; a bad one stays in the list, h
 
 test("gaps: a unit without review and a missing cross-unit pass make the report INCOMPLETE", () => {
   const r = build({ out: audit({ failed: 1 }) });
-  assert.ok(r.gaps.some((g) => /1 units were not reviewed: u003/.test(g)));
-  assert.ok(r.gaps.some((g) => /cross-unit pass did not run/.test(g)));
+  assert.ok(r.gaps.some((g) => g.includes('1 units were not reviewed: u003')));
+  assert.ok(r.gaps.some((g) => g.includes('cross-unit pass did not run')));
   assert.match(render(r), /^# Security audit \(INCOMPLETE\)/);
 });
 
 test("gaps: the code that the checkout does not hold (findings.json `checkout`, from plan.json) makes the report INCOMPLETE; a shallow clone is a note, not a gap", () => {
-  const round1 = ["", { kind: "round1", findings: [], resolutions: [], missing: [] }];
-  const r = build({ out: audit({ passes: [round1], checkout: { sparse: 1, lfs_pointers: 2, shallow: true } }) });
+  const round1 = ["", { findings: [], kind: "round1", missing: [], resolutions: [] }],
+   r = build({ out: audit({ checkout: { lfs_pointers: 2, shallow: true, sparse: 1 }, passes: [round1] }) });
   assert.deepEqual(r.gaps, [
     "1 tracked file is not in the worktree (sparse checkout): no unit reads it.",
     "2 files are Git LFS pointers, not the content: no unit reads them.",
@@ -113,8 +117,8 @@ test("gaps: the code that the checkout does not hold (findings.json `checkout`, 
   assert.match(render(r), /## Gaps\n\n- 1 tracked file is not in the worktree \(sparse checkout\)/);
   assert.deepEqual(build({ out: audit({ passes: [round1] }) }).gaps, []);
   // A shallow clone alone: complete, exit 0, and one header note.
-  const out = audit({ passes: [round1], checkout: { shallow: true } });
-  const shallow = build({ out });
+  const out = audit({ checkout: { shallow: true }, passes: [round1] }),
+   shallow = build({ out });
   assert.deepEqual([shallow.gaps, shallow.status, shallow.shallow], [[], "complete", true]);
   assert.equal(render(shallow).match(/^- The checkout is shallow: the history lens saw only the fetched commits\. git fetch --unshallow gives it the full history\.$/gm).length, 1);
   const cli = require("node:child_process").spawnSync(process.execPath, [path.join(__dirname, "final-report.cjs"), "--out", out], { encoding: "utf8" });
@@ -122,15 +126,15 @@ test("gaps: the code that the checkout does not hold (findings.json `checkout`, 
 });
 
 test("the report names the lenses: companion sections from plan.json, the history lens or why it did not run, the stated invariants", () => {
-  const dir = audit({ passes: [["", { kind: "round1", findings: [], resolutions: [], missing: [] }]] });
+  const dir = audit({ passes: [["", { findings: [], kind: "round1", missing: [], resolutions: [] }]] });
   fs.mkdirSync(path.join(dir, "plan"));
-  fs.writeFileSync(path.join(dir, "plan", "plan.json"), JSON.stringify({ units: [{ id: "u001", packet: "p", companions: [{ file: "WEB-PROTOCOL-AND-AUTH.md" }] }, { id: "u002", packet: "p", companions: [] }] }));
+  fs.writeFileSync(path.join(dir, "plan", "plan.json"), JSON.stringify({ units: [{ companions: [{ file: "WEB-PROTOCOL-AND-AUTH.md" }], id: "u001", packet: "p" }, { companions: [], id: "u002", packet: "p" }] }));
   fs.mkdirSync(path.join(dir, "cross-unit"));
-  fs.writeFileSync(path.join(dir, "cross-unit", "items.json"), JSON.stringify({ kind: "round1", invariants: 4, packets: [{ name: "x001", items: [] }] }));
+  fs.writeFileSync(path.join(dir, "cross-unit", "items.json"), JSON.stringify({ invariants: 4, kind: "round1", packets: [{ items: [], name: "x001" }] }));
   fs.mkdirSync(path.join(dir, "history"));
-  fs.writeFileSync(path.join(dir, "history", "items.json"), JSON.stringify({ kind: "history", history: { commits: 1, seeds: 0, reason: "no history (one commit)" }, packets: [] }));
+  fs.writeFileSync(path.join(dir, "history", "items.json"), JSON.stringify({ history: { commits: 1, reason: "no history (one commit)", seeds: 0 }, kind: "history", packets: [] }));
   let r = build({ out: dir });
-  assert.deepEqual(r.lenses, { companions: { units: 1, of: 2 }, history: { seeds: 0, prompts: 0, ran: false, reason: "no history (one commit)" }, invariants: 4 });
+  assert.deepEqual(r.lenses, { companions: { of: 2, units: 1 }, history: { prompts: 0, ran: false, reason: "no history (one commit)", seeds: 0 }, invariants: 4 });
   assert.ok(r.steps.nothing_to_do.includes("history lens (no history (one commit))"));
   assert.ok(!r.steps.not_run.some((s) => /history/.test(s)));
   assert.equal(r.gaps.length, 0, "a lens that has nothing to do is not a gap");
@@ -138,9 +142,9 @@ test("the report names the lenses: companion sections from plan.json, the histor
   assert.match(text, /- Lenses: companion sections in 1 of 2 unit packets; stated invariants: 4 in round 1\./);
   assert.match(text, /- Ran, nothing to do \(the script wrote no prompt\): [^\n]*history lens \(no history \(one commit\)\)/);
   // The history lens ran: its prompts and its merged pass.
-  fs.writeFileSync(path.join(dir, "history", "items.json"), JSON.stringify({ kind: "history", history: { commits: 90, seeds: 7, reason: null }, packets: [{ name: "h001" }, { name: "h002" }] }));
+  fs.writeFileSync(path.join(dir, "history", "items.json"), JSON.stringify({ history: { commits: 90, reason: null, seeds: 7 }, kind: "history", packets: [{ name: "h001" }, { name: "h002" }] }));
   fs.mkdirSync(path.join(dir, "report", "history"));
-  fs.writeFileSync(path.join(dir, "report", "history", "cross-unit.json"), JSON.stringify({ kind: "history", findings: [f("X-9", "src/z.py", 3, "high")], resolutions: [], missing: [] }));
+  fs.writeFileSync(path.join(dir, "report", "history", "cross-unit.json"), JSON.stringify({ findings: [f("X-9", "src/z.py", 3, "high")], kind: "history", missing: [], resolutions: [] }));
   r = build({ out: dir });
   text = render(r);
   assert.match(text, /- Lenses: companion sections in 1 of 2 unit packets; history lens: 7 commits in 2 prompts; stated invariants: 4 in round 1\./);
@@ -149,24 +153,24 @@ test("the report names the lenses: companion sections from plan.json, the histor
 });
 
 test("a finding in a dependency source is marked, not bad; a lockfile that gave no package is a gap", () => {
-  const dir = audit({ passes: [["deps-check", { kind: "advisories", findings: [f("X-5", "npm-jose-5.9.6/package/lib/verify.js", 2, "medium", checked)], resolutions: [], missing: [] }], ["", { kind: "round1", findings: [], resolutions: [], missing: [] }]] });
-  const repo = path.join(dir, "checkout");
+  const dir = audit({ passes: [["deps-check", { findings: [f("X-5", "npm-jose-5.9.6/package/lib/verify.js", 2, "medium", checked)], kind: "advisories", missing: [], resolutions: [] }], ["", { findings: [], kind: "round1", missing: [], resolutions: [] }]] }),
+   repo = path.join(dir, "checkout");
   fs.mkdirSync(path.join(repo, "src"), { recursive: true });
   fs.writeFileSync(path.join(repo, "src", "a.py"), "x\n".repeat(20));
   const src = path.join(dir, "deps", "src");
   fs.mkdirSync(path.join(src, "npm-jose-5.9.6", "package", "lib"), { recursive: true });
   fs.writeFileSync(path.join(src, "npm-jose-5.9.6", "package", "lib", "verify.js"), "a\nb\n");
-  const deps = { packages: [], lockfiles: [{ file: "bun.lock", packages: 4 }], sources: { dir: src, done: [], failed: [] } };
+  const deps = { lockfiles: [{ file: "bun.lock", packages: 4 }], packages: [], sources: { dir: src, done: [], failed: [] } };
   fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify(deps));
   let r = build({ out: dir, repo });
   assert.deepEqual(r.findings.map((x) => [x.id, x.location_check.status]), [["F-1", "ok"], ["X-5", "dependency"]]);
-  assert.deepEqual(r.location_check, { ok: 1, soft: 0, dependency: 1, bad: 0 });
+  assert.deepEqual(r.location_check, { bad: 0, dependency: 1, ok: 1, soft: 0 });
   assert.deepEqual(r.gaps, []);
   let text = render(r);
   assert.match(text, /- Location check against the checkout: 1 ok, 0 soft, 0 bad, 1 in dependency source\./);
   assert.match(text, /- Location: in dependency source \(`[^`]*deps\/src`\), not in the checkout\./);
   // A checkout whose lockfiles gave no package: the report names each, and it is not complete.
-  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ ...deps, lockfiles: [{ file: "bun.lockb", error: "binary bun.lockb is not readable" }, { file: "requirements.txt", packages: 0 }] }));
+  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ ...deps, lockfiles: [{ error: "binary bun.lockb is not readable", file: "bun.lockb" }, { file: "requirements.txt", packages: 0 }] }));
   r = build({ out: dir, repo });
   assert.deepEqual(r.gaps, ["The dependency check read no package from bun.lockb (binary bun.lockb is not readable).", "The dependency check read no package from requirements.txt."]);
   text = render(r);
@@ -175,14 +179,14 @@ test("a finding in a dependency source is marked, not bad; a lockfile that gave 
 });
 
 test("four sections in order: findings ranked by the checker's severity, primitives, facts for the owners, refuted and not security; the header counts each", () => {
-  const dir = audit({ passes: [["", { kind: "round1", resolutions: [{ id: "O-1", verdict: "unresolved", claim: "c", decides: "a gateway setting" }], missing: [], findings: [
-    f("X-1", "src/c.py", 1, "critical", { check: { verdict: "confirmed", severity: "low", reason: "own account only" } }),
-    f("X-2", "src/d.py", 1, "low", { check: { verdict: "primitive", severity: "low", would_need: "a leaked id", would_give: "another user's file" } }),
-    f("X-3", "src/e.py", 1, "high", { check: { verdict: "not-security", reason: "the panic is caught per request", evidence: "src/srv.go:40" } }),
-    f("X-4", "src/f.py", 1, "medium", { check: { verdict: "unclear", severity: "high", reason: "the gateway is not readable" } }),
+  const dir = audit({ passes: [["", { findings: [
+    f("X-1", "src/c.py", 1, "critical", { check: { reason: "own account only", severity: "low", verdict: "confirmed" } }),
+    f("X-2", "src/d.py", 1, "low", { check: { severity: "low", verdict: "primitive", would_give: "another user's file", would_need: "a leaked id" } }),
+    f("X-3", "src/e.py", 1, "high", { check: { evidence: "src/srv.go:40", reason: "the panic is caught per request", verdict: "not-security" } }),
+    f("X-4", "src/f.py", 1, "medium", { check: { reason: "the gateway is not readable", severity: "high", verdict: "unclear" } }),
     f("X-5", "src/g.py", 1, "medium"),
-  ] }]] });
-  const r = build({ out: dir });
+  ], kind: "round1", missing: [], resolutions: [{ claim: "c", decides: "a gateway setting", id: "O-1", verdict: "unresolved" }] }]] }),
+   r = build({ out: dir });
   // F-1 (medium, confirmed high) and X-4 (medium, unclear high) rank by the checker's severity; X-1 drops to low.
   assert.deepEqual(r.findings.map((x) => [x.id, x.severity]), [["F-1", "high"], ["X-4", "high"], ["X-5", "medium"], ["X-1", "low"]]);
   assert.equal(r.findings.find((x) => x.id === "X-1").reported_severity, "critical");
@@ -205,12 +209,12 @@ test("four sections in order: findings ranked by the checker's severity, primiti
 });
 
 test("the chain step: not run with 2 primitives is listed; its merged pass is a step, and its findings join the list", () => {
-  const prim = (id, file) => f(id, file, 1, "low", { check: { verdict: "primitive", severity: "low", would_need: "n", would_give: "g" } });
-  const dir = audit({ passes: [["", { kind: "round1", resolutions: [], missing: [], findings: [prim("X-1", "src/c.py"), prim("X-2", "src/d.py")] }]] });
+  const prim = (id, file) => f(id, file, 1, "low", { check: { severity: "low", verdict: "primitive", would_give: "g", would_need: "n" } }),
+   dir = audit({ passes: [["", { findings: [prim("X-1", "src/c.py"), prim("X-2", "src/d.py")], kind: "round1", missing: [], resolutions: [] }]] });
   let r = build({ out: dir });
   assert.ok(r.steps.not_run.includes("chain step"));
   fs.mkdirSync(path.join(dir, "report", "chains"));
-  fs.writeFileSync(path.join(dir, "report", "chains", "cross-unit.json"), JSON.stringify({ findings: [f("X-9", "src/z.py", 5, "high", { sources: ["X-1", "X-2"] })], resolutions: [], missing: [] }));
+  fs.writeFileSync(path.join(dir, "report", "chains", "cross-unit.json"), JSON.stringify({ findings: [f("X-9", "src/z.py", 5, "high", { sources: ["X-1", "X-2"] })], missing: [], resolutions: [] }));
   r = build({ out: dir });
   assert.ok(!r.steps.not_run.includes("chain step"));
   assert.ok(r.steps.passes.includes("chains"));
@@ -221,22 +225,33 @@ test("a directory whose name starts with _ or . is not read: a discarded run in 
   const dir = audit();
   for (const sub of ["_discarded/report", ".old/report"]) {
     fs.mkdirSync(path.join(dir, sub), { recursive: true });
-    fs.writeFileSync(path.join(dir, sub, "findings.json"), JSON.stringify({ commit: "old", health: { model: "m/other" }, summary: { units: { total: 1, reviewed: 1, failed: 0 } }, units: { failed: [] }, findings: [f("F-9", "src/z.py", 1, "high")] }));
-    fs.writeFileSync(path.join(dir, sub, "cross-unit.json"), JSON.stringify({ kind: "round1", findings: [f("X-9", "src/y.py", 1, "high")], resolutions: [], missing: [] }));
+    fs.writeFileSync(path.join(dir, sub, "findings.json"), JSON.stringify({ commit: "old", findings: [f("F-9", "src/z.py", 1, "high")], health: { model: "m/other" }, summary: { units: { failed: 0, reviewed: 1, total: 1 } }, units: { failed: [] } }));
+    fs.writeFileSync(path.join(dir, sub, "cross-unit.json"), JSON.stringify({ findings: [f("X-9", "src/y.py", 1, "high")], kind: "round1", missing: [], resolutions: [] }));
   }
   const r = build({ out: dir });
   assert.deepEqual(r.findings.map((x) => x.id), ["F-1"]);
 });
 
-test("a step whose script ran and wrote no prompt is 'ran, nothing to do', not 'not run'; the reachability check with 0 advisories writes no prompt", () => {
-  const { spawnSync } = require("node:child_process");
-  const dir = audit({ passes: [["", { kind: "round1", findings: [], resolutions: [], missing: [] }]] });
-  fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify({ units: [{ id: "u001", files: ["src/a.py"] }] }));
+test("gaps: errors of the dependency check (a failed advisory query) are gaps, not a run with nothing to do", () => {
+  const dir = audit({ passes: [["", { findings: [], kind: "round1", missing: [], resolutions: [] }]] });
   fs.mkdirSync(path.join(dir, "deps"));
-  const advisories = [{ id: "GHSA-low", ecosystem: "npm", package: "left-pad", version: "1.0.0", direct: true, dev: false, severity: "LOW", summary: "s", fixed: [], symbols: [] }];
-  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ packages: [], lockfiles: [{ file: "package-lock.json", packages: 1 }], advisories }));
-  const cross = (args) => spawnSync(process.execPath, [path.join(__dirname, "cross-unit.cjs"), "--report", path.join(dir, "report", "findings.json"), "--plan", path.join(dir, "plan.json"), ...args], { encoding: "utf8" });
-  const reach = cross(["--out", path.join(dir, "deps-check"), "--advisories", path.join(dir, "deps", "deps.json")]);
+  const errors = ["advisories: https://api.osv.dev/v1/querybatch: HTTP 503", "outdated: 2 lookups failed."];
+  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ advisories: null, errors, lockfiles: [{ file: "package-lock.json", packages: 1 }], packages: [] }));
+  const r = build({ out: dir });
+  // An error that ends in a full stop gets one, not two.
+  assert.deepEqual(r.gaps, errors.map((e) => `The dependency check is incomplete: ${e.replace(/\.$/, "")}.`));
+  assert.match(render(r), /^# Security audit \(INCOMPLETE\)/);
+});
+
+test("a step whose script ran and wrote no prompt is 'ran, nothing to do', not 'not run'; the reachability check with 0 advisories writes no prompt", () => {
+  const { spawnSync } = require("node:child_process"),
+   dir = audit({ passes: [["", { findings: [], kind: "round1", missing: [], resolutions: [] }]], variants: false });
+  fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify({ units: [{ files: ["src/a.py"], id: "u001" }] }));
+  fs.mkdirSync(path.join(dir, "deps"));
+  const advisories = [{ dev: false, direct: true, ecosystem: "npm", fixed: [], id: "GHSA-low", package: "left-pad", severity: "LOW", summary: "s", symbols: [], version: "1.0.0" }];
+  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ advisories, lockfiles: [{ file: "package-lock.json", packages: 1 }], packages: [] }));
+  const cross = (args) => spawnSync(process.execPath, [path.join(__dirname, "cross-unit.cjs"), "--report", path.join(dir, "report", "findings.json"), "--plan", path.join(dir, "plan.json"), ...args], { encoding: "utf8" }),
+   reach = cross(["--out", path.join(dir, "deps-check"), "--advisories", path.join(dir, "deps", "deps.json")]);
   assert.equal(reach.status, 0, reach.stderr);
   assert.match(reach.stderr, /no reachability prompt: 0 advisories are items \(1 of dev dependencies or of low severity left out/);
   assert.deepEqual(fs.readdirSync(path.join(dir, "deps-check")), ["items.json"]);
@@ -249,48 +264,89 @@ test("a step whose script ran and wrote no prompt is 'ran, nothing to do', not '
   assert.match(render(r), /^- Ran, nothing to do \(the script wrote no prompt\): variant search \(/m);
   // A later run of the step wrote prompts that are not merged: the step did not run.
   fs.mkdirSync(path.join(dir, "variants-2"));
-  fs.writeFileSync(path.join(dir, "variants-2", "items.json"), JSON.stringify({ kind: "variants", packets: [{ name: "v001", items: [] }] }));
+  fs.writeFileSync(path.join(dir, "variants-2", "items.json"), JSON.stringify({ kind: "variants", packets: [{ items: [], name: "v001" }] }));
   assert.ok(build({ out: dir }).steps.not_run.includes("variant search"));
 });
 
+test("the variant search is a gap when a finding needs it and it did not run (UNIT-REVIEW.md, Variant search); else it is a plain 'not run' line", () => {
+  const { spawnSync } = require("node:child_process"),
+   round1 = (findings = []) => ["", { findings, kind: "round1", missing: [], resolutions: [] }],
+   need = /^The variant search did not run: 1 finding needs it \(UNIT-REVIEW\.md, Variant search\): F-1\.$/,
+  // F-1 is confirmed, and the second check gives high: it needs a variant search.
+   dir = audit({ passes: [round1()], variants: false });
+  let r = build({ out: dir });
+  assert.deepEqual([r.status, r.gaps.filter((g) => need.test(g)).length], ["incomplete", 1]);
+  assert.ok(!r.steps.not_run.includes("variant search"), "a gap, not a 'not run' line");
+  assert.match(render(r), /^# Security audit \(INCOMPLETE\)/);
+  assert.equal(spawnSync(process.execPath, [path.join(__dirname, "final-report.cjs"), "--out", dir], { encoding: "utf8" }).status, 3);
+  // Its script ran before the finding was confirmed and wrote no prompt: F-1 still has no variant search.
+  fs.mkdirSync(path.join(dir, "variants"));
+  fs.writeFileSync(path.join(dir, "variants", "items.json"), JSON.stringify({ kind: "variants", packets: [], reason: "none", severity: "medium" }));
+  r = build({ out: dir });
+  assert.ok(r.gaps.some((g) => need.test(g)));
+  assert.deepEqual(r.steps.nothing_to_do, []);
+  // The merged pass closes the gap.
+  fs.writeFileSync(path.join(dir, "variants", "cross-unit.json"), JSON.stringify(variantsPass[1]));
+  r = build({ out: dir });
+  assert.deepEqual([r.gaps, r.status], [[], "complete"]);
+  // No finding needs it: a confirmed low, a refuted, unclear, or primitive high, an unchecked medium, a finding of the chain step.
+  const setFindings = (out, findings) => {
+    const file = path.join(out, "report", "findings.json");
+    fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), findings }));
+  },
+   none = audit({ passes: [round1([f("X-1", "src/c.py", 1, "high", { check: { verdict: "unclear" } }), f("X-2", "src/d.py", 1, "medium")]),
+    ["chains", { findings: [f("X-9", "src/z.py", 5, "critical", checked)], kind: "chains", missing: [], resolutions: [] }]], variants: false });
+  setFindings(none, [f("F-1", "src/a.py", 10, "low", checked), f("F-2", "src/b.py", 5, "high", { check: { reason: "r", verdict: "refuted" } }),
+    f("F-3", "src/e.py", 1, "high", { check: { severity: "high", verdict: "primitive", would_give: "g", would_need: "n" } })]);
+  r = build({ out: none });
+  assert.ok(!r.gaps.some((g) => g.includes('variant')), r.gaps.join("; "));
+  assert.ok(r.steps.not_run.includes("variant search"));
+  // An unchecked high finding needs it; a script run with --variant-severity high (items.json `severity`) raises the floor for confirmed findings.
+  setFindings(none, [f("F-1", "src/a.py", 10, "high"), f("F-4", "src/f.py", 1, "medium", checked)]);
+  assert.ok(build({ out: none }).gaps.some((g) => /^The variant search did not run: 2 findings need it .*: F-1, F-4\.$/.test(g)));
+  fs.mkdirSync(path.join(none, "variants"));
+  fs.writeFileSync(path.join(none, "variants", "items.json"), JSON.stringify({ kind: "variants", packets: [{ items: [], name: "v001", source: "F-1" }], severity: "high" }));
+  assert.ok(build({ out: none }).gaps.some((g) => /^The variant search did not run: 1 finding needs it .*: F-1\.$/.test(g)));
+});
+
 test("scope: a finding of a pass at a file outside the scope of the audit is not in the report, and the header counts it with the merges' count", () => {
-  const dir = audit({ passes: [["", { kind: "round1", resolutions: [], missing: [], summary: { out_of_scope: 2 }, findings: [f("X-1", "src/c.py", 1, "high", checked), f("X-2", "apps/other/d.py", 1, "high")] }]] });
-  const file = path.join(dir, "report", "findings.json");
+  const dir = audit({ passes: [["", { findings: [f("X-1", "src/c.py", 1, "high", checked), f("X-2", "apps/other/d.py", 1, "high")], kind: "round1", missing: [], resolutions: [], summary: { out_of_scope: 2 } }]] }),
+   file = path.join(dir, "report", "findings.json");
   fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), scope: ["src"] }));
   const r = build({ out: dir });
   assert.deepEqual(r.findings.map((x) => x.id), ["F-1", "X-1"]);
-  assert.deepEqual(r.scope, { paths: ["src"], out_of_scope: 3 });
+  assert.deepEqual(r.scope, { out_of_scope: 3, paths: ["src"] });
   assert.match(render(r), /^- Scope: `src`\. 3 findings of the passes at a file outside the scope are not in this report\.$/m);
   assert.equal(r.gaps.length, 0, "out of scope is not a gap");
 });
 
 test("findings without a second check are a gap, counted by step", () => {
-  const dir = audit({ passes: [["", { kind: "round1", resolutions: [], missing: [], findings: [f("X-1", "src/c.py", 1, "high", checked)] }],
-    ["variants", { kind: "variants", resolutions: [], missing: [], findings: [f("X-2", "src/d.py", 1, "high"), f("X-3", "src/e.py", 1, "medium")] }],
-    ["lifecycle", { kind: "lifecycle", resolutions: [], missing: [], findings: [f("X-4", "src/g.py", 1, "low")] }]] });
-  const r = build({ out: dir });
+  const dir = audit({ passes: [["", { findings: [f("X-1", "src/c.py", 1, "high", checked)], kind: "round1", missing: [], resolutions: [] }],
+    ["variants", { findings: [f("X-2", "src/d.py", 1, "high"), f("X-3", "src/e.py", 1, "medium")], kind: "variants", missing: [], resolutions: [] }],
+    ["lifecycle", { findings: [f("X-4", "src/g.py", 1, "low")], kind: "lifecycle", missing: [], resolutions: [] }]] }),
+   r = build({ out: dir });
   assert.deepEqual(r.gaps, ["3 findings have no second check (variant search 2, lifecycle pass 1): run the second check of each step, then this report again."]);
   assert.match(render(r), /## Gaps\n\n- 3 findings have no second check \(variant search 2, lifecycle pass 1\)/);
 });
 
 test("results apply in round order: a round 2 that read the reachability merge closes its unresolved advisory; text is escaped once", () => {
-  const dir = audit({ passes: [["", { kind: "round1", findings: [], resolutions: [], missing: [] }]] });
-  const reach = path.join(dir, "report", "deps-check", "cross-unit.json");
+  const dir = audit({ passes: [["", { findings: [], kind: "round1", missing: [], resolutions: [] }]] }),
+   reach = path.join(dir, "report", "deps-check", "cross-unit.json");
   fs.mkdirSync(path.dirname(reach), { recursive: true });
-  fs.writeFileSync(reach, JSON.stringify({ kind: "advisories", after: [], findings: [], missing: [], resolutions: [{ id: "A-001", verdict: "unresolved", claim: "lib-a verify() may skip the audience", decides: "the verify code of lib-a" }] }));
+  fs.writeFileSync(reach, JSON.stringify({ after: [], findings: [], kind: "advisories", missing: [], resolutions: [{ claim: "lib-a verify() may skip the audience", decides: "the verify code of lib-a", id: "A-001", verdict: "unresolved" }] }));
   // Round 2 sorts before the reachability check by kind and by name; its `after` puts it after the merge that it read.
   fs.mkdirSync(path.join(dir, "report", "a-r2"));
-  fs.writeFileSync(path.join(dir, "report", "a-r2", "cross-unit.json"), JSON.stringify({ kind: "round2", after: [reach], findings: [], missing: [], resolutions: [{ id: "A-001", verdict: "no-defect", claim: "verify() checks aud", reason: "read the source" }] }));
+  fs.writeFileSync(path.join(dir, "report", "a-r2", "cross-unit.json"), JSON.stringify({ after: [reach], findings: [], kind: "round2", missing: [], resolutions: [{ claim: "verify() checks aud", id: "A-001", reason: "read the source", verdict: "no-defect" }] }));
   let r = build({ out: dir });
   assert.deepEqual(r.open, [], "the later no-defect closes the item, also with other claim words");
   // Without the link, the reachability merge (run later) leaves the item open.
-  fs.writeFileSync(path.join(dir, "report", "a-r2", "cross-unit.json"), JSON.stringify({ kind: "round2", after: [], findings: [], missing: [], resolutions: [{ id: "A-001", verdict: "no-defect", reason: "x" }] }));
-  fs.writeFileSync(reach, JSON.stringify({ kind: "advisories", after: [path.join(dir, "report", "a-r2", "cross-unit.json")], findings: [], missing: [], resolutions: [{ id: "A-001", verdict: "unresolved", claim: "c", decides: "the verify code of lib-a" }] }));
+  fs.writeFileSync(path.join(dir, "report", "a-r2", "cross-unit.json"), JSON.stringify({ after: [], findings: [], kind: "round2", missing: [], resolutions: [{ id: "A-001", reason: "x", verdict: "no-defect" }] }));
+  fs.writeFileSync(reach, JSON.stringify({ after: [path.join(dir, "report", "a-r2", "cross-unit.json")], findings: [], kind: "advisories", missing: [], resolutions: [{ claim: "c", decides: "the verify code of lib-a", id: "A-001", verdict: "unresolved" }] }));
   r = build({ out: dir });
   assert.deepEqual(r.open.map((o) => o.id), ["A-001"]);
   // An entity in the text of a reply is escaped one time.
-  const file = path.join(dir, "report", "findings.json");
-  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  const file = path.join(dir, "report", "findings.json"),
+   data = JSON.parse(fs.readFileSync(file, "utf8"));
   data.findings[0].path = "POST /x -&gt; handler -> store";
   fs.writeFileSync(file, JSON.stringify(data));
   const text = render(build({ out: dir }));
@@ -299,9 +355,9 @@ test("results apply in round order: a round 2 that read the reachability merge c
 });
 
 test("a conditional finding is ranked with the others and marked holds if; its fact is a fact for the owners with the finding id; a refuted one leaves", () => {
-  const cond = (id, file, severity, verdict) => f(id, file, 1, severity, { holds_if: `the gateway does not strip the header for ${id}`, check: { verdict, severity, reason: "r" } });
-  const dir = audit({ passes: [["", { kind: "round1", missing: [], resolutions: [], findings: [cond("X-1", "src/c.py", "high", "confirmed"), cond("X-2", "src/d.py", "medium", "refuted"), f("X-3", "src/e.py", 1, "medium", { check: { verdict: "confirmed" } })] }]] });
-  const r = build({ out: dir });
+  const cond = (id, file, severity, verdict) => f(id, file, 1, severity, { check: { reason: "r", severity, verdict }, holds_if: `the gateway does not strip the header for ${id}` }),
+   dir = audit({ passes: [["", { findings: [cond("X-1", "src/c.py", "high", "confirmed"), cond("X-2", "src/d.py", "medium", "refuted"), f("X-3", "src/e.py", 1, "medium", { check: { verdict: "confirmed" } })], kind: "round1", missing: [], resolutions: [] }]] }),
+   r = build({ out: dir });
   assert.deepEqual(r.findings.map((x) => [x.id, x.severity, x.holds_if]), [["F-1", "high", null], ["X-1", "high", "the gateway does not strip the header for X-1"], ["X-3", "medium", null]]);
   assert.deepEqual(r.refuted.map((x) => x.id).sort(), ["F-2", "X-2"]);
   assert.deepEqual(r.open.map((o) => [o.id, o.finding]), [["X-1", "X-1"]], "the refuted conditional is not a fact");
@@ -315,14 +371,14 @@ test("a conditional finding is ranked with the others and marked holds if; its f
 const setUnit = (dir, fields) => {
   const file = path.join(dir, "report", "findings.json");
   fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), ...fields }));
-};
-const run = (args) => require("node:child_process").spawnSync(process.execPath, [path.join(__dirname, "final-report.cjs"), ...args], { encoding: "utf8" });
+},
+ run = (args) => require("node:child_process").spawnSync(process.execPath, [path.join(__dirname, "final-report.cjs"), ...args], { encoding: "utf8" });
 
 test("--also: two runs of one repository give one report; a defect of both runs is one finding with both runs and the other id under also", () => {
   // Run 1: F-1 (shared), X-1 (only run 1). Run 2: R-1 is F-1 at a near line with another id, R-2 only run 2.
-  const one = audit({ passes: [["", { kind: "round1", resolutions: [{ id: "O-1", verdict: "unresolved", claim: "c", decides: "a gateway fact" }], missing: [], findings: [f("X-1", "src/c.py", 1, "medium", checked)] }]] });
-  const two = audit({ passes: [["", { kind: "round1", resolutions: [{ id: "O-7", verdict: "unresolved", claim: "c", decides: "A gateway  fact" }], missing: [], findings: [] }]] });
-  setUnit(two, { findings: [f("R-1", "src/a.py", 12, "low", { title: "T F-1", check: { verdict: "confirmed", severity: "medium" } }), f("R-2", "src/d.py", 3, "high", checked), f("R-3", "src/b.py", 5, "low", { title: "T F-2", check: { verdict: "refuted", reason: "guarded too" } })] });
+  const one = audit({ passes: [["", { findings: [f("X-1", "src/c.py", 1, "medium", checked)], kind: "round1", missing: [], resolutions: [{ claim: "c", decides: "a gateway fact", id: "O-1", verdict: "unresolved" }] }]] }),
+   two = audit({ passes: [["", { findings: [], kind: "round1", missing: [], resolutions: [{ claim: "c", decides: "A gateway  fact", id: "O-7", verdict: "unresolved" }] }]] });
+  setUnit(two, { findings: [f("R-1", "src/a.py", 12, "low", { check: { severity: "medium", verdict: "confirmed" }, title: "T F-1" }), f("R-2", "src/d.py", 3, "high", checked), f("R-3", "src/b.py", 5, "low", { check: { reason: "guarded too", verdict: "refuted" }, title: "T F-2" })] });
   const res = run(["--out", one, "--also", two]);
   assert.equal(res.status, 0, res.stderr);
   const r = JSON.parse(fs.readFileSync(path.join(one, "final.json"), "utf8"));
@@ -342,20 +398,20 @@ test("--also: two runs of one repository give one report; a defect of both runs 
 });
 
 test("--also: a finding confirmed in run 2 and refuted in run 1 stays in the findings with both verdicts; other commits are a gap; the gaps of each run have its number", () => {
-  const one = audit({ failed: 1 });
-  const two = audit({ passes: [["", { kind: "round1", findings: [], resolutions: [], missing: [] }]] });
-  setUnit(two, { commit: "def", findings: [f("R-9", "src/b.py", 6, "medium", { title: "T F-2", check: { verdict: "confirmed" } })] });
+  const one = audit({ failed: 1 }),
+   two = audit({ passes: [["", { findings: [], kind: "round1", missing: [], resolutions: [] }]] });
+  setUnit(two, { commit: "def", findings: [f("R-9", "src/b.py", 6, "medium", { check: { verdict: "confirmed" }, title: "T F-2" })] });
   const res = run(["--out", one, "--also", two]);
   assert.equal(res.status, 3, res.stderr);
-  const r = JSON.parse(fs.readFileSync(path.join(one, "final.json"), "utf8"));
-  const kept = r.findings.find((x) => x.id === "R-9");
+  const r = JSON.parse(fs.readFileSync(path.join(one, "final.json"), "utf8")),
+   kept = r.findings.find((x) => x.id === "R-9");
   assert.ok(kept, "the confirmed record is kept");
   assert.deepEqual(kept.runs, [1, 2]);
-  assert.deepEqual(kept.verdicts, [{ run: 2, id: "R-9", verdict: "confirmed" }, { run: 1, id: "F-2", verdict: "refuted" }]);
+  assert.deepEqual(kept.verdicts, [{ id: "R-9", run: 2, verdict: "confirmed" }, { id: "F-2", run: 1, verdict: "refuted" }]);
   assert.deepEqual(r.refuted, []);
   assert.ok(r.gaps.includes("The runs audited different commits (run 1 abc, run 2 def): a finding of one run can be absent at the commit of another."));
-  assert.ok(r.gaps.some((g) => /^Run 1: 1 units were not reviewed: u003/.test(g)));
-  assert.ok(r.gaps.some((g) => /^Run 1: The cross-unit pass did not run\./.test(g)));
+  assert.ok(r.gaps.some((g) => g.startsWith('Run 1: 1 units were not reviewed: u003')));
+  assert.ok(r.gaps.some((g) => g.startsWith('Run 1: The cross-unit pass did not run.')));
   const text = fs.readFileSync(path.join(one, "FINAL-REPORT.md"), "utf8");
   assert.match(text, /^- \*\*Warning:\*\* the runs audited different commits/m);
   assert.match(text, /^- Runs: run 2 R-9 confirmed; run 1 F-2 refuted\.$/m);
@@ -365,8 +421,8 @@ test("--also: a finding confirmed in run 2 and refuted in run 1 stays in the fin
 });
 
 test("without --also the output is the single-run report, with one line on how to merge a second run", () => {
-  const dir = audit({ passes: [["", { kind: "round1", findings: [f("X-2", "src/c.py", 1, "medium", checked)], resolutions: [], missing: [] }]] });
-  const res = run(["--out", dir]);
+  const dir = audit({ passes: [["", { findings: [f("X-2", "src/c.py", 1, "medium", checked)], kind: "round1", missing: [], resolutions: [] }]] }),
+   res = run(["--out", dir]);
   assert.equal(res.status, 0, res.stderr);
   const r = build({ out: dir });
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, "final.json"), "utf8")), JSON.parse(JSON.stringify(r)));
@@ -379,9 +435,9 @@ test("without --also the output is the single-run report, with one line on how t
 });
 
 test("the step line lists the steps in their order, separated by ;, with the dependency check before its reachability agents", () => {
-  const dir = audit({ passes: [["variants", { kind: "variants", findings: [], resolutions: [], missing: [] }], ["deps", { kind: "advisories", findings: [], resolutions: [], missing: [] }], ["r2", { kind: "round2", findings: [], resolutions: [], missing: [] }], ["", { kind: "round1", findings: [], resolutions: [], missing: [] }]] });
+  const dir = audit({ passes: [["variants", { findings: [], kind: "variants", missing: [], resolutions: [] }], ["deps", { findings: [], kind: "advisories", missing: [], resolutions: [] }], ["r2", { findings: [], kind: "round2", missing: [], resolutions: [] }], ["", { findings: [], kind: "round1", missing: [], resolutions: [] }]] });
   fs.mkdirSync(path.join(dir, "deps"));
-  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ packages: [], lockfiles: [] }));
+  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ lockfiles: [], packages: [] }));
   const line = render(build({ out: dir })).split("\n").find((l) => l.startsWith("- Steps:"));
   assert.match(line, /second check; cross-unit pass; cross-unit pass, round 2; variant search; dependency check; dependency reachability\./);
 });
@@ -391,28 +447,28 @@ test("incomplete report with zero reviewed source units leads with coverage, not
   fs.mkdirSync(path.join(dir, "report"));
   fs.writeFileSync(path.join(dir, "report", "findings.json"), JSON.stringify({
     commit: "abc",
-    health: { model: "m/x", skill_version: "123", second_check: true },
-    summary: { units: { total: 5, reviewed: 0, failed: 5 } },
-    units: { failed: [{ id: "u001" }, { id: "u002" }, { id: "u003" }, { id: "u004" }, { id: "u005" }] },
     findings: [],
+    health: { model: "m/x", second_check: true, skill_version: "123" },
+    summary: { units: { failed: 5, reviewed: 0, total: 5 } },
+    units: { failed: [{ id: "u001" }, { id: "u002" }, { id: "u003" }, { id: "u004" }, { id: "u005" }] },
   }));
   fs.mkdirSync(path.join(dir, "deps"));
-  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ packages: [{ name: "lodash" }], lockfiles: [{ file: "package-lock.json", packages: 1 }] }));
+  fs.writeFileSync(path.join(dir, "deps", "deps.json"), JSON.stringify({ lockfiles: [{ file: "package-lock.json", packages: 1 }], packages: [{ name: "lodash" }] }));
   fs.mkdirSync(path.join(dir, "report", "round1"), { recursive: true });
-  fs.writeFileSync(path.join(dir, "report", "round1", "cross-unit.json"), JSON.stringify({ kind: "round1", findings: [], resolutions: [], missing: [] }));
+  fs.writeFileSync(path.join(dir, "report", "round1", "cross-unit.json"), JSON.stringify({ findings: [], kind: "round1", missing: [], resolutions: [] }));
 
   const r = build({ out: dir });
   assert.equal(r.status, "incomplete");
   assert.deepEqual(r.coverage, { units_reviewed: 0, units_total: 5 });
 
-  const text = render(r);
-  const firstLine = text.split("\n")[0];
+  const text = render(r),
+   firstLine = text.split("\n")[0];
   assert.equal(firstLine, "# Security audit (INCOMPLETE) — 0 of 5 source units reviewed");
   assert.doesNotMatch(firstLine, /0 findings/);
 
-  const statusIdx = text.indexOf("- Status: INCOMPLETE — 0 of 5 source units reviewed.");
-  const depIdx = text.indexOf("- Dependency advisory lookup completed.");
-  const findingsSummaryIdx = text.indexOf("- Findings 0 ");
+  const statusIdx = text.indexOf("- Status: INCOMPLETE — 0 of 5 source units reviewed."),
+   depIdx = text.indexOf("- Dependency advisory lookup completed."),
+   findingsSummaryIdx = text.indexOf("- Findings 0 ");
   assert.ok(statusIdx > 0 && depIdx > statusIdx && findingsSummaryIdx > depIdx, "status and dependency completion appear before findings totals");
 
   const findingsSection = text.slice(text.indexOf("## Findings\n"));
@@ -426,18 +482,18 @@ test("--also: merged report with zero reviewed source units keeps status incompl
     fs.mkdirSync(path.join(dir, "report"));
     fs.writeFileSync(path.join(dir, "report", "findings.json"), JSON.stringify({
       commit: "abc",
-      health: { model: "m/x", skill_version: "123", second_check: true },
-      summary: { units: { total: 5, reviewed: 0, failed: 5 } },
-      units: { failed: [{ id: "u001" }, { id: "u002" }, { id: "u003" }, { id: "u004" }, { id: "u005" }] },
       findings: [],
+      health: { model: "m/x", second_check: true, skill_version: "123" },
+      summary: { units: { failed: 5, reviewed: 0, total: 5 } },
+      units: { failed: [{ id: "u001" }, { id: "u002" }, { id: "u003" }, { id: "u004" }, { id: "u005" }] },
     }));
     fs.mkdirSync(path.join(dir, "report", "round1"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "report", "round1", "cross-unit.json"), JSON.stringify({ kind: "round1", findings: [], resolutions: [], missing: [] }));
+    fs.writeFileSync(path.join(dir, "report", "round1", "cross-unit.json"), JSON.stringify({ findings: [], kind: "round1", missing: [], resolutions: [] }));
     return dir;
-  };
-  const one = makeZero();
-  const two = makeZero();
-  const res = run(["--out", one, "--also", two]);
+  },
+   one = makeZero(),
+   two = makeZero(),
+   res = run(["--out", one, "--also", two]);
   assert.equal(res.status, 3, res.stderr);
   const r = JSON.parse(fs.readFileSync(path.join(one, "final.json"), "utf8"));
   assert.equal(r.status, "incomplete");

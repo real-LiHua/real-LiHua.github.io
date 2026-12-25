@@ -52,12 +52,12 @@ every claim traces back to a file on disk.
 
 Reading from the local checkout (not the GitHub API or the web) is the deliberate
 **default**. It is faster, free, avoids rate limits, and — most importantly — it
-describes *the exact code in front of you* rather than whatever `main` happens
+describes _the exact code in front of you_ rather than whatever `main` happens
 to look like remotely. The one tradeoff is that remote-only facts (star counts,
 full CI run history, sibling repos) aren't visible. That's fine: state those as
 out-of-scope or mark them `[UNVERIFIED]` rather than guessing.
 
-Local-first is not local-*never*-remote: a web/API lookup is a deliberate
+Local-first is not local-_never_-remote: a web/API lookup is a deliberate
 **last-resort fallback**, reserved for a fact that genuinely cannot be determined
 from disk and that materially matters to the document. When you do reach for it,
 flag the result clearly (e.g. `[UNVERIFIED]` / sourced-remotely) so the reader
@@ -91,6 +91,7 @@ slot into whatever matters for that repo), but keep the three-lens shape and the
 verification discipline.
 
 #### Part 1 — Whole-repo technical deep-dive
+
 - What the repository is (one paragraph, cited to README).
 - Tech-stack detection table: layer | technology | evidence (file+line).
 - Entry points (backend, frontend, CLI — whatever applies).
@@ -100,7 +101,7 @@ verification discipline.
   run a single test), lint, format, and — where they exist — typecheck,
   end-to-end/smoke, contract, and any other gate commands, plus the CI
   workflow(s) that run them and on what trigger. **Also record whether CI is
-  *enforced*** — i.e. whether any workflow is a **required status check /
+  _enforced_** — i.e. whether any workflow is a **required status check /
   branch-protection rule** that actually blocks merges, versus one that merely
   runs — since that distinction is a manual, human-configured setting that
   Modernization mode must surface, not assume. Enforcement usually cannot be
@@ -115,7 +116,7 @@ verification discipline.
   `[UNVERIFIED]`.
 - Directory layout for each major area, with a one-line purpose per directory.
 - **Deployment & Runtime Surface** — a table of every place the language/runtime
-  and backing-service versions are pinned *for running* the system (not just
+  and backing-service versions are pinned _for running_ the system (not just
   building it): container base images (`Dockerfile`/`Containerfile`,
   `docker-compose*` build contexts), CI runner images / `setup-*` versions,
   `engines`/`.nvmrc`/`.tool-versions`/`runtime.txt`, serverless/lambda runtimes,
@@ -132,15 +133,17 @@ verification discipline.
 - Data/storage layers, APIs, plugins/extensions, background jobs, CI/CD, testing.
 
 #### Part 2 — Context & ecosystem
+
 - Local checkout identity table (remote, branch, HEAD commit, version, license).
 - Repo-specific agent/contributor docs present, and what rules they encode.
 - Developer gotchas (test watch-mode defaults, slow builds, codegen-must-commit,
   pre-commit hooks) — each cited.
-- How this project relates to its broader ecosystem or sibling services, *as
-  visible from disk* (build tags, optional linked repos, separately-deployable
+- How this project relates to its broader ecosystem or sibling services, _as
+  visible from disk_ (build tags, optional linked repos, separately-deployable
   components). Don't import remote ecosystem trivia.
 
 #### Part 3 — Architectural blueprint
+
 - Tech-stack summary (can reference the Part 1 table).
 - C4-style diagrams as Mermaid: Level 1 system context, Level 2 containers,
   Level 3 a representative request/component lifecycle.
@@ -153,6 +156,7 @@ verification discipline.
 - "How to add a feature" guide plus common pitfalls.
 
 #### Subsystem deep-dives
+
 Identify the 2-3 most complex or architecturally significant subsystems — the
 parts a new engineer would most struggle with, such as an evaluation/scheduling
 engine, a plugin loader pipeline, a state machine, or a rendering/migration
@@ -163,10 +167,12 @@ separates a useful onboarding doc from a directory listing — spend real effort
 here.
 
 #### Confidence assessment
+
 A table of the major claim areas rated **High / Inferred / Unverified**, so a
 reader knows exactly which parts to trust outright and which to double-check.
 
 #### Footnotes — local file citations
+
 A list of the key local files the document relies on, each with a one-line note
 on what it establishes.
 
@@ -199,7 +205,7 @@ rely on it without re-deriving everything.
 Keep the document grounded in the checkout. It's easy to drift outward into the
 project's wider ecosystem (related products, README marketing, satellite repos)
 — resist that unless it's visible on disk, and clearly label anything that comes
-from outside the local tree. The reader asked for *this codebase*, documented
+from outside the local tree. The reader asked for _this codebase_, documented
 faithfully.
 
 ## Modernization mode
@@ -213,18 +219,18 @@ document exists first, producing one via Documentation mode when needed.
 old stack is hard or impossible to upgrade — EOL runtimes, uncompilable native
 modules, retired package mirrors, abandoned frameworks. So this skill does **not**
 assume you can resurrect the legacy toolchain and stand up a fully-green CI gate
-before touching anything. That "freeze-then-lift" approach is the *lucky* case,
+before touching anything. That "freeze-then-lift" approach is the _lucky_ case,
 not the default. Instead the skill runs a **time-boxed feasibility spike**, then
 picks a migration strategy and a **safety strategy** matched to how alive the
-system actually is. On a truly dead app, building a green legacy gate *is itself
-a modernization project* — a circular trap this skill is designed to avoid.
+system actually is. On a truly dead app, building a green legacy gate _is itself
+a modernization project_ — a circular trap this skill is designed to avoid.
 
 Three ideas drive the whole plan and are introduced below: the **Testability
 Milestone** (when — per component — the system can actually build, run, and pass
 a test again), the **safety ladder** (the highest rung of regression safety
 you can actually reach, with a downgrade treated as a blessed outcome, not a
 failure), and the **CI Milestone** (which phase first stands up CI — and the
-reminder that *enforcing* CI as a required check is a manual human step, not
+reminder that _enforcing_ CI as a required check is a manual human step, not
 something the agent can do).
 
 ### Prerequisites
@@ -244,7 +250,7 @@ The result is two artifacts: the architecture document (the audited evidence
 base) and this modernization plan (the forward-looking action set).
 
 **Before planning, confirm a Commands & Verification Inventory exists.** Exit
-criteria are only worth anything if they are *runnable*, so the plan must be able
+criteria are only worth anything if they are _runnable_, so the plan must be able
 to cite the project's canonical build / run / test / lint / typecheck / e2e /
 contract commands and CI gate(s). Documentation mode produces this
 inventory in Part 1; if you're working from a README or prior context that lacks
@@ -274,13 +280,13 @@ dependency actually used or just declared?").
 
 This is the pivot of the whole plan. **Do it before recommending a target
 architecture or writing any phases.** Its job is to answer, quickly and honestly:
-*how alive is this system, what migration shape fits, and how much regression
-safety can we actually achieve?*
+_how alive is this system, what migration shape fits, and how much regression
+safety can we actually achieve?_
 
 ##### 2a. Run a time-boxed feasibility spike
 
 Put a **hard time box** on it (e.g. one day). The spike's question is **NOT "can
-we make CI green?"** — it is **"can we get this to run even *once* to capture its
+we make CI green?"** — it is **"can we get this to run even _once_ to capture its
 behavior?"** Probe, per component / deployable unit:
 
 - Does it **install** its dependencies today (ideally **from a committed
@@ -297,7 +303,7 @@ When the time box expires, decide with the evidence you have.
 ##### 2b. Locate the Testability Milestone (per component)
 
 **"Testable" is not a precondition you can satisfy on a dead app — for a dead app
-it is an *output* of modernization, not an input.** So every plan must name, up
+it is an _output_ of modernization, not an input.** So every plan must name, up
 front, its **Testability Milestone**: the specific phase at which the system
 (or a given component) first satisfies **all four** conditions at once:
 
@@ -321,7 +327,7 @@ safety rules**:
   **Requiring a CI test gate here is a category error** — you're demanding green
   tests from something that isn't alive yet.
 - **Post-testability ("lit") regime:** it builds and runs on a live, supported
-  stack. *Now* real CI, characterization, and e2e are achievable and worth the
+  stack. _Now_ real CI, characterization, and e2e are achievable and worth the
   investment. The classic green-gate belongs **here**.
 
 **Rule: never require an automated test gate on a component before that component
@@ -332,20 +338,20 @@ crosses its own testability line.**
 The spike decides which of two shapes fits (this is a per-component call in a
 monorepo):
 
-- **(A) Freeze-then-lift.** Net the old app *as-is*, then upgrade under the net.
+- **(A) Freeze-then-lift.** Net the old app _as-is_, then upgrade under the net.
   Requires the old app to be **resurrectable at acceptable cost** — i.e. it
-  *almost* runs. This is the traditional "characterization tests before you
+  _almost_ runs. This is the traditional "characterization tests before you
   change anything" path. **Opt-in, not the default.**
 - **(B) Beachhead-then-expand (walking skeleton).** Don't net the corpse. Drive
   the **thinnest possible end-to-end slice onto the modern stack** until it
   builds, boots, and tests; then strangle the rest in, writing tests **on the new
   stack** as you go. **This is the default for dead apps.** In strategy B, the
-  first phase is *"reach the Testability Milestone with the smallest slice,"* not
-  *"freeze the whole legacy toolchain."*
+  first phase is _"reach the Testability Milestone with the smallest slice,"_ not
+  _"freeze the whole legacy toolchain."_
 
 If a component **can't be built or run at all**, characterization tests on the
-*old* stack are impossible by definition — invert the approach: **stop trying to
-net the corpse and build the net on the *target* stack incrementally**, using the
+_old_ stack are impossible by definition — invert the approach: **stop trying to
+net the corpse and build the net on the _target_ stack incrementally**, using the
 old code/output as the reference oracle.
 
 ##### 2e. Pick the highest achievable rung on the safety ladder
@@ -376,30 +382,30 @@ first-class outcome — not a failure — provided the residual risk is named.**
    characterize behavior without a test harness.
 5. **Human review + domain knowledge.**
 
-**Anchor safety at the behavioral *seams*, not the unit.** The durable,
+**Anchor safety at the behavioral _seams_, not the unit.** The durable,
 stack-agnostic contracts of any app are its externally observable behaviors:
 HTTP endpoints, DB schema/queries, file/wire formats, CLI output, protocols. Pin
-*those* as golden-master / approval snapshots — **they survive the rewrite; unit
+_those_ as golden-master / approval snapshots — **they survive the rewrite; unit
 tests on dead legacy code get deleted the moment you replace the module.** Get an
 **oracle**, ranked by what's available:
 
-- **Best — it runs *somewhere*** (prod, a VM, an old container, even read-only),
+- **Best — it runs _somewhere_** (prod, a VM, an old container, even read-only),
   **and you're allowed to use it**: record real I/O and replay it against the new
-  code. One successful capture beats a permanent green legacy CI. *(Do not assume
+  code. One successful capture beats a permanent green legacy CI. _(Do not assume
   this rung is always available — a faithful third-party reimplementation or a
   resurrected legacy binary may be off-limits by policy, licensing, or an
   explicit decision to build "with only what we have." If so, skip to the
-  self-frozen rung.)*
+  self-frozen rung.)_
 - **Fallback — it doesn't run at all:** the old **source is the spec**;
   supplement with prod logs, DB dumps, docs, tickets, and accept that
   characterization tests get written **against the new implementation** to lock
   it once verified correct.
 - **Self-frozen golden master — no external reference exists or is permitted:**
-  when nothing trustworthy runs *and* you may not borrow an external oracle, the
-  **modernized component records its *own* golden master the moment it first runs**
+  when nothing trustworthy runs _and_ you may not borrow an external oracle, the
+  **modernized component records its _own_ golden master the moment it first runs**
   (at its Testability Milestone), and every later phase diffs against that frozen
   snapshot. This is a real, usable rung — but **name its residual risk out loud**:
-  it guarantees the *self-consistency of later refactors*, **not** the correctness
+  it guarantees the _self-consistency of later refactors_, **not** the correctness
   of the first boot (the snapshot is only as correct as the run that produced it).
   Pair it with human review / spec cross-checks to bless that first run.
 
@@ -413,27 +419,28 @@ rung and a real oracle.
 
 ##### 2g. Locate the CI Milestone (name the phase that stands up CI)
 
-Just as the Testability Milestone names *when a component can first run and be
-tested*, the **CI Milestone** names *when continuous integration is first stood
-up* — and it must be **stated out loud in the roadmap, not buried in a phase
+Just as the Testability Milestone names _when a component can first run and be
+tested_, the **CI Milestone** names _when continuous integration is first stood
+up_ — and it must be **stated out loud in the roadmap, not buried in a phase
 body.** A common failure of modernization plans is leaving the reader unable to
 tell which phase introduces CI; name it explicitly.
 
-**Rule: CI is stood up in the *first lit phase* — at or immediately after the
+**Rule: CI is stood up in the _first lit phase_ — at or immediately after the
 component crosses its Testability Milestone — never before.** CI cannot be green
-on a component that cannot yet build/run, so wiring a CI *gate* during the dark
+on a component that cannot yet build/run, so wiring a CI _gate_ during the dark
 regime is the same category error as demanding a test gate there. (Trivial
 scaffolding — a lint-only or build-only workflow — may appear earlier, but the
 authoritative test gate lands at the CI Milestone.)
 
 **CI is two distinct steps, and the second is human-only** — call both out:
+
 1. **Author the CI workflow file** (e.g. `.github/workflows/*.yml`, `.gitlab-ci.yml`,
    Azure Pipelines) that runs the gate. **An agent can do this.**
-2. **Make that workflow an *enforced* gate** — a **required status check /
+2. **Make that workflow an _enforced_ gate** — a **required status check /
    branch-protection rule / merge-request approval rule**. This is a manual
    platform-UI / admin step (GitHub → Settings → Branches; GitLab protected
    branches + MR settings; etc.) that **an agent cannot perform.** Until a human
-   configures it, CI *runs* on PRs but does **not** *block* merges.
+   configures it, CI _runs_ on PRs but does **not** _block_ merges.
 
 Because step 2 is outside the agent's reach, **every plan that stands up CI must
 emit it as an explicit user action item** (in the phase's exit criteria and in
@@ -449,8 +456,8 @@ manual human step. Everything downstream depends on these.
 #### Phase 2.5: Red-team every phase against the hazard catalog (mandatory)
 
 The strategic scaffolding above (testability, safety ladder, CI milestone) is
-necessary but **not sufficient**. Modernization plans also fail on *tactical,
-ecosystem-predictable* hazards — an incomplete quarantine set, a forgotten
+necessary but **not sufficient**. Modernization plans also fail on _tactical,
+ecosystem-predictable_ hazards — an incomplete quarantine set, a forgotten
 namespace codemod, a runtime bump that leaves the base images behind, a stateful
 data-store major treated as an image bump, an edge rewrite that drops the
 anonymous route class. These are so recurring that they have their own catalog:
@@ -516,7 +523,7 @@ first-draft plans routinely drop; each maps to a hazard class in
 
 - **Transitive-quarantine completeness (H1).** When removing/cutting over a whole
   dependency family, grep the dead artifact across **all** manifests and list the
-  *full* set of dependents that must move or be quarantined — not the subset you
+  _full_ set of dependents that must move or be quarantined — not the subset you
   first thought of. State the post-cutover build target explicitly.
 - **Framework-major codemods (H2).** A **major** bump carries mechanical breaking
   changes independent of your logic — namespace renames, removed deprecated APIs,
@@ -525,7 +532,7 @@ first-draft plans routinely drop; each maps to a hazard class in
   jscodeshift/react-codemod, `2to3`/`pyupgrade`, etc.) over hand-editing on large
   trees. Don't forget the test-framework migration — it is the most-forgotten one.
 - **Runtime↔deployment lockstep (H3).** If a recommendation bumps the
-  language/runtime **major**, every place the runtime is pinned for *running* the
+  language/runtime **major**, every place the runtime is pinned for _running_ the
   app — base images, `docker-compose` build contexts, CI runner images,
   `engines`/`.nvmrc`/`.tool-versions`, serverless runtimes — must move in the
   **same phase**. Build-runtime and run-runtime must never drift across a phase
@@ -550,6 +557,7 @@ For each recommendation, write an inline ADR:
 
 ```markdown
 #### ADR: [Decision Title]
+
 - **Context:** [Why this decision is needed]
 - **Decision:** [What we chose and which decision framework level it falls under]
 - **Alternatives considered:** [What else was evaluated and why it lost]
@@ -598,12 +606,12 @@ on the component's regime (Phase 2c):**
 Report to the user any phase whose pass/fail is unknown rather than assuming it
 passed.
 
-**The first phase establishes maximum *achievable* safety — not a fixed "green
+**The first phase establishes maximum _achievable_ safety — not a fixed "green
 legacy gate."** Do not hard-code "resurrect everything and make CI green." Shape
 the first phase from the Phase 2 outputs, per component:
 
 - **Strategy A (Freeze-then-lift), component is resurrectable:** the first phase
-  *is* the classic Safety Net & Baseline — purely additive, no behavior change:
+  _is_ the classic Safety Net & Baseline — purely additive, no behavior change:
   - **Characterization / golden / contract tests** at the **seams** that pin
     current observable behavior (protocol traces, API snapshots, output goldens).
   - **CI + lint + formatter** wired up and green (an authoritative gate for later
@@ -637,20 +645,24 @@ Structure each phase as:
 **Duration estimate:** [Relative, not calendar — e.g., "2-4 sprints"]
 
 #### Tasks
-| ID | Task | Component | Blocked by |
-|----|------|-----------|------------|
-| N.1 | ... | ... | — |
-| N.2 | ... | ... | N.1 |
+
+| ID  | Task | Component | Blocked by |
+| --- | ---- | --------- | ---------- |
+| N.1 | ...  | ...       | —          |
+| N.2 | ...  | ...       | N.1        |
 
 #### Risks & Mitigations
+
 - **Risk:** ... → **Mitigation:** ...
 
 #### Decisions made
+
 - [Every sub-decision this phase depends on, resolved and documented here so the
   phase can be implemented without further user input. State "dropped" vs
   "deferred" explicitly for anything cut.]
 
 #### Verification & Exit Criteria (Definition of Done)
+
 - [ ] [Regime-appropriate criterion. For LIT phases: a runnable command / green
       CI check, citing the actual command from the Commands & Verification
       Inventory. For DARK phases: the achievable safety-ladder rung's evidence —
@@ -664,14 +676,15 @@ Structure each phase as:
 ```
 
 **Ordering principles:**
+
 - **Locate the Testability Milestone first**, per component — schedule the
   smallest slice that reaches it early rather than deferring "testable" to the end
   while demanding a gate at the start.
 - **Never require a component's automated test gate before it crosses its own
   testability line.**
 - **Name the CI Milestone in the roadmap.** State explicitly which phase stands
-  up CI (the first *lit* phase, at/after the Testability Milestone) so the reader
-  never has to guess when CI arrives — and flag that *enforcing* it (required
+  up CI (the first _lit_ phase, at/after the Testability Milestone) so the reader
+  never has to guess when CI arrives — and flag that _enforcing_ it (required
   status check / branch protection) is a manual human step, not an agent task.
 - **First-phase safety before behavior change** — establish the highest
   achievable rung (not necessarily a full green gate) before modifying behavior.
@@ -691,7 +704,7 @@ keeps each phase honest and reversible (generic across any ecosystem):
   rung's evidence (captured contracts, smoke results, reversibility scaffolding).
 - **Merge to trunk before the next phase; never stack (H7).** Each phase branch
   is cut **from trunk**, and its PR is **merged to trunk before the next phase
-  starts**. Never base a phase branch or its PR on a *sibling* phase branch — that
+  starts**. Never base a phase branch or its PR on a _sibling_ phase branch — that
   is how PRs get merged into each other, the trunk silently stalls several phases
   behind, and later phases are forced into the exact bind where the no-stacking
   rule has to be broken. Before starting a phase, verify the previous phase is
@@ -710,7 +723,7 @@ keeps each phase honest and reversible (generic across any ecosystem):
   steps: authoring the workflow file is agent-doable; making it an **enforced
   required status check / branch-protection (or MR-approval) rule is a manual
   platform-UI step the agent cannot perform.** Until a human configures it, CI
-  *runs* but does not *block* merges — so record "enable branch protection /
+  _runs_ but does not _block_ merges — so record "enable branch protection /
   required checks" as an explicit user action item (in the CI phase's exit
   criteria and in §9 stakeholder decisions), never as a completed agent task.
 - **Interface-preserving & independently deployable.** Each phase leaves the
@@ -769,7 +782,7 @@ Document the operational guardrails needed:
   snapshots (or a **self-frozen golden master**, when no external reference is
   available or permitted) serve as the behavioral reference, and how new work is
   diffed against them
-- **Testing strategy** — what new test coverage is needed (built on the *target*
+- **Testing strategy** — what new test coverage is needed (built on the _target_
   stack as components cross their testability line), and what stays quarantined
 - **Observability** — metrics/alerts that prove the new system matches the old
 
@@ -783,10 +796,10 @@ Produce a primary Markdown file named `MODERNIZATION_PLAN.md` with:
    A/B migration strategy, the located **Testability Milestone**, the target
    **safety-ladder rung**, and a **residual-risk register** for anything below L4;
    plus the plan-wide **CI Milestone** (which phase stands up CI) with a note that
-   *enforcing* it is a manual human step
+   _enforcing_ it is a manual human step
 4. Target architecture with ADRs
 5. Per-feature migration analysis (with testability status + safety rung)
-6. Phased implementation plan — first phase establishes the highest *achievable*
+6. Phased implementation plan — first phase establishes the highest _achievable_
    safety rung (not a fixed green legacy gate); every phase is labeled
    pre/post-testability and carries regime-appropriate, gated exit criteria; the
    **CI Milestone phase is named explicitly** and lists "enable branch protection
@@ -818,7 +831,7 @@ plan to edit and adopt. Never overwrite an existing
   documented (the "Decisions made" block), so the phase can be executed without
   going back to the user. State **"dropped" vs "deferred"** explicitly for
   anything cut — they are not the same. Reserve `[DECISION NEEDED]` for genuine
-  *stakeholder/business* choices (budget, team size, product direction, timeline
+  _stakeholder/business_ choices (budget, team size, product direction, timeline
   pressure) that block a phase; drive those to resolution with the user during
   planning rather than leaving them open in an implementable phase.
 - **Don't gold-plate.** If a component works fine on the old stack and has no
@@ -832,14 +845,14 @@ plan to edit and adopt. Never overwrite an existing
   before that component crosses its own testability line.
 - **Name the CI Milestone, hand enforcement to a human.** State which phase
   stands up CI (the first lit phase), and make explicit that turning CI into an
-  *enforced* required check / branch-protection rule is a manual platform step
+  _enforced_ required check / branch-protection rule is a manual platform step
   the agent cannot do — surface it as a user action item, not a done task.
 - **Net the seams, not the corpse.** Anchor safety at externally observable
   contracts (protocols, schemas, wire/file formats, endpoints) with a ranked
   oracle (running instance → recorded I/O → code-as-spec → **self-frozen golden
   master** when no external reference exists or is permitted). Don't sink sprints
   resurrecting a dead toolchain just to run a test that gets deleted at rewrite.
-- **Keep it generic.** Express commands and gates in terms of *the project's*
+- **Keep it generic.** Express commands and gates in terms of _the project's_
   package manager / test runner / CI — never assume a specific stack.
 - **Red-team every phase before implementing (H1–H8).** Walk each phase plan
   against `references/migration-hazards.md` and fold the fixes into tasks/exit

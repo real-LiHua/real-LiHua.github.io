@@ -68,7 +68,7 @@ To verify that no non-essential or tracking cookies are set before consent or wh
 
 1. **Start Clean**: Open a fresh isolated context with a dedicated name:
    ```json
-   {"url": "<PAGE_URL>", "isolatedContext": "consent-test-1"}
+   { "url": "<PAGE_URL>", "isolatedContext": "consent-test-1" }
    ```
 2. **Record Baseline Cookies**: Before interacting with the banner, run `evaluate_script` with `async () => await cookieStore.getAll()`.
 3. **Inspect Premature Network Requests & Issues**:
@@ -125,16 +125,16 @@ For client-accessible, non-`HttpOnly` cookies (e.g., UI preferences, non-sensiti
      ```js
      async () =>
        await cookieStore.set({
-         name: 'theme',
-         value: 'dark',
+         name: "theme",
+         value: "dark",
          expires: Date.now() + 86400000,
-         sameSite: 'lax',
+         sameSite: "lax",
        });
      ```
 3. **Delete Cookie**:
    - Clear client cookie:
      ```js
-     async () => await cookieStore.delete('theme');
+     async () => await cookieStore.delete("theme");
      ```
 
 ---

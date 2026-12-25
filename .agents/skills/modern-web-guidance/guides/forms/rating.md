@@ -2,8 +2,8 @@
 
 Build a star rating that supports half stars. Pick exactly one variant from the task before writing any markup or CSS:
 
-* **Read-only** (`<meter class="rating">`): displays an existing score.
-* **Interactive** (`<input type="range" class="rating">`): collects a user rating, optionally displaying an average score in a distinct fill until edited. This is the default when the task is ambiguous.
+- **Read-only** (`<meter class="rating">`): displays an existing score.
+- **Interactive** (`<input type="range" class="rating">`): collects a user rating, optionally displaying an average score in a distinct fill until edited. This is the default when the task is ambiguous.
 
 Do not build a rating from radio buttons, clickable `<span>`s, or ARIA `slider` roles—the native range input already provides keyboard, pointer, touch, and assistive technology behavior.
 
@@ -30,9 +30,11 @@ Define custom properties for `--star-size` (at least `3rem` so each half star is
   inline-size: calc(var(--star-size) * var(--max));
   block-size: var(--star-size);
   /* Hard stop at offset + display-value fills partial and half stars */
-  --_stars-bg: linear-gradient(var(--_dir),
-      var(--color-star-filled) calc(var(--_offset) + var(--_display-value) * var(--star-size)),
-      var(--color-star-empty) 0);
+  --_stars-bg: linear-gradient(
+    var(--_dir),
+    var(--color-star-filled) calc(var(--_offset) + var(--_display-value) * var(--star-size)),
+    var(--color-star-empty) 0
+  );
   --_stars-mask: var(--icon-star) 0 0 / var(--star-size) var(--star-size) repeat-x;
 
   &:dir(rtl) {
@@ -72,21 +74,35 @@ Keep `attr()`-derived values (`--_fill-stop` in `--_mask-clip` and `--_offset` i
 ```css
 .rating {
   --_fill-stop: calc(var(--_offset) + var(--_display-value) * var(--star-size));
-  --_stars-bg: linear-gradient(var(--_dir),
-      var(--color-star-filled) var(--_fill-stop),
-      var(--color-star-empty) 0);
+  --_stars-bg: linear-gradient(
+    var(--_dir),
+    var(--color-star-filled) var(--_fill-stop),
+    var(--color-star-empty) 0
+  );
   --_mask-empty: var(--icon-star-empty) 0 0 / var(--star-size) var(--star-size) repeat-x;
   --_mask-filled: var(--icon-star-filled) 0 0 / var(--star-size) var(--star-size) repeat-x;
   --_mask-clip: linear-gradient(var(--_dir), #000 var(--_fill-stop), transparent 0);
 }
 
 /* On meter.rating */
-mask: var(--_mask-empty) add, var(--_mask-clip) intersect, var(--_mask-filled);
-mask-position: var(--_edge) 0 top 0, 0 0, var(--_edge) 0 top 0;
+mask:
+  var(--_mask-empty) add,
+  var(--_mask-clip) intersect,
+  var(--_mask-filled);
+mask-position:
+  var(--_edge) 0 top 0,
+  0 0,
+  var(--_edge) 0 top 0;
 /* On &::-webkit-slider-runnable-track and &::-moz-range-track */
-mask: var(--_mask-empty) add, var(--_mask-clip) intersect, var(--_mask-filled);
+mask:
+  var(--_mask-empty) add,
+  var(--_mask-clip) intersect,
+  var(--_mask-filled);
 /* Shift the star layers without tainting url() */
-mask-position: var(--_edge) var(--_offset) top 0, 0 0, var(--_edge) var(--_offset) top 0;
+mask-position:
+  var(--_edge) var(--_offset) top 0,
+  0 0,
+  var(--_edge) var(--_offset) top 0;
 ```
 
 **Limitation:** because all stars share repeated `mask` layers on one element, enlarging only the star currently being hovered is awkward and would require an extra mask layer.
@@ -140,7 +156,9 @@ input[type="range"].rating {
   --min: attr(min type(<number>), 0);
   --step: attr(step type(<number>), 1);
   --_offset: max(0px, calc((var(--step) - var(--min)) * var(--star-size)));
-  --_raw-preview: calc(var(--min) - var(--step) / 2 + var(--pointer-x) * (var(--max) - var(--min) + var(--step)));
+  --_raw-preview: calc(
+    var(--min) - var(--step) / 2 + var(--pointer-x) * (var(--max) - var(--min) + var(--step))
+  );
   --_preview-value: clamp(var(--min), round(nearest, var(--_raw-preview), var(--step)), var(--max));
   --_display-value: var(--_preview-value, var(--control-value));
   inline-size: calc(var(--_offset) + var(--max) * var(--star-size));
@@ -190,29 +208,30 @@ input[type="range"].rating {
 ```js
 const range = document.querySelector('input[type="range"].rating');
 const sync = () => {
-  range.style.setProperty('--control-value', range.value);
-  range.setAttribute('aria-valuetext', `${range.value} out of ${range.max} stars`);
+  range.style.setProperty("--control-value", range.value);
+  range.setAttribute("aria-valuetext", `${range.value} out of ${range.max} stars`);
 };
 sync();
-range.addEventListener('input', sync);
+range.addEventListener("input", sync);
 ```
 
 Preview the rating on pointer hover by setting `--pointer-x` to the pointer's position along the input, normalized from `0` to `1` and measured from the right on RTL pages. Skip touch and disabled inputs, and clear the property on `input` and `blur` as well as when the pointer leaves, so keyboard changes are not masked by a lingering preview.
 
 ```js
-const clear = () => range.style.removeProperty('--pointer-x');
+const clear = () => range.style.removeProperty("--pointer-x");
 
-range.addEventListener('pointermove', (event) => {
-  if (event.pointerType === 'touch' || range.disabled) return;
+range.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "touch" || range.disabled) return;
   const { left, right, width } = range.getBoundingClientRect();
-  const x = getComputedStyle(range).direction === 'rtl' ? right - event.clientX : event.clientX - left;
-  range.style.setProperty('--pointer-x', Math.min(1, Math.max(0, x / width)));
+  const x =
+    getComputedStyle(range).direction === "rtl" ? right - event.clientX : event.clientX - left;
+  range.style.setProperty("--pointer-x", Math.min(1, Math.max(0, x / width)));
 });
 
-for (const type of ['pointerleave', 'pointercancel', 'blur', 'input']) {
+for (const type of ["pointerleave", "pointercancel", "blur", "input"]) {
   range.addEventListener(type, clear);
 }
-window.addEventListener('blur', clear);
+window.addEventListener("blur", clear);
 ```
 
 Optional: to show an existing average until the user rates, set `data-average="3.7"` on `input[type="range"].rating` (since `--control-value` is not constrained by `step`, the displayed average does not need to be quantized to it), override `--color-star-filled: var(--color-star-average)` on `.rating[data-average]:not([data-edited]):not(:hover)` with a distinct color, and initialize `--control-value` and `aria-valuetext` (e.g. `"Not rated, average 3.7 out of 5 stars"`) from `dataset.average` until the first `input` sets `range.dataset.edited = ''`.
@@ -244,14 +263,16 @@ Where `attr()` is unsupported, `--min`, `--max`, `--step`, and `--control-value`
 ```
 
 ```js
-if (!CSS.supports('width', 'attr(value type(<number>), 0)')) {
-  const properties = { min: '--min', max: '--max', step: '--step', value: '--control-value' };
+if (!CSS.supports("width", "attr(value type(<number>), 0)")) {
+  const properties = { min: "--min", max: "--max", step: "--step", value: "--control-value" };
   const sync = (el) => {
     for (const [name, property] of Object.entries(properties)) {
       if (el.hasAttribute(name)) el.style.setProperty(property, el[name]);
     }
   };
-  const observer = new MutationObserver((records) => records.forEach((record) => sync(record.target)));
+  const observer = new MutationObserver((records) =>
+    records.forEach((record) => sync(record.target)),
+  );
   for (const el of document.querySelectorAll('meter.rating, input[type="range"].rating')) {
     sync(el);
     observer.observe(el, { attributes: true, attributeFilter: Object.keys(properties) });

@@ -49,14 +49,14 @@ A spec that fails 1 run in 10 needs about 30 clean runs after the fix before the
 
 ### 3. Fix in this order
 
-| Order | Rules | Why first |
-|---|---|---|
-| 1 | CY002, CY003, CY007 graded `error` | The test is wrong or already broken; other fixes build on correct command flow |
-| 2 | CY001, intercept ordering | Time-based waits are the largest single source of flake |
-| 3 | CY005, CY006 | Broken retry-ability causes detached-DOM and one-shot assertion failures |
-| 4 | CY004 | `force: true` hides a real overlap, animation, or disabled state |
-| 5 | CY008, CY010, CY012 | State leaks and order dependence |
-| 6 | CY013, CY101, CY102 | Selector and assertion hygiene |
+| Order | Rules                              | Why first                                                                      |
+| ----- | ---------------------------------- | ------------------------------------------------------------------------------ |
+| 1     | CY002, CY003, CY007 graded `error` | The test is wrong or already broken; other fixes build on correct command flow |
+| 2     | CY001, intercept ordering          | Time-based waits are the largest single source of flake                        |
+| 3     | CY005, CY006                       | Broken retry-ability causes detached-DOM and one-shot assertion failures       |
+| 4     | CY004                              | `force: true` hides a real overlap, animation, or disabled state               |
+| 5     | CY008, CY010, CY012                | State leaks and order dependence                                               |
+| 6     | CY013, CY101, CY102                | Selector and assertion hygiene                                                 |
 
 Before-and-after code for every rule is in [references/anti-patterns.md](./references/anti-patterns.md). Replacements for removed APIs are in [references/removed-apis.md](./references/removed-apis.md). Read the section for the rule being fixed; do not load both files upfront.
 
@@ -64,14 +64,14 @@ Before-and-after code for every rule is in [references/anti-patterns.md](./refer
 
 Do not delete a `cy.wait(n)` or swap it for a guess. Work out what the delay covered:
 
-| The wait covered | Replace with |
-|---|---|
-| A network request | `cy.intercept(...).as('x')` registered before the trigger, then `cy.wait('@x')` |
-| A render that follows a request or state change | A `.should()` on the DOM that results |
-| A debounce, throttle, polling interval, or toast timeout | `cy.clock()` before `cy.visit()`, then `cy.tick(ms)` |
-| A CSS animation or transition | An assertion on the final state; Cypress already waits for the element to stop moving before acting |
-| Client-side hydration of server-rendered HTML | A signal the app sets when hydration finishes (see Gotchas) |
-| Unknown | Run the test in `npx cypress open`, select the wait in the Command Log, and read which requests and DOM changes happened during it |
+| The wait covered                                         | Replace with                                                                                                                       |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| A network request                                        | `cy.intercept(...).as('x')` registered before the trigger, then `cy.wait('@x')`                                                    |
+| A render that follows a request or state change          | A `.should()` on the DOM that results                                                                                              |
+| A debounce, throttle, polling interval, or toast timeout | `cy.clock()` before `cy.visit()`, then `cy.tick(ms)`                                                                               |
+| A CSS animation or transition                            | An assertion on the final state; Cypress already waits for the element to stop moving before acting                                |
+| Client-side hydration of server-rendered HTML            | A signal the app sets when hydration finishes (see Gotchas)                                                                        |
+| Unknown                                                  | Run the test in `npx cypress open`, select the wait in the Command Log, and read which requests and DOM changes happened during it |
 
 ### 5. Verify
 
@@ -122,28 +122,31 @@ Do not delete a `cy.wait(n)` or swap it for a guess. Work out what the delay cov
 - Files scanned: <n>
 - Baseline: <spec> failed <f> of <n> runs
 
-| Rule | Before | After | Notes |
-|---|---|---|---|
-| CY001 fixed-wait | 14 | 0 | 9 replaced by intercept aliases, 5 by assertions |
+| Rule             | Before | After | Notes                                            |
+| ---------------- | ------ | ----- | ------------------------------------------------ |
+| CY001 fixed-wait | 14     | 0     | 9 replaced by intercept aliases, 5 by assertions |
 
 ### Not fixed
+
 - <location>: <reason, for example needs an application change>
 
 ### Application issues found
+
 - <behavior the tests exposed>
 
 ### Verification
+
 - <spec>: <n> of <n> runs passed after the change
 ```
 
 ## Troubleshooting
 
-| Issue | Solution |
-|---|---|
-| Scanner reports "No Cypress files found" | Pass the folder that contains `cypress/` or `*.cy.*` files. Specs outside those conventions can be passed as explicit file paths |
-| A finding is a false positive | Add `// cy-scan-ignore CY0xx` on the same or previous line, with the reason |
-| Version shows "not detected" | Pass `--cypress-major <n>`; in a monorepo, run the scanner from the package that depends on Cypress |
-| The test fails only in CI after fixes | Compare viewport, browser, and CPU. Run locally with the CI browser and `--browser chrome --headless`, and throttle CPU to surface timing gaps |
+| Issue                                          | Solution                                                                                                                                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scanner reports "No Cypress files found"       | Pass the folder that contains `cypress/` or `*.cy.*` files. Specs outside those conventions can be passed as explicit file paths                                  |
+| A finding is a false positive                  | Add `// cy-scan-ignore CY0xx` on the same or previous line, with the reason                                                                                       |
+| Version shows "not detected"                   | Pass `--cypress-major <n>`; in a monorepo, run the scanner from the package that depends on Cypress                                                               |
+| The test fails only in CI after fixes          | Compare viewport, browser, and CPU. Run locally with the CI browser and `--browser chrome --headless`, and throttle CPU to surface timing gaps                    |
 | `cy.wait('@alias')` times out after the change | The intercept is registered after the request, the URL pattern misses a query string (add `*`), or the request is served from cache and never reaches the network |
 
 ## References

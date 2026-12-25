@@ -1,6 +1,6 @@
 ---
 name: bug-receipt
-description: 'Close defects and incidents with a BUG RECEIPT and VERIFIED, PARTIAL, or BLOCKED status after diagnosis, repair, or recovery.'
+description: "Close defects and incidents with a BUG RECEIPT and VERIFIED, PARTIAL, or BLOCKED status after diagnosis, repair, or recovery."
 metadata:
   version: "1.4.1"
 ---
@@ -53,14 +53,14 @@ Run only checks required by the affected contract:
 
 Use these decisive boundaries:
 
-| Surface | Required direct proof |
-| --- | --- |
-| Logic or failing test | Original failing input or focused test now passes |
-| UI behavior | Real interaction plus relevant console and network observation |
-| API or integration | Request, response, and responsible service behavior |
-| Persistence | Write/read or reload round trip through the real owner path |
-| Race or lifecycle | Repeated concurrent trigger; zero-or-one success; affected-row and transaction evidence; final invariant |
-| Cross-system blocker | One sanitized failing request/response with timestamp or request ID, edge and application logs, and identity-provider logs when the trace reaches that owner |
+| Surface               | Required direct proof                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Logic or failing test | Original failing input or focused test now passes                                                                                                            |
+| UI behavior           | Real interaction plus relevant console and network observation                                                                                               |
+| API or integration    | Request, response, and responsible service behavior                                                                                                          |
+| Persistence           | Write/read or reload round trip through the real owner path                                                                                                  |
+| Race or lifecycle     | Repeated concurrent trigger; zero-or-one success; affected-row and transaction evidence; final invariant                                                     |
+| Cross-system blocker  | One sanitized failing request/response with timestamp or request ID, edge and application logs, and identity-provider logs when the trace reaches that owner |
 
 ## Assign status
 

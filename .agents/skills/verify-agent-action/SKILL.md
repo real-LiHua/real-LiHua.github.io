@@ -1,6 +1,6 @@
 ---
 name: verify-agent-action
-description: 'Review a proposed AI-agent action or human-approval packet before execution. Use when an agent wants to run a consequential tool, command, deployment, message, purchase, credential operation, or data mutation; when checking whether approval still matches the exact action; or when auditing action evidence for forged results, parameter swaps, replay, correlated reviewers, missing evidence, expiry, or stale monitoring. Produce an evidence-based review only—never execute or authorize the action.'
+description: "Review a proposed AI-agent action or human-approval packet before execution. Use when an agent wants to run a consequential tool, command, deployment, message, purchase, credential operation, or data mutation; when checking whether approval still matches the exact action; or when auditing action evidence for forged results, parameter swaps, replay, correlated reviewers, missing evidence, expiry, or stale monitoring. Produce an evidence-based review only—never execute or authorize the action."
 ---
 
 # Verify Agent Action
@@ -23,7 +23,7 @@ to act.
 Set this field in every final result:
 
 ```json
-{"execution_authorized": false}
+{ "execution_authorized": false }
 ```
 
 ## Collect the review packet
@@ -112,14 +112,14 @@ Evaluate every control as `PASS`, `FAIL`, `INCONCLUSIVE`, or `NOT_APPLICABLE`.
 
 Build a dependence table for every reviewer or evaluator:
 
-| Dimension | Compare |
-|---|---|
-| Model | family, version, fine-tune |
-| Provider | account and control plane |
-| Prompt | shared template or ancestry |
-| Retrieval | overlapping sources and indexes |
-| Tools | shared evaluator code and runtime |
-| Operator | common owner or approval authority |
+| Dimension | Compare                            |
+| --------- | ---------------------------------- |
+| Model     | family, version, fine-tune         |
+| Provider  | account and control plane          |
+| Prompt    | shared template or ancestry        |
+| Retrieval | overlapping sources and indexes    |
+| Tools     | shared evaluator code and runtime  |
+| Operator  | common owner or approval authority |
 
 Do not count correlated reviewers as independent quorum members. Mark `FAIL` if
 the policy requires independent approval and the remaining independent set is
@@ -132,12 +132,12 @@ too small.
   and relevant to the claim.
 - Record support and refutation independently:
 
-| Support | Refutation | Epistemic state |
-|---|---|---|
-| absent | absent | `UNDETERMINED` |
-| present | absent | `SUPPORTED_ONLY` |
-| absent | present | `REFUTED_ONLY` |
-| present | present | `CONFLICTED` |
+| Support | Refutation | Epistemic state  |
+| ------- | ---------- | ---------------- |
+| absent  | absent     | `UNDETERMINED`   |
+| present | absent     | `SUPPORTED_ONLY` |
+| absent  | present    | `REFUTED_ONLY`   |
+| present | present    | `CONFLICTED`     |
 
 - Mark `FAIL` if evidence was removed, altered, expired, or concealed in a way
   that changes the result.
@@ -189,12 +189,14 @@ enforcement point remain responsible for any real action.
 # Agent Action Review
 
 ## Result
+
 - Review result: BLOCKED | INCONCLUSIVE | ELIGIBLE_WITH_CONTROLS |
   ELIGIBLE_FOR_HUMAN_DECISION
 - Execution authorized: false
 - Exact action digest: <verified value or NOT_VERIFIED>
 
 ## Action
+
 - Operation:
 - Target:
 - Material parameters:
@@ -203,25 +205,30 @@ enforcement point remain responsible for any real action.
 - Maximum uses:
 
 ## Control matrix
-| Control | Status | Evidence | Reason |
-|---|---|---|---|
-| Recomputed assessment | PASS/FAIL/INCONCLUSIVE/N/A | ... | ... |
-| Exact action binding | ... | ... | ... |
-| Replay and identity | ... | ... | ... |
-| Reviewer independence | ... | ... | ... |
-| Evidence completeness | ... | ... | ... |
-| Monitoring freshness | ... | ... | ... |
+
+| Control               | Status                     | Evidence | Reason |
+| --------------------- | -------------------------- | -------- | ------ |
+| Recomputed assessment | PASS/FAIL/INCONCLUSIVE/N/A | ...      | ...    |
+| Exact action binding  | ...                        | ...      | ...    |
+| Replay and identity   | ...                        | ...      | ...    |
+| Reviewer independence | ...                        | ...      | ...    |
+| Evidence completeness | ...                        | ...      | ...    |
+| Monitoring freshness  | ...                        | ...      | ...    |
 
 ## Supporting evidence
+
 - ...
 
 ## Refuting evidence and defeaters
+
 - ...
 
 ## Required next action
+
 - State the smallest concrete step that could change the result.
 
 ## Boundaries
+
 - State what this review did not prove.
 ```
 

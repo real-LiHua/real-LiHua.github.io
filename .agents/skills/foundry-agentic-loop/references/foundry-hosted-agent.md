@@ -1,6 +1,6 @@
 # Foundry hosted agent
 
-Reference for the `foundry-agentic-loop` skill: runtime concerns for an agent hosted on Microsoft Foundry. Hosted agents should expose the **Responses API** by default; use invocations only when explicitly required for compatibility. `foundry-agentic-loop` decides *that* the agent is hosted and *which framework* it uses; this file holds the hosted-agent runtime detail. The reference agent is [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py).
+Reference for the `foundry-agentic-loop` skill: runtime concerns for an agent hosted on Microsoft Foundry. Hosted agents should expose the **Responses API** by default; use invocations only when explicitly required for compatibility. `foundry-agentic-loop` decides _that_ the agent is hosted and _which framework_ it uses; this file holds the hosted-agent runtime detail. The reference agent is [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py).
 
 ## Hosted-agent protocol
 
@@ -14,15 +14,15 @@ Use the **invocations** protocol only when the user explicitly requests it, when
 
 Declare each agent's dependencies in `requirements.txt` or `pyproject.toml`. Resolve the latest stable compatible releases at implementation time and lock them; the table is the required intent for the choices already made. Pick one framework row per agent, following SKILL.md's framework rule.
 
-| When | Package | Why |
-| --- | --- | --- |
-| Always | `azure-identity` | `DefaultAzureCredential`: managed identity hosted, `az login` locally |
-| Always | `azure-ai-agentserver-responses` | Serves the Responses endpoint; its core exports host telemetry from `APPLICATIONINSIGHTS_CONNECTION_STRING` |
-| Invocations only | `azure-ai-agentserver-invocations` | Only when invocations is explicitly selected |
-| Agents that use runtime skills | `github-copilot-sdk[telemetry]` | Copilot runtime, BYOK provider and runtime telemetry; brings `httpx` for the toolbox bridge in [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py) |
-| Basic agents and explicit workflows | `agent-framework-foundry` (add `agent-framework-foundry-hosting` when hosting through MAF) | Microsoft Agent Framework subpackages, each pinned with `==`; never the `agent-framework` meta-package |
-| Multi-file skills or skills outside a toolbox | `azure-ai-projects` | Skills API download (see microsoft-foundry); toolbox skills arrive as MCP resources instead |
-| In-process OpenAI-client model calls | `opentelemetry-instrumentation-openai-v2` | Model spans the runtime doesn't emit |
+| When                                          | Package                                                                                    | Why                                                                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Always                                        | `azure-identity`                                                                           | `DefaultAzureCredential`: managed identity hosted, `az login` locally                                                                                       |
+| Always                                        | `azure-ai-agentserver-responses`                                                           | Serves the Responses endpoint; its core exports host telemetry from `APPLICATIONINSIGHTS_CONNECTION_STRING`                                                 |
+| Invocations only                              | `azure-ai-agentserver-invocations`                                                         | Only when invocations is explicitly selected                                                                                                                |
+| Agents that use runtime skills                | `github-copilot-sdk[telemetry]`                                                            | Copilot runtime, BYOK provider and runtime telemetry; brings `httpx` for the toolbox bridge in [`copilot-sdk-with-toolbox.py`](copilot-sdk-with-toolbox.py) |
+| Basic agents and explicit workflows           | `agent-framework-foundry` (add `agent-framework-foundry-hosting` when hosting through MAF) | Microsoft Agent Framework subpackages, each pinned with `==`; never the `agent-framework` meta-package                                                      |
+| Multi-file skills or skills outside a toolbox | `azure-ai-projects`                                                                        | Skills API download (see microsoft-foundry); toolbox skills arrive as MCP resources instead                                                                 |
+| In-process OpenAI-client model calls          | `opentelemetry-instrumentation-openai-v2`                                                  | Model spans the runtime doesn't emit                                                                                                                        |
 
 Don't add a second global telemetry exporter next to the hosting adapter's ([observability.md](observability.md)). Don't add `azure-search-documents`: Foundry IQ grounding comes through the toolbox; add Search SDKs only for the direct-retrieval escape hatch in [`foundry-iq-grounding.md`](foundry-iq-grounding.md#escape-hatch-direct-in-code-retrieval).
 

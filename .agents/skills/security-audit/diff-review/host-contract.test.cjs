@@ -4,12 +4,12 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const test = require("node:test");
+const test = require("node:test"),
 
-const text = fs.readFileSync(path.join(__dirname, "instructions.md"), "utf8");
-const headings = text.split("\n").filter((line) => /^## /.test(line));
-const { BUDGET_MAX, HOST_INSTRUCTIONS, hostInstructions, hostMethod } = require("./build-packet.cjs");
-const method = hostMethod();
+ text = fs.readFileSync(path.join(__dirname, "instructions.md"), "utf8"),
+ headings = text.split("\n").filter((line) => line.startsWith('## '));
+const { BUDGET_MAX, HOST_INSTRUCTIONS, hostInstructions, hostMethod } = require("./build-packet.cjs"),
+ method = hostMethod();
 
 test("## Output is the one last section", () => {
   assert.deepEqual(headings.filter((h) => h === "## Output"), ["## Output"]);
@@ -32,7 +32,7 @@ test("the method keeps the parts that a host replaces", () => {
 
 test("the method names the fields that a host maps", () => {
   for (const field of ["notes", "known", "threat_model_updates", "threat_model_conflict"]) {
-    assert.match(method, new RegExp("`" + field + "`"));
+    assert.match(method, new RegExp(`\`${  field  }\``));
   }
 });
 

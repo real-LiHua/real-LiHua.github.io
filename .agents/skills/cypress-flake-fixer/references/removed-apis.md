@@ -6,23 +6,23 @@ The scanner reports these as CY007. An entry is graded `error` when the installe
 
 Requires Node.js 22, 24, or 26+.
 
-| Removed or changed | Replacement |
-|---|---|
-| `Cypress.env()` | `cy.env([...])` for secrets, `Cypress.expose()` for public values |
-| `env` in a test or suite config object | `expose` |
-| `allowCypressEnv` config option | delete |
-| `cy.exec()`, `execTimeout` | `cy.task()` in `setupNodeEvents`, `taskTimeout` |
-| `.end()` | delete the call |
-| `cy.getCookie()`, `cy.getCookies()`, `cy.getAllCookies()`, `cy.getAllLocalStorage()`, `cy.getAllSessionStorage()` | now queries: chain `.should()`; override with `Cypress.Commands.overwriteQuery()` |
-| `Cypress.config('viewportWidth' / 'viewportHeight' / 'blockHosts', v)` during a test | `cy.viewport(w, h)`; `{ blockHosts: '...' }` in the test config object |
-| `experimentalMemoryManagement: true` | delete (on by default as `manageBrowserMemory`) |
-| `experimentalMemoryManagement: false` | `manageBrowserMemory: false` |
-| `experimentalFastVisibility` | delete; `visibilityStrategy` defaults to `'modern'` |
-| `experimentalSourceRewriting` | delete; `removeSRIAttributes` if it was used for SRI errors |
-| `keystrokeDelay` default 10 | default is 0; pass `{ delay: 10 }` to a single `.type()` only where the app needs it |
-| CoffeeScript specs, support files, fixtures | convert to JavaScript or TypeScript |
-| `cypress/angular-zoneless` | `cypress/angular` |
-| Electron as the test browser | deprecated: set `defaultBrowser: 'chrome'` or pass `--browser chrome` |
+| Removed or changed                                                                                                | Replacement                                                                          |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `Cypress.env()`                                                                                                   | `cy.env([...])` for secrets, `Cypress.expose()` for public values                    |
+| `env` in a test or suite config object                                                                            | `expose`                                                                             |
+| `allowCypressEnv` config option                                                                                   | delete                                                                               |
+| `cy.exec()`, `execTimeout`                                                                                        | `cy.task()` in `setupNodeEvents`, `taskTimeout`                                      |
+| `.end()`                                                                                                          | delete the call                                                                      |
+| `cy.getCookie()`, `cy.getCookies()`, `cy.getAllCookies()`, `cy.getAllLocalStorage()`, `cy.getAllSessionStorage()` | now queries: chain `.should()`; override with `Cypress.Commands.overwriteQuery()`    |
+| `Cypress.config('viewportWidth' / 'viewportHeight' / 'blockHosts', v)` during a test                              | `cy.viewport(w, h)`; `{ blockHosts: '...' }` in the test config object               |
+| `experimentalMemoryManagement: true`                                                                              | delete (on by default as `manageBrowserMemory`)                                      |
+| `experimentalMemoryManagement: false`                                                                             | `manageBrowserMemory: false`                                                         |
+| `experimentalFastVisibility`                                                                                      | delete; `visibilityStrategy` defaults to `'modern'`                                  |
+| `experimentalSourceRewriting`                                                                                     | delete; `removeSRIAttributes` if it was used for SRI errors                          |
+| `keystrokeDelay` default 10                                                                                       | default is 0; pass `{ delay: 10 }` to a single `.type()` only where the app needs it |
+| CoffeeScript specs, support files, fixtures                                                                       | convert to JavaScript or TypeScript                                                  |
+| `cypress/angular-zoneless`                                                                                        | `cypress/angular`                                                                    |
+| Electron as the test browser                                                                                      | deprecated: set `defaultBrowser: 'chrome'` or pass `--browser chrome`                |
 
 Component testing minimums in 16: Angular 21, Vite 8, Next.js 15.0.4.
 
@@ -35,14 +35,14 @@ Decide per key whether the value is sensitive.
 ```js
 // cypress.config.js
 module.exports = defineConfig({
-  expose: { apiVersion: 'v2', featureNewCheckout: true },   // moved out of env
-  env: { apiKey: process.env.API_KEY },                     // secrets stay in env
-})
+  expose: { apiVersion: "v2", featureNewCheckout: true }, // moved out of env
+  env: { apiKey: process.env.API_KEY }, // secrets stay in env
+});
 
 // Before
-const version = Cypress.env('apiVersion')
+const version = Cypress.env("apiVersion");
 // After
-const version = Cypress.expose('apiVersion')
+const version = Cypress.expose("apiVersion");
 ```
 
 - CLI: `--env apiVersion=v2` becomes `--expose apiVersion=v2` (short form `-x`).
@@ -53,17 +53,17 @@ const version = Cypress.expose('apiVersion')
 
 ```js
 // Before: read at module scope, used anywhere
-const apiKey = Cypress.env('apiKey')
-it('lists users', () => {
-  cy.request({ url: '/api/users', headers: { Authorization: `Bearer ${apiKey}` } })
-})
+const apiKey = Cypress.env("apiKey");
+it("lists users", () => {
+  cy.request({ url: "/api/users", headers: { Authorization: `Bearer ${apiKey}` } });
+});
 
 // After: read inside the test, used inside the callback
-it('lists users', () => {
-  cy.env(['apiKey']).then(({ apiKey }) => {
-    cy.request({ url: '/api/users', headers: { Authorization: `Bearer ${apiKey}` } })
-  })
-})
+it("lists users", () => {
+  cy.env(["apiKey"]).then(({ apiKey }) => {
+    cy.request({ url: "/api/users", headers: { Authorization: `Bearer ${apiKey}` } });
+  });
+});
 ```
 
 - `cy.env()` takes an array of keys and yields an object. An undefined key yields `undefined`.
@@ -80,25 +80,25 @@ On Cypress 15.10 through 15.x, set `allowCypressEnv: false` after migrating to m
 
 ```js
 // cypress.config.js
-const { execFileSync } = require('node:child_process')
+const { execFileSync } = require("node:child_process");
 
 module.exports = defineConfig({
   e2e: {
     setupNodeEvents(on) {
-      on('task', {
+      on("task", {
         seedDatabase(fixture) {
-          execFileSync('node', ['scripts/seed.js', fixture], { stdio: 'inherit' })
-          return null
+          execFileSync("node", ["scripts/seed.js", fixture], { stdio: "inherit" });
+          return null;
         },
-      })
+      });
     },
   },
-})
+});
 
 // Before
-cy.exec('node scripts/seed.js users')
+cy.exec("node scripts/seed.js users");
 // After
-cy.task('seedDatabase', 'users')
+cy.task("seedDatabase", "users");
 ```
 
 - A task must return a value or `null`. Returning `undefined` fails the task.
@@ -109,38 +109,38 @@ cy.task('seedDatabase', 'users')
 
 Requires Node.js 20, 22, or 24+ (18 and 23 dropped).
 
-| Removed or changed | Replacement |
-|---|---|
-| `cy.stub(obj, 'method', fn)` | `cy.stub(obj, 'method').callsFake(fn)` |
-| `cy.exec(...).its('code')` | `exitCode` |
-| `Cypress.SelectorPlayground` | `Cypress.ElementSelector` |
-| Webpack 4 | Webpack 5 |
-| Firefox automation over CDP | WebDriver BiDi only; Firefox 135+ (140+ from 15.19) |
+| Removed or changed                              | Replacement                                                     |
+| ----------------------------------------------- | --------------------------------------------------------------- |
+| `cy.stub(obj, 'method', fn)`                    | `cy.stub(obj, 'method').callsFake(fn)`                          |
+| `cy.exec(...).its('code')`                      | `exitCode`                                                      |
+| `Cypress.SelectorPlayground`                    | `Cypress.ElementSelector`                                       |
+| Webpack 4                                       | Webpack 5                                                       |
+| Firefox automation over CDP                     | WebDriver BiDi only; Firefox 135+ (140+ from 15.19)             |
 | CommonJS config with `@cypress/vite-dev-server` | ESM config (`.mjs`, `"type": "module"`, or `cypress.config.ts`) |
 
 ## Cypress 14
 
-| Removed or changed | Replacement |
-|---|---|
+| Removed or changed                                             | Replacement                                                                     |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Commands on a different subdomain worked without `cy.origin()` | wrap them in `cy.origin()`; `injectDocumentDomain` is a deprecated escape hatch |
-| `experimentalSkipDomainInjection` | removed |
-| `experimentalJustInTimeCompile` | `justInTimeCompile` |
+| `experimentalSkipDomainInjection`                              | removed                                                                         |
+| `experimentalJustInTimeCompile`                                | `justInTimeCompile`                                                             |
 
 ## Cypress 13
 
-| Removed or changed | Replacement |
-|---|---|
+| Removed or changed     | Replacement                                               |
+| ---------------------- | --------------------------------------------------------- |
 | `video` default `true` | default `false`; enable explicitly if CI relies on videos |
-| `videoUploadOnPasses` | removed |
+| `videoUploadOnPasses`  | removed                                                   |
 
 ## Cypress 12
 
-| Removed or changed | Replacement |
-|---|---|
-| `cy.server()`, `cy.route()` | `cy.intercept()` |
-| `Cypress.Cookies.preserveOnce()`, `Cypress.Cookies.defaults()` | `cy.session()` |
-| `experimentalSessionAndOrigin` | delete; `cy.session()` and `cy.origin()` are stable |
-| Tests shared page and storage state | `testIsolation` is on: each test starts on a blank page with cleared cookies and storage |
+| Removed or changed                                             | Replacement                                                                              |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `cy.server()`, `cy.route()`                                    | `cy.intercept()`                                                                         |
+| `Cypress.Cookies.preserveOnce()`, `Cypress.Cookies.defaults()` | `cy.session()`                                                                           |
+| `experimentalSessionAndOrigin`                                 | delete; `cy.session()` and `cy.origin()` are stable                                      |
+| Tests shared page and storage state                            | `testIsolation` is on: each test starts on a blank page with cleared cookies and storage |
 
 `cy.route()` to `cy.intercept()` is not a rename. Differences that change test behavior:
 

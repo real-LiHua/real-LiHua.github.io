@@ -6,11 +6,11 @@ dependency installation, NuGet restore, Azure mutation, or substitute for integr
 
 ## Select the phase explicitly
 
-| Command | Contract |
-|---|---|
-| `test create` | Writes new native SDK/MSTest source; no restore or execution |
-| `test plan` | Bounded read-only preflight/XML inspection; no tests executed |
-| `test run` | Explicit trusted native build/test with separately opt-in restore |
+| Command             | Contract                                                                    |
+| ------------------- | --------------------------------------------------------------------------- |
+| `test create`       | Writes new native SDK/MSTest source; no restore or execution                |
+| `test plan`         | Bounded read-only preflight/XML inspection; no tests executed               |
+| `test run`          | Explicit trusted native build/test with separately opt-in restore           |
 | `test results show` | Inspects supported saved JSON; never reruns tests or follows embedded paths |
 
 Use explicit `--path App --workflow Orders`, otherwise a named/active local context, otherwise
@@ -55,14 +55,14 @@ Planning inspects local authored inputs and literal references; an optional/defa
 `.csproj` is XML metadata, not evaluated MSBuild or executable test discovery. It does not
 install, restore, generate fixtures, launch a host, or contact a cloud target.
 
-| Plan exit | Meaning |
-|---|---|
-| 0 | Plan generated, not tests passed |
-| 1 | Authoring finding |
-| 3 | Invalid/unsafe local input |
-| 4 | Under `--strict`, blocked execution gates after otherwise successful planning |
-| 5 | Observed input drift |
-| 6 | Report publication failure |
+| Plan exit | Meaning                                                                       |
+| --------- | ----------------------------------------------------------------------------- |
+| 0         | Plan generated, not tests passed                                              |
+| 1         | Authoring finding                                                             |
+| 3         | Invalid/unsafe local input                                                    |
+| 4         | Under `--strict`, blocked execution gates after otherwise successful planning |
+| 5         | Observed input drift                                                          |
+| 6         | Report publication failure                                                    |
 
 Inspect `notExecuted` markers and findings. A successful plan does not accept SDK terms or
 authorize execution. Preserve supported historical reports' recorded exit policies.
@@ -129,11 +129,11 @@ Use the host OS's path separator when invoking examples. Select an existing cust
 project with `--test-project`; there is no need to regenerate tests just to run them.
 `--timeout` bounds native steps (1-3600 seconds); identity-checked cleanup can take longer.
 
-| Path argument | Resolution |
-|---|---|
-| Relative create `--output-path`, plan/run `--report-path` | Selected host project |
-| Explicit relative `--test-project`, `--nuget-config` | Shell current directory |
-| Results `--result-file`, `--workflow-file` | Shell current directory |
+| Path argument                                             | Resolution              |
+| --------------------------------------------------------- | ----------------------- |
+| Relative create `--output-path`, plan/run `--report-path` | Selected host project   |
+| Explicit relative `--test-project`, `--nuget-config`      | Shell current directory |
+| Results `--result-file`, `--workflow-file`                | Shell current directory |
 
 Use absolute paths when these different bases would be ambiguous. Report parents must
 exist; native report destinations must be new files. For example, after creating an
@@ -144,19 +144,19 @@ relative to the shell's working directory, not the selected project.
 
 ## Interpret results without overstating coverage
 
-| Run exit | Meaning |
-|---|---|
-| 0 | Native tests passed with at least one executed test; inspect skipped counts and assertions |
-| 1 | Native test/assertion failure |
-| 2 | Toolchain, dependency, restore/build, runner, or results error |
-| 3 | Invalid/unsafe local input |
-| 4 | Missing terms/project-trust acknowledgement; no native execution |
-| 5 | Observed selected-input drift |
-| 6 | Report publication failed; inspect destination before retry |
-| 7 | Zero executed tests, including entirely skipped scaffolds; not passed |
-| 8 | Native deadline; no complete verdict |
-| 9 | Safe process cleanup incomplete; retained ownership receipt |
-| 130 | Interrupted; no complete verdict |
+| Run exit | Meaning                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------ |
+| 0        | Native tests passed with at least one executed test; inspect skipped counts and assertions |
+| 1        | Native test/assertion failure                                                              |
+| 2        | Toolchain, dependency, restore/build, runner, or results error                             |
+| 3        | Invalid/unsafe local input                                                                 |
+| 4        | Missing terms/project-trust acknowledgement; no native execution                           |
+| 5        | Observed selected-input drift                                                              |
+| 6        | Report publication failed; inspect destination before retry                                |
+| 7        | Zero executed tests, including entirely skipped scaffolds; not passed                      |
+| 8        | Native deadline; no complete verdict                                                       |
+| 9        | Safe process cleanup incomplete; retained ownership receipt                                |
+| 130      | Interrupted; no complete verdict                                                           |
 
 Native counts do not attest that arbitrary C# invoked the SDK, executed the selected
 workflow, or covered useful behavior. Preserve `notAttested` workflow/business coverage

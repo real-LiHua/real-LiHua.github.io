@@ -9,7 +9,7 @@
       "url": "https://mcp.mdn.mozilla.net/"
     },
     "chrome-devtools": {
-      "command": "pnx",
+      "command": "vpx",
       "args": ["chrome-devtools-mcp"]
     },
     "grep": {
@@ -17,11 +17,11 @@
       "url": "https://mcp.grep.app"
     },
     "playwright": {
-      "command": "pnx",
+      "command": "vpx",
       "args": ["@playwright/mcp"]
     },
     "shadcn": {
-      "command": "pnx",
+      "command": "vpx",
       "args": ["shadcn", "mcp"]
     }
   }

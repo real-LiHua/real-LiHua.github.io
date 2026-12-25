@@ -35,11 +35,11 @@ Doctor is read-only: it does not install, download, repair, start/stop services,
 settings, or contact cloud storage. It uses bounded loopback probes and local project/tool/
 cache/ownership evidence. A stopped host is an optional skipped probe, not an offline failure.
 
-| Doctor exit | Meaning and required response |
-|---|---|
-| 0 | No required blockers/unknowns; not business correctness or universal compatibility |
-| 1 | Required failure; inspect and resolve the actual finding |
-| 2 | Required unknown, or optional problem under `--strict`; preserve diagnostic uncertainty |
+| Doctor exit | Meaning and required response                                                           |
+| ----------- | --------------------------------------------------------------------------------------- |
+| 0           | No required blockers/unknowns; not business correctness or universal compatibility      |
+| 1           | Required failure; inspect and resolve the actual finding                                |
+| 2           | Required unknown, or optional problem under `--strict`; preserve diagnostic uncertainty |
 
 Exact tool/bundle compatibility remains a required unknown in this baseline; a responsive
 project can exit 2. Do not reinstall merely because compatibility is unknown or convert
@@ -106,15 +106,15 @@ Do not manually author emulator/runtime state directories.
 
 Inspect the returned dependency record:
 
-| Azurite state | Required response |
-|---|---|
-| `started` | Record CLI ownership and dependent host |
-| `already-running` | Inspect `startedByCli`; do not infer ownership from the port |
-| `port-conflict` | Identify the non-Azurite listener; stop startup, not the unrelated process |
-| `missing` | Authorize/install the required Azurite dependency |
-| `not-started` | Inspect storage configuration without exposing its values |
-| `failed` | Inspect the dependency's reported `logPath` |
-| `skipped` | Confirm intentional externally managed emulator lifecycle |
+| Azurite state     | Required response                                                          |
+| ----------------- | -------------------------------------------------------------------------- |
+| `started`         | Record CLI ownership and dependent host                                    |
+| `already-running` | Inspect `startedByCli`; do not infer ownership from the port               |
+| `port-conflict`   | Identify the non-Azurite listener; stop startup, not the unrelated process |
+| `missing`         | Authorize/install the required Azurite dependency                          |
+| `not-started`     | Inspect storage configuration without exposing its values                  |
+| `failed`          | Inspect the dependency's reported `logPath`                                |
+| `skipped`         | Confirm intentional externally managed emulator lifecycle                  |
 
 Local runtime lifecycle honors saved local context ports where applicable; explicit path/port
 coordinates are safer for automation. Do not add API-only `--local` to lifecycle commands.

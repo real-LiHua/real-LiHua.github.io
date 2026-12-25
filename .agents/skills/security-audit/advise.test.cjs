@@ -17,22 +17,22 @@ function repoWith(files, { git = true } = {}) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
     fs.writeFileSync(path.join(dir, name), content);
   }
-  if (!git) return dir;
+  if (!git) {return dir;}
   spawnSync("git", ["init", "-q"], { cwd: dir });
   spawnSync("git", ["add", "."], { cwd: dir });
   spawnSync("git", ["-c", "user.email=a@b", "-c", "user.name=a", "commit", "-qm", "x"], { cwd: dir });
   return dir;
 }
 
-const lock = (packages) => JSON.stringify({ packages: Object.fromEntries([["", { name: "root", version: "1.0.0" }], ...Object.entries(packages).map(([name, version]) => [`node_modules/${name}`, { version, resolved: `https://registry.npmjs.org/${name}/-/${name.split("/").pop()}-${version}.tgz` }])]) });
-const LOCK = lock({ "@simplewebauthn/server": "13.2.2", "@types/node": "1.0.0" });
+const lock = (packages) => JSON.stringify({ packages: Object.fromEntries([["", { name: "root", version: "1.0.0" }], ...Object.entries(packages).map(([name, version]) => [`node_modules/${name}`, { resolved: `https://registry.npmjs.org/${name}/-/${name.split("/").pop()}-${version}.tgz`, version }])]) }),
+ LOCK = lock({ "@simplewebauthn/server": "13.2.2", "@types/node": "1.0.0" });
 
 test("an auth service with a security dependency gets cross-unit round 2 and the lifecycle pass", () => {
-  const code = "export function refresh(session, refresh_token) { revoke(session); return grant(oauth, nonce, cookie); }\n".repeat(80);
-  const files = { "package.json": JSON.stringify({ name: "auth-svc", dependencies: { "@simplewebauthn/server": "13.2.2", "@types/node": "1" } }, null, 2), "package-lock.json": LOCK };
-  for (let i = 0; i < 12; i += 1) files[`src/h${i}.ts`] = code;
-  const a = advise(parseArgs(["--repo", repoWith(files)]));
-  const steps = a.steps.map((s) => s.step);
+  const code = "export function refresh(session, refresh_token) { revoke(session); return grant(oauth, nonce, cookie); }\n".repeat(80),
+   files = { "package-lock.json": LOCK, "package.json": JSON.stringify({ dependencies: { "@simplewebauthn/server": "13.2.2", "@types/node": "1" }, name: "auth-svc" }, null, 2) };
+  for (let i = 0; i < 12; i += 1) {files[`src/h${i}.ts`] = code;}
+  const a = advise(parseArgs(["--repo", repoWith(files)])),
+   steps = a.steps.map((s) => s.step);
   assert.ok(steps.includes("lifecycle pass"));
   assert.ok(steps.some((s) => s.startsWith("cross-unit pass, round 2")));
   assert.deepEqual(a.signals.securityDeps, ["@simplewebauthn/server@13.2.2"]);
@@ -44,9 +44,9 @@ test("an auth service with a security dependency gets cross-unit round 2 and the
 test("a change request gets diff review only; a plain library gets no lifecycle pass", () => {
   const repo = repoWith({ "src/a.py": "def add(a, b):\n    return a + b\n" });
   assert.deepEqual(advise(parseArgs(["--repo", repo, "--request", "change"])).steps.map((s) => s.step), ["diff review"]);
-  const steps = advise(parseArgs(["--repo", repo])).steps.map((s) => s.step);
-  assert.ok(!steps.includes("lifecycle pass"));
-  assert.ok(steps.includes("unit review + second check"));
+  const steps = new Set(advise(parseArgs(["--repo", repo])).steps.map((s) => s.step));
+  assert.ok(!steps.has("lifecycle pass"));
+  assert.ok(steps.has("unit review + second check"));
   // The chain step comes after the passes that can find primitives, and costs an agent only with 2 or more of them.
   const all = advise(parseArgs(["--repo", repo])).steps;
   assert.equal(all.findIndex((s) => s.step === "chain step"), all.findIndex((s) => s.step === "variant search") + 1);
@@ -58,36 +58,36 @@ test("a change request gets diff review only; a plain library gets no lifecycle 
 });
 
 test("--exclude leaves a directory out of the plan that the advice counts", () => {
-  const repo = repoWith({ "src/apps/dash/a.tsx": "export const a = 1;\n", "src/apps/dash/b/c.tsx": "export const c = 1;\n", "src/api/auth.ts": "export const b = 1;\n" });
-  const all = advise(parseArgs(["--repo", repo]));
-  const less = advise(parseArgs(["--repo", repo, "--exclude", "src/apps/dash"]));
+  const repo = repoWith({ "src/api/auth.ts": "export const b = 1;\n", "src/apps/dash/a.tsx": "export const a = 1;\n", "src/apps/dash/b/c.tsx": "export const c = 1;\n" }),
+   all = advise(parseArgs(["--repo", repo])),
+   less = advise(parseArgs(["--repo", repo, "--exclude", "src/apps/dash"]));
   assert.ok(less.files < all.files, `${less.files} < ${all.files}`);
   assert.equal(less.files, 1);
 });
 
 test("deep request warns when the code cannot run", () => {
-  const repo = repoWith({ "package.json": "{}", "src/a.ts": "export const a = 1;\n" });
-  const a = advise(parseArgs(["--repo", repo, "--request", "deep"]));
+  const repo = repoWith({ "package.json": "{}", "src/a.ts": "export const a = 1;\n" }),
+   a = advise(parseArgs(["--repo", repo, "--request", "deep"]));
   assert.ok(a.steps.some((s) => s.step.startsWith("six-phase")));
-  assert.ok(a.warnings.some((w) => /cannot run offline/.test(w)));
+  assert.ok(a.warnings.some((w) => w.includes('cannot run offline')));
 });
 
 test("--second-pass ranks the units that the first pass left open, and picks a third of them", () => {
-  const { secondPass } = require("./advise.cjs");
-  const repo = repoWith({ "a.ts": "x", "b.ts": "session refresh_token revoke oauth nonce grant\n".repeat(20), "c.ts": "y" });
-  const plan = { units: ["a.ts", "b.ts", "c.ts"].map((f, i) => ({ id: `u00${i + 1}`, files: [f], packet: `u00${i + 1}.md` })), files: { "a.ts": { unit: "u001" }, "b.ts": { unit: "u002" }, "c.ts": { unit: "u003" } } };
-  const report = { leads: [{ from: "u003" }, { from: "u003" }], open: [{ from: "u003" }], findings: [] };
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "second-"));
+  const { secondPass } = require("./advise.cjs"),
+   repo = repoWith({ "a.ts": "x", "b.ts": "session refresh_token revoke oauth nonce grant\n".repeat(20), "c.ts": "y" }),
+   plan = { files: { "a.ts": { unit: "u001" }, "b.ts": { unit: "u002" }, "c.ts": { unit: "u003" } }, units: ["a.ts", "b.ts", "c.ts"].map((f, i) => ({ files: [f], id: `u00${i + 1}`, packet: `u00${i + 1}.md` })) },
+   report = { findings: [], leads: [{ from: "u003" }, { from: "u003" }], open: [{ from: "u003" }] },
+   dir = fs.mkdtempSync(path.join(os.tmpdir(), "second-"));
   fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify(plan));
   fs.writeFileSync(path.join(dir, "findings.json"), JSON.stringify(report));
-  const r = secondPass({ repo, secondPass: path.join(dir, "findings.json"), plan: path.join(dir, "plan.json") });
+  const r = secondPass({ plan: path.join(dir, "plan.json"), repo, secondPass: path.join(dir, "findings.json") });
   assert.equal(r.chosen.length, 1);
   assert.ok(["u002", "u003"].includes(r.chosen[0]));
   assert.equal(r.rows.at(-1).id, "u001");
 });
 
 test("the history lens is a step when the history has a security fix; the stated invariants are counted", () => {
-  const repo = repoWith({ "src/a.py": "def a(name):\n    return name\n", "SECURITY.md": "- Every request must carry a valid session token.\n" });
+  const repo = repoWith({ "SECURITY.md": "- Every request must carry a valid session token.\n", "src/a.py": "def a(name):\n    return name\n" });
   let a = advise(parseArgs(["--repo", repo]));
   assert.ok(!a.steps.some((s) => s.step === "history lens"), "one commit: no history");
   assert.equal(a.lenses.history.reason, "no history (one commit)");
@@ -101,14 +101,14 @@ test("the history lens is a step when the history has a security fix; the stated
 });
 
 test("routes in router or proxy configuration give the entry-point pass; a direct parser dependency gives the dependency-parser step", () => {
-  const routes = Array.from({ length: 6 }, (_, i) => ({ match: [{ path_regexp: { pattern: `^/v1/r${i}/(.*)$` } }], handle: [{ handler: "reverse_proxy" }] }));
-  const repo = repoWith({
+  const routes = Array.from({ length: 6 }, (_, i) => ({ handle: [{ handler: "reverse_proxy" }], match: [{ path_regexp: { pattern: `^/v1/r${i}/(.*)$` } }] })),
+   repo = repoWith({
     "caddy.json": JSON.stringify({ apps: { http: { servers: { srv0: { routes } } } } }, null, 2),
     "deploy/values.yaml": "probe:\n  path: /healthz\n",
-    "main.go": "package main\n\nimport \"github.com/caddyserver/caddy/v2\"\n\nfunc main() { caddy.Run(nil) }\n",
     "go.mod": "module m\n\ngo 1.22\n\nrequire (\n\tgithub.com/caddyserver/caddy/v2 v2.11.2\n\tgopkg.in/yaml.v3 v3.0.1 // indirect\n)\n",
-  });
-  const a = advise(parseArgs(["--repo", repo]));
+    "main.go": "package main\n\nimport \"github.com/caddyserver/caddy/v2\"\n\nfunc main() { caddy.Run(nil) }\n",
+  }),
+   a = advise(parseArgs(["--repo", repo]));
   assert.equal(a.signals.configRoutes, 6, "the path key of a values file without routes is not a route");
   assert.deepEqual(a.signals.configFiles, ["caddy.json"]);
   const entry = a.steps.find((s) => s.step === "entry-point pass");
@@ -123,27 +123,27 @@ test("routes in router or proxy configuration give the entry-point pass; a direc
 });
 
 test("the advice names the threat model file, also at a path that is not a known one", () => {
-  const found = advise(parseArgs(["--repo", repoWith({ "src/a.py": "X = 1\n", ".scanner/threat_model.md": "# Threat model\n" })]));
+  const found = advise(parseArgs(["--repo", repoWith({ ".scanner/threat_model.md": "# Threat model\n", "src/a.py": "X = 1\n" })]));
   assert.equal(found.threat_model, ".scanner/threat_model.md");
   assert.match(render(found), /^advise: .* Threat model: \.scanner\/threat_model\.md\. /);
   const none = advise(parseArgs(["--repo", repoWith({ "src/a.py": "X = 1\n" })]));
   assert.equal(none.threat_model, null);
   assert.match(render(none), / Threat model: no\. /);
-  assert.ok(none.questions.some((q) => /no threat model file/.test(q)));
+  assert.ok(none.questions.some((q) => q.includes('no threat model file')));
 });
 
 test("round 2 is listed when the selection of round 2 can choose a package, and not without a lockfile; the target is not its own dependency", () => {
-  const { fetchablePackages } = require("./unit-review/cross-unit.cjs");
-  const code = "pub fn decode(token: &str) -> bool { !token.is_empty() }\n";
+  const { fetchablePackages } = require("./unit-review/cross-unit.cjs"),
+   code = "pub fn decode(token: &str) -> bool { !token.is_empty() }\n",
   // A library crate with no Cargo.lock: the [package] lines name the target, not a dependency, and nothing can be fetched.
-  const cargo = '[package]\nname = "acme-jose"\nhomepage = "https://example.com/acme-jose"\nrepository = "https://example.com/acme-jose.git"\n\n[dependencies]\nbase64 = "0.22"\n';
+   cargo = '[package]\nname = "acme-jose"\nhomepage = "https://example.com/acme-jose"\nrepository = "https://example.com/acme-jose.git"\n\n[dependencies]\nbase64 = "0.22"\n';
   let a = advise(parseArgs(["--repo", repoWith({ "Cargo.toml": cargo, "src/lib.rs": code })]));
   assert.deepEqual(a.signals.securityDeps, []);
   assert.ok(!a.steps.some((s) => /round 2|dependency/.test(s.step)), a.steps.map((s) => s.step).join(", "));
   assert.doesNotMatch(render(a), /acme-jose/);
   // With a lockfile, the selection of round 2 can choose a public locked package: advise lists round 2 after the dependency check.
-  const lockfile = '[[package]]\nname = "acme-jose"\nversion = "1.0.0"\n\n[[package]]\nname = "base64"\nversion = "0.22.1"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n';
-  const repo = repoWith({ "Cargo.toml": cargo, "Cargo.lock": lockfile, "src/lib.rs": code });
+  const lockfile = '[[package]]\nname = "acme-jose"\nversion = "1.0.0"\n\n[[package]]\nname = "base64"\nversion = "0.22.1"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n',
+   repo = repoWith({ "Cargo.lock": lockfile, "Cargo.toml": cargo, "src/lib.rs": code });
   a = advise(parseArgs(["--repo", repo]));
   const steps = a.steps.map((s) => s.step);
   assert.ok(steps.indexOf("cross-unit pass, round 2 with context") > steps.indexOf("dependency check"), steps.join(", "));
@@ -154,35 +154,35 @@ test("round 2 is listed when the selection of round 2 can choose a package, and 
 });
 
 test("the dependency-parser step comes only with the dependency check that it needs, also for a pom.xml", () => {
-  const pom = "<project><dependencies><dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.10.1</version></dependency></dependencies></project>\n";
-  const a = advise(parseArgs(["--repo", repoWith({ "pom.xml": pom, "src/main/java/A.java": "class A { com.google.gson.Gson g; }\n" })]));
-  const steps = a.steps.map((s) => s.step);
+  const pom = "<project><dependencies><dependency><groupId>com.google.code.gson</groupId><artifactId>gson</artifactId><version>2.10.1</version></dependency></dependencies></project>\n",
+   a = advise(parseArgs(["--repo", repoWith({ "pom.xml": pom, "src/main/java/A.java": "class A { com.google.gson.Gson g; }\n" })])),
+   steps = a.steps.map((s) => s.step);
   assert.ok(steps.includes("dependency parsers"), steps.join(", "));
   assert.ok(steps.indexOf("dependency check") >= 0 && steps.indexOf("dependency check") < steps.indexOf("dependency parsers"), steps.join(", "));
 });
 
 test("order: the variant search after round 2, the lifecycle pass, and the entry-point pass; the chain step last; each pass that makes findings is followed by the second check of its new findings", () => {
-  const code = "export function refresh(session, refresh_token) { revoke(session); return grant(oauth, nonce, cookie); }\n".repeat(80);
-  const routes = Array.from({ length: 25 }, (_, i) => `router.get("/r${i}", h);\n`).join("");
-  const files = { "package.json": JSON.stringify({ name: "auth-svc", dependencies: { "@simplewebauthn/server": "13.2.2" } }), "package-lock.json": LOCK, "src/routes.ts": routes };
-  for (let i = 0; i < 12; i += 1) files[`src/h${i}.ts`] = code;
-  const a = advise(parseArgs(["--repo", repoWith(files)]));
-  const steps = a.steps.map((s) => s.step);
-  const at = (name) => steps.findIndex((s) => s.startsWith(name));
+  const code = "export function refresh(session, refresh_token) { revoke(session); return grant(oauth, nonce, cookie); }\n".repeat(80),
+   routes = Array.from({ length: 25 }, (_, i) => `router.get("/r${i}", h);\n`).join(""),
+   files = { "package-lock.json": LOCK, "package.json": JSON.stringify({ dependencies: { "@simplewebauthn/server": "13.2.2" }, name: "auth-svc" }), "src/routes.ts": routes };
+  for (let i = 0; i < 12; i += 1) {files[`src/h${i}.ts`] = code;}
+  const a = advise(parseArgs(["--repo", repoWith(files)])),
+   steps = a.steps.map((s) => s.step),
+   at = (name) => steps.findIndex((s) => s.startsWith(name));
   for (const before of ["cross-unit pass, round 1", "dependency check", "cross-unit pass, round 2", "lifecycle pass", "entry-point pass"]) {
     assert.ok(at(before) >= 0 && at(before) < at("variant search"), `${before} before the variant search: ${steps.join(", ")}`);
   }
   assert.equal(steps.at(-1), "chain step");
-  for (const s of a.steps.filter((x) => x.step !== "unit review + second check")) assert.match(s.check || "", /second check of its new findings/, s.step);
+  for (const s of a.steps.filter((x) => x.step !== "unit review + second check")) {assert.match(s.check || "", /second check of its new findings/, s.step);}
   assert.match(render(a), /\d+\. variant search \([^)]*\): \d+ agents?[^.]*; then the second check of its new findings/);
 });
 
 test("the estimate: the agents of each step, the dependency check at the measured median, and 1 check agent after each pass; the hours from the total (COST)", () => {
-  const { COST } = require("./advise.cjs");
-  const files = { "package.json": JSON.stringify({ name: "svc", dependencies: { "@simplewebauthn/server": "13.2.2" } }), "package-lock.json": LOCK };
-  for (let i = 0; i < 30; i += 1) files[`src/d${i}/a.py`] = `def f${i}(x):\n    return x\n`;
-  const a = advise(parseArgs(["--repo", repoWith(files)]));
-  const dep = a.steps.find((s) => s.step === "dependency check");
+  const { COST } = require("./advise.cjs"),
+   files = { "package-lock.json": LOCK, "package.json": JSON.stringify({ dependencies: { "@simplewebauthn/server": "13.2.2" }, name: "svc" }) };
+  for (let i = 0; i < 30; i += 1) {files[`src/d${i}/a.py`] = `def f${i}(x):\n    return x\n`;}
+  const a = advise(parseArgs(["--repo", repoWith(files)])),
+   dep = a.steps.find((s) => s.step === "dependency check");
   assert.equal(dep.agents, COST.reachAgents);
   assert.match(dep.basis, /1 agent for each 10 affected packages/);
   const total = a.steps.reduce((n, s) => n + (typeof s.agents === "number" ? s.agents : 0) + (s.check ? COST.checkAgents : 0), 0);
@@ -194,8 +194,8 @@ test("the estimate: the agents of each step, the dependency check at the measure
 
 test("a full audit asks whether the code is high-stakes and offers the second unit pass; a change request does not", () => {
   const repo = repoWith({ "src/a.py": "X = 1\n", "src/b.py": "Y = 2\n" });
-  assert.ok(advise(parseArgs(["--repo", repo])).questions.some((q) => /second unit pass/.test(q)));
-  assert.ok(!advise(parseArgs(["--repo", repo, "--request", "change"])).questions.some((q) => /second unit pass/.test(q)));
+  assert.ok(advise(parseArgs(["--repo", repo])).questions.some((q) => q.includes('second unit pass')));
+  assert.ok(!advise(parseArgs(["--repo", repo, "--request", "change"])).questions.some((q) => q.includes('second unit pass')));
   // One question names both ways: the second unit pass, and a second full audit merged with final-report.cjs --also.
   const asked = advise(parseArgs(["--repo", repo])).questions.filter((q) => /second unit pass|--also/.test(q));
   assert.equal(asked.length, 1);
@@ -206,8 +206,8 @@ test("a full audit asks whether the code is high-stakes and offers the second un
 const NGINX = Array.from({ length: 5 }, (_, i) => `server {\n  location /r${i}/ {\n    proxy_pass http://upstream;\n  }\n}`).join("\n");
 
 test("route configuration outside the effective scope adds no route and no entry-point pass", () => {
-  const files = { "src/lib.js": "export const a = 1;\n", "deploy/nginx.conf": NGINX };
-  const all = advise(parseArgs(["--repo", repoWith(files)]));
+  const files = { "deploy/nginx.conf": NGINX, "src/lib.js": "export const a = 1;\n" },
+   all = advise(parseArgs(["--repo", repoWith(files)]));
   assert.equal(all.signals.configRoutes, 5);
   assert.deepEqual(all.signals.configFiles, ["deploy/nginx.conf"]);
   assert.ok(all.steps.some((s) => s.step === "entry-point pass"));
@@ -220,13 +220,13 @@ test("route configuration outside the effective scope adds no route and no entry
 });
 
 test("--scope . keeps the filter that skips dependencies and fixtures", () => {
-  const repo = repoWith({ "src/a.py": "X = 1\n", "node_modules/dep/nginx.conf": NGINX, "fixtures/nginx.conf": NGINX });
+  const repo = repoWith({ "fixtures/nginx.conf": NGINX, "node_modules/dep/nginx.conf": NGINX, "src/a.py": "X = 1\n" });
   assert.equal(advise(parseArgs(["--repo", repo, "--scope", "."])).signals.configRoutes, 0, "`.` is the whole repository, not a named path");
   assert.equal(advise(parseArgs(["--repo", repo, "--scope", "node_modules"])).signals.configRoutes, 5, "a named dependency directory is read");
 });
 
 test("a route configuration that the user names counts in a directory that the default filter skips", () => {
-  const repo = repoWith({ "src/a.py": "X = 1\n", "fixtures/nginx.conf": NGINX });
+  const repo = repoWith({ "fixtures/nginx.conf": NGINX, "src/a.py": "X = 1\n" });
   assert.equal(advise(parseArgs(["--repo", repo])).signals.configRoutes, 0, "fixtures are not the repository's own configuration");
   for (const scope of ["fixtures", "fixtures/nginx.conf"]) {
     const named = advise(parseArgs(["--repo", repo, "--scope", scope]));
@@ -240,10 +240,10 @@ test("route configuration counts in a directory that is not a git checkout, and 
   const noGit = advise(parseArgs(["--repo", repoWith({ "a.py": "X = 1\n", "deploy/nginx.conf": NGINX }, { git: false })]));
   assert.equal(noGit.signals.configRoutes, 5);
   assert.deepEqual(noGit.signals.configFiles, ["deploy/nginx.conf"]);
-  assert.ok(!noGit.warnings.some((w) => /Route advice may be incomplete/.test(w)), "a walk of a plain directory is not a gap");
-  const big = advise(parseArgs(["--repo", repoWith({ "src/a.py": "X = 1\n", "deploy/ingress.yaml": `routes:\n${"  - path: /x\n".repeat(40000)}` })]));
+  assert.ok(!noGit.warnings.some((w) => w.includes('Route advice may be incomplete')), "a walk of a plain directory is not a gap");
+  const big = advise(parseArgs(["--repo", repoWith({ "deploy/ingress.yaml": `routes:\n${"  - path: /x\n".repeat(40_000)}`, "src/a.py": "X = 1\n" })]));
   assert.equal(big.signals.configRoutes, 0);
-  assert.ok(big.warnings.some((w) => /Route advice may be incomplete: 1 router or proxy configuration file is larger than 400000 bytes/.test(w)), big.warnings.join(" | "));
+  assert.ok(big.warnings.some((w) => w.includes('Route advice may be incomplete: 1 router or proxy configuration file is larger than 400000 bytes')), big.warnings.join(" | "));
   // A .git that git cannot read is a checkout whose files git could not list: the walk misses ignored files.
   const broken = fs.mkdtempSync(path.join(os.tmpdir(), "advise-"));
   fs.mkdirSync(path.join(broken, ".git"));
@@ -252,25 +252,25 @@ test("route configuration counts in a directory that is not a git checkout, and 
   fs.writeFileSync(path.join(broken, "deploy", "nginx.conf"), NGINX);
   const brokenGit = advise(parseArgs(["--repo", broken]));
   assert.equal(brokenGit.signals.configRoutes, 5);
-  assert.ok(brokenGit.warnings.some((w) => /git could not list the files of this checkout/.test(w)), brokenGit.warnings.join(" | "));
+  assert.ok(brokenGit.warnings.some((w) => w.includes('git could not list the files of this checkout')), brokenGit.warnings.join(" | "));
   // An empty checkout has nothing to list, and is not a gap.
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), "advise-"));
   spawnSync("git", ["init", "-q"], { cwd: empty });
-  assert.ok(!advise(parseArgs(["--repo", empty])).warnings.some((w) => /Route advice may be incomplete/.test(w)));
+  assert.ok(!advise(parseArgs(["--repo", empty])).warnings.some((w) => w.includes('Route advice may be incomplete')));
   // A large file with no configuration name counts when its head holds a routes key.
-  const unnamed = advise(parseArgs(["--repo", repoWith({ "src/a.py": "X = 1\n", "deploy/values.yaml": `routes:\n${"  - path: /x\n".repeat(40000)}` })]));
+  const unnamed = advise(parseArgs(["--repo", repoWith({ "deploy/values.yaml": `routes:\n${"  - path: /x\n".repeat(40_000)}`, "src/a.py": "X = 1\n" })]));
   assert.equal(unnamed.signals.configRoutes, 0);
-  assert.ok(unnamed.warnings.some((w) => /Route advice may be incomplete: 1 router or proxy configuration file is larger than 400000 bytes/.test(w)), unnamed.warnings.join(" | "));
+  assert.ok(unnamed.warnings.some((w) => w.includes('Route advice may be incomplete: 1 router or proxy configuration file is larger than 400000 bytes')), unnamed.warnings.join(" | "));
   // A large file that is not a configuration, such as a lockfile, is not an unread route configuration.
-  const lockfile = advise(parseArgs(["--repo", repoWith({ "src/a.py": "X = 1\n", "package-lock.json": JSON.stringify({ packages: Object.fromEntries(Array.from({ length: 12000 }, (_, i) => [`node_modules/p${i}`, { version: "1.0.0", resolved: `https://registry.npmjs.org/p${i}/-/p${i}-1.0.0.tgz` }])) }) })]));
-  assert.ok(!lockfile.warnings.some((w) => /Route advice may be incomplete/.test(w)), lockfile.warnings.join(" | "));
+  const lockfile = advise(parseArgs(["--repo", repoWith({ "package-lock.json": JSON.stringify({ packages: Object.fromEntries(Array.from({ length: 12_000 }, (_, i) => [`node_modules/p${i}`, { resolved: `https://registry.npmjs.org/p${i}/-/p${i}-1.0.0.tgz`, version: "1.0.0" }])) }), "src/a.py": "X = 1\n" })]));
+  assert.ok(!lockfile.warnings.some((w) => w.includes('Route advice may be incomplete')), lockfile.warnings.join(" | "));
   // A pretty-printed lockfile whose head names a dependency called routes is still not a route configuration.
-  const pretty = advise(parseArgs(["--repo", repoWith({ "src/a.py": "X = 1\n", "package-lock.json": JSON.stringify({ packages: { "": { dependencies: { routes: "^2.1.0" } }, ...Object.fromEntries(Array.from({ length: 6000 }, (_, i) => [`node_modules/p${i}`, { version: "1.0.0" }])) } }, null, 2) })]));
-  assert.ok(!pretty.warnings.some((w) => /Route advice may be incomplete/.test(w)), pretty.warnings.join(" | "));
+  const pretty = advise(parseArgs(["--repo", repoWith({ "package-lock.json": JSON.stringify({ packages: { "": { dependencies: { routes: "^2.1.0" } }, ...Object.fromEntries(Array.from({ length: 6000 }, (_, i) => [`node_modules/p${i}`, { version: "1.0.0" }])) } }, null, 2), "src/a.py": "X = 1\n" })]));
+  assert.ok(!pretty.warnings.some((w) => w.includes('Route advice may be incomplete')), pretty.warnings.join(" | "));
   // A tracked configuration deleted from the worktree is gone, not unreadable.
-  const gone = repoWith({ "src/a.py": "X = 1\n", "deploy/nginx.conf": NGINX });
+  const gone = repoWith({ "deploy/nginx.conf": NGINX, "src/a.py": "X = 1\n" });
   fs.rmSync(path.join(gone, "deploy", "nginx.conf"));
-  assert.ok(!advise(parseArgs(["--repo", gone])).warnings.some((w) => /Route advice may be incomplete/.test(w)));
+  assert.ok(!advise(parseArgs(["--repo", gone])).warnings.some((w) => w.includes('Route advice may be incomplete')));
 });
 
 test("a link to a route configuration follows the user's choice: not read with --skip-symlinks, read with --accept-symlinks", (t) => {
@@ -279,20 +279,20 @@ test("a link to a route configuration follows the user's choice: not read with -
   const repo = repoWith({ "src/a.py": "X = 1\n" });
   let linked = true;
   try { fs.symlinkSync(path.join(outside, "nginx.conf"), path.join(repo, "nginx-link.conf")); } catch { linked = false; }
-  if (!linked) return t.skip("this platform does not create a symbolic link");
+  if (!linked) { t.skip("this platform does not create a symbolic link");; return;}
   spawnSync("git", ["add", "."], { cwd: repo });
   spawnSync("git", ["-c", "user.email=a@b", "-c", "user.name=a", "commit", "-qm", "link"], { cwd: repo });
   const skipped = advise(parseArgs(["--repo", repo, "--skip-symlinks"]));
   assert.equal(skipped.signals.configRoutes, 0, "a link that the user skips adds no route");
-  assert.ok(!skipped.warnings.some((w) => /Route advice may be incomplete/.test(w)), "a skipped link is the user's choice, not a gap");
+  assert.ok(!skipped.warnings.some((w) => w.includes('Route advice may be incomplete')), "a skipped link is the user's choice, not a gap");
   const accepted = advise(parseArgs(["--repo", repo, "--accept-symlinks"]));
   assert.equal(accepted.signals.configRoutes, 5, "a link that the user accepts is read");
 });
 
 test("the container reminder: each sign is found, none on a plain host, and a broken probe is no sign", () => {
-  const { containerSigns } = require("./advise.cjs");
-  const none = () => false;
-  const noFile = () => { throw new Error("ENOENT"); };
+  const { containerSigns } = require("./advise.cjs"),
+   none = () => false,
+   noFile = () => { throw new Error("ENOENT"); };
   assert.deepEqual(containerSigns({}, none, noFile), []);
   assert.deepEqual(containerSigns({}, none, () => "0::/\n"), []);
   assert.deepEqual(containerSigns({ SECURITY_AUDIT_CONTAINER: "1" }, none, noFile), ["SECURITY_AUDIT_CONTAINER=1"]);
@@ -307,40 +307,40 @@ test("the container reminder: each sign is found, none on a plain host, and a br
 });
 
 test("the advice warns first when no container sign is found, and not when one is", () => {
-  const repo = repoWith({ "src/a.py": "def add(a, b):\n    return a + b\n" });
-  const saved = { ...process.env };
+  const repo = repoWith({ "src/a.py": "def add(a, b):\n    return a + b\n" }),
+   saved = { ...process.env };
   try {
-    for (const k of ["SECURITY_AUDIT_CONTAINER", "CI", "container", "KUBERNETES_SERVICE_HOST"]) delete process.env[k];
+    for (const k of ["SECURITY_AUDIT_CONTAINER", "CI", "container", "KUBERNETES_SERVICE_HOST"]) {delete process.env[k];}
     const a = advise(parseArgs(["--repo", repo]));
-    if (a.container.length === 0) assert.match(a.warnings[0], /No sign of a container or VM/);
+    if (a.container.length === 0) {assert.match(a.warnings[0], /No sign of a container or VM/);}
     // The reminder is the first thing the user sees: after the header lines, before the steps, and not again under Warnings.
-    const { CONTAINER_WARNING } = require("./advise.cjs");
-    const text = render({ ...a, container: [], warnings: [CONTAINER_WARNING, "Another warning."] });
+    const { CONTAINER_WARNING } = require("./advise.cjs"),
+     text = render({ ...a, container: [], warnings: [CONTAINER_WARNING, "Another warning."] });
     assert.ok(text.indexOf(`Warning: ${CONTAINER_WARNING}`) > 0 && text.indexOf(`Warning: ${CONTAINER_WARNING}`) < text.indexOf("Run, in this order:"), text);
     assert.equal(text.split(CONTAINER_WARNING).length, 2, "printed once");
     assert.match(text, /Warnings:\n {2}- Another warning\./);
     process.env.SECURITY_AUDIT_CONTAINER = "1";
     const b = advise(parseArgs(["--repo", repo]));
     assert.ok(b.container.includes("SECURITY_AUDIT_CONTAINER=1"));
-    assert.ok(!b.warnings.some((w) => /No sign of a container/.test(w)));
+    assert.ok(!b.warnings.some((w) => w.includes('No sign of a container')));
   } finally {
-    for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k];
+    for (const k of Object.keys(process.env)) {if (!(k in saved)) {delete process.env[k];}}
     Object.assign(process.env, saved);
   }
 });
 
 test("the advice warns once for each part of the code that the checkout does not hold: an LFS pointer, a sparse checkout; a shallow clone gets a short note; a full clone has none", () => {
-  const checkoutWarnings = (repo, request = "audit") => advise(parseArgs(["--repo", repo, "--request", request])).warnings.filter((w) => /sparse checkout|Git LFS|is shallow/.test(w));
-  const full = repoWith({ "src/a.py": "a = 1\n" });
+  const checkoutWarnings = (repo, request = "audit") => advise(parseArgs(["--repo", repo, "--request", request])).warnings.filter((w) => /sparse checkout|Git LFS|is shallow/.test(w)),
+   full = repoWith({ "src/a.py": "a = 1\n" });
   assert.deepEqual(checkoutWarnings(full), []);
   const lfs = repoWith({ "src/a.py": "a = 1\n", "src/rules.py": "version https://git-lfs.github.com/spec/v1\noid sha256:00\nsize 5\n" });
   assert.deepEqual(checkoutWarnings(lfs), ["1 file is a Git LFS pointer, not the content: no unit reads it. Get the content (git lfs pull), or name the gap in the report."]);
-  const sparse = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "advise-sparse-")), "target");
-  const made = spawnSync("sh", [path.join(__dirname, "..", "..", "examples", "sparse-checkout", "create-fixture.sh"), sparse], { encoding: "utf8" });
+  const sparse = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "advise-sparse-")), "target"),
+   made = spawnSync("sh", [path.join(__dirname, "examples", "sparse-checkout", "create-fixture.sh"), sparse], { encoding: "utf8" });
   assert.equal(made.status, 0, `examples/sparse-checkout/create-fixture.sh failed: ${made.stderr || made.error}`);
   assert.deepEqual(checkoutWarnings(sparse), ["1 tracked file is not in the worktree (sparse checkout): no unit reads it. Check out the files (git sparse-checkout disable), or name the gap in the report."]);
-  const shallow = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "advise-shallow-")), "clone");
-  const cloned = spawnSync("git", ["clone", "-q", "--depth", "1", `file://${full}`, shallow], { encoding: "utf8" });
+  const shallow = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "advise-shallow-")), "clone"),
+   cloned = spawnSync("git", ["clone", "-q", "--depth", "1", `file://${full}`, shallow], { encoding: "utf8" });
   assert.equal(cloned.status, 0, `git clone --depth 1 failed: ${cloned.stderr || cloned.error}`);
   assert.deepEqual(checkoutWarnings(shallow), ["The checkout is shallow: the history lens sees only 1 commit. git fetch --unshallow gives it the full history."]);
   const a = advise(parseArgs(["--repo", shallow]));

@@ -10,12 +10,12 @@ Write the source of truth for an agentic solution. Apply the [skill defaults](..
 
 ## Sub-commands
 
-| Command | Action |
-| --- | --- |
-| *(none)* | Create or update both artifacts |
-| `sync` | Update the spec from the current code and `docs/*.md`; list any drift |
-| `reverse` | Derive the spec from an existing or rapid-prototype workspace (root `README.md`, `azure.yaml`, `src/`) |
-| `validate` | Run the checklist below and report only the gaps |
+| Command        | Action                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(none)_       | Create or update both artifacts                                                                                                                                                 |
+| `sync`         | Update the spec from the current code and `docs/*.md`; list any drift                                                                                                           |
+| `reverse`      | Derive the spec from an existing or rapid-prototype workspace (root `README.md`, `azure.yaml`, `src/`)                                                                          |
+| `validate`     | Run the checklist below and report only the gaps                                                                                                                                |
 | `devcontainer` | Copy [devcontainer.json](../assets/devcontainer.json) to `.devcontainer/devcontainer.json`; it pins tested azd and uv versions, so bump them deliberately and record the change |
 
 ## Steps

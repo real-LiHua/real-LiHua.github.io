@@ -20,13 +20,7 @@ user performs while waiting; capture it immediately before applying the response
 
 ```tsx
 import { useCallback, useEffect, useRef, useState } from "react";
-import type {
-  IChartApi,
-  LineData,
-  LogicalRange,
-  Time,
-  UTCTimestamp,
-} from "lightweight-charts";
+import type { IChartApi, LineData, LogicalRange, Time, UTCTimestamp } from "lightweight-charts";
 import {
   Chart,
   LineSeries,
@@ -46,7 +40,7 @@ export function PaginatedHistory({
   initialData: Point[];
   loadOlder: LoadOlder;
 }) {
-  const [seed] = useState(() => initialData.map(point => ({ ...point })));
+  const [seed] = useState(() => initialData.map((point) => ({ ...point })));
   const rows = useRef(seed);
   const chartRef = useRef<ChartApiRef<Time, IChartApi>>(null);
   const seriesRef = useRef<SeriesApiRef<"Line">>(null);
@@ -116,7 +110,7 @@ export function PaginatedHistory({
       const bars = seriesRef.current?.api()?.barsInLogicalRange(range);
       if (bars && bars.barsBefore < 20) void requestOlder();
     },
-    [requestOlder]
+    [requestOlder],
   );
 
   useEffect(() => {
@@ -223,17 +217,17 @@ export function InstrumentHistory({ loadSnapshot }: { loadSnapshot: LoadSnapshot
     setResult(null);
     setError(null);
     void loadSnapshot({ symbol, interval }, controller.signal).then(
-      data => {
+      (data) => {
         if (active) setResult({ id, data });
       },
-      cause => {
+      (cause) => {
         if (active) {
           setError({
             id,
             message: cause instanceof Error ? cause.message : "Load failed",
           });
         }
-      }
+      },
     );
     return () => {
       active = false;
@@ -247,23 +241,21 @@ export function InstrumentHistory({ loadSnapshot }: { loadSnapshot: LoadSnapshot
       <select
         aria-label="Instrument"
         value={selection.symbol}
-        onChange={event =>
-          setSelection(previous => ({ ...previous, symbol: event.target.value }))
+        onChange={(event) =>
+          setSelection((previous) => ({ ...previous, symbol: event.target.value }))
         }
       >
         <option value="ASSET_A">Asset A</option>
         <option value="ASSET_B">Asset B</option>
       </select>
-      <button onClick={() => setSelection(previous => ({ ...previous, interval: "1h" }))}>
+      <button onClick={() => setSelection((previous) => ({ ...previous, interval: "1h" }))}>
         Hourly
       </button>
-      <button onClick={() => setSelection(previous => ({ ...previous, interval: "1d" }))}>
+      <button onClick={() => setSelection((previous) => ({ ...previous, interval: "1d" }))}>
         Daily
       </button>
       {error?.id === id ? (
-        <button onClick={() => setRetry(value => value + 1)}>
-          Retry: {error.message}
-        </button>
+        <button onClick={() => setRetry((value) => value + 1)}>Retry: {error.message}</button>
       ) : !current ? (
         <p>Loading {id}…</p>
       ) : current.data.length === 0 ? (

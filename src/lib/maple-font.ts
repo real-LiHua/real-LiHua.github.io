@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { join } from "node:path";
+import path from "node:path";
 
 /**
  * Location written by `scripts/prepare-maple-font.mjs` when GitHub Actions runs `pnpm run
@@ -10,12 +10,17 @@ export const MAPLE_FONT_CACHE_DIRECTORY = ".cache/maple-font";
 export const MAPLE_FONT_INPUT_DIRECTORY = "input";
 
 export const mapleFontInputDirectory = (root: string): string =>
-  join(root, MAPLE_FONT_CACHE_DIRECTORY, MAPLE_FONT_INPUT_DIRECTORY);
+  path.join(root, MAPLE_FONT_CACHE_DIRECTORY, MAPLE_FONT_INPUT_DIRECTORY);
 
-const fontFilePattern = /^MapleMonoNormal-NF-CN[^/]*\.(?:ttf|otf)$/iu;
-const regularFilePattern = /-Regular\.(?:ttf|otf)$/iu;
+const fontFilePattern = /^MapleMonoNormal-NF-CN[^/]*\.(?:ttf|otf)$/iu,
+  regularFilePattern = /-Regular\.(?:ttf|otf)$/iu;
 
-/** Prefer Regular, matching `selectFontEntry` in `scripts/prepare-maple-font.mjs`. */
+/**
+ * Pick the best font file from a directory listing, preferring the Regular variant.
+ *
+ * @param {string[]} names - Font file names in the input directory.
+ * @returns {string | undefined} The selected file name, or `undefined` when none matches.
+ */
 export const pickMapleFontFile = (names: string[]): string | undefined => {
   const candidates = names.filter((name) => fontFilePattern.test(name));
   return candidates.find((name) => regularFilePattern.test(name)) ?? candidates[0];
@@ -31,7 +36,7 @@ export const findPreparedMapleFont = (
     }
   },
 ): string | undefined => {
-  const directory = mapleFontInputDirectory(root);
-  const name = pickMapleFontFile(listDirectory(directory));
-  return name ? join(directory, name) : undefined;
+  const directory = mapleFontInputDirectory(root),
+    name = pickMapleFontFile(listDirectory(directory));
+  return name === undefined ? undefined : path.join(directory, name);
 };

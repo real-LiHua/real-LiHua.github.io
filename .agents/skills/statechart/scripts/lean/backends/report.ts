@@ -1,36 +1,12 @@
-import {
-  branchStatusOf,
-  type BudgetedBlocks,
-  type BudgetedLemmas,
-  byText,
-  type Drawn,
-  type Facts,
-  firstSentence,
-  type FoldedEntry,
-  formatDoubt,
-  type Goal,
-  type GoalId,
-  humanCaseTag,
-  isNativeAxiom,
-  isStandardAxiom,
-  type LemmaGraph,
-  type ProofTree,
-  type RootDrawn,
-  type Script,
-  spanContainsPlace,
-  type Step,
-  type StepId,
-  stripCasePrefix,
-  type Trust,
-  type Verdict,
-} from "../ir.ts";
+import { branchStatusOf, byText, firstSentence, formatDoubt, humanCaseTag, isNativeAxiom, isStandardAxiom, spanContainsPlace, stripCasePrefix } from '../ir.ts';
+import type { BudgetedBlocks, BudgetedLemmas, Drawn, Facts, FoldedEntry, Goal, GoalId, LemmaGraph, ProofTree, RootDrawn, Script, Step, StepId, Trust, Verdict } from '../ir.ts';
 
-type BlockReportEntry = {
+interface BlockReportEntry {
   id: string;
   block: Drawn;
   entry: FoldedEntry;
   caseTag: string | undefined;
-};
+}
 
 function collectAllEntries(
   block: Drawn,
@@ -44,25 +20,25 @@ function collectAllEntries(
       : [
           {
             entry: block.entry,
-            last: block.last,
-            tag: block.tags[0],
-            steps: block.steps,
-            inlined: block.inlined,
             errorLabel: block.errorLabel,
+            inlined: block.inlined,
+            last: block.last,
+            steps: block.steps,
+            tag: block.tags[0],
           },
         ];
 
   for (const [idx, entry] of entries.entries()) {
-    const id = entries.length > 1 ? `${stableId}[${idx + 1}]` : stableId;
-    const caseTag =
-      entry.tag !== undefined
-        ? humanCaseTag(stripCasePrefix({ rawTag: entry.tag, ancestorTags }))
-        : undefined;
-    out.push({ id, block, entry, caseTag });
+    const id = entries.length > 1 ? `${stableId}[${idx + 1}]` : stableId,
+     caseTag =
+      entry.tag === undefined
+        ? undefined
+        : humanCaseTag(stripCasePrefix({ ancestorTags, rawTag: entry.tag }));
+    out.push({ block, caseTag, entry, id });
   }
 
-  const primaryTag = block.tags[0];
-  const nextAncestors = primaryTag !== undefined ? [...ancestorTags, primaryTag] : ancestorTags;
+  const primaryTag = block.tags[0],
+   nextAncestors = primaryTag === undefined ? ancestorTags : [...ancestorTags, primaryTag];
   for (const [i, child] of block.into.entries()) {
     collectAllEntries(child, `${stableId}.${i}`, nextAncestors, out);
   }
@@ -91,14 +67,13 @@ export function buildReport(input: {
     tree,
     allBlocks,
     budgetedBlocks,
-  } = input;
-  const lines: string[] = [];
+  } = input,
+   lines: string[] = [];
 
-  lines.push(`# ${facts.target}`);
-  lines.push("");
+  lines.push(`# ${facts.target}`, "");
 
-  const standardAxioms = facts.axioms.filter(isStandardAxiom).sort(byText);
-  const targetMessages = facts.messages.filter((m) => spanContainsPlace(facts.targetSpan, m.at));
+  const standardAxioms = facts.axioms.filter(isStandardAxiom).sort(byText),
+   targetMessages = facts.messages.filter((m) => spanContainsPlace(facts.targetSpan, m.at));
 
   if (verdict.clean) {
     const axNote =
@@ -116,7 +91,7 @@ export function buildReport(input: {
     `Module: \`${facts.module}\``,
     `Lean: \`${facts.lean}\``,
   ];
-  if (facts.package) metaParts.splice(2, 0, `Package: \`${facts.package}\``);
+  if (facts.package) {metaParts.splice(2, 0, `Package: \`${facts.package}\``);}
   lines.push(metaParts.join(" · "));
 
   const lemmaSummary: string[] = [
@@ -127,17 +102,17 @@ export function buildReport(input: {
       `view hides ${hiddenByView} supporting ${hiddenByView === 1 ? "lemma" : "lemmas"}`,
     );
   }
-  if (budgetedLemmas.cut > 0) lemmaSummary.push(`${budgetedLemmas.cut} cut by budget`);
+  if (budgetedLemmas.cut > 0) {lemmaSummary.push(`${budgetedLemmas.cut} cut by budget`);}
   if (graph.reducedEdges > 0)
-    lemmaSummary.push(
+    {lemmaSummary.push(
       `${graph.reducedEdges} transitive ${graph.reducedEdges === 1 ? "edge" : "edges"} reduced`,
-    );
+    );}
   if (budgetedBlocks) {
     lemmaSummary.push(
       `Proof blocks: ${budgetedBlocks.shownBlocks} drawn of ${budgetedBlocks.totalBlocks}`,
     );
     if (budgetedBlocks.hiddenBlocks > 0)
-      lemmaSummary.push(`${budgetedBlocks.hiddenBlocks} summarized by budget`);
+      {lemmaSummary.push(`${budgetedBlocks.hiddenBlocks} summarized by budget`);}
   }
   lines.push(`${lemmaSummary.join(" · ")}.`);
 
@@ -152,16 +127,14 @@ export function buildReport(input: {
   }
 
   if (trust.paths.length > 0) {
-    lines.push("");
-    lines.push("## Doubt paths");
+    lines.push("", "## Doubt paths");
     for (const [i, entry] of trust.paths.entries()) {
       const chain = entry.path.map((n) => graph.lemmas.get(n)?.decl.userName ?? n).join(" -> ");
       lines.push(`${i + 1}. ${formatDoubt(entry.doubt)}: ${chain}`);
     }
   }
 
-  lines.push("");
-  lines.push("## Axioms");
+  lines.push("", "## Axioms");
   if (facts.axioms.length === 0) {
     lines.push("None.");
   } else {
@@ -181,9 +154,9 @@ export function buildReport(input: {
   const reportRoots = allBlocks ?? budgetedBlocks?.roots;
   if (script && reportRoots && reportRoots.length > 0) {
     const goalById = new Map<GoalId, Goal>();
-    for (const g of script.goals) goalById.set(g.id, g);
+    for (const g of script.goals) {goalById.set(g.id, g);}
     const stepById = new Map<StepId, Step>();
-    for (const s of script.steps) stepById.set(s.id, s);
+    for (const s of script.steps) {stepById.set(s.id, s);}
 
     const entries: BlockReportEntry[] = [];
     for (const [i, r] of reportRoots.entries()) {
@@ -192,20 +165,19 @@ export function buildReport(input: {
     }
 
     if (entries.length > 0) {
-      lines.push("");
-      lines.push("## Goals");
+      lines.push("", "## Goals");
       for (const item of entries) {
         const g = goalById.get(item.entry.entry);
-        if (!g) continue;
-        const status = branchStatusOf(item.block.marks);
-        const tagPart = item.caseTag ? ` (${item.caseTag})` : "";
+        if (!g) {continue;}
+        const status = branchStatusOf(item.block.marks),
+         tagPart = item.caseTag ? ` (${item.caseTag})` : "";
         lines.push(
           `- **${item.id}${tagPart}** (${status}, ${g.final}${g.closedBy ? `, ${g.closedBy}` : ""})`,
         );
         for (const hid of g.hyps) {
           const h = script.hyps[hid];
-          if (!h) continue;
-          const val = h.value !== undefined ? ` := ${h.value}` : "";
+          if (!h) {continue;}
+          const val = h.value === undefined ? "" : ` := ${h.value}`;
           lines.push(`  \`${h.name} : ${h.type}${val}\``);
         }
         lines.push(`  \`⊢ ${g.target}\``);
@@ -213,7 +185,7 @@ export function buildReport(input: {
           const stepTexts = item.entry.steps
             .map((sid) => {
               const s = stepById.get(sid);
-              if (!s) return undefined;
+              if (!s) {return;}
               const inl = item.entry.inlined.get(sid)?.filter((t) => !s.text.includes(t));
               return inl && inl.length > 0 ? `${s.text} [${inl.join("; ")}]` : s.text;
             })
@@ -229,34 +201,31 @@ export function buildReport(input: {
     }
   }
 
-  lines.push("");
-  lines.push("## Lemmas");
+  lines.push("", "## Lemmas");
   const lemmaNames = [
     graph.target,
     ...[...graph.lemmas.keys()].filter((n) => n !== graph.target).sort(byText),
   ];
   for (const name of lemmaNames) {
     const lemma = graph.lemmas.get(name);
-    if (!lemma) continue;
-    const loc = lemma.decl.line ? `:${lemma.decl.line}` : "";
-    const docPart = lemma.decl.doc ? ` — ${firstSentence(lemma.decl.doc)}` : "";
+    if (!lemma) {continue;}
+    const loc = lemma.decl.line ? `:${lemma.decl.line}` : "",
+     docPart = lemma.decl.doc ? ` — ${firstSentence(lemma.decl.doc)}` : "";
     lines.push(
       `- \`${lemma.decl.userName}\` (${lemma.decl.kind}, ${lemma.decl.module}${loc})${docPart}`,
     );
     if (lemma.decl.statement)
-      lines.push(`  \`${lemma.decl.statement.replace(/\s+/g, " ").trim()}\``);
-    if (lemma.library.length > 0) lines.push(`  Library: ${lemma.library.join(", ")}`);
+      {lines.push(`  \`${lemma.decl.statement.replaceAll(/\s+/g, " ").trim()}\``);}
+    if (lemma.library.length > 0) {lines.push(`  Library: ${lemma.library.join(", ")}`);}
   }
 
   if (tree && tree.notes.length > 0) {
-    lines.push("");
-    lines.push("## Notes");
-    for (const note of tree.notes) lines.push(`- ${note}`);
+    lines.push("", "## Notes");
+    for (const note of tree.notes) {lines.push(`- ${note}`);}
   }
 
   if (targetMessages.length > 0) {
-    lines.push("");
-    lines.push("## Messages");
+    lines.push("", "## Messages");
     for (const msg of targetMessages) {
       lines.push(`- ${msg.severity} at ${msg.at.line}:${msg.at.column}: ${msg.text}`);
     }

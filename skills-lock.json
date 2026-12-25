@@ -15,8 +15,8 @@
       "sourceType": "github"
     },
     "acquire-codebase-knowledge": {
-      "commit": "ecb02268b515947916b88e818aa253de7cab48e0",
-      "computedHash": "70d25e06e176bd7010562256ecb752f7aaa777d65cec3776c66ccc762847b8f2",
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "a4de2473786c5c18b4091676c099ca8faa26e1f9d05250576623483a9db19390",
       "skillPath": "skills/acquire-codebase-knowledge/SKILL.md",
       "source": "github/awesome-copilot",
       "sourceType": "github"
@@ -99,8 +99,8 @@
       "sourceType": "github"
     },
     "agent-friendly": {
-      "commit": "f39c935dfeb5c5af0b9ce9ad2aa7574d37bf72f4",
-      "computedHash": "1d46b4ad81f058688c1b1fa2d7e4c5066cf66c349e63b6da5bf15ac7ed9a13ff",
+      "commit": "330b6ea886118cbb60b0a33a5c9eed66c40a0b1a",
+      "computedHash": "94cd351094ade9b13761083feb4ccea8b0ac1258a3c234d0a098c7369a4352a8",
       "skillPath": "skills/agent-friendly/SKILL.md",
       "source": "hsnice16/agent-friendly-skill",
       "sourceType": "github"
@@ -134,8 +134,8 @@
       "sourceType": "github"
     },
     "agent-transcript": {
-      "commit": "0944ef7f928923627813da3dab03e7102a59f81c",
-      "computedHash": "04d794646ef20cc52cc48da386c7bbfbe8305703b988575a2edd564787391b8d",
+      "commit": "f81a09ec6fc064dbdd8e3fd0da4f95efd0578857",
+      "computedHash": "6e060df6314b3a746cad1df5826052c1a186193e89cacf085bd0ece7850d7af3",
       "skillPath": "skills/agent-transcript/SKILL.md",
       "source": "openclaw/agent-skills",
       "sourceType": "github"
@@ -155,15 +155,15 @@
       "sourceType": "github"
     },
     "agents-sdk": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "7522d2aa3b6b850e3778af08ba3f0d70d1dc9b8c2c5da47e7f2e3f5944e4d691",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "465a08693dd79d95775d2effee45a2a5a20a8b6235f976a71ab857beda474063",
       "skillPath": "skills/agents-sdk/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
     "ai-catalog-cli": {
-      "commit": "c3b345b648350198b5188ab4e0ec19b1e3e2d367",
-      "computedHash": "234fb5660f2e42c3c16fc7af818852934f83b985e6c20aa97004afc79cc065b2",
+      "commit": "d79fa997fe9cb5ba7ddbe9ff48924587f2c4187c",
+      "computedHash": "3294afa8771153a01f164722450510d0acfa6afde0172d2d56b452d5af1ac491",
       "skillPath": "SKILL.md",
       "source": "Agent-Card/ai-catalog-cli",
       "sourceType": "github"
@@ -302,8 +302,8 @@
       "sourceType": "github"
     },
     "artifacts": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "15fec228495bc6bb933577ea9ab3e48f0c74eb9ebcba7d6bd8cdf5332ede42b3",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "48603384247329d3a0a1275e8f877e657e39a3ab05ed7312afcb4048b2fadadf",
       "skillPath": "skills/artifacts/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
@@ -351,8 +351,8 @@
       "sourceType": "github"
     },
     "autoreview": {
-      "commit": "0944ef7f928923627813da3dab03e7102a59f81c",
-      "computedHash": "11d3724056b0985ca26921f23a5a9b1b41afb9d287ada2e466b7c837fd3c08d0",
+      "commit": "f81a09ec6fc064dbdd8e3fd0da4f95efd0578857",
+      "computedHash": "e0bf4d7363863442fc0a5809b2fc6085e9d712ec5b8ec06822e1422cf3c85aec",
       "skillPath": "skills/autoreview/SKILL.md",
       "source": "openclaw/agent-skills",
       "sourceType": "github"
@@ -407,8 +407,8 @@
       "sourceType": "github"
     },
     "basin": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "e15ef1a6c17821973c9303d11e7b73f286d19ca3a19b89118c40b7d870a2d155",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "f13a466ff2dcaacf376453ebf59f53a66cda28d6e3148719186e71fe4f1c57b5",
       "skillPath": "skills/basin/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
@@ -568,36 +568,29 @@
       "sourceType": "github"
     },
     "cf-cli": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "38ae1669503c18cb041238ad4a24a8df0852a94862fa0d16548c4e57455f9ba9",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "8e98793542b60a7c4a12496e90915ef4cf6d55fe8707061429cb4b0d6c6b0f3c",
       "skillPath": "skills/cf-cli/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
-    "chief-of-staff": {
-      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
-      "computedHash": "a429ec90dfd59d2fc00d1d6ebae34a315068856b5b4b64a9e2f6a1c9c86e7e0f",
-      "skillPath": "skills/in-progress/chief-of-staff/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
     "chrome-devtools": {
-      "commit": "111def7863257b7a41e67f84f6a59dbb005f639a",
-      "computedHash": "3501290403e7d2902caf29ca0f4713ffe9dcd3f4dcf16201abb51cfb2c80b112",
+      "commit": "84b2899cebf8799f2d267a56995d4b8c84f0d84f",
+      "computedHash": "caf3cf4df49d43bf4887e6b86f0252fc7ef48c7a0fd18dae793aef564f3f8a0e",
       "skillPath": "skills/chrome-devtools/SKILL.md",
       "source": "ChromeDevTools/chrome-devtools-mcp",
       "sourceType": "github"
     },
     "chrome-devtools-cli": {
-      "commit": "09ccf1c00bcbe3fa8d4d89fd1313c6cca69bc0e9",
-      "computedHash": "37c105409d86ea0e80fde89ff4be4c9b730751a960dfc4d2aebaacb07cd85ac5",
+      "commit": "84b2899cebf8799f2d267a56995d4b8c84f0d84f",
+      "computedHash": "a94667a81f62e5be7c9c7caabbf7dc9f6425f504f0b2aed62912631b8da3bd27",
       "skillPath": "skills/chrome-devtools-cli/SKILL.md",
       "source": "ChromeDevTools/chrome-devtools-mcp",
       "sourceType": "github"
     },
     "claude-api": {
-      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
-      "computedHash": "18c413ab21bf4ad8392cef7dd53c50995d913d01a9bf3e36f226ef9f8812a609",
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "afb433e09c4e01f14734735ed07cd3356c08ff4d5a1df0177c2204cac4b91b35",
       "skillPath": "skills/claude-api/SKILL.md",
       "source": "anthropics/skills",
       "sourceType": "github"
@@ -617,8 +610,8 @@
       "sourceType": "github"
     },
     "cloudflare": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "3a494cf24c3847aa5c28b4d074221f96cfaa8a15fac74d111d0c9bea13463e8b",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "1e54d54781758d966774f5f81df52a614fe2bd4fd6e8880aa5e5c493fc9b22e2",
       "skillPath": "skills/cloudflare/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
@@ -631,22 +624,22 @@
       "sourceType": "github"
     },
     "cloudflare-email-service": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "7c3d2a100a0cf9ff344c915ed32a8e335d3157db6943b130db104b6411f496bd",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "2750e77c1baa2bd8294f523efb9fb9abacd5292b2fb64a253c67c330c67ee70f",
       "skillPath": "skills/cloudflare-email-service/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
     "cloudflare-one": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "198e43c174b287819638e8d011494055d7d77c69fbf8b275b3a99c641c7bf949",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "a05e1aedfa370e60633ab5dc09bdda7ff23d385b0fa5587ef108dda2c63d56c9",
       "skillPath": "skills/cloudflare-one/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
     "cloudflare-one-migrations": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "c2aeb7b8e10211f5a9c9ed0f30af31efbde19200053a0b2f9e65e3695f19078a",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "7099a35cb49f5d968a57db38879e137d599b73d70ffce3f40be27eea6884c4a8",
       "skillPath": "skills/cloudflare-one-migrations/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
@@ -862,8 +855,8 @@
       "sourceType": "github"
     },
     "create-canvas-extension": {
-      "commit": "ecb02268b515947916b88e818aa253de7cab48e0",
-      "computedHash": "d50207f4631168aec5912024bcc61e0857965125b478f5675cc9e7529aeb3730",
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "49290f4de65fc3972104559901fe4b29e4c73208f7042d984fecb00b8812df9f",
       "skillPath": ".github/skills/create-canvas-extension/SKILL.md",
       "source": "github/awesome-copilot",
       "sourceType": "github"
@@ -1156,8 +1149,8 @@
       "sourceType": "github"
     },
     "domain-modeling": {
-      "commit": "7dd7987c1ed67ba8703b93955830fc755546ec21",
-      "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "e528181cc3ef908ba6267c47ec9877d4ac904fa5e74e7fdd106d4b067a687116",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -1275,8 +1268,8 @@
       "sourceType": "github"
     },
     "find-skills": {
-      "commit": "589a5553fa12fdb489a2b551c3a289f4db7ad4c4",
-      "computedHash": "eef1286b68248a1e06278bc21833a44f61d0bc9bea17a3191cc2a254b15313c7",
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "computedHash": "049631f8f56e3cab50f24a50e0f05aaa2ba8f0181e68e15b4566dad0e5c03883",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"
@@ -1296,8 +1289,8 @@
       "sourceType": "github"
     },
     "flagship": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "714368571b002c38e94445250447fc1b10a34beed11743c44516e1f05f7f8663",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "91b14b8bc39f565f8fc76741249e1e6d9d82515ec7e0338f132c2e24b042e7d0",
       "skillPath": "skills/flagship/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
@@ -1324,8 +1317,8 @@
       "sourceType": "github"
     },
     "foundry-hosted-agent-copilotkit": {
-      "commit": "ecb02268b515947916b88e818aa253de7cab48e0",
-      "computedHash": "c0dc8175d7c1253b7ef8f289c3ebbbde1a318f4ce5fcae0c1eddfb9df15d7406",
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "15f79020bcf0c2b14fc7b6195d907b1eeef8e1310a28fe35da07eebe81cef2d3",
       "skillPath": "skills/foundry-hosted-agent-copilotkit/SKILL.md",
       "source": "github/awesome-copilot",
       "sourceType": "github"
@@ -1618,8 +1611,8 @@
       "sourceType": "github"
     },
     "impeccable": {
-      "commit": "41a6f566f600a2519f80bb26ae4c17b4ce04693e",
-      "computedHash": "b8aa2b17eacffd2d44122e1fe104c456d1998e3a8272a8ad33329980e9b2113a",
+      "commit": "a6ee310ec2cd7dd51334d47a111dd25fc38ecdef",
+      "computedHash": "f34f224228e2b70c9d32ea14a2ccf90363811e55936fe1f43e7b6d81b966023e",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "source": "pbakaus/impeccable",
       "sourceType": "github"
@@ -1632,8 +1625,8 @@
       "sourceType": "github"
     },
     "implement": {
-      "commit": "7dd7987c1ed67ba8703b93955830fc755546ec21",
-      "computedHash": "317f803d6c930c75f90f332c17fa841f6484b1b4e7b533c3a18bb04e4ce488bc",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "abe188a500831f368a485445255512b072da7c136d9be3ff3bc20c23b6109ee8",
       "skillPath": "skills/engineering/implement/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -2927,8 +2920,8 @@
       "sourceType": "github"
     },
     "repo-story-time": {
-      "commit": "ecb02268b515947916b88e818aa253de7cab48e0",
-      "computedHash": "4effe63d03f10f33e41f5bf094ba8e152d4a51ee9509c6c1cd7c522caae6a3c1",
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "f960878cc093d3e7bc0c31f272dfc2b19797b8c1e55ebcb9afee405b35cd9a49",
       "skillPath": "skills/repo-story-time/SKILL.md",
       "source": "github/awesome-copilot",
       "sourceType": "github"
@@ -3095,8 +3088,8 @@
       "sourceType": "github"
     },
     "security-audit": {
-      "commit": "15939b9ecd55c2dcf402c1fb053d370ac94da467",
-      "computedHash": "c79075f72378d067462a216550899450bd57cbcf32ddd7659c1b3bfdf6eedc27",
+      "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+      "computedHash": "df23e2827245d1e3128c698319ab88fbda0837053ba5d91ef08df8e4bb3211f7",
       "skillPath": "skills/security-audit/SKILL.md",
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github"
@@ -3123,15 +3116,15 @@
       "sourceType": "github"
     },
     "session-viewer": {
-      "commit": "0944ef7f928923627813da3dab03e7102a59f81c",
-      "computedHash": "9c6b7e57409e569333d5c0f13f456cfd38278c8d0112a5e762f3f36c08e68a71",
+      "commit": "f81a09ec6fc064dbdd8e3fd0da4f95efd0578857",
+      "computedHash": "c48d64333473c7ed30a0d05e52bc97d9be9fd224a0cd6af0545fa15662bc1b01",
       "skillPath": "skills/session-viewer/SKILL.md",
       "source": "openclaw/agent-skills",
       "sourceType": "github"
     },
     "setup-matt-pocock-skills": {
-      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
-      "computedHash": "51a3ffdded8e68675ab49ea3d14079b73d1d9f7c0a3ba553d290d3ca05e8d415",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "9374516d587925001361f819bf849fbd023255deaf8b0b33d1e26fc2f1b50d05",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -3375,8 +3368,8 @@
       "sourceType": "github"
     },
     "team-handoff": {
-      "commit": "0944ef7f928923627813da3dab03e7102a59f81c",
-      "computedHash": "f38dfa143c3240d5dad629782a77fded47a0fe8266a87a3a3511a96b5353147e",
+      "commit": "f81a09ec6fc064dbdd8e3fd0da4f95efd0578857",
+      "computedHash": "efcd5ec56e5b068950e3758c135881c8817c6f92613d4c46033decd1601b5e8c",
       "skillPath": "skills/team-handoff/SKILL.md",
       "source": "openclaw/agent-skills",
       "sourceType": "github"
@@ -3505,6 +3498,20 @@
       "computedHash": "51aa7e74d189b7d428760156cec73822f2c31497225a67a6e3db1c8a8717f89d",
       "skillPath": "skills/troubleshooting/SKILL.md",
       "source": "ChromeDevTools/chrome-devtools-mcp",
+      "sourceType": "github"
+    },
+    "tsdown": {
+      "commit": "12ff481ad79deeaa54acff8f218f7c04801bab07",
+      "computedHash": "c28467f1868b80a117fe4c12af32099ac8e4e0f5ff164fc07e25c12145500826",
+      "skillPath": "skills/tsdown/SKILL.md",
+      "source": "rolldown/tsdown",
+      "sourceType": "github"
+    },
+    "tsdown-migrate": {
+      "commit": "12ff481ad79deeaa54acff8f218f7c04801bab07",
+      "computedHash": "da9a41d9760bef0462a267093d463489b9e9545b2cab3dde61fd4f90022991eb",
+      "skillPath": "skills/tsdown-migrate/SKILL.md",
+      "source": "rolldown/tsdown",
       "sourceType": "github"
     },
     "tugboat": {
@@ -3697,8 +3704,8 @@
       "sourceType": "github"
     },
     "wayfinder": {
-      "commit": "7dd7987c1ed67ba8703b93955830fc755546ec21",
-      "computedHash": "9cdc4c61a585c02b7b763f9961556c8404980e16d6901c1707e87ac84f67164c",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "06a01b840b54691c52a158e4f6da070eb7442743c6c7bb202ad39b5ccf312c10",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -3760,8 +3767,8 @@
       "sourceType": "github"
     },
     "wizard": {
-      "commit": "665a2d04a818b88e57e5f535f958794134857c25",
-      "computedHash": "08ebb4c1058bfc03cf75cce43c11291868d73c2b2371eaebed219d8ce45acd57",
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "computedHash": "54d1fd71fbe6492a4c9ad929804cbccb4ba26564229b47d5b29e321513aced41",
       "skillPath": "skills/engineering/wizard/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -3774,8 +3781,8 @@
       "sourceType": "github"
     },
     "workers-development": {
-      "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913",
-      "computedHash": "a5b7dd748116d8b83db7d198867badcdde53c9eb13bf884c7557d40d0c965e38",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "b9e3dc0c830eb0b91147c47a378dd9827ee2899454b585879d33719f50687068",
       "skillPath": "skills/workers-development/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"

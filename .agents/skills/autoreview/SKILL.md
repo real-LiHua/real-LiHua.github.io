@@ -31,9 +31,9 @@ AUTOREVIEW="$HOME/.agents/skills/autoreview/scripts/autoreview"
 "$AUTOREVIEW" --mode local
 ```
 
-Install from the canonical checkout: `python3 scripts/install-skills autoreview`.
+Install from the canonical checkout: `node scripts/install-skills.cjs autoreview`.
 The default links to this source. Honor custom `--target` paths; here use
-`skills/autoreview/scripts/autoreview`. Windows needs Python 3.10+ or `autoreview.ps1`.
+`skills/autoreview/scripts/autoreview`. Autoreview and its test harness require Python 3.11+.
 POSIX examples execute the entrypoint directly so compatible wrappers can dispatch it.
 On Windows, use `python` for the canonical helper or its `scripts/autoreview.ps1` launcher.
 See `--help` for flags/env overrides. Keep `codex exec`: native `codex review`
@@ -204,21 +204,28 @@ not guarantees conferred on a Copilot subagent.
 
 ## Image review
 
-Codex branch mode supports added single-frame PNG/JPEG/WebP with Pillow and a
+Codex branch mode supports added and modified single-frame PNG/JPEG/WebP with Pillow and a
 vision-capable CLI/model. Before reviewing images, read
 [image limits and prerequisites](references/images.md). Unsupported binary changes
-fail closed. Binary deletions are reviewed as deletion metadata in every mode,
-without Pillow. Materialize partial-clone objects before review; isolated Git
+fail closed. Binary deletions use metadata alone by default. Pass
+`--review-deleted-images` only when the reviewer may see the deleted pixels.
+Materialize partial-clone objects before review. Isolated Git
 intentionally disables lazy network fetching.
 
-## Compressed SQL review
+## Legacy delimited text
 
-Branch mode supports added or modified regular `.sql.gz` files through bounded,
-strict gzip decoding. Both committed sides become a text diff at the original
-path, with blob IDs, encoded/decoded hashes and sizes. No SQL executes. This
-reviews text changes and compression provenance, not generator reproducibility
-or database equivalence. It never grants a review exemption or an automatic
-clean verdict. Read [compressed SQL limits](references/compressed-sql.md).
+For a non-UTF-8 CSV or TSV in branch mode, opt in to [reversible byte escapes](references/git-and-context.md#legacy-delimited-text)
+with `--escape-non-utf8`. File and Git scope options require nonblank values.
+
+## Compressed SQL and JSON review
+
+Branch mode supports added or modified regular `.sql.gz` and `.json.gz` files
+through bounded, strict gzip decoding. Both committed sides become a text diff at
+the original path, with blob IDs, encoded/decoded hashes and sizes. No SQL executes
+and JSON syntax is not validated. This reviews text changes and compression
+provenance, not generator reproducibility or database equivalence. It never grants
+a review exemption or an automatic clean verdict. Read
+[compressed SQL and JSON limits](references/compressed-sql.md).
 Other binary formats, local/commit compressed changes and explicit review batches
 retain their refusals.
 
@@ -256,9 +263,10 @@ are partitioned; by default every change is reviewed against every evidence batc
 instructions and required context must fit per pass, or preparation fails.
 Each pass must finish its own assessment; a failed pass never yields partial clean.
 
-Capture still buffers complete inputs and prepared passes. See the development
-[memory contract and measurement](references/capture-memory.md) for the scoped
-streaming follow-up; prompt limits do not bound process memory.
+Autoreview spools frozen text and Git patches in private temporary storage
+outside the repository. Leave room for the inputs and their formatted copies.
+The helper checks the full plan before sending one prompt at a time.
+See [capture memory and measurement](references/capture-memory.md).
 
 For a large committed branch with distinct owner contracts, opt in to
 `--review-batches <repo-relative-manifest.json>`. The versioned operator allocation

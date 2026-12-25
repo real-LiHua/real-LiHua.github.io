@@ -63,12 +63,12 @@ export class SessionBands implements IPanePrimitive<Time> {
 
   constructor(
     private readonly chart: IChartApiBase<Time>,
-    private bands: SessionBand[]
+    private bands: SessionBand[],
   ) {
     this.views = [
       {
         zOrder: () => "bottom", // Shading remains behind candles and volume.
-        renderer: () => ({ draw: target => this.draw(target) }),
+        renderer: () => ({ draw: (target) => this.draw(target) }),
       },
     ];
   }
@@ -88,7 +88,7 @@ export class SessionBands implements IPanePrimitive<Time> {
 
   updateAllViews() {
     const scale = this.chart.timeScale();
-    this.rects = this.bands.flatMap(band => {
+    this.rects = this.bands.flatMap((band) => {
       const from = scale.timeToCoordinate(band.from);
       const to = scale.timeToCoordinate(band.to);
       if (from === null || to === null) return [];
@@ -145,12 +145,12 @@ export function SessionChart({
   const [showBands, setShowBands] = useState(true);
   const renderBands = useCallback<RenderPanePrimitive>(
     ({ chart }) => new SessionBands(chart, bands),
-    [bands]
+    [bands],
   );
 
   return (
     <section>
-      <button onClick={() => setShowBands(value => !value)}>
+      <button onClick={() => setShowBands((value) => !value)}>
         {showBands ? "Hide sessions" : "Show sessions"}
       </button>
       <Chart options={{ autoSize: true }} containerProps={{ style: { height: 450 } }}>

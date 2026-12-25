@@ -10,10 +10,7 @@
     "endLine": 23,
     "endColumn": 9
   },
-  "axioms": [
-    "propext",
-    "Quot.sound"
-  ],
+  "axioms": ["propext", "Quot.sound"],
   "decls": [
     {
       "name": "Clean.main",
@@ -25,9 +22,7 @@
       "line": 14,
       "doc": "Every natural number has an even double.",
       "statement": "∀ (n : Nat), ∃ k, Clean.double n = 2 * k",
-      "group": [
-        "Clean.main"
-      ],
+      "group": ["Clean.main"],
       "uses": [
         "Eq",
         "Exists",
@@ -65,15 +60,8 @@
       "module": "Clean",
       "line": 6,
       "statement": "",
-      "group": [
-        "Clean.double"
-      ],
-      "uses": [
-        "Nat",
-        "instAddNat",
-        "instHAdd",
-        "HAdd.hAdd"
-      ],
+      "group": ["Clean.double"],
+      "uses": ["Nat", "instAddNat", "instHAdd", "HAdd.hAdd"],
       "sorries": []
     },
     {
@@ -86,9 +74,7 @@
       "line": 9,
       "doc": "Helper for successor doubling.",
       "statement": "∀ (n : Nat), Clean.double (n + 1) = Clean.double n + 2",
-      "group": [
-        "Clean.double_succ"
-      ],
+      "group": ["Clean.double_succ"],
       "uses": [
         "Eq",
         "Nat",
@@ -116,9 +102,7 @@
       "line": 4,
       "doc": "Doubling a natural number preserves zero.",
       "statement": "0 + 0 = 0",
-      "group": [
-        "Clean.double_zero"
-      ],
+      "group": ["Clean.double_zero"],
       "uses": [
         "Eq",
         "Nat",
@@ -139,9 +123,7 @@
       "isUserDef": false,
       "module": "Clean",
       "statement": "",
-      "group": [
-        "Clean.main._proof_1"
-      ],
+      "group": ["Clean.main._proof_1"],
       "uses": [
         "Bool",
         "Eq",
@@ -228,9 +210,7 @@
       "isUserDef": false,
       "module": "Clean",
       "statement": "",
-      "group": [
-        "Clean.double_succ._proof_2"
-      ],
+      "group": ["Clean.double_succ._proof_2"],
       "uses": [
         "Bool",
         "Eq",
@@ -355,9 +335,7 @@
       "name": "Int.sub_nonneg_of_le",
       "kind": "theorem",
       "home": "Init.Data.Int.Order",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Nat.lt_or_gt_of_ne",
@@ -375,34 +353,25 @@
       "name": "Lean.Omega.tidy_sat",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.Constraint.addInequality_sat",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Constraint.isImpossible",
       "kind": "def",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Constraint.not_sat'_of_isImpossible",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Int.add_congr",
@@ -420,9 +389,7 @@
       "name": "Lean.Omega.Int.ofNat_lt_of_lt",
       "kind": "theorem",
       "home": "Init.Omega.Int",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Int.sub_congr",
@@ -434,46 +401,31 @@
       "name": "Lean.Omega.LinearCombo.add_eval",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.LinearCombo.coordinate_eval_1",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.LinearCombo.mul_eval",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.LinearCombo.sub_eval",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.LinearCombo.coordinate_eval_0",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     }
   ],
   "script": {
@@ -487,9 +439,7 @@
     "goals": [
       {
         "id": 0,
-        "hyps": [
-          0
-        ],
+        "hyps": [0],
         "target": "∃ k, double n = 2 * k",
         "final": "assigned",
         "closedBy": "proof"
@@ -513,10 +463,7 @@
       {
         "id": 3,
         "tag": "succ",
-        "hyps": [
-          1,
-          2
-        ],
+        "hyps": [1, 2],
         "target": "∃ k, double (m + 1) = 2 * k",
         "final": "assigned",
         "closedBy": "proof"
@@ -524,11 +471,7 @@
       {
         "id": 4,
         "tag": "succ",
-        "hyps": [
-          1,
-          3,
-          4
-        ],
+        "hyps": [1, 3, 4],
         "target": "∃ k, double (m + 1) = 2 * k",
         "final": "assigned",
         "closedBy": "proof"
@@ -536,11 +479,7 @@
       {
         "id": 5,
         "tag": "succ",
-        "hyps": [
-          1,
-          3,
-          4
-        ],
+        "hyps": [1, 3, 4],
         "target": "double (m + 1) = 2 * (k + 1)",
         "final": "assigned",
         "closedBy": "proof"
@@ -548,11 +487,7 @@
       {
         "id": 6,
         "tag": "succ",
-        "hyps": [
-          1,
-          3,
-          4
-        ],
+        "hyps": [1, 3, 4],
         "target": "2 * k + 2 = 2 * (k + 1)",
         "final": "assigned",
         "closedBy": "proof"
@@ -591,11 +526,7 @@
           "endLine": 23,
           "endColumn": 9
         },
-        "names": [
-          "Clean.double",
-          "Nat.succ",
-          "Nat.zero"
-        ]
+        "names": ["Clean.double", "Nat.succ", "Nat.zero"]
       },
       {
         "id": 1,
@@ -607,11 +538,7 @@
           "endLine": 17,
           "endColumn": 18
         },
-        "names": [
-          "Clean.double",
-          "Exists.intro",
-          "OfNat.ofNat"
-        ]
+        "names": ["Clean.double", "Exists.intro", "OfNat.ofNat"]
       },
       {
         "id": 2,
@@ -623,9 +550,7 @@
           "endLine": 18,
           "endColumn": 21
         },
-        "names": [
-          "Clean.double_zero"
-        ]
+        "names": ["Clean.double_zero"]
       },
       {
         "id": 3,
@@ -637,9 +562,7 @@
           "endLine": 20,
           "endColumn": 24
         },
-        "names": [
-          "Clean.double"
-        ]
+        "names": ["Clean.double"]
       },
       {
         "id": 4,
@@ -651,12 +574,7 @@
           "endLine": 21,
           "endColumn": 22
         },
-        "names": [
-          "Clean.double",
-          "Exists.intro",
-          "HAdd.hAdd",
-          "OfNat.ofNat"
-        ]
+        "names": ["Clean.double", "Exists.intro", "HAdd.hAdd", "OfNat.ofNat"]
       },
       {
         "id": 5,
@@ -668,11 +586,7 @@
           "endLine": 22,
           "endColumn": 24
         },
-        "names": [
-          "congrArg",
-          "Clean.double",
-          "Clean.double_succ"
-        ]
+        "names": ["congrArg", "Clean.double", "Clean.double_succ"]
       },
       {
         "id": 6,
@@ -684,208 +598,78 @@
           "endLine": 23,
           "endColumn": 9
         },
-        "names": [
-          "Decidable.byContradiction",
-          "Clean.main._proof_1"
-        ]
+        "names": ["Decidable.byContradiction", "Clean.main._proof_1"]
       }
     ],
     "events": [
       {
         "step": 0,
-        "before": [
-          0
-        ],
+        "before": [0],
         "after": [],
-        "assigned": [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
-        "declared": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6
-        ],
+        "assigned": [0, 1, 2, 3, 4, 5, 6],
+        "declared": [1, 2, 3, 4, 5, 6],
         "reach": [
-          [
-            0,
-            [
-              1,
-              3
-            ]
-          ],
-          [
-            1,
-            [
-              2
-            ]
-          ],
-          [
-            2,
-            []
-          ],
-          [
-            3,
-            [
-              4
-            ]
-          ],
-          [
-            4,
-            [
-              5
-            ]
-          ],
-          [
-            5,
-            [
-              6
-            ]
-          ],
-          [
-            6,
-            []
-          ]
+          [0, [1, 3]],
+          [1, [2]],
+          [2, []],
+          [3, [4]],
+          [4, [5]],
+          [5, [6]],
+          [6, []]
         ],
         "children": [
           {
             "step": 1,
-            "before": [
-              1
-            ],
-            "after": [
-              2
-            ],
-            "assigned": [
-              1
-            ],
-            "declared": [
-              2
-            ],
-            "reach": [
-              [
-                1,
-                [
-                  2
-                ]
-              ]
-            ],
+            "before": [1],
+            "after": [2],
+            "assigned": [1],
+            "declared": [2],
+            "reach": [[1, [2]]],
             "children": []
           },
           {
             "step": 2,
-            "before": [
-              2
-            ],
+            "before": [2],
             "after": [],
-            "assigned": [
-              2
-            ],
+            "assigned": [2],
             "declared": [],
-            "reach": [
-              [
-                2,
-                []
-              ]
-            ],
+            "reach": [[2, []]],
             "children": []
           },
           {
             "step": 3,
-            "before": [
-              3
-            ],
-            "after": [
-              4
-            ],
-            "assigned": [
-              3
-            ],
-            "declared": [
-              4
-            ],
-            "reach": [
-              [
-                3,
-                [
-                  4
-                ]
-              ]
-            ],
+            "before": [3],
+            "after": [4],
+            "assigned": [3],
+            "declared": [4],
+            "reach": [[3, [4]]],
             "children": []
           },
           {
             "step": 4,
-            "before": [
-              4
-            ],
-            "after": [
-              5
-            ],
-            "assigned": [
-              4
-            ],
-            "declared": [
-              5
-            ],
-            "reach": [
-              [
-                4,
-                [
-                  5
-                ]
-              ]
-            ],
+            "before": [4],
+            "after": [5],
+            "assigned": [4],
+            "declared": [5],
+            "reach": [[4, [5]]],
             "children": []
           },
           {
             "step": 5,
-            "before": [
-              5
-            ],
-            "after": [
-              6
-            ],
-            "assigned": [
-              5
-            ],
-            "declared": [
-              6
-            ],
-            "reach": [
-              [
-                5,
-                [
-                  6
-                ]
-              ]
-            ],
+            "before": [5],
+            "after": [6],
+            "assigned": [5],
+            "declared": [6],
+            "reach": [[5, [6]]],
             "children": []
           },
           {
             "step": 6,
-            "before": [
-              6
-            ],
+            "before": [6],
             "after": [],
-            "assigned": [
-              6
-            ],
+            "assigned": [6],
             "declared": [],
-            "reach": [
-              [
-                6,
-                []
-              ]
-            ],
+            "reach": [[6, []]],
             "children": []
           }
         ]

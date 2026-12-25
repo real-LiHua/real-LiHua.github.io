@@ -7,16 +7,16 @@ import { plainText, runtime } from "../backends/plain-text.ts";
 import { readMessages } from "../frontends/messages.ts";
 import { readVerdict } from "../frontends/verdict.ts";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const here = import.meta.dirname,
 
-const tool = (code: number, level: number, ...lines: string[]) =>
-  [`@!@!@STARTMSG ${code}:${level} @!@!@`, ...lines, `@!@!@ENDMSG ${code} @!@!@`].join("\n");
+ tool = (code: number, level: number, ...lines: string[]) =>
+  [`@!@!@STARTMSG ${code}:${level} @!@!@`, ...lines, `@!@!@ENDMSG ${code} @!@!@`].join("\n"),
 
-const plain = (text: string) => [...plainText(readMessages(text))].join("");
+ plain = (text: string) => [...plainText(readMessages(text))].join("");
 
 test("TLC output with Windows line ends names the rule that breaks and prints as with Unix ones", () => {
-  const unix = fs.readFileSync(path.join(here, "corpus", "FirstRule", "verdict-1.out"), "utf8");
-  const windows = unix.replaceAll("\n", "\r\n");
+  const unix = fs.readFileSync(path.join(here, "corpus", "FirstRule", "verdict-1.out"), "utf8"),
+   windows = unix.replaceAll("\n", "\r\n");
   assert.deepEqual(readVerdict(readMessages(windows)).broke, { kind: "invariant", name: "NotOne" });
   assert.deepEqual(readVerdict(readMessages(windows)), readVerdict(readMessages(unix)));
   assert.equal(plain(windows), plain(unix));
@@ -35,8 +35,8 @@ test("TLC's -tool output prints as plain TLC prints it", () => {
     tool(2154, 3, "The spec has no TypeOK."),
     tool(2200, 0, "Progress(1) at 2026-10-25 12:58:36: 3 states generated."),
     tool(2116, 1, "Temporal properties were violated.", ""),
-    tool(2217, 4, "1: <Initial predicate>", "/\\ x = 0", ""),
-    tool(2217, 4, "2: <Next line 5, col 9 to line 5, col 20 of module Spec>", "/\\ x = 1", ""),
+    tool(2217, 4, "1: <Initial predicate>", String.raw`/\ x = 0`, ""),
+    tool(2217, 4, "2: <Next line 5, col 9 to line 5, col 20 of module Spec>", String.raw`/\ x = 1`, ""),
     tool(2122, 4, "1: Back to state: <Back line 6, col 9 to line 6, col 23 of module Spec>", ""),
     tool(2218, 4, "3: Stuttering"),
     tool(1000, 2, "This was a bug."),
@@ -60,10 +60,10 @@ test("TLC's -tool output prints as plain TLC prints it", () => {
       "Error: Temporal properties were violated.",
       "",
       "State 1: <Initial predicate>",
-      "/\\ x = 0",
+      String.raw`/\ x = 0`,
       "",
       "State 2: <Next line 5, col 9 to line 5, col 20 of module Spec>",
-      "/\\ x = 1",
+      String.raw`/\ x = 1`,
       "",
       "Back to state 1: <Back line 6, col 9 to line 6, col 23 of module Spec>",
       "",
@@ -77,13 +77,13 @@ test("TLC's -tool output prints as plain TLC prints it", () => {
 });
 
 test("a message that TLC prints inside another prints as plain TLC prints it", () => {
-  const assertion = "The first argument of Assert evaluated to FALSE; the second argument was:";
-  const text = [
+  const assertion = "The first argument of Assert evaluated to FALSE; the second argument was:",
+   text = [
     tool(
       2111,
       1,
       "Evaluating invariant Bad failed.",
-      tool(2179, 0, "The second argument of \\div is 0."),
+      tool(2179, 0, String.raw`The second argument of \div is 0.`),
     ),
     tool(2121, 1, "The behavior up to this point is:"),
     tool(1000, 1, tool(2132, 0, assertion, '"left @!@!@STARTMSG 9999:1 @!@!@ right"')),
@@ -94,7 +94,7 @@ test("a message that TLC prints inside another prints as plain TLC prints it", (
     plain(text),
     [
       "Error: Evaluating invariant Bad failed.",
-      "The second argument of \\div is 0.",
+      String.raw`The second argument of \div is 0.`,
       "Error: The behavior up to this point is:",
       `Error: ${assertion}`,
       '"left @!@!@STARTMSG 9999:1 @!@!@ right"',
@@ -109,7 +109,7 @@ test("an end line closes the innermost message whatever code it names", () => {
   const text = [
     "@!@!@STARTMSG 2111:1 @!@!@",
     "Evaluating invariant Bad failed: @!@!@STARTMSG 2179:0 @!@!@",
-    "The second argument of \\div is 0.",
+    String.raw`The second argument of \div is 0.`,
     "@!@!@ENDMSG 2179 @!@!@",
     "@!@!@ENDMSG 2111 @!@!@",
     tool(2186, 0, "Finished in 0ms at (T)"),
@@ -118,7 +118,7 @@ test("an end line closes the innermost message whatever code it names", () => {
   assert.equal(
     plain(text),
     [
-      "Error: Evaluating invariant Bad failed: The second argument of \\div is 0.",
+      String.raw`Error: Evaluating invariant Bad failed: The second argument of \div is 0.`,
       "Finished in 00s at (T)",
       "",
     ].join("\n"),
@@ -133,7 +133,7 @@ test("a message that TLC starts at the end of a line of text prints on that line
     "See the User Output or TLC Console for clues to what happened.",
     "The exception was a java.lang.RuntimeException",
     ": tlc2.tool.EvalException: @!@!@STARTMSG 2179:0 @!@!@",
-    "The second argument of \\div is 0.",
+    String.raw`The second argument of \div is 0.`,
     "@!@!@ENDMSG 2179 @!@!@",
     "@!@!@ENDMSG 1000 @!@!@",
     "@!@!@STARTMSG 2103:1 @!@!@",
@@ -162,7 +162,7 @@ test("a message that TLC starts at the end of a line of text prints on that line
       "This was probably caused by an error in the spec or model.",
       "See the User Output or TLC Console for clues to what happened.",
       "The exception was a java.lang.RuntimeException",
-      ": tlc2.tool.EvalException: The second argument of \\div is 0.",
+      String.raw`: tlc2.tool.EvalException: The second argument of \div is 0.`,
       "Error: The error occurred when TLC was evaluating the nested",
       "expressions at the following positions:",
       "0. Line 8, column 8 to line 8, column 25 in ConstraintEval",
@@ -177,9 +177,9 @@ test("a message that TLC starts at the end of a line of text prints on that line
 });
 
 test("output that ends where TLC died prints as plain TLC's output cut at the same point", () => {
-  const computing = tool(2189, 0, "Computing initial states...");
-  const assertion = "The first argument of Assert evaluated to FALSE; the second argument was:";
-  const insideEnd = [
+  const computing = tool(2189, 0, "Computing initial states..."),
+   assertion = "The first argument of Assert evaluated to FALSE; the second argument was:",
+   insideEnd = [
     computing,
     "@!@!@STARTMSG 2111:1 @!@!@",
     "Evaluating invariant ChartMark failed.",
@@ -204,7 +204,7 @@ test("output that ends where TLC died prints as plain TLC's output cut at the sa
 
 test("text outside TLC's messages, such as SANY's output, passes through unchanged", () => {
   for (const text of ["", "\n", "a\n\nb\n", "Semantic errors:\n\n  line 1\n"])
-    assert.equal(plain(text), text);
+    {assert.equal(plain(text), text);}
 });
 
 test("TLC's run time prints as plain TLC prints it, with each field wrapping", () => {
@@ -222,5 +222,5 @@ test("TLC's run time prints as plain TLC prints it, with each field wrapping", (
     [90_000_000, "1d 01h"],
     [366 * 86_400_000, "1d 00h"],
   ] satisfies [number, string][])
-    assert.equal(runtime(ms), printed, String(ms));
+    {assert.equal(runtime(ms), printed, String(ms));}
 });

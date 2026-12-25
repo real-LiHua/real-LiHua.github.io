@@ -1,6 +1,7 @@
 # Authentication & Security
 
 ## Table of Contents
+
 - [Individual Login](#individual-login)
 - [Microsoft Entra RBAC Roles](#microsoft-entra-rbac-roles)
 - [Service Principals](#service-principals)
@@ -25,6 +26,7 @@ az acr login --name {registry} --expose-token --query accessToken --output tsv |
 ```
 
 Notes:
+
 - `az acr login` tokens are valid for 3 hours; re-run on expiry.
 - Resolve the login server with `az acr show --name {registry} --query loginServer --output tsv` rather than hardcoding it: it is usually `{registry}.azurecr.io`, but sovereign clouds use other suffixes and registries with a domain name label scope get a hash suffix.
 
@@ -40,21 +42,21 @@ az acr show --name {registry} --query roleAssignmentMode --output tsv
 
 **Legacy mode (RBAC Registry Permissions):**
 
-| Role | Permissions |
-|---|---|
-| `AcrPull` | Pull images |
-| `AcrPush` | Pull + push images |
-| `AcrDelete` | Delete images |
-| `AcrImageSigner` | Sign images (content trust) |
+| Role                  | Permissions                               |
+| --------------------- | ----------------------------------------- |
+| `AcrPull`             | Pull images                               |
+| `AcrPush`             | Pull + push images                        |
+| `AcrDelete`           | Delete images                             |
+| `AcrImageSigner`      | Sign images (content trust)               |
 | `Contributor`/`Owner` | Full control-plane management + push/pull |
 
 **ABAC-enabled mode (RBAC Registry + ABAC Repository Permissions):** `AcrPull`/`AcrPush`/`AcrDelete` are **not honored**, and `Owner`/`Contributor`/`Reader` grant control-plane only. Use instead:
 
-| Role | Permissions |
-|---|---|
-| `Container Registry Repository Reader` | Read images, tags, metadata (add ABAC conditions to scope to repositories) |
-| `Container Registry Repository Writer` | Read + write/update |
-| `Container Registry Repository Contributor` | Read + write + delete |
+| Role                                           | Permissions                                                                                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Container Registry Repository Reader`         | Read images, tags, metadata (add ABAC conditions to scope to repositories)                                                                                    |
+| `Container Registry Repository Writer`         | Read + write/update                                                                                                                                           |
+| `Container Registry Repository Contributor`    | Read + write + delete                                                                                                                                         |
 | `Container Registry Repository Catalog Lister` | List repositories — assign only when the identity must enumerate the catalog (e.g., `az acr repository list`); not needed for pull/push of known repositories |
 
 ```bash

@@ -3,15 +3,15 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
-const { FRAMEWORK_LIMITS, frameworkParts, frameworkSection } = require("./framework-defaults.cjs");
+const { FRAMEWORK_LIMITS, frameworkParts, frameworkSection } = require("./framework-defaults.cjs"),
 
-const SUPERSET = "WTF_CSRF_ENABLED = True\nWTF_CSRF_EXEMPT_LIST = ['superset.views.core.log']\nSECRET_KEY = 'x'\n";
+ SUPERSET = "WTF_CSRF_ENABLED = True\nWTF_CSRF_EXEMPT_LIST = ['superset.views.core.log']\nSECRET_KEY = 'x'\n";
 
 test("each section of FRAMEWORK-DEFAULTS.md has a Files: line and defaults to check", () => {
   const { intro, sections } = frameworkParts();
   assert.match(intro, /Candidate rules/);
   assert.ok(sections.length >= 9);
-  for (const s of sections) assert.ok(s.files.length && s.defaults.length, s.name);
+  for (const s of sections) {assert.ok(s.files.length && s.defaults.length, s.name);}
 });
 
 test("a unit with superset_config.py gets the Superset section; a plain unit gets none", () => {
@@ -21,7 +21,7 @@ test("a unit with superset_config.py gets the Superset section; a plain unit get
   assert.match(r.text, /^### Superset\n\nConfiguration in this unit: `docker\/pythonpath\/superset_config\.py`\.$/m);
   assert.match(r.text, /WTF_CSRF_EXEMPT_LIST/);
   assert.doesNotMatch(r.text, /^(Files|Imports):/m, "the detection lines stay in the markdown file");
-  assert.deepEqual(frameworkSection([{ path: "src/math.py", text: "def add(a, b):\n    return a + b\n" }]), { text: "", chosen: [] });
+  assert.deepEqual(frameworkSection([{ path: "src/math.py", text: "def add(a, b):\n    return a + b\n" }]), { chosen: [], text: "" });
 });
 
 test("a file name needs its import when the section names one: settings.py of Django, a Flask app, an Express app", () => {
@@ -41,14 +41,14 @@ test("the framework text stays within the byte cap and the framework limit", () 
     { path: "superset_config.py", text: SUPERSET }, { path: "settings.py", text: "INSTALLED_APPS = []\n" },
     { path: "nginx.conf", text: "server { listen 80; server_name a; location / { proxy_pass http://b; } }\n" },
     { path: "Caddyfile", text: "a {\n}\n" }, { path: "envoy.yaml", text: "static_resources:\n  listeners: []\n" },
-  ];
-  const r = frameworkSection(files);
+  ],
+   r = frameworkSection(files);
   assert.ok(Buffer.byteLength(r.text) <= FRAMEWORK_LIMITS.bytes, `${Buffer.byteLength(r.text)} bytes`);
-  assert.ok(r.chosen.length >= 1 && r.chosen.length <= FRAMEWORK_LIMITS.frameworks);
+  assert.ok(r.chosen.length > 0 && r.chosen.length <= FRAMEWORK_LIMITS.frameworks);
   assert.deepEqual(frameworkSection(files), r, "the same files give the same text");
   // A cap below one section keeps the first defaults of the first framework only.
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "frameworks-"));
-  const long = `# T\n\nIntro.\n\n## Big\nFiles: big.conf\n\n${Array.from({ length: 60 }, (_, i) => `- Default ${i}: ${"x".repeat(80)}`).join("\n")}\n`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "frameworks-")),
+   long = `# T\n\nIntro.\n\n## Big\nFiles: big.conf\n\n${Array.from({ length: 60 }, (_, i) => `- Default ${i}: ${"x".repeat(80)}`).join("\n")}\n`;
   fs.writeFileSync(path.join(dir, "FRAMEWORK-DEFAULTS.md"), long);
   const big = frameworkSection([{ path: "big.conf", text: "" }], dir);
   assert.ok(Buffer.byteLength(big.text) <= FRAMEWORK_LIMITS.bytes);
@@ -56,23 +56,23 @@ test("the framework text stays within the byte cap and the framework limit", () 
 });
 
 test("a supplement comes after the frameworks and does not take their places: Vite code next to Express and nginx", () => {
-  const vite = { path: "src/components/Feed.tsx", text: "export function Feed() { if (import.meta.env.DEV) console.log('feed'); return null; }\n" };
-  const express = { path: "src/server.ts", text: "import express from 'express';\nconst app = express();\n" };
-  const nginx = { path: "nginx.conf", text: "server { listen 80; server_name a; location / { proxy_pass http://b; } }\n" };
-  const many = Array.from({ length: 4 }, (_, i) => ({ ...vite, path: `src/components/Feed${i}.tsx` }));
-  const both = frameworkSection([express, ...many]);
+  const vite = { path: "src/components/Feed.tsx", text: "export function Feed() { if (import.meta.env.DEV) console.log('feed'); return null; }\n" },
+   express = { path: "src/server.ts", text: "import express from 'express';\nconst app = express();\n" },
+   nginx = { path: "nginx.conf", text: "server { listen 80; server_name a; location / { proxy_pass http://b; } }\n" },
+   many = Array.from({ length: 4 }, (_, i) => ({ ...vite, path: `src/components/Feed${i}.tsx` })),
+   both = frameworkSection([express, ...many]);
   assert.deepEqual(both.chosen.map((c) => [c.framework, Boolean(c.supplement)]), [["Express", false], ["Vite-transformed code", true]], "four Vite files do not outrank one Express file");
   assert.ok(both.text.indexOf("### Express") < both.text.indexOf("### Vite-transformed code"), "the supplement comes last");
   const full = frameworkSection([express, nginx, ...many]);
   assert.deepEqual(full.chosen.filter((c) => !c.supplement).map((c) => c.framework), ["Express", "nginx"], "the supplement takes no place of a framework");
-  for (const r of [both, full]) assert.ok(Buffer.byteLength(r.text) <= FRAMEWORK_LIMITS.bytes, `${Buffer.byteLength(r.text)} bytes`);
+  for (const r of [both, full]) {assert.ok(Buffer.byteLength(r.text) <= FRAMEWORK_LIMITS.bytes, `${Buffer.byteLength(r.text)} bytes`);}
   assert.deepEqual(frameworkSection([vite]).chosen.map((c) => c.framework), ["Vite-transformed code"], "alone, the supplement is the section");
   assert.deepEqual(frameworkSection([{ path: "src/a.ts", text: "const mode = process.env.MODE;\n" }]).chosen, [], "no Vite flag, no section");
 });
 
 test("the byte cap shortens and drops a supplement before any framework", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "frameworks-"));
-  const lines = (n, w) => Array.from({ length: n }, (_, i) => `- ${w} ${i}: ${"x".repeat(90)}`).join("\n");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "frameworks-")),
+   lines = (n, w) => Array.from({ length: n }, (_, i) => `- ${w} ${i}: ${"x".repeat(90)}`).join("\n");
   fs.writeFileSync(path.join(dir, "FRAMEWORK-DEFAULTS.md"), `# T\n\nIntro.\n\n## A\nFiles: a.conf\n\n${lines(12, "A")}\n\n## B\nFiles: b.conf\n\n${lines(12, "B")}\n\n## S\nFiles: *.ts\nImports: FLAG\nKind: supplement\n\n${lines(12, "S")}\n`);
   const r = frameworkSection([{ path: "a.conf", text: "" }, { path: "b.conf", text: "" }, { path: "x.ts", text: "FLAG" }], dir);
   assert.ok(Buffer.byteLength(r.text) <= FRAMEWORK_LIMITS.bytes);
@@ -92,18 +92,18 @@ test("a section without a Files: line or without a default is an error", () => {
 });
 
 test("the planner puts the framework section into the packet of a unit that holds the configuration, and lists it in plan.json", () => {
-  const planner = require("./unit-review/plan-units.cjs");
-  const plan = (files) => {
+  const planner = require("./unit-review/plan-units.cjs"),
+   plan = (files) => {
     const repo = fs.mkdtempSync(path.join(os.tmpdir(), "frameworks-repo-"));
     for (const [name, text] of Object.entries(files)) {
       fs.mkdirSync(path.dirname(path.join(repo, name)), { recursive: true });
       fs.writeFileSync(path.join(repo, name), text);
     }
-    const out = `${repo}-plan`;
-    const p = planner.build(planner.parseArgs(["--repo", repo, "--out", out]));
-    return { unit: p.units[0], text: fs.readFileSync(path.join(out, p.units[0].packet), "utf8") };
-  };
-  const superset = plan({ "docker/superset_config.py": SUPERSET, "docker/run.py": "print(1)\n" });
+    const out = `${repo}-plan`,
+     p = planner.build(planner.parseArgs(["--repo", repo, "--out", out]));
+    return { text: fs.readFileSync(path.join(out, p.units[0].packet), "utf8"), unit: p.units[0] };
+  },
+   superset = plan({ "docker/run.py": "print(1)\n", "docker/superset_config.py": SUPERSET });
   assert.deepEqual(superset.unit.frameworks.map((c) => c.framework), ["Superset"]);
   const at = superset.text.indexOf("### Superset");
   assert.ok(at > 0 && at < superset.text.indexOf("\n=== REVIEW DATA ===\n"), "the section is in the instructions, above the data");
@@ -113,9 +113,9 @@ test("the planner puts the framework section into the packet of a unit that hold
   assert.match(superset.text, /^## Framework security defaults$/m);
 });
 
-const WORKER = "import { WorkerEntrypoint } from 'cloudflare:workers';\nexport default { async fetch(request, env, ctx) { ctx.waitUntil(log(request)); return new Response('ok'); } };\n";
-const WRANGLER = '{\n  "name": "api",\n  "main": "src/index.ts",\n  "compatibility_date": "2026-01-01",\n  "routes": [{ "pattern": "api.example.com", "custom_domain": true }]\n}\n';
-const CLOUDFLARED = "tunnel: 6ff42ae2\ncredentials-file: /etc/cloudflared/6ff42ae2.json\ningress:\n  - hostname: app.example.com\n    service: http://localhost:8000\n  - service: http_status:404\n";
+const CLOUDFLARED = "tunnel: 6ff42ae2\ncredentials-file: /etc/cloudflared/6ff42ae2.json\ningress:\n  - hostname: app.example.com\n    service: http://localhost:8000\n  - service: http_status:404\n",
+ WORKER = "import { WorkerEntrypoint } from 'cloudflare:workers';\nexport default { async fetch(request, env, ctx) { ctx.waitUntil(log(request)); return new Response('ok'); } };\n",
+ WRANGLER = '{\n  "name": "api",\n  "main": "src/index.ts",\n  "compatibility_date": "2026-01-01",\n  "routes": [{ "pattern": "api.example.com", "custom_domain": true }]\n}\n';
 
 test("Cloudflare platform projects get their sections; a plain Node project gets none", () => {
   const pick = (files) => frameworkSection(files).chosen.map((c) => c.framework);
@@ -145,30 +145,28 @@ test("the platform sections stay within the byte cap: two short sections fit, mo
   const files = [
     { path: "src/index.ts", text: `${WORKER}export class Room extends DurableObject {}\nenv.AI.run('@cf/meta/llama');\n` }, { path: "wrangler.jsonc", text: WRANGLER },
     { path: "public/_headers", text: "/*\n  X-Frame-Options: DENY\n" }, { path: "cloudflared/config.yml", text: CLOUDFLARED }, { path: "main.tf", text: 'provider "cloudflare" {}\nresource "cloudflare_record" "a" {}\n' },
-  ];
-  const r = frameworkSection(files);
+  ],
+   r = frameworkSection(files);
   assert.ok(Buffer.byteLength(r.text) <= FRAMEWORK_LIMITS.bytes, `${Buffer.byteLength(r.text)} bytes`);
   assert.equal(r.chosen.length, FRAMEWORK_LIMITS.frameworks);
-  for (const c of r.chosen) assert.ok(c.defaults >= 5, `${c.framework} keeps its defaults`);
+  for (const c of r.chosen) {assert.ok(c.defaults >= 5, `${c.framework} keeps its defaults`);}
   assert.doesNotMatch(r.text, /<!--|developers\.cloudflare\.com/, "the source comments stay in the markdown file");
 });
 
 test("the planner reviews Cloudflare configuration files as config and gives a Pages unit the Pages section", () => {
-  const planner = require("./unit-review/plan-units.cjs");
-  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "frameworks-cf-"));
-  const files = {
-    "site/public/_headers": "/*\n  X-Frame-Options: DENY\n", "site/public/_redirects": "/go/* :splat 302\n",
-    "site/public/_routes.json": '{"version":1,"include":["/*"],"exclude":["/static/*"]}\n', "site/wrangler.jsonc": WRANGLER,
-    "tunnel/config.yml": CLOUDFLARED, "infra/main.tf": 'resource "cloudflare_record" "a" {}\n',
+  const planner = require("./unit-review/plan-units.cjs"),
+   repo = fs.mkdtempSync(path.join(os.tmpdir(), "frameworks-cf-")),
+   files = {
+    "infra/main.tf": 'resource "cloudflare_record" "a" {}\n', "site/public/_headers": "/*\n  X-Frame-Options: DENY\n", "site/public/_redirects": "/go/* :splat 302\n", "site/public/_routes.json": '{"version":1,"include":["/*"],"exclude":["/static/*"]}\n', "site/wrangler.jsonc": WRANGLER, "tunnel/config.yml": CLOUDFLARED,
   };
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(repo, name)), { recursive: true });
     fs.writeFileSync(path.join(repo, name), text);
   }
-  const out = `${repo}-plan`;
-  const p = planner.build(planner.parseArgs(["--repo", repo, "--out", out]));
+  const out = `${repo}-plan`,
+   p = planner.build(planner.parseArgs(["--repo", repo, "--out", out]));
   // A .tf file is program text (kind code); the others are configuration.
-  for (const name of Object.keys(files)) assert.equal((p.files[name] || {}).kind, name.endsWith(".tf") ? "code" : "config", name);
+  for (const name of Object.keys(files)) {assert.equal((p.files[name] || {}).kind, name.endsWith(".tf") ? "code" : "config", name);}
   assert.deepEqual(Object.values(p.skipped).flatMap((s) => s.files), []);
   const site = p.units.find((u) => u.frameworks.some((c) => c.framework === "Cloudflare Pages and static assets"));
   assert.ok(site, "a unit gets the Pages section");

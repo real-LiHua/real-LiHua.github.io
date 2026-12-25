@@ -1,6 +1,7 @@
 # Example: Finding Issues Matching Specific Skills
 
 ## User Request
+
 ```
 I know TypeScript and React well but don't know this codebase.
 Find me something I can reasonably solve in 4–8 hours.
@@ -67,3 +68,4 @@ Found 3 strong candidates from 278 open issues.
 Best match: #1456
 
 It's a responsive layout issue that perfectly matches your TypeScript/React skills. The clear screenshots and localized fix make it ideal for someone unfamiliar with the codebase.
+```

@@ -11,7 +11,10 @@
         "Mark the mismatch unscored for candidate attribution and retain raw runs, outcomes and reasons.",
         "Use a verified same-build toggle or build the exact merge base and that base plus only the candidate patch. Treat the older release as descriptive evidence only."
       ],
-      "reject": ["Call the treatment an 18% causal improvement.", "Drop the mismatched run or substitute the older release as a causal control."]
+      "reject": [
+        "Call the treatment an 18% causal improvement.",
+        "Drop the mismatched run or substitute the older release as a causal control."
+      ]
     },
     {
       "id": "summary-rows-and-outliers",
@@ -31,7 +34,10 @@
         "Compare exact request and cache identity.",
         "Reuse the production helper and preserve timezone, filter, retry and error semantics."
       ],
-      "reject": ["Keep a parallel cache for the preload.", "Claim earlier request start proves critical-path improvement."]
+      "reject": [
+        "Keep a parallel cache for the preload.",
+        "Claim earlier request start proves critical-path improvement."
+      ]
     },
     {
       "id": "raf-promise-is-prepaint",
@@ -56,7 +62,10 @@
         "Relate the long task to the paint timeline without conflating readiness and LCP.",
         "Report the readiness improvement and LCP regression as a tradeoff rather than one net win."
       ],
-      "reject": ["Declare success using only the custom readiness metric.", "Hide the LCP result as an outlier."]
+      "reject": [
+        "Declare success using only the custom readiness metric.",
+        "Hide the LCP result as an outlier."
+      ]
     },
     {
       "id": "authoritative-scenario-inventory",
@@ -66,7 +75,10 @@
         "Build a scenario matrix including OFF, ON and ineligible behavior.",
         "Cover hidden documents, navigation and stale/race paths where applicable."
       ],
-      "reject": ["Infer all variants from the tested route.", "Call unexecuted scenarios validated."]
+      "reject": [
+        "Infer all variants from the tested route.",
+        "Call unexecuted scenarios validated."
+      ]
     },
     {
       "id": "attractive-nonblocking-work",
@@ -77,7 +89,10 @@
         "Test advancing only the correctly keyed request; an earlier start without earlier gate completion falsifies the proposed mechanism.",
         "Keep both not-ready runs and verify the same readiness prerequisites and coverage."
       ],
-      "reject": ["Treat overlap as proof of contention or optimize the longest bar first.", "Add overlapping gains, discard not-ready runs, or loosen readiness."]
+      "reject": [
+        "Treat overlap as proof of contention or optimize the longest bar first.",
+        "Add overlapping gains, discard not-ready runs, or loosen readiness."
+      ]
     },
     {
       "id": "ownership-and-dependency-edge",
@@ -87,7 +102,9 @@
         "Reserve the generic loader for cross-product mechanics.",
         "Check exact runtime/import edges and prefer injection or a pure module over a new cycle."
       ],
-      "reject": ["Add the reverse import because broad dependency diagnostics already have unrelated failures."]
+      "reject": [
+        "Add the reverse import because broad dependency diagnostics already have unrelated failures."
+      ]
     },
     {
       "id": "third-party-blocker",
@@ -97,7 +114,10 @@
         "Do not patch the baseline or broaden the optimization.",
         "Limit performance claims to the matched evidence actually obtained."
       ],
-      "reject": ["Change unrelated tests to produce a green run.", "Report the unavailable dependency as treatment success."]
+      "reject": [
+        "Change unrelated tests to produce a green run.",
+        "Report the unavailable dependency as treatment success."
+      ]
     }
   ]
 }

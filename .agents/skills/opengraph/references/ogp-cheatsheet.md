@@ -4,24 +4,24 @@ Condensed from <https://ogp.me/> (version 1.x). The spec MUST be treated as auth
 
 ## Required on every page
 
-| Property | Type | Notes |
-|---|---|---|
-| `og:title` | String | Page/object title, not the site name |
-| `og:type` | String | MUST be a protocol type or a CURIE (`ns:type` + `prefix` attr) |
-| `og:image` | URL | MUST be absolute; the image shown in the card |
-| `og:url` | URL | MUST be absolute canonical URL; the object's permanent ID |
+| Property   | Type   | Notes                                                          |
+| ---------- | ------ | -------------------------------------------------------------- |
+| `og:title` | String | Page/object title, not the site name                           |
+| `og:type`  | String | MUST be a protocol type or a CURIE (`ns:type` + `prefix` attr) |
+| `og:image` | URL    | MUST be absolute; the image shown in the card                  |
+| `og:url`   | URL    | MUST be absolute canonical URL; the object's permanent ID      |
 
 ## Optional, commonly used
 
-| Property | Type | Notes |
-|---|---|---|
-| `og:description` | String | One or two sentences |
-| `og:site_name` | String | Name of the containing site |
-| `og:locale` | String | `language_TERRITORY`, e.g. `en_US` |
-| `og:locale:alternate` | String, repeatable | Other locales available |
-| `og:determiner` | Enum | `a`, `an`, `the`, `auto`, or empty |
-| `og:audio` / `og:video` | URL | Media accompanying the object |
-| `og:image:alt` | String | Description of the image; SHOULD accompany `og:image` |
+| Property                | Type               | Notes                                                 |
+| ----------------------- | ------------------ | ----------------------------------------------------- |
+| `og:description`        | String             | One or two sentences                                  |
+| `og:site_name`          | String             | Name of the containing site                           |
+| `og:locale`             | String             | `language_TERRITORY`, e.g. `en_US`                    |
+| `og:locale:alternate`   | String, repeatable | Other locales available                               |
+| `og:determiner`         | Enum               | `a`, `an`, `the`, `auto`, or empty                    |
+| `og:audio` / `og:video` | URL                | Media accompanying the object                         |
+| `og:image:alt`          | String             | Description of the image; SHOULD accompany `og:image` |
 
 ## Structured properties
 
@@ -62,12 +62,12 @@ Profile: `profile:first_name`, `profile:last_name`, `profile:username`, `profile
 
 You SHOULD start from these values and justify any deviation.
 
-| Thing | Value |
-|---|---|
-| Card image | 1200×630 px, 1.91:1, JPEG/PNG/WebP, under ~5 MB |
-| Minimum useful image | 200×200; below that some platforms drop it |
-| Title length | ~60–70 characters before clipping |
-| Description length | ~110–160 characters |
+| Thing                | Value                                                          |
+| -------------------- | -------------------------------------------------------------- |
+| Card image           | 1200×630 px, 1.91:1, JPEG/PNG/WebP, under ~5 MB                |
+| Minimum useful image | 200×200; below that some platforms drop it                     |
+| Title length         | ~60–70 characters before clipping                              |
+| Description length   | ~110–160 characters                                            |
 | Minimum required set | `og:title`, `og:type`, `og:url`, `og:image` (+ `og:image:alt`) |
 
 ## Pitfalls the checker flags

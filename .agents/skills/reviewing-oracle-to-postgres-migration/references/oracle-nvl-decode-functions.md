@@ -67,6 +67,7 @@ CASE WHEN col IS NULL THEN 'empty' ELSE col END
 ### 1. Stored Procedures
 
 Apply the direct substitutions above. Pay special attention to:
+
 - `NVL` on numeric expressions — `COALESCE` is type-sensitive in PostgreSQL; ensure both arguments are the same type or cast explicitly.
 - `DECODE` with `NULL` search values — replace with `IS NULL` guard in the `CASE` expression.
 

@@ -3,7 +3,7 @@
 Python's type hints are optional and unenforced at runtime, which splits every device into two
 questions: what the checker catches, and what actually holds when the code runs.
 
-**Prerequisite**: `mypy --strict` (or `pyright` in strict mode) as a *required* CI check.
+**Prerequisite**: `mypy --strict` (or `pyright` in strict mode) as a _required_ CI check.
 Without it, annotations are documentation, rung zero. Pair it with `ruff` at error level.
 
 ## Contact, NewType for cheap distinctness
@@ -156,15 +156,17 @@ bug-shaped subsets and not whole. Select at error level:
 ```toml
 [tool.ruff.lint]
 select = [
-  "F",                 # pyflakes: undefined names, unused imports
-  "E4", "E7", "E9",    # pycodestyle's bug-shaped rules: bare except, `== None`, syntax errors
-  "B",                 # bugbear: mutable defaults, loop variable capture, assert-on-tuple
-  "S",                 # bandit: hardcoded secrets, unsafe subprocess, weak crypto
-  "DTZ",               # naive datetimes
-  "ASYNC",             # blocking calls inside async functions
-  "RUF006",            # dangling asyncio tasks
-  "PLE",               # pylint errors: genuine bugs only
-  "T20",               # stray print/pprint
+  "F", # pyflakes: undefined names, unused imports
+  "E4",
+  "E7",
+  "E9", # pycodestyle's bug-shaped rules: bare except, `== None`, syntax errors
+  "B", # bugbear: mutable defaults, loop variable capture, assert-on-tuple
+  "S", # bandit: hardcoded secrets, unsafe subprocess, weak crypto
+  "DTZ", # naive datetimes
+  "ASYNC", # blocking calls inside async functions
+  "RUF006", # dangling asyncio tasks
+  "PLE", # pylint errors: genuine bugs only
+  "T20", # stray print/pprint
 ]
 ```
 

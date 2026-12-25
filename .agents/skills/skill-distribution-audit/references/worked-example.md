@@ -29,7 +29,7 @@ Run [compare-discovery.mjs](../scripts/compare-discovery.mjs) as described in th
   },
   "missing": ["active-b"],
   "unexpected": ["template"],
-  "duplicates": {"expected": [], "observed": []}
+  "duplicates": { "expected": [], "observed": [] }
 }
 ```
 

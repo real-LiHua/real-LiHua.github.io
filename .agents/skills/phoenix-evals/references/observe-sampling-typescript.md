@@ -64,7 +64,11 @@ const { spans } = await getSpans({
   project: { projectName: "my-project" },
   limit: 500,
 });
-const byQueryType = stratifiedSample(spans, (s) => s.attributes?.["metadata.query_type"] ?? "unknown", 20);
+const byQueryType = stratifiedSample(
+  spans,
+  (s) => s.attributes?.["metadata.query_type"] ?? "unknown",
+  20,
+);
 ```
 
 ### 4. Metric-Guided
@@ -80,7 +84,7 @@ const { annotations } = await getSpanAnnotations({
 });
 
 const flaggedSpanIds = new Set(
-  annotations.filter((a) => a.result?.label === "hallucinated").map((a) => a.span_id)
+  annotations.filter((a) => a.result?.label === "hallucinated").map((a) => a.span_id),
 );
 const flagged = spans.filter((s) => flaggedSpanIds.has(s.context.span_id));
 ```
@@ -137,11 +141,11 @@ const reviewQueue = unique.slice(0, 100);
 
 ## Sample Size Guidelines
 
-| Purpose | Size |
-| ------- | ---- |
-| Initial exploration | 50-100 |
-| Error analysis | 100+ (until saturation) |
-| Golden dataset | 100-500 |
-| Judge calibration | 100+ per class |
+| Purpose             | Size                    |
+| ------------------- | ----------------------- |
+| Initial exploration | 50-100                  |
+| Error analysis      | 100+ (until saturation) |
+| Golden dataset      | 100-500                 |
+| Judge calibration   | 100+ per class          |
 
 **Saturation:** Stop when new traces show the same failure patterns.

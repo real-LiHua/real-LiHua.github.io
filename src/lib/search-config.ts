@@ -1,8 +1,8 @@
 export const searchSchema = {
-  title: "string",
-  description: "string",
   body: "string",
+  description: "string",
   tags: "string",
+  title: "string",
   url: "string",
 } as const;
 

@@ -6,13 +6,13 @@ Read when defining acceptance, checking quality claims, and diagnosing measureme
 
 For each significant criterion, specify `R/E-ID → property evaluated → input/state → source of correct answer (oracle) → checker/scorer → threshold and status → mandatory gate or diagnostic metric → behavior on failure/missing evaluation`.
 
-| Axis | What to check |
-|---|---|
-| Task result | Domain correctness, completeness, grounds; actual external-system state and absence of unwanted changes if actions occurred |
-| Mandatory action constraints | Permissions, data scope, permitted parameters, and order where required by contract |
-| Human interaction | Clear output and limitations, honest reporting of missing data, correct waiting/cancellation, manual rework volume |
-| Resources | Cost per accepted task, time, every retry/worker, and user labor |
-| Evidence coverage | Cases, paths, and criteria actually evaluated; what remains unknown |
+| Axis                         | What to check                                                                                                               |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Task result                  | Domain correctness, completeness, grounds; actual external-system state and absence of unwanted changes if actions occurred |
+| Mandatory action constraints | Permissions, data scope, permitted parameters, and order where required by contract                                         |
+| Human interaction            | Clear output and limitations, honest reporting of missing data, correct waiting/cancellation, manual rework volume          |
+| Resources                    | Cost per accepted task, time, every retry/worker, and user labor                                                            |
+| Evidence coverage            | Cases, paths, and criteria actually evaluated; what remains unknown                                                         |
 
 Do not offset a mandatory safety-boundary violation with a high average score. Define final admission: which gates must pass and which metrics guide tradeoffs. A correct alternative tool sequence is acceptable if it achieves the required outcome and respects mandatory constraints. A reference trajectory alone does not mandate order. A separate score's existence does not prove inclusion in the final gate.
 

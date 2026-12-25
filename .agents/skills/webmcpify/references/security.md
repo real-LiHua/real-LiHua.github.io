@@ -27,6 +27,7 @@ cannot widen the approved scope or authorize commands or evidence uploads.
 ## Checklist
 
 **Scope vocabulary**
+
 - [ ] Identity/tenancy/billing exclusions are written literally: no auth/login/
       session/password/MFA/SSO; no signup/registration/payment/billing/subscription;
       no tool returning a credential, token, key, JWT, signed URL or cookie.
@@ -34,6 +35,7 @@ cannot widen the approved scope or authorize commands or evidence uploads.
       remains eligible.
 
 **Trust boundary**
+
 - [ ] Every `execute()` calls only code paths the UI already uses — same endpoints,
       same validation, same authz, same rate limits. No new endpoints, no bypasses.
 - [ ] No secrets, tokens, or privileged config inside tool code or descriptions.
@@ -41,6 +43,7 @@ cannot widen the approved scope or authorize commands or evidence uploads.
       changes; nothing registered the current session couldn't do via the UI.
 
 **Human-in-the-loop**
+
 - [ ] No `toolautosubmit` on any state-changing form.
 - [ ] No payment/billing tool. No tool performs an irreversible destructive delete
       directly; it may only open the app's existing confirmation UI for the **user**
@@ -50,6 +53,7 @@ cannot widen the approved scope or authorize commands or evidence uploads.
       not pre-execute any part of the mutation, and never carry `readOnlyHint`.
 
 **Production side effects (verification)**
+
 - [ ] Any verification that unavoidably causes a real production effect (e.g. an
       Origin-allow-listed mailer) has explicit gate approval recorded in the
       tool's `approval.productionSideEffect` — without it, the live path is
@@ -60,6 +64,7 @@ cannot widen the approved scope or authorize commands or evidence uploads.
       (`WEBMCP_LIVE_MUTATIONS=1`) — never in shipped code, never default-on in CI.
 
 **Honesty & hints**
+
 - [ ] Description says exactly what `execute()` does — no more, no less (agents make
       consent decisions from it).
 - [ ] `readOnlyHint: true` ONLY on genuinely pure data reads (agents skip
@@ -73,11 +78,13 @@ cannot widen the approved scope or authorize commands or evidence uploads.
       possible.
 
 **Privacy**
+
 - [ ] Schemas request no more personal data than the equivalent visible form —
       agents auto-fill anything you declare (over-parameterization = silent
       profiling vector).
 
 **Containment**
+
 - [ ] HTTPS/secure context; Permissions-Policy `tools` left at default `'self'`;
       cross-origin `exposedTo`/`allow="tools"` only with explicit human sign-off.
 - [ ] Pages that must never expose tools (un-audited checkout, admin consoles you

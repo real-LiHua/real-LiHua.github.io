@@ -13,11 +13,11 @@ the worst outcome, because **a suite can lose most of its tests and stay green**
 
 Two repositories, the same root cause, opposite symptoms:
 
-| | one repository | another |
-|---|---|---|
-| Pester 4 | 413 tests, green | 1382 tests, 1365 passed |
+|                           | one repository             | another                   |
+| ------------------------- | -------------------------- | ------------------------- |
+| Pester 4                  | 413 tests, green           | 1382 tests, 1365 passed   |
 | Pester 6, nothing changed | **138 tests, still green** | 1360 tests, **14 passed** |
-| what a maintainer sees | nothing wrong | everything on fire |
+| what a maintainer sees    | nothing wrong              | everything on fire        |
 
 The first suite built its `-TestCases` data in `BeforeAll`, so during Discovery the data was empty
 and three quarters of the tests were never created. Nothing failed. Nothing warned. The pipeline was
@@ -143,12 +143,12 @@ if ($result.FailedCount -gt 0) { throw 'tests failed' }
 
 `FailedCount` counts tests that ran and failed. Measured on Pester 5.3.3, 5.9.1 and 6.2.0:
 
-| what happened | Result | FailedCount | FailedBlocksCount | FailedContainersCount | does that gate fire? |
-|---|---|---|---|---|---|
-| a test file that does not parse | `Failed` | 0 | 0 | 1 | **no** |
-| an `AfterAll` that throws | `Failed` | 0 | 1 | 0 | **no** |
-| a `BeforeAll` that throws | `Failed` | 1 | 1 | 0 | yes |
-| passed + `-Skip` + `Set-ItResult -Inconclusive` | `Passed` | 0 | 0 | 0 | no, correctly |
+| what happened                                   | Result   | FailedCount | FailedBlocksCount | FailedContainersCount | does that gate fire? |
+| ----------------------------------------------- | -------- | ----------- | ----------------- | --------------------- | -------------------- |
+| a test file that does not parse                 | `Failed` | 0           | 0                 | 1                     | **no**               |
+| an `AfterAll` that throws                       | `Failed` | 0           | 1                 | 0                     | **no**               |
+| a `BeforeAll` that throws                       | `Failed` | 1           | 1                 | 0                     | yes                  |
+| passed + `-Skip` + `Set-ItResult -Inconclusive` | `Passed` | 0           | 0                 | 0                     | no, correctly        |
 
 So a syntax error in a test file turns the build green, and so does a failing teardown. The NUnit
 file the run writes says `total="0" errors="1" failures="0"` for the first row, so the test report
@@ -231,14 +231,14 @@ worktree turns this into one `git checkout --`; it does not protect uncommitted 
 
 ## Symptoms that are hard to connect to their cause
 
-| What you see | What it is |
-|---|---|
-| Every test in a file fails on an assertion that cannot be false | A variable from a block body is `$null` in the test, and `$null -contains $null` is `$true`, so a `if ($analysis.RuleName -contains $rule)` branch runs for every test. One 41-line file produced 24,000 failures this way. |
-| The test count drops and some blocks are simply absent | `InModuleScope` resolves the module during Discovery. If the `Import-Module` moved into `BeforeAll`, the blocks after it are never discovered. One suite went from 15 tests to 7 with no error naming the cause. |
-| A few tests disappear after converting a generator | `foreach ($x in $null)` runs zero times; `$null \| ForEach-Object { }` runs once with `$_` as `$null`. Converting a pipeline generator to a `foreach` statement silently drops the tests for every empty input. Wrap the enumeration in `@()` to keep parity. |
-| A test that cleaned up after its neighbours stops cleaning up | A statement between two `Describe` blocks is teardown for the block above it, not setup for the block below. It belongs in an `AfterAll` on the block whose tests dirty the state; putting it in the next block's `BeforeAll` looks equivalent and leaves everything after that block dirty. |
-| `The term '$/w:t' is not recognized as a name of a cmdlet` | Markup in a test name. Pester 5+ reads `<...>` in a block or test name as a data template, so `It 'outputs "<w:p>[..]</w:p>"'` becomes two tokens: `<w:p>` renders as `$null` and the test **passes under a silently wrong name**, and `</w:p>` does not parse and fails. Escape both brackets with a backtick, and note that a double quoted name needs two backticks because the backtick is also PowerShell's escape. |
-| Tests whose names come from data keep their angle brackets | Expansion is a single pass over the name **as written**, so a `<Key>` whose value contains `<Element>` is not re-scanned. Only literal markup in the source is a problem. |
+| What you see                                                    | What it is                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Every test in a file fails on an assertion that cannot be false | A variable from a block body is `$null` in the test, and `$null -contains $null` is `$true`, so a `if ($analysis.RuleName -contains $rule)` branch runs for every test. One 41-line file produced 24,000 failures this way.                                                                                                                                                                                              |
+| The test count drops and some blocks are simply absent          | `InModuleScope` resolves the module during Discovery. If the `Import-Module` moved into `BeforeAll`, the blocks after it are never discovered. One suite went from 15 tests to 7 with no error naming the cause.                                                                                                                                                                                                         |
+| A few tests disappear after converting a generator              | `foreach ($x in $null)` runs zero times; `$null \| ForEach-Object { }` runs once with `$_` as `$null`. Converting a pipeline generator to a `foreach` statement silently drops the tests for every empty input. Wrap the enumeration in `@()` to keep parity.                                                                                                                                                            |
+| A test that cleaned up after its neighbours stops cleaning up   | A statement between two `Describe` blocks is teardown for the block above it, not setup for the block below. It belongs in an `AfterAll` on the block whose tests dirty the state; putting it in the next block's `BeforeAll` looks equivalent and leaves everything after that block dirty.                                                                                                                             |
+| `The term '$/w:t' is not recognized as a name of a cmdlet`      | Markup in a test name. Pester 5+ reads `<...>` in a block or test name as a data template, so `It 'outputs "<w:p>[..]</w:p>"'` becomes two tokens: `<w:p>` renders as `$null` and the test **passes under a silently wrong name**, and `</w:p>` does not parse and fails. Escape both brackets with a backtick, and note that a double quoted name needs two backticks because the backtick is also PowerShell's escape. |
+| Tests whose names come from data keep their angle brackets      | Expansion is a single pass over the name **as written**, so a `<Key>` whose value contains `<Element>` is not re-scanned. Only literal markup in the source is a problem.                                                                                                                                                                                                                                                |
 
 ## Two things that do work, and are worth knowing
 

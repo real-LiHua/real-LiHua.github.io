@@ -23,6 +23,7 @@ tell the user it isn't supported and ask them to re-save it as `.docx`
 containing multiple supported file types (`.pdf`, `.docx`, `.xlsx`), this
 skill handles only `.docx` files. The agent MUST also invoke the sibling
 skills in parallel:
+
 - `convert-pdf-to-md` for any `.pdf` files
 - `convert-excel-to-md` for any `.xlsx` files
 
@@ -119,11 +120,11 @@ conversion. Never guess or assume the directory.
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| `ModuleNotFoundError: No module named 'markitdown'` / exit code 2 | MarkItDown not installed | Follow `references/setup.md` |
-| `ERROR: Unsupported file type '.doc'` / exit code 3 | Legacy `.doc`, not `.docx` | Ask the user to re-save as `.docx` |
-| `ERROR: Input path not found` / exit code 3 | Wrong path, or file moved | Confirm the correct path with the user |
-| `FAILED <file> -> ...` in batch output | That specific file is corrupt, password-protected, or otherwise unreadable | Report which file(s) failed; other files in the batch still succeed |
-| `NOTE: skipped N non-.docx file(s)` | Folder contains non-Word files | Expected — those files are intentionally ignored |
+| Symptom                                                                   | Likely cause                                                                                               | Fix                                                                                                                           |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ModuleNotFoundError: No module named 'markitdown'` / exit code 2         | MarkItDown not installed                                                                                   | Follow `references/setup.md`                                                                                                  |
+| `ERROR: Unsupported file type '.doc'` / exit code 3                       | Legacy `.doc`, not `.docx`                                                                                 | Ask the user to re-save as `.docx`                                                                                            |
+| `ERROR: Input path not found` / exit code 3                               | Wrong path, or file moved                                                                                  | Confirm the correct path with the user                                                                                        |
+| `FAILED <file> -> ...` in batch output                                    | That specific file is corrupt, password-protected, or otherwise unreadable                                 | Report which file(s) failed; other files in the batch still succeed                                                           |
+| `NOTE: skipped N non-.docx file(s)`                                       | Folder contains non-Word files                                                                             | Expected — those files are intentionally ignored                                                                              |
 | `WARNING: found N image placeholder(s) ... but extracted M image file(s)` | Mismatch between MarkItDown's placeholder count and images found in `word/media/` (unusual/malformed docx) | Placeholders are left unreplaced rather than risk wrong images; inspect the source file's media manually if images are needed |

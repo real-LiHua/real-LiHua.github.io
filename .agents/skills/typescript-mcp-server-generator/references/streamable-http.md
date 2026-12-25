@@ -14,18 +14,20 @@ npm install -D @types/express
 Move `createServer()` and its imports to `src/server.ts`, and export it. In `src/index.ts`, keep the shebang line. Replace the rest of the file with:
 
 ```typescript
-import { createMcpExpressApp } from '@modelcontextprotocol/express';
-import { toNodeHandler } from '@modelcontextprotocol/node';
-import { createMcpHandler } from '@modelcontextprotocol/server';
+import { createMcpExpressApp } from "@modelcontextprotocol/express";
+import { toNodeHandler } from "@modelcontextprotocol/node";
+import { createMcpHandler } from "@modelcontextprotocol/server";
 
-import { createServer } from './server.js';
+import { createServer } from "./server.js";
 
 const app = createMcpExpressApp();
 const node = toNodeHandler(createMcpHandler(createServer));
-app.all('/mcp', (req, res) => void node(req, res, req.body));
+app.all("/mcp", (req, res) => void node(req, res, req.body));
 
 const port = Number(process.env.PORT ?? 3000);
-app.listen(port, '127.0.0.1', () => console.error(`demo MCP server listening on http://127.0.0.1:${port}/mcp`));
+app.listen(port, "127.0.0.1", () =>
+  console.error(`demo MCP server listening on http://127.0.0.1:${port}/mcp`),
+);
 ```
 
 `createMcpExpressApp` already parses the JSON body. Pass `req.body` as the third argument of the handler, so that it does not read the stream again.
@@ -37,16 +39,21 @@ Read a request header in a handler with `ctx.http?.req?.headers.get('x-custom')`
 For a runtime with web-standard `Request` and `Response` objects, call `handler.fetch(request)` directly:
 
 ```typescript
-import { createMcpHandler, hostHeaderValidationResponse, originValidationResponse } from '@modelcontextprotocol/server';
+import {
+  createMcpHandler,
+  hostHeaderValidationResponse,
+  originValidationResponse,
+} from "@modelcontextprotocol/server";
 
 const handler = createMcpHandler(createServer);
 
 export default {
-    async fetch(request: Request): Promise<Response> {
-        const rejected =
-            hostHeaderValidationResponse(request, ['api.example.com']) ?? originValidationResponse(request, ['app.example.com']);
-        return rejected ?? handler.fetch(request);
-    }
+  async fetch(request: Request): Promise<Response> {
+    const rejected =
+      hostHeaderValidationResponse(request, ["api.example.com"]) ??
+      originValidationResponse(request, ["app.example.com"]);
+    return rejected ?? handler.fetch(request);
+  },
 };
 ```
 
@@ -57,28 +64,31 @@ The SDK also has adapters for Hono and Fastify. Read the [SDK documentation](htt
 The stdio test of Step 3 does not work for an HTTP server. The test imports `createServer` from `dist/server.js`, so it does not start the server. Add `"declaration": true` to `tsconfig.json`. With this option, the test gets the types of `createServer`. In `test/server.test.ts`, replace all lines above the first `test(` call with:
 
 ```typescript
-import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { createMcpHandler, type McpHttpHandler } from '@modelcontextprotocol/server';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
+import { afterAll, beforeAll, expect, test } from "vitest";
 
-import { createServer } from '../dist/server.js';
+import { createServer } from "../dist/server.js";
 
 let client: Client;
 let handler: McpHttpHandler;
 
 beforeAll(async () => {
-    handler = createMcpHandler(createServer);
-    client = new Client({ name: 'test-client', version: '1.0.0' }, { versionNegotiation: { mode: { pin: '2026-07-28' } } });
-    await client.connect(
-        new StreamableHTTPClientTransport(new URL('http://test.local/mcp'), {
-            fetch: (url, init) => handler.fetch(new Request(url, init))
-        })
-    );
+  handler = createMcpHandler(createServer);
+  client = new Client(
+    { name: "test-client", version: "1.0.0" },
+    { versionNegotiation: { mode: { pin: "2026-07-28" } } },
+  );
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL("http://test.local/mcp"), {
+      fetch: (url, init) => handler.fetch(new Request(url, init)),
+    }),
+  );
 });
 
 afterAll(async () => {
-    await client.close();
-    await handler.close();
+  await client.close();
+  await handler.close();
 });
 ```
 

@@ -27,6 +27,7 @@ Present Results → User Decision
 **Input:** Natural language request
 
 **Process:**
+
 - Extract explicit constraints (languages, time, type)
 - Infer implicit constraints (experience, preferences)
 - Identify priorities (what matters most)
@@ -35,6 +36,7 @@ Present Results → User Decision
 **Output:** Structured internal specification
 
 **Example:**
+
 ```
 "Find me a Rust issue I could finish this weekend"
 
@@ -50,6 +52,7 @@ Present Results → User Decision
 **Input:** Repository context
 
 **Process:**
+
 - Identify primary language/framework
 - Understand project structure
 - Review contribution guidelines
@@ -60,6 +63,7 @@ Present Results → User Decision
 **Output:** Repository understanding
 
 **Key Questions:**
+
 - What is this project?
 - How is it organized?
 - What are the contribution norms?
@@ -71,6 +75,7 @@ Present Results → User Decision
 **Input:** Repository and constraints
 
 **Process:**
+
 - Use GitHub CLI/API to list issues
 - Apply broad filters (open; add "not assigned" only when the user requested
   unclaimed work)
@@ -80,6 +85,7 @@ Present Results → User Decision
 **Output:** Candidate issue pool
 
 **Commands:**
+
 ```bash
 gh issue list --state open --limit 100
 gh issue list --label "bug" --state open
@@ -91,6 +97,7 @@ gh issue list --label "help-wanted" --state open
 **Input:** Candidate pool
 
 **Process:**
+
 - Remove closed/duplicate issues
 - Eliminate assigned issues only when the user wants unclaimed work
 - Exclude open competing PRs only when the user wants unclaimed work; record
@@ -102,6 +109,7 @@ gh issue list --label "help-wanted" --state open
 **Output:** Reduced candidate pool
 
 **Filters:**
+
 - Status: Open, not closed
 - Assignment: Unassigned only when requested
 - PR links: No open competing PR only when requested; closed PRs are evidence
@@ -113,6 +121,7 @@ gh issue list --label "help-wanted" --state open
 **Input:** Reduced pool
 
 **Process:**
+
 - Read full issue descriptions
 - Examine comments and discussion
 - Check linked PRs and commits
@@ -123,6 +132,7 @@ gh issue list --label "help-wanted" --state open
 **Output:** Deep analysis of each candidate
 
 **Investigation Checklist:**
+
 - [ ] Full description read
 - [ ] Comments reviewed
 - [ ] Linked PRs checked
@@ -136,6 +146,7 @@ gh issue list --label "help-wanted" --state open
 **Input:** Deep analysis
 
 **Process:**
+
 - Apply scoring rubric
 - Adapt weights to user priorities
 - Calculate final scores
@@ -145,6 +156,7 @@ gh issue list --label "help-wanted" --state open
 **Output:** Ranked shortlist with scores
 
 **Scoring Dimensions:**
+
 - User Fit
 - Technical Fit
 - Scope Fit
@@ -159,6 +171,7 @@ gh issue list --label "help-wanted" --state open
 **Input:** Ranked shortlist
 
 **Process:**
+
 - Format concise output
 - Explain why each issue matches
 - Highlight concerns
@@ -168,6 +181,7 @@ gh issue list --label "help-wanted" --state open
 **Output:** User-ready recommendation
 
 **Format:**
+
 - Top 3-5 issues with scores
 - Clear "best match" recommendation
 - Key evidence for each
@@ -176,16 +190,19 @@ gh issue list --label "help-wanted" --state open
 ## Decision Points
 
 ### When to Reduce Candidates (not skip checks)
+
 - **Reduce candidate pool** if user provides full context (still inspect for evidence)
 - **Reduce candidates investigated** if pool is small (<20) — apply full checks to all
 - **Focus deep investigation** on top 3-5 from quick scan — still verify eligibility for each
 
 ### When to Iterate
+
 - **Re-prioritize** if user clarifies constraints
 - **Expand search** if initial pool is insufficient
 - **Deepen investigation** if user requests specific issue
 
 ### When to Stop
+
 - **Sufficient candidates** found (3-5 strong matches) after full eligibility checks
 - **Time constraints** reached
 - **User satisfaction** indicated
@@ -193,21 +210,25 @@ gh issue list --label "help-wanted" --state open
 ## Edge Cases
 
 ### No Good Matches Found
+
 - Explain why constraints are too restrictive
 - Suggest relaxing constraints
 - Offer alternative approaches
 
 ### Too Many Good Matches
+
 - Increase filtering strictness
 - Prioritize highest-scoring
 - Group by category
 
 ### Ambiguous User Request
+
 - Ask clarifying questions
 - Make reasonable assumptions
 - Document assumptions made
 
 ### Limited Repository Information
+
 - Work with available data
 - Note confidence limitations
 - Suggest manual verification
@@ -219,7 +240,9 @@ Evidence and honesty rules live in `SKILL.md`; the decisions below are
 specific to scouting.
 
 ### Linked-PR Evidence Unavailable for Unclaimed Work
+
 If auth, rate limits, or the timeline API prevent checking linked PRs:
+
 - Do not call the issue unclaimed.
 - Mark the competing-work gate **unverified**, lower Confidence, and prefer
   candidates whose status was verified.
@@ -227,16 +250,20 @@ If auth, rate limits, or the timeline API prevent checking linked PRs:
   explicit warning and the manual linked-PR check from `quick-reference.md`.
 
 ### Issue State Changed Mid-Run
+
 Re-check state immediately before presenting. If an issue closed, became
 assigned, or gained an open linked PR:
+
 - Drop it when the change violates a hard constraint.
 - Otherwise keep it and record the change as updated evidence.
 
 ### Constraints Eliminate Every Candidate
+
 Name the constraint that removes the most candidates and offer one concrete
 relaxation. Do not silently drop a hard constraint to produce a match.
 
 ### Code or Test Evidence Missing
+
 Keep the candidate but lower Technical Fit and Evidence Quality. State what
 could not be verified and point to the manual check, rather than inferring
 difficulty from the title.

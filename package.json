@@ -1,36 +1,26 @@
 {
   "name": "blog",
   "version": "0.0.1",
-  "author": "李华",
+  "author": "Li Hua",
   "type": "module",
   "scripts": {
-    "dev": "pnpm run build && astro dev",
-    "check": "astro check",
-    "build": "astro build",
-    "audit": "pnpm audit --registry https://registry.npmjs.org/",
-    "preview": "pnpm run build && astro preview",
+    "audit": "vp env exec pnpm audit --registry https://registry.npmjs.org/",
     "astro": "astro",
     "openspec": "openspec",
-    "prepare": "husky",
-    "deploy": "pnpm run build && tgcloud push",
-    "status": "tgcloud status",
-    "run": "tgcloud run",
-    "migrate": "tgcloud migrate",
-    "webhook": "tgcloud webhook",
-    "tasks": "tgcloud tasks",
+    "prepare": "vp config",
     "blogctl": "cargo run -p blogctl --",
     "verify:watermark": "tsx src/scripts/verify-watermark.ts",
     "test": "playwright test",
-    "test:unit": "tsx --test tests/unit/*.test.ts",
+    "test:unit": "vpx --test tests/unit/*.test.ts",
     "test:ui": "playwright test --ui",
     "test:chromium": "playwright test --project=chromium",
-    "lighthouse": "node scripts/lighthouse-audit.mjs",
+    "lighthouse": "vp node scripts/lighthouse-audit.mjs",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
-    "prepare:font": "node scripts/prepare-maple-font.mjs",
-    "test:font": "node --test scripts/prepare-maple-font.test.mjs",
-    "check:font-output": "node scripts/check-font-output.mjs",
-    "test:font-output": "node --test scripts/check-font-output.test.mjs",
-    "test:markdown-dependencies": "node --test scripts/check-markdown-dependencies.test.mjs"
+    "prepare:font": "vp node scripts/prepare-maple-font.mjs",
+    "test:font": "vp node --test scripts/prepare-maple-font.test.mjs",
+    "check:font-output": "vp node scripts/check-font-output.mjs",
+    "test:font-output": "vp node --test scripts/check-font-output.test.mjs",
+    "test:markdown-dependencies": "vp node --test scripts/check-markdown-dependencies.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.3.8",
@@ -65,6 +55,8 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@actions/io": "^3.0.2",
+    "@actions/tool-cache": "^4.0.0",
     "@astrojs/check": "^0.9.12",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
@@ -73,8 +65,8 @@
     "@playwright/mcp": "^0.0.77",
     "@playwright/test": "^1.66.1",
     "@shadcn/lint": "^0.2.5",
-    "@shikijs/colorized-brackets": "^4.7.0",
-    "@shikijs/themes": "^4.7.0",
+    "@shikijs/colorized-brackets": "^4.8.2",
+    "@shikijs/themes": "^4.8.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@tgcloud/cli": "0.3.0",
     "@types/hast": "^3.0.5",
@@ -89,39 +81,17 @@
     "husky": "^9.1.7",
     "jsonc-parser": "^3.3.1",
     "lighthouse": "^13.9.1",
-    "lint-staged": "^17.7.1",
     "markdownlint": "^0.41.1",
     "markdownlint-cli2": "^0.23.3",
     "modern-web-guidance": "^1.0.4",
-    "oxfmt": "^0.57.0",
-    "oxlint": "^1.99.0",
     "playwright": "^1.66.1",
     "shadcn": "^4.24.1",
     "skills": "^1.12.1",
     "tinyglobby": "^0.2.17",
     "tsrs": "^7.1.0",
     "tsx": "^4.23.16",
-    "vite-plugin-font": "^5.1.2"
-  },
-  "lint-staged": {
-    "*.{js,mjs,jsx,ts,tsx}": [
-      "oxlint --no-error-on-unmatched-pattern",
-      "oxfmt --no-error-on-unmatched-pattern"
-    ],
-    "*.astro": [
-      "oxlint --no-error-on-unmatched-pattern"
-    ],
-    "*.css": [
-      "oxlint --no-error-on-unmatched-pattern",
-      "oxfmt --no-error-on-unmatched-pattern"
-    ],
-    "*.{md,mdx}": [
-      "markdownlint-cli2 --fix",
-      "oxfmt --no-error-on-unmatched-pattern"
-    ],
-    "!(*.css|*.js|*.mjs|*.jsx|*.ts|*.tsx|*.astro|*.rs|*.md|*.mdx)": [
-      "oxfmt --no-error-on-unmatched-pattern"
-    ]
+    "vite-plugin-font": "^5.1.2",
+    "vite-plus": "catalog:"
   },
   "packageManager": "pnpm@12.26.0"
 }

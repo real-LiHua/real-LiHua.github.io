@@ -1,15 +1,19 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import test from "node:test";
 import { checkFontOutput } from "./check-font-output.mjs";
+import path from "node:path";
+import { test } from "vite-plus/test";
+import { tmpdir } from "node:os";
 
+/**
+ * @param {string} css - CSS content to write into the generated output directory.
+ * @returns {Promise<string>} - The temporary output directory path.
+ */
 async function createOutput(css) {
-  const directory = await mkdtemp(join(tmpdir(), "font-output-test-"));
-  await mkdir(join(directory, "assets"), { recursive: true });
-  await writeFile(join(directory, "assets", "font.woff2"), "test font");
-  await writeFile(join(directory, "assets", "site.css"), css);
+  const directory = await mkdtemp(path.join(tmpdir(), "font-output-test-"));
+  await mkdir(path.join(directory, "assets"), { recursive: true });
+  await writeFile(path.join(directory, "assets", "font.woff2"), "test font");
+  await writeFile(path.join(directory, "assets", "site.css"), css);
   return directory;
 }
 
@@ -21,7 +25,7 @@ test("font output contains local WOFF2 assets referenced by generated CSS", asyn
     const result = await checkFontOutput(directory);
     assert.equal(result.fontFiles.length, 1);
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await rm(directory, { force: true, recursive: true });
   }
 });
 
@@ -32,7 +36,7 @@ test("font output rejects remote font URLs", async () => {
   try {
     await assert.rejects(checkFontOutput(directory), /external font URL/u);
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await rm(directory, { force: true, recursive: true });
   }
 });
 
@@ -41,6 +45,6 @@ test("font output requires at least one WOFF2 asset", async () => {
   try {
     await assert.rejects(checkFontOutput(directory), /No generated local WOFF2 font assets/u);
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await rm(directory, { force: true, recursive: true });
   }
 });

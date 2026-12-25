@@ -23,6 +23,7 @@ format, so there's no legacy format to worry about here (unlike Word's
 containing multiple supported file types (`.pdf`, `.docx`, `.xlsx`), this
 skill handles only `.pdf` files. The agent MUST also invoke the sibling
 skills in parallel:
+
 - `convert-word-to-md` for any `.docx` files
 - `convert-excel-to-md` for any `.xlsx` files
 
@@ -119,12 +120,12 @@ conversion. Never guess or assume the directory.
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| `ModuleNotFoundError: No module named 'markitdown'` or `'fitz'` / exit code 2 | MarkItDown or PyMuPDF not installed | Follow `references/setup.md` |
-| `ERROR: Unsupported file type '...'` / exit code 3 | Not a `.pdf` file | Ask the user for the correct file, or if it's `.doc`/`.docx`/`.xlsx`, use the matching sibling skill instead |
-| `ERROR: Input path not found` / exit code 3 | Wrong path, or file moved | Confirm the correct path with the user |
-| `FAILED <file> -> ...` in batch output | That specific file is corrupt, password-protected, or otherwise unreadable | Report which file(s) failed; other files in the batch still succeed |
-| `NOTE: skipped N non-.pdf file(s)` | Folder contains non-PDF files | Expected — those files are intentionally ignored |
-| Markdown body is empty or near-empty despite images being extracted | The PDF is scanned/image-only with no embedded text layer; MarkItDown does not perform OCR | Tell the user OCR isn't supported — the extracted page images are still available for them to view |
-| Images appear in an appendix instead of inline with the text | Deliberate limitation — MarkItDown's PDF text has no reliable per-page markers to place images inline | Expected behavior; cross-reference the `### Page N` heading with the surrounding text context if needed |
+| Symptom                                                                       | Likely cause                                                                                          | Fix                                                                                                          |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `ModuleNotFoundError: No module named 'markitdown'` or `'fitz'` / exit code 2 | MarkItDown or PyMuPDF not installed                                                                   | Follow `references/setup.md`                                                                                 |
+| `ERROR: Unsupported file type '...'` / exit code 3                            | Not a `.pdf` file                                                                                     | Ask the user for the correct file, or if it's `.doc`/`.docx`/`.xlsx`, use the matching sibling skill instead |
+| `ERROR: Input path not found` / exit code 3                                   | Wrong path, or file moved                                                                             | Confirm the correct path with the user                                                                       |
+| `FAILED <file> -> ...` in batch output                                        | That specific file is corrupt, password-protected, or otherwise unreadable                            | Report which file(s) failed; other files in the batch still succeed                                          |
+| `NOTE: skipped N non-.pdf file(s)`                                            | Folder contains non-PDF files                                                                         | Expected — those files are intentionally ignored                                                             |
+| Markdown body is empty or near-empty despite images being extracted           | The PDF is scanned/image-only with no embedded text layer; MarkItDown does not perform OCR            | Tell the user OCR isn't supported — the extracted page images are still available for them to view           |
+| Images appear in an appendix instead of inline with the text                  | Deliberate limitation — MarkItDown's PDF text has no reliable per-page markers to place images inline | Expected behavior; cross-reference the `### Page N` heading with the surrounding text context if needed      |

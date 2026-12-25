@@ -1,13 +1,13 @@
 ---
-import SiteLayout from "../../layouts/SiteLayout.astro";
-import Icon from "../../components/Icon.astro";
 import { getCollection } from "astro:content";
 import { assertUniqueSeriesPositions } from "../../lib/content-validation";
 import { byNewestFirst, getPostDates } from "../../lib/post-dates";
+import Icon from "../../components/Icon.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
 
 export const prerender = true;
 
-export async function getStaticPaths() {
+export async function getStaticPaths(): Promise<{ params: { slug: string } }[]> {
   const posts = await getCollection("posts");
   assertUniqueSeriesPositions(posts);
   const tags = new Map(
@@ -16,27 +16,38 @@ export async function getStaticPaths() {
   return [...tags.keys()].map((slug) => ({ params: { slug } }));
 }
 
-const slug = Astro.params.slug ?? "";
-const allPosts = await getCollection("posts");
-const tag = allPosts.flatMap((post) => post.data.tags).find((item) => item.slug === slug);
-if (!tag) {throw new Error(`Missing tag "${slug}"`);}
+const slug = Astro.params.slug ?? "",
+  allPosts = await getCollection("posts"),
+  tag = allPosts.flatMap((post) => post.data.tags).find((item) => item.slug === slug);
+if (!tag) {
+  throw new Error(`Missing tag "${slug}"`);
+}
 
 const posts = allPosts
   .filter((post) => post.data.tags.some((item) => item.slug === slug))
-  .sort(byNewestFirst);
+  .toSorted(byNewestFirst);
 ---
 
 <SiteLayout title={tag.name} image={`/open-graph/tags/${slug}.png`}>
   <section class="page-intro">
-    <p class="eyebrow"><a href="/posts/" title="文章索引"><Icon name="arrowLeft" /><span class="sr-only">文章索引</span></a></p>
+    <p class="eyebrow">
+      <a href="/posts/" title="文章索引">
+        <Icon name="arrowLeft" />
+        <span class="sr-only">文章索引</span>
+      </a>
+    </p>
     <h1>{tag.name}</h1>
   </section>
   <ul class="post-list">
     {posts.map((post) => (
       <li>
         <article>
-          <p class="post-meta">{getPostDates(post).publishedAt.toISOString().slice(0, 10)} · {post.data.readingTime}</p>
-          <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+          <p class="post-meta">
+            {getPostDates(post).publishedAt.toISOString().slice(0, 10)} · {post.data.readingTime}
+          </p>
+          <h2>
+            <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+          </h2>
           <p>{post.data.description}</p>
         </article>
       </li>

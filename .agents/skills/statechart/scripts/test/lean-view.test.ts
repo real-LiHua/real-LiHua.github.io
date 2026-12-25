@@ -2,42 +2,27 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { inspect } from "node:util";
 import { checkLeanView } from "../lean/frontends/view.ts";
-import {
-  clipLine,
-  type Decl,
-  type Facts,
-  FORMAT_VERSION,
-  humanCaseTag,
-  stripCasePrefix,
-  summarizeDoc,
-  SUPPORTED_LEAN,
-} from "../lean/ir.ts";
+import { FORMAT_VERSION, SUPPORTED_LEAN, clipLine, humanCaseTag, stripCasePrefix, summarizeDoc } from '../lean/ir.ts';
+import type { Decl, Facts } from '../lean/ir.ts';
 import { compileLean } from "../lean/pipeline.ts";
 
 const makeDecl = (name: string, overrides: Partial<Decl> = {}): Decl => ({
-  name,
-  userName: name,
-  kind: "theorem",
-  visible: true,
-  isUserDef: false,
-  module: "Pkg.Mod",
-  line: 1,
   doc: undefined,
-  statement: "True",
   group: [name],
-  uses: [],
-  sorries: [],
-  ...overrides,
-});
-
-const richFacts = (): Facts => ({
-  format: FORMAT_VERSION,
-  lean: SUPPORTED_LEAN,
-  file: "Pkg/Mod.lean",
+  isUserDef: false,
+  kind: "theorem",
+  line: 1,
   module: "Pkg.Mod",
-  package: "pkg",
-  target: "Pkg.main",
-  targetSpan: { line: 1, column: 0, endLine: 20, endColumn: 1 },
+  name,
+  sorries: [],
+  statement: "True",
+  userName: name,
+  uses: [],
+  visible: true,
+  ...overrides,
+}),
+
+ richFacts = (): Facts => ({
   axioms: ["propext"],
   decls: [
     makeDecl("Pkg.main", {
@@ -53,50 +38,102 @@ const richFacts = (): Facts => ({
       module: "Pkg.Ancestry",
     }),
   ],
-  outside: [{ name: "propext", kind: "axiom", home: "Init.Core", axioms: ["propext"] }],
+  file: "Pkg/Mod.lean",
+  format: FORMAT_VERSION,
+  lean: SUPPORTED_LEAN,
+  messages: [],
+  module: "Pkg.Mod",
+  outside: [{ axioms: ["propext"], home: "Init.Core", kind: "axiom", name: "propext" }],
+  package: "pkg",
   script: {
     bodyText: "by intro a; constructor ...",
-    roots: [{ goal: 0, where: "body" }],
+    events: [
+      {
+        after: [1, 4],
+        assigned: [0],
+        before: [0],
+        children: [],
+        declared: [1, 4],
+        reach: [[0, [1, 4]]],
+        step: 0,
+      },
+      {
+        after: [2, 3],
+        assigned: [1],
+        before: [1],
+        children: [],
+        declared: [2, 3],
+        reach: [[1, [2, 3]]],
+        step: 1,
+      },
+      {
+        after: [],
+        assigned: [2],
+        before: [2],
+        children: [],
+        declared: [],
+        reach: [[2, []]],
+        step: 2,
+      },
+      {
+        after: [],
+        assigned: [3],
+        before: [3],
+        children: [],
+        declared: [],
+        reach: [[3, []]],
+        step: 3,
+      },
+      {
+        after: [],
+        assigned: [4],
+        before: [4],
+        children: [],
+        declared: [],
+        reach: [[4, []]],
+        step: 4,
+      },
+    ],
     goals: [
       {
+        closedBy: "proof",
+        final: "assigned",
+        hyps: [0, 1, 2],
         id: 0,
         tag: undefined,
-        hyps: [0, 1, 2],
         target: "∀ a, Common a ↔ Anc a",
-        final: "assigned",
-        closedBy: "proof",
       },
       {
+        closedBy: "proof",
+        final: "assigned",
+        hyps: [0, 1, 2],
         id: 1,
         tag: "mp",
-        hyps: [0, 1, 2],
         target: "Common a → Anc a",
-        final: "assigned",
-        closedBy: "proof",
       },
       {
+        closedBy: "proof",
+        final: "assigned",
+        hyps: [0, 1, 2, 3],
         id: 2,
         tag: "mp.inl",
-        hyps: [0, 1, 2, 3],
         target: "Anc a",
-        final: "assigned",
-        closedBy: "proof",
       },
       {
+        closedBy: "proof",
+        final: "assigned",
+        hyps: [0, 1, 2, 4],
         id: 3,
         tag: "mp.inr",
-        hyps: [0, 1, 2, 4],
         target: "Anc a",
-        final: "assigned",
-        closedBy: "proof",
       },
       {
+        closedBy: "proof",
+        final: "assigned",
+        hyps: [0, 1, 2],
         id: 4,
         tag: "mpr",
-        hyps: [0, 1, 2],
         target: "Anc a → Common a",
-        final: "assigned",
-        closedBy: "proof",
       },
     ],
     hyps: [
@@ -106,108 +143,63 @@ const richFacts = (): Facts => ({
       { name: "aListed", type: "listed a", value: undefined },
       { name: "onT0", type: "Anc par t0 a", value: undefined },
     ],
+    roots: [{ goal: 0, where: "body" }],
     steps: [
       {
         id: 0,
         kind: "Lean.Parser.Tactic.constructor",
-        text: "constructor",
-        span: { line: 2, column: 2, endLine: 2, endColumn: 13 },
         names: [],
+        span: { column: 2, endColumn: 13, endLine: 2, line: 2 },
+        text: "constructor",
       },
       {
         id: 1,
         kind: "Lean.Parser.Tactic.cases",
-        text: "cases h",
-        span: { line: 3, column: 2, endLine: 3, endColumn: 9 },
         names: [],
+        span: { column: 2, endColumn: 9, endLine: 3, line: 3 },
+        text: "cases h",
       },
       {
         id: 2,
         kind: "Lean.Parser.Tactic.exact",
-        text: "exact leaf_left",
-        span: { line: 4, column: 4, endLine: 4, endColumn: 19 },
         names: ["Pkg.leaf"],
+        span: { column: 4, endColumn: 19, endLine: 4, line: 4 },
+        text: "exact leaf_left",
       },
       {
         id: 3,
         kind: "Lean.Parser.Tactic.exact",
-        text: "exact leaf_right",
-        span: { line: 5, column: 4, endLine: 5, endColumn: 20 },
         names: [],
+        span: { column: 4, endColumn: 20, endLine: 5, line: 5 },
+        text: "exact leaf_right",
       },
       {
         id: 4,
         kind: "Lean.Parser.Tactic.exact",
-        text: "exact reverse_ok",
-        span: { line: 6, column: 2, endLine: 6, endColumn: 18 },
         names: ["Pkg.plumbing"],
-      },
-    ],
-    events: [
-      {
-        step: 0,
-        before: [0],
-        after: [1, 4],
-        assigned: [0],
-        declared: [1, 4],
-        reach: [[0, [1, 4]]],
-        children: [],
-      },
-      {
-        step: 1,
-        before: [1],
-        after: [2, 3],
-        assigned: [1],
-        declared: [2, 3],
-        reach: [[1, [2, 3]]],
-        children: [],
-      },
-      {
-        step: 2,
-        before: [2],
-        after: [],
-        assigned: [2],
-        declared: [],
-        reach: [[2, []]],
-        children: [],
-      },
-      {
-        step: 3,
-        before: [3],
-        after: [],
-        assigned: [3],
-        declared: [],
-        reach: [[3, []]],
-        children: [],
-      },
-      {
-        step: 4,
-        before: [4],
-        after: [],
-        assigned: [4],
-        declared: [],
-        reach: [[4, []]],
-        children: [],
+        span: { column: 2, endColumn: 18, endLine: 6, line: 6 },
+        text: "exact reverse_ok",
       },
     ],
   },
-  messages: [],
+  target: "Pkg.main",
+  targetSpan: { column: 0, endColumn: 1, endLine: 20, line: 1 },
 });
 
 test("clipLine and summarizeDoc truncate on word or clause boundaries without mid-word cuts", () => {
   const longDoc = "Ancestry is antisymmetric: two commits that reach each other are one.";
   assert.equal(summarizeDoc(longDoc, 64), "Ancestry is antisymmetric");
 
-  const longSentence = "Every listed commit descends from the old tip by walking parent links.";
-  const clipped = clipLine(longSentence, 40);
+  const longSentence = "Every listed commit descends from the old tip by walking parent links.",
+   clipped = clipLine(longSentence, 40);
   assert.equal(clipped, "Every listed commit descends from the…");
   assert.equal(clipped.includes("old…"), false);
   assert.ok(clipped.length <= 40);
 
-  const astral = "𝕏".repeat(20);
-  const clippedAstral = clipLine(astral, 10);
-  assert.equal(Array.from(clippedAstral).length, 10);
-  assert.equal(clippedAstral.includes("\ufffd"), false);
+  const astral = "𝕏".repeat(20),
+   clippedAstral = clipLine(astral, 10);
+  assert.equal([...clippedAstral].length, 10);
+  assert.equal(clippedAstral.includes("\uFFFD"), false);
 });
 
 test("standard case tags translate to plain English and strip repeated parent prefixes", () => {
@@ -222,13 +214,13 @@ test("standard case tags translate to plain English and strip repeated parent pr
   assert.equal(humanCaseTag("true"), "When true");
   assert.equal(humanCaseTag("false"), "When false");
 
-  assert.equal(stripCasePrefix({ rawTag: "mp.inl", ancestorTags: ["mp"] }), "inl");
+  assert.equal(stripCasePrefix({ ancestorTags: ["mp"], rawTag: "mp.inl" }), "inl");
   assert.equal(
-    humanCaseTag(stripCasePrefix({ rawTag: "mp.inl", ancestorTags: ["mp"] })),
+    humanCaseTag(stripCasePrefix({ ancestorTags: ["mp"], rawTag: "mp.inl" })),
     "Left case",
   );
   assert.equal(
-    humanCaseTag(stripCasePrefix({ rawTag: "mp.inr", ancestorTags: ["mp"] })),
+    humanCaseTag(stripCasePrefix({ ancestorTags: ["mp"], rawTag: "mp.inr" })),
     "Right case",
   );
 });
@@ -261,8 +253,8 @@ test("cleaner defaults omit root binder preamble and raw tactics, lead lemmas wi
   assert.match(out.report, /`C : Type`/);
   assert.match(out.report, /Tactics: `exact leaf_left`/);
 
-  const withTactics = compileLean(richFacts(), { tactics: true });
-  const tacticsMmd = withTactics.files.get("proof.mmd") ?? "";
+  const withTactics = compileLean(richFacts(), { tactics: true }),
+   tacticsMmd = withTactics.files.get("proof.mmd") ?? "";
   assert.match(tacticsMmd, /exact leaf_left/);
   assert.match(tacticsMmd, /⊢ ∀ a, Common a ↔ Anc a/);
 });
@@ -270,26 +262,26 @@ test("cleaner defaults omit root binder preamble and raw tactics, lead lemmas wi
 test("view hides clean plumbing lemmas while preserving transitive edges and axiom parity", () => {
   const view = checkLeanView(
     {
-      title: { lemmas: "Merge base reuse guarantees", proof: "Why reuse is sound" },
-      lemma: (info: { shortName: string }) => {
-        if (info.shortName === "plumbing") return null;
-        if (info.shortName === "main") return { label: "Reuse stays sound", group: "Main claim" };
-        if (info.shortName === "leaf") return { label: "No two distinct commits reach each other" };
-        return undefined;
-      },
-      group: (info: { shortName: string }) =>
-        info.shortName === "leaf" ? "Graph fundamentals" : undefined,
       branch: (info: { id: string; isRoot: boolean; isLeaf: boolean }) => {
-        if (info.isRoot) return { label: "Show common ancestors match", detail: "Two directions" };
-        if (info.id === "root.0.0") return "Listed commit cannot be old tip";
-        return undefined;
+        if (info.isRoot) {return { detail: "Two directions", label: "Show common ancestors match" };}
+        if (info.id === "root.0.0") {return "Listed commit cannot be old tip";}
+        return;
       },
       caseLabel: (tag: string) => (tag === "mp" ? "Old implies new" : undefined),
+      group: (info: { shortName: string }) =>
+        info.shortName === "leaf" ? "Graph fundamentals" : undefined,
+      lemma: (info: { shortName: string }) => {
+        if (info.shortName === "plumbing") {return null;}
+        if (info.shortName === "main") {return { group: "Main claim", label: "Reuse stays sound" };}
+        if (info.shortName === "leaf") {return { label: "No two distinct commits reach each other" };}
+        return;
+      },
+      title: { lemmas: "Merge base reuse guarantees", proof: "Why reuse is sound" },
     },
     inspect,
-  );
+  ),
 
-  const out = compileLean(richFacts(), { view });
+   out = compileLean(richFacts(), { view });
   assert.equal(out.exit, 0);
 
   const lemmasMmd = out.files.get("lemmas.mmd") ?? "";
@@ -320,17 +312,17 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
     decls: [
       makeDecl("Pkg.main", { uses: ["Pkg.gap", "propext"] }),
       makeDecl("Pkg.gap", {
+        sorries: [{ at: { column: 2, line: 4 }, synthetic: false }],
         uses: ["sorryAx"],
-        sorries: [{ synthetic: false, at: { line: 4, column: 2 } }],
       }),
     ],
     outside: [
-      { name: "propext", kind: "axiom", home: "Init.Core", axioms: ["propext"] },
-      { name: "sorryAx", kind: "axiom", home: "Init.Prelude", axioms: ["sorryAx"] },
+      { axioms: ["propext"], home: "Init.Core", kind: "axiom", name: "propext" },
+      { axioms: ["sorryAx"], home: "Init.Prelude", kind: "axiom", name: "sorryAx" },
     ],
     script: undefined,
-  };
-  const hideGap = checkLeanView(
+  },
+   hideGap = checkLeanView(
     {
       lemma: (info: { shortName: string }) =>
         info.shortName === "gap" ? { hide: true, label: "x" } : undefined,
@@ -347,8 +339,8 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
       makeDecl("Pkg.oracle", { kind: "axiom" }),
     ],
     outside: [],
-  };
-  const hideAx = checkLeanView(
+  },
+   hideAx = checkLeanView(
     { lemma: (info: { shortName: string }) => (info.shortName === "oracle" ? null : undefined) },
     inspect,
   );
@@ -359,12 +351,12 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
     decls: [
       makeDecl("Pkg.main", { uses: ["Pkg.broken", "propext"] }),
       makeDecl("Pkg.broken", {
+        sorries: [{ at: { column: 2, line: 9 }, synthetic: true }],
         uses: ["sorryAx"],
-        sorries: [{ synthetic: true, at: { line: 9, column: 2 } }],
       }),
     ],
-  };
-  const hideErr = checkLeanView(
+  },
+   hideErr = checkLeanView(
     { lemma: (info: { shortName: string }) => (info.shortName === "broken" ? null : undefined) },
     inspect,
   );
@@ -376,12 +368,12 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
       makeDecl("Pkg.main", { uses: ["Pkg.mid", "propext"] }),
       makeDecl("Pkg.mid", { uses: ["Pkg.gap"] }),
       makeDecl("Pkg.gap", {
+        sorries: [{ at: { column: 2, line: 4 }, synthetic: false }],
         uses: ["sorryAx"],
-        sorries: [{ synthetic: false, at: { line: 4, column: 2 } }],
       }),
     ],
-  };
-  const hideRestsOn = checkLeanView(
+  },
+   hideRestsOn = checkLeanView(
     { lemma: (info: { shortName: string }) => (info.shortName === "mid" ? null : undefined) },
     inspect,
   );
@@ -402,14 +394,14 @@ test("view soundness rejects hiding target, sorry, custom axiom, native axiom, o
     ],
     outside: [
       {
-        name: "Lean.ofReduceBool",
-        kind: "axiom",
-        home: "Init.Data.Bool",
         axioms: ["Lean.ofReduceBool"],
+        home: "Init.Data.Bool",
+        kind: "axiom",
+        name: "Lean.ofReduceBool",
       },
     ],
-  };
-  const hideNative = checkLeanView(
+  },
+   hideNative = checkLeanView(
     {
       lemma: (info: { name: string }) =>
         info.name === "Pkg.main._native.native_decide.ax_1" ? null : undefined,
@@ -423,13 +415,13 @@ test("view mutations to info.newHyps cannot rewrite proof.mmd, report.md, or fac
   const mutating = checkLeanView(
     {
       branch: (info: { newHyps: { type: string }[] }) => {
-        for (const h of info.newHyps) h.type = "FALSE FACT";
-        return undefined;
+        for (const h of info.newHyps) {h.type = "FALSE FACT";}
+        return;
       },
     },
     inspect,
-  );
-  const out = compileLean(richFacts(), { view: mutating });
+  ),
+   out = compileLean(richFacts(), { view: mutating });
   assert.equal(out.exit, 0);
   assert.doesNotMatch(out.files.get("proof.mmd") ?? "", /FALSE FACT/);
   assert.doesNotMatch(out.report, /FALSE FACT/);
@@ -442,48 +434,48 @@ test("view cannot mask sorry trust classes or turn an unproven branch green", ()
     axioms: ["sorryAx"],
     decls: [
       makeDecl("Pkg.main", {
+        sorries: [{ at: { column: 2, line: 3 }, synthetic: false }],
         uses: ["sorryAx"],
-        sorries: [{ synthetic: false, at: { line: 3, column: 2 } }],
       }),
     ],
-    outside: [{ name: "sorryAx", kind: "axiom", home: "Init.Prelude", axioms: ["sorryAx"] }],
+    outside: [{ axioms: ["sorryAx"], home: "Init.Prelude", kind: "axiom", name: "sorryAx" }],
     script: {
       bodyText: "by sorry",
-      roots: [{ goal: 0, where: "body" }],
+      events: [
+        {
+          after: [],
+          assigned: [0],
+          before: [0],
+          children: [],
+          declared: [],
+          reach: [[0, []]],
+          step: 0,
+        },
+      ],
       goals: [
-        { id: 0, tag: undefined, hyps: [], target: "False", final: "assigned", closedBy: "sorry" },
+        { closedBy: "sorry", final: "assigned", hyps: [], id: 0, tag: undefined, target: "False" },
       ],
       hyps: [],
+      roots: [{ goal: 0, where: "body" }],
       steps: [
         {
           id: 0,
           kind: "Lean.Parser.Tactic.tacticSorry",
-          text: "sorry",
-          span: { line: 3, column: 2, endLine: 3, endColumn: 7 },
           names: ["sorryAx"],
-        },
-      ],
-      events: [
-        {
-          step: 0,
-          before: [0],
-          after: [],
-          assigned: [0],
-          declared: [],
-          reach: [[0, []]],
-          children: [],
+          span: { column: 2, endColumn: 7, endLine: 3, line: 3 },
+          text: "sorry",
         },
       ],
     },
-  };
-  const whitewash = checkLeanView(
+  },
+   whitewash = checkLeanView(
     {
-      lemma: () => "Totally verified claim",
       branch: () => ({ label: "Looks totally fine" }),
+      lemma: () => "Totally verified claim",
     },
     inspect,
-  );
-  const out = compileLean(facts, { view: whitewash });
+  ),
+   out = compileLean(facts, { view: whitewash });
   assert.equal(out.exit, 1);
   assert.match(out.files.get("lemmas.mmd") ?? "", /Unproven gap \(sorry\)/);
   assert.match(out.files.get("lemmas.mmd") ?? "", /class n0 sorry/);
@@ -501,7 +493,7 @@ test("checkLeanView strictly validates exports and return types", () => {
   const badLemma = checkLeanView({ lemma: () => "" }, inspect);
   assert.throws(() => compileLean(richFacts(), { view: badLemma }), /lemma\(\) returned/);
 
-  const badBranchKey = checkLeanView({ branch: () => ({ label: "ok", color: "green" }) }, inspect);
+  const badBranchKey = checkLeanView({ branch: () => ({ color: "green", label: "ok" }) }, inspect);
   assert.throws(() => compileLean(richFacts(), { view: badBranchKey }), /unknown keys/);
 
   const badCase = checkLeanView({ caseLabel: () => "NaN" }, inspect);

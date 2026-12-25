@@ -74,9 +74,9 @@ to sync to a phone, good enough for speech.
 
 Environment overrides:
 
-| Variable | Purpose |
-|---|---|
-| `SPEAK_TTS_BIN` | Path to a specific `pocket-tts` binary; skips all auto-detection. |
+| Variable         | Purpose                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `SPEAK_TTS_BIN`  | Path to a specific `pocket-tts` binary; skips all auto-detection.                  |
 | `SPEAK_TTS_HOME` | Where to create/find the cached virtualenv. Default `~/.cache/speak-summary/venv`. |
 
 ## Voices
@@ -109,7 +109,7 @@ sharply beyond that for informational audio.
 
 ## Chaining onto other skills
 
-The natural pattern is *gather → summarise → speak*:
+The natural pattern is _gather → summarise → speak_:
 
 - `roundup` → `speak-summary` — a spoken version of the status briefing.
 - `daily-prep` → `speak-summary` — tomorrow's schedule, listened to tonight.

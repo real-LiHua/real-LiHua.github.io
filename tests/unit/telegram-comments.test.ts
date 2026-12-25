@@ -1,5 +1,3 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
 import {
   TELEGRAM_COMMENT_MAX_LENGTH,
   getTelegramUserId,
@@ -9,52 +7,80 @@ import {
   normalizeTelegramCommentInput,
 } from "../../src/lib/telegram-comments";
 
-describe("telegram comment helpers", () => {
-  it("accepts valid post slugs only", () => {
-    assert.equal(isValidPostSlug("/posts/hello-world/"), true);
-    assert.equal(isValidPostSlug("/posts/hello_world.1/"), true);
-    assert.equal(isValidPostSlug("/posts/hello/extra/"), false);
-    assert.equal(isValidPostSlug("/posts/"), false);
-    assert.equal(isValidPostSlug("posts/hello/"), false);
-    assert.equal(isValidPostSlug("/tags/hello/"), false);
-  });
+import { describe, expect, it } from "vite-plus/test";
 
+describe("telegram comment helpers — slug validation", () => {
+  it("accepts valid post slugs", () => {
+    expect.hasAssertions();
+
+    expect(isValidPostSlug("/posts/hello-world/")).toBe(true);
+    expect(isValidPostSlug("/posts/hello_world.1/")).toBe(true);
+  }, 10_000);
+
+  it("rejects invalid post slugs", () => {
+    expect.hasAssertions();
+
+    expect(isValidPostSlug("/posts/hello/extra/")).toBe(false);
+    expect(isValidPostSlug("/posts/")).toBe(false);
+    expect(isValidPostSlug("posts/hello/")).toBe(false);
+    expect(isValidPostSlug("/tags/hello/")).toBe(false);
+  }, 10_000);
+});
+
+describe("telegram comment helpers — body normalization", () => {
   it("normalizes and validates comment body", () => {
-    assert.equal(normalizeCommentBody("  hi  "), "hi");
-    assert.equal(normalizeCommentBody("   "), null);
-    assert.equal(normalizeCommentBody(""), null);
-    assert.equal(normalizeCommentBody(123), null);
-    assert.equal(
-      normalizeCommentBody("a".repeat(TELEGRAM_COMMENT_MAX_LENGTH)),
+    expect.hasAssertions();
+
+    expect(normalizeCommentBody("  hi  ")).toBe("hi");
+    expect(normalizeCommentBody("   ")).toBeNull();
+    expect(normalizeCommentBody("")).toBeNull();
+    expect(normalizeCommentBody(123)).toBeNull();
+  }, 10_000);
+
+  it("enforces the maximum comment body length", () => {
+    expect.hasAssertions();
+
+    expect(normalizeCommentBody("a".repeat(TELEGRAM_COMMENT_MAX_LENGTH))).toBe(
       "a".repeat(TELEGRAM_COMMENT_MAX_LENGTH),
     );
-    assert.equal(normalizeCommentBody("a".repeat(TELEGRAM_COMMENT_MAX_LENGTH + 1)), null);
-  });
+    expect(normalizeCommentBody("a".repeat(TELEGRAM_COMMENT_MAX_LENGTH + 1))).toBeNull();
+  }, 10_000);
+});
 
+describe("telegram comment helpers — input normalization", () => {
   it("normalizes input", () => {
-    assert.deepEqual(normalizeTelegramCommentInput({ slug: "/posts/a/", body: " hi " }), {
-      slug: "/posts/a/",
-      body: "hi",
-    });
-    assert.equal(normalizeTelegramCommentInput({ slug: "/bad/", body: "hi" }), null);
-    assert.equal(normalizeTelegramCommentInput({ slug: "/posts/a/", body: " " }), null);
-  });
+    expect.hasAssertions();
 
+    expect(normalizeTelegramCommentInput({ body: " hi ", slug: "/posts/a/" })).toStrictEqual({
+      body: "hi",
+      slug: "/posts/a/",
+    });
+    expect(normalizeTelegramCommentInput({ body: "hi", slug: "/bad/" })).toBeNull();
+    expect(normalizeTelegramCommentInput({ body: " ", slug: "/posts/a/" })).toBeNull();
+  }, 10_000);
+});
+
+describe("telegram comment helpers — nickname", () => {
   it("derives nickname from Telegram user", () => {
-    assert.equal(
-      nicknameFromTelegramUser({ first_name: "Ada", last_name: "Lovelace" }),
+    expect.hasAssertions();
+
+    expect(nicknameFromTelegramUser({ first_name: "Ada", last_name: "Lovelace" })).toBe(
       "Ada Lovelace",
     );
-    assert.equal(nicknameFromTelegramUser({ first_name: "Ada" }), "Ada");
-    assert.equal(nicknameFromTelegramUser({ username: "ada" }), "@ada");
-    assert.equal(nicknameFromTelegramUser({}), "未知用户");
-    assert.equal(nicknameFromTelegramUser(null), "未知用户");
-  });
+    expect(nicknameFromTelegramUser({ first_name: "Ada" })).toBe("Ada");
+    expect(nicknameFromTelegramUser({ username: "ada" })).toBe("@ada");
+    expect(nicknameFromTelegramUser({})).toBe("未知用户");
+    expect(nicknameFromTelegramUser(null)).toBe("未知用户");
+  }, 10_000);
+});
 
+describe("telegram comment helpers — user id", () => {
   it("reads Telegram user id as integer", () => {
-    assert.equal(getTelegramUserId({ id: 123 }), 123);
-    assert.equal(getTelegramUserId({ id: "123" }), null);
-    assert.equal(getTelegramUserId({}), null);
-    assert.equal(getTelegramUserId(null), null);
-  });
+    expect.hasAssertions();
+
+    expect(getTelegramUserId({ id: 123 })).toBe(123);
+    expect(getTelegramUserId({ id: "123" })).toBeNull();
+    expect(getTelegramUserId({})).toBeNull();
+    expect(getTelegramUserId(null)).toBeNull();
+  }, 10_000);
 });

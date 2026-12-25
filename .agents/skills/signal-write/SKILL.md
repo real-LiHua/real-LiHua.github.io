@@ -1,6 +1,6 @@
 ---
 name: signal-write
-description: 'Emit structured agent signals — hands-up, blocked, done, checkpoint, partnership. Signals are written as JSON to .signals/ for dashboard consumption and noted in the journal for persistence.'
+description: "Emit structured agent signals — hands-up, blocked, done, checkpoint, partnership. Signals are written as JSON to .signals/ for dashboard consumption and noted in the journal for persistence."
 ---
 
 # Agent Signals
@@ -18,24 +18,30 @@ Emit structured signals from a desk to the operator or other desks.
 ## Signal types
 
 ### `hands-up`
+
 Two desks disagree and can't settle it against external facts.
 This is the system working — the operator reads where desks
-*disagree*, not where they perform confidence.
+_disagree_, not where they perform confidence.
 
 ### `blocked`
+
 A desk can't proceed without input — missing access, ambiguous
 scope, need a decision only the operator can make.
 
 ### `done`
+
 Work is complete and ready for review. Artifacts are on the bench.
 
 ### `checkpoint`
+
 Significant progress worth the operator knowing about, but work
 continues. Not blocked, not done — just a marker.
 
 ### `partnership`
+
 Used by the TA (room coordinator) to report coordination quality.
 Self-assessment scores reflect coordination, not code accuracy:
+
 - **intent** — understood what the operator needed
 - **confidence** — right work went to the right desks
 - **accuracy** — dispatched work produced the right outcome
@@ -77,13 +83,13 @@ group folder, `<group>-desks/<desk-name>/.signals/<timestamp>.json`):
 
 ### Signal type mapping
 
-| Signal    | `signal_type`   | `subtype`      |
-|-----------|-----------------|----------------|
-| hands-up  | `"escalation"`  | `"hands-up"`   |
-| blocked   | `"escalation"`  | `"blocked"`    |
-| done      | `"execution"`   | `"done"`       |
-| checkpoint| `"execution"`   | `"checkpoint"` |
-| partnership| `"partnership"` | `"partnership"`|
+| Signal      | `signal_type`   | `subtype`       |
+| ----------- | --------------- | --------------- |
+| hands-up    | `"escalation"`  | `"hands-up"`    |
+| blocked     | `"escalation"`  | `"blocked"`     |
+| done        | `"execution"`   | `"done"`        |
+| checkpoint  | `"execution"`   | `"checkpoint"`  |
+| partnership | `"partnership"` | `"partnership"` |
 
 The `subtype` field preserves the specific signal state for
 dashboard consumers. `signal_type` controls sort priority
@@ -105,6 +111,7 @@ Also append a short marker to the desk's journal for persistence:
 
 ```markdown
 ## <date> — [signal:<type>] <summary>
+
 - <key details>
 ```
 
@@ -114,7 +121,7 @@ machine-readable signal.
 ## Outcome signals (calibration)
 
 The signals-dashboard can pair a desk's self-assessment with an
-*outcome* — an independent rating of the realized result — and show
+_outcome_ — an independent rating of the realized result — and show
 the **honesty gap** (how far the desk's confidence was from the
 delivered quality). Outcome signals are optional and are usually
 emitted by a reviewer/evaluator, not the desk itself.

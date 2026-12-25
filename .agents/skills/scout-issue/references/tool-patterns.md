@@ -3,6 +3,7 @@
 ## GitHub CLI Patterns
 
 ### List Issues
+
 ```bash
 # All open issues
 gh issue list --state open --limit 100
@@ -25,6 +26,7 @@ gh issue list --state open --search "memory leak" --limit 50
 ```
 
 ### View Issues
+
 ```bash
 # Basic view
 gh issue view 1234
@@ -41,6 +43,7 @@ gh api "repos/$repo/issues/1234/timeline" --paginate --jq '[.[] | select(.event 
 ```
 
 ### List PRs
+
 ```bash
 # All open PRs
 gh pr list --state open --limit 50
@@ -53,6 +56,7 @@ gh pr list --state open --author username --limit 50
 ```
 
 ### View PRs
+
 ```bash
 # Basic view
 gh pr view 5678
@@ -65,6 +69,7 @@ gh pr view 5678 --json body | grep -iE "(Fixes|Closes|Resolves)[[:space:]]+#"
 ```
 
 ### Search Code
+
 ```bash
 # Search for function
 gh search code "function_name" --repo owner/repo
@@ -76,6 +81,7 @@ gh search code "filename:config.ts" --repo owner/repo
 ## Git Patterns
 
 ### Recent Activity
+
 ```bash
 # Last 20 commits
 git log --oneline -20
@@ -91,6 +97,7 @@ git log --oneline -10 -- path/to/file
 ```
 
 ### Code Search
+
 ```bash
 # Search for pattern in code
 rg "pattern" src/
@@ -105,6 +112,7 @@ rg -C 3 "pattern" src/  # 3 lines before/after
 ```
 
 ### File Operations
+
 ```bash
 # Find files by name
 find . -name "*.ts" -type f
@@ -120,6 +128,7 @@ ls -la src/
 ```
 
 ### Blame and History
+
 ```bash
 # Who changed what
 git blame path/to/file
@@ -134,6 +143,7 @@ git diff abc123..def456
 ## Combined Patterns
 
 ### Investigate Issue
+
 ```bash
 # Get issue details
 gh issue view 1234 --comments
@@ -149,6 +159,7 @@ git log --oneline -5 -- path/to/file
 ```
 
 ### Check Issue Activity
+
 ```bash
 # Get issue timeline (open linked PRs referencing this issue)
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
@@ -161,6 +172,7 @@ gh issue view 1234 --json comments | jq '.comments[].author.login'
 ```
 
 ### Validate Contribution Feasibility
+
 ```bash
 # Check if issue is assigned
 gh issue view 1234 --json assignees
@@ -179,6 +191,7 @@ cat CONTRIBUTING.md 2>/dev/null | head -50
 ## Error Handling
 
 ### When gh CLI is not available
+
 ```bash
 # Fallback to git
 git remote -v  # Get repo URL
@@ -186,6 +199,7 @@ git log --oneline -20  # Recent activity
 ```
 
 ### When authentication fails
+
 ```bash
 # Check auth status
 gh auth status
@@ -195,6 +209,7 @@ echo "Please run: gh auth login"
 ```
 
 ### When rate limited
+
 ```bash
 # Check rate limit
 gh api rate_limit

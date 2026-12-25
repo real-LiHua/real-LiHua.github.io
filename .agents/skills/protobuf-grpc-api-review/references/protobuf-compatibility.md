@@ -31,16 +31,16 @@ These can still break source code, business logic, JSON consumers, validation, o
 
 These pairs can parse the same wire representation but may change values or lose data. Prefer adding a new field. If a migration is unavoidable, keep writers within the old domain until every reader has upgraded and rollback is closed.
 
-| Change | Required constraint or risk |
-| --- | --- |
-| `int32`, `uint32`, `int64`, `uint64`, `bool` | Old readers may truncate or reinterpret values; boolean semantics are especially risky. |
-| `sint32` <-> `sint64` | Values outside the narrower range change when read as `sint32`. These are not compatible with ordinary integer encodings. |
-| `fixed32` <-> `sfixed32`; `fixed64` <-> `sfixed64` | Signedness changes application meaning. |
-| `string` <-> `bytes` | Bytes must remain valid UTF-8 for `string` readers. Generated APIs change. |
-| embedded message <-> `bytes` | Bytes must always contain that message encoding; generated APIs change. |
-| enum <-> integer types | Unknown-enum representation and generated behavior vary by language. |
-| singular <-> repeated for strings, bytes, or messages | A singular reader keeps the last primitive value or merges messages; information can be lost. |
-| map <-> its repeated entry message | Map readers may reorder entries and discard duplicate keys. |
+| Change                                                | Required constraint or risk                                                                                               |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `int32`, `uint32`, `int64`, `uint64`, `bool`          | Old readers may truncate or reinterpret values; boolean semantics are especially risky.                                   |
+| `sint32` <-> `sint64`                                 | Values outside the narrower range change when read as `sint32`. These are not compatible with ordinary integer encodings. |
+| `fixed32` <-> `sfixed32`; `fixed64` <-> `sfixed64`    | Signedness changes application meaning.                                                                                   |
+| `string` <-> `bytes`                                  | Bytes must remain valid UTF-8 for `string` readers. Generated APIs change.                                                |
+| embedded message <-> `bytes`                          | Bytes must always contain that message encoding; generated APIs change.                                                   |
+| enum <-> integer types                                | Unknown-enum representation and generated behavior vary by language.                                                      |
+| singular <-> repeated for strings, bytes, or messages | A singular reader keeps the last primitive value or merges messages; information can be lost.                             |
+| map <-> its repeated entry message                    | Map readers may reorder entries and discard duplicate keys.                                                               |
 
 Numeric repeated fields are normally packed and are not safely interchangeable with singular fields. Treat any cardinality change as a data migration rather than a cleanup.
 
@@ -89,12 +89,12 @@ Ask whether stored JSON exists. If it does, include historical payloads in compa
 
 Use real generated runtimes where behavior can vary by language:
 
-| Writer | Reader | What to assert |
-| --- | --- | --- |
-| old | new | Values, presence, enum handling, and validation remain correct. |
-| new | old | Unknown data is tolerated and known values are not reinterpreted. |
-| old | new -> modify -> serialize -> old | Unknown fields survive and known fields are not cleared. |
-| new | old -> modify -> serialize -> new | New fields or `oneof` members are not silently lost. |
+| Writer | Reader                            | What to assert                                                    |
+| ------ | --------------------------------- | ----------------------------------------------------------------- |
+| old    | new                               | Values, presence, enum handling, and validation remain correct.   |
+| new    | old                               | Unknown data is tolerated and known values are not reinterpreted. |
+| old    | new -> modify -> serialize -> old | Unknown fields survive and known fields are not cleared.          |
+| new    | old -> modify -> serialize -> new | New fields or `oneof` members are not silently lost.              |
 
 Also compile descriptors, run the repository's breaking-change checker, test boundary values for widened/narrowed numeric domains, and round-trip any supported JSON representation.
 

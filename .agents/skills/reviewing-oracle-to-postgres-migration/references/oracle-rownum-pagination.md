@@ -2,11 +2,12 @@
 
 ## Problem
 
-Oracle uses `ROWNUM` pseudo-column for pagination and row-limiting. PostgreSQL uses standard `LIMIT` / `OFFSET` syntax. `ROWNUM` is also fundamentally different in *when* it is assigned, which affects filtering behavior.
+Oracle uses `ROWNUM` pseudo-column for pagination and row-limiting. PostgreSQL uses standard `LIMIT` / `OFFSET` syntax. `ROWNUM` is also fundamentally different in _when_ it is assigned, which affects filtering behavior.
 
 ## Behavior Comparison
 
 **Oracle:**
+
 - `ROWNUM` is assigned before `ORDER BY` — filtering with `ROWNUM` on an unordered result set is non-deterministic
 - Common pattern to get "top N ordered rows" requires a subquery:
   ```sql
@@ -15,6 +16,7 @@ Oracle uses `ROWNUM` pseudo-column for pagination and row-limiting. PostgreSQL u
 - `ROWNUM BETWEEN n AND m` requires a double-wrapped subquery
 
 **PostgreSQL:**
+
 - `LIMIT n` restricts result rows after `ORDER BY` is applied — straightforward and deterministic
 - `OFFSET n` skips rows; combine with `LIMIT` for pagination
 - No `ROWNUM` pseudo-column exists
@@ -58,6 +60,7 @@ LIMIT :n            -- note: use $n parameter style in PL/pgSQL
 ```
 
 For subquery wrapping patterns:
+
 ```sql
 -- Oracle
 SELECT * FROM (SELECT ... ORDER BY col) WHERE ROWNUM <= :n
@@ -72,4 +75,4 @@ Search for `ROWNUM` in C# string literals, `StringBuilder`, and query-builder me
 
 ### 3. Tests
 
-Ensure integration tests validate that result set sizes are correct and that ordering is preserved (i.e., the correct *n* rows are returned, not just any *n* rows).
+Ensure integration tests validate that result set sizes are correct and that ordering is preserved (i.e., the correct _n_ rows are returned, not just any _n_ rows).

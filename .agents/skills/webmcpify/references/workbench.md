@@ -66,7 +66,7 @@ the app entry in the development HTML and set:
 <script>
   globalThis.__WEBMCPIFY_WORKBENCH__ = {
     expectedTools: [/* approved manifest tools */],
-    open: true
+    open: true,
   };
 </script>
 <script src="/development-only/webmcp-workbench.js"></script>

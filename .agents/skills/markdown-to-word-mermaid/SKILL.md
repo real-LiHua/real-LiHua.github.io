@@ -1,8 +1,8 @@
 ---
 name: markdown-to-word-mermaid
-description: 'Export Markdown containing Mermaid code fences to Word (.docx) with embedded SVG diagrams and PNG fallbacks. Use when diagram sharpness, Office-compatible labels, or page-aware placement matters. Not for Word-to-Markdown conversion, editable Office shapes, or general slide creation.'
+description: "Export Markdown containing Mermaid code fences to Word (.docx) with embedded SVG diagrams and PNG fallbacks. Use when diagram sharpness, Office-compatible labels, or page-aware placement matters. Not for Word-to-Markdown conversion, editable Office shapes, or general slide creation."
 license: MIT
-argument-hint: 'Markdown input file and optional DOCX output path'
+argument-hint: "Markdown input file and optional DOCX output path"
 user-invocable: true
 ---
 
@@ -114,6 +114,7 @@ Before reporting completion:
 - If Word or the actual renderer was unavailable, state which checks were not performed.
 
 For contribution scope, evaluation cases, and a draft submission description, see [references/publication.md](references/publication.md). That file is maintainer guidance, not permission to publish.
+
 ## Gotchas
 
 - `mmdc.cmd` needs Windows command handling; pass its path with `--mermaid-cli` rather than rewriting the script.

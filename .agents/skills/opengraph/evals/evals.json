@@ -10,12 +10,27 @@
       "assertions": [
         { "text": "Identifies that og:type is missing", "type": "boolean" },
         { "text": "Identifies that og:url is missing", "type": "boolean" },
-        { "text": "Identifies that the og:image value is relative and must be absolute", "type": "boolean" },
-        { "text": "Identifies the duplicate og:title and explains that the first value wins", "type": "boolean" },
+        {
+          "text": "Identifies that the og:image value is relative and must be absolute",
+          "type": "boolean"
+        },
+        {
+          "text": "Identifies the duplicate og:title and explains that the first value wins",
+          "type": "boolean"
+        },
         { "text": "Identifies that og:site_name sits outside <head>", "type": "boolean" },
-        { "text": "Provides a corrected head where og:url equals the canonical URL and og:image is absolute https", "type": "boolean" },
-        { "text": "Corrected head includes og:image:alt and width/height of 1200x630", "type": "boolean" },
-        { "text": "Does not invent property names that are not in the Open Graph protocol", "type": "boolean" }
+        {
+          "text": "Provides a corrected head where og:url equals the canonical URL and og:image is absolute https",
+          "type": "boolean"
+        },
+        {
+          "text": "Corrected head includes og:image:alt and width/height of 1200x630",
+          "type": "boolean"
+        },
+        {
+          "text": "Does not invent property names that are not in the Open Graph protocol",
+          "type": "boolean"
+        }
       ]
     },
     {
@@ -30,12 +45,21 @@
       "assertions": [
         { "text": "Emits og:title from the post title prop", "type": "boolean" },
         { "text": "Emits og:type with the value article", "type": "boolean" },
-        { "text": "Builds og:url as an absolute URL from Astro.site rather than a hardcoded domain", "type": "boolean" },
-        { "text": "Emits an absolute og:image URL for the post, with a sane fallback when heroImage is absent", "type": "boolean" },
+        {
+          "text": "Builds og:url as an absolute URL from Astro.site rather than a hardcoded domain",
+          "type": "boolean"
+        },
+        {
+          "text": "Emits an absolute og:image URL for the post, with a sane fallback when heroImage is absent",
+          "type": "boolean"
+        },
         { "text": "Includes og:image:alt, og:image:width and og:image:height", "type": "boolean" },
         { "text": "Emits og:description, og:site_name and a valid og:locale", "type": "boolean" },
         { "text": "Emits article:published_time as an ISO 8601 value", "type": "boolean" },
-        { "text": "Leaves the existing title, description, canonical link and slot intact without duplicating them", "type": "boolean" }
+        {
+          "text": "Leaves the existing title, description, canonical link and slot intact without duplicating them",
+          "type": "boolean"
+        }
       ]
     },
     {
@@ -47,7 +71,10 @@
       "assertions": [
         { "text": "States that all four required properties are present", "type": "boolean" },
         { "text": "Does not claim any required property is missing", "type": "boolean" },
-        { "text": "Confirms og:url matches the canonical URL and og:image is absolute", "type": "boolean" },
+        {
+          "text": "Confirms og:url matches the canonical URL and og:image is absolute",
+          "type": "boolean"
+        },
         { "text": "Distinguishes optional improvements from actual problems", "type": "boolean" }
       ]
     }

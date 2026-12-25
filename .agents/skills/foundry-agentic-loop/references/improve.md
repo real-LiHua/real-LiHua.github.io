@@ -17,6 +17,7 @@ Recursive improvement: learn from past executions and refine the Agentic Loop sk
 ## 2. Analyze
 
 Cluster findings by root cause, not symptom. Look for:
+
 - recurring gate failures and phases that need many rounds or run long
 - issues fixed by hand in Chat
 - user corrections
@@ -30,6 +31,7 @@ Find target sections with `grep` instead of reading whole files. With more than 
 ## 3. Propose
 
 For each cluster, give:
+
 - the evidence (run IDs, phases, quotes)
 - the target file and section
 - a minimal diff

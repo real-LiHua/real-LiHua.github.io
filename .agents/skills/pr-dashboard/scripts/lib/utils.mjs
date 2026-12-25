@@ -1,14 +1,14 @@
 export function dateToYMD(d) {
   const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
 
 export function parseDateRange(text) {
   const now = new Date();
   const todayStr = dateToYMD(now);
-  const lower = (text || '').toLowerCase();
+  const lower = (text || "").toLowerCase();
   let match;
 
   if ((match = lower.match(/last\s+(\d+)\s+days?/))) {
@@ -25,16 +25,16 @@ export function parseDateRange(text) {
     return { start: dateToYMD(start), end: todayStr, label: `Last ${n} weeks` };
   }
 
-  if (lower.includes('this week')) {
+  if (lower.includes("this week")) {
     const d = new Date();
     const day = d.getDay();
     const diff = (day + 6) % 7;
     const start = new Date();
     start.setDate(start.getDate() - diff);
-    return { start: dateToYMD(start), end: todayStr, label: 'This week' };
+    return { start: dateToYMD(start), end: todayStr, label: "This week" };
   }
 
-  if (lower.includes('last week')) {
+  if (lower.includes("last week")) {
     const currentWeekStart = new Date();
     const day = currentWeekStart.getDay();
     const diff = (day + 6) % 7;
@@ -46,31 +46,60 @@ export function parseDateRange(text) {
     const start = new Date(end);
     start.setDate(start.getDate() - 6);
 
-    return { start: dateToYMD(start), end: dateToYMD(end), label: 'Last week' };
+    return { start: dateToYMD(start), end: dateToYMD(end), label: "Last week" };
   }
 
-  if (lower.includes('this month')) {
+  if (lower.includes("this month")) {
     const start = new Date(now.getFullYear(), now.getMonth(), 1);
-    return { start: dateToYMD(start), end: todayStr, label: 'This month' };
+    return { start: dateToYMD(start), end: todayStr, label: "This month" };
   }
 
-  if (lower.includes('last month')) {
+  if (lower.includes("last month")) {
     const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const end = new Date(now.getFullYear(), now.getMonth(), 0);
-    return { start: dateToYMD(start), end: dateToYMD(end), label: 'Last month' };
+    return { start: dateToYMD(start), end: dateToYMD(end), label: "Last month" };
   }
 
-  if (lower.includes('next month')) {
+  if (lower.includes("next month")) {
     const start = new Date(now.getFullYear(), now.getMonth() + 1, 1);
     const end = new Date(now.getFullYear(), now.getMonth() + 2, 0);
-    return { start: dateToYMD(start), end: dateToYMD(end), label: 'Next month' };
+    return { start: dateToYMD(start), end: dateToYMD(end), label: "Next month" };
   }
 
   // month-year like "february 2006" or "feb 2006"
-  if ((match = lower.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\s+(\d{4})\b/))) {
+  if (
+    (match = lower.match(
+      /\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\s+(\d{4})\b/,
+    ))
+  ) {
     const monthStr = match[1];
     const year = parseInt(match[2], 10);
-    const months = { january:0, jan:0, february:1, feb:1, march:2, mar:2, april:3, apr:3, may:4, june:5, jun:5, july:6, jul:6, august:7, aug:7, september:8, sep:8, sept:8, october:9, oct:9, november:10, nov:10, december:11, dec:11 };
+    const months = {
+      january: 0,
+      jan: 0,
+      february: 1,
+      feb: 1,
+      march: 2,
+      mar: 2,
+      april: 3,
+      apr: 3,
+      may: 4,
+      june: 5,
+      jun: 5,
+      july: 6,
+      jul: 6,
+      august: 7,
+      aug: 7,
+      september: 8,
+      sep: 8,
+      sept: 8,
+      october: 9,
+      oct: 9,
+      november: 10,
+      nov: 10,
+      december: 11,
+      dec: 11,
+    };
     const mIdx = months[monthStr];
     if (mIdx !== undefined && !isNaN(year)) {
       const start = new Date(year, mIdx, 1);
@@ -86,7 +115,11 @@ export function parseDateRange(text) {
   }
 
   // explicit like "Apr 1 - Apr 5" or "Apr 1 to Apr 5"
-  if ((match = text.match(/([A-Za-z]{3,}\s+\d{1,2}(?:,\s*\d{4})?)(?:\s*-\s*|\s+to\s+)([A-Za-z]{3,}\s+\d{1,2}(?:,\s*\d{4})?)/))) {
+  if (
+    (match = text.match(
+      /([A-Za-z]{3,}\s+\d{1,2}(?:,\s*\d{4})?)(?:\s*-\s*|\s+to\s+)([A-Za-z]{3,}\s+\d{1,2}(?:,\s*\d{4})?)/,
+    ))
+  ) {
     const s = new Date(match[1]);
     const e = new Date(match[2]);
     if (!isNaN(s) && !isNaN(e)) {
@@ -103,9 +136,38 @@ export function parseDateRange(text) {
   }
 
   // month-only like "february" or "feb" (assume current year)
-  if ((match = lower.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\b/))) {
+  if (
+    (match = lower.match(
+      /\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)\b/,
+    ))
+  ) {
     const monthStr = match[1];
-    const months = { january:0, jan:0, february:1, feb:1, march:2, mar:2, april:3, apr:3, may:4, june:5, jun:5, july:6, jul:6, august:7, aug:7, september:8, sep:8, sept:8, october:9, oct:9, november:10, nov:10, december:11, dec:11 };
+    const months = {
+      january: 0,
+      jan: 0,
+      february: 1,
+      feb: 1,
+      march: 2,
+      mar: 2,
+      april: 3,
+      apr: 3,
+      may: 4,
+      june: 5,
+      jun: 5,
+      july: 6,
+      jul: 6,
+      august: 7,
+      aug: 7,
+      september: 8,
+      sep: 8,
+      sept: 8,
+      october: 9,
+      oct: 9,
+      november: 10,
+      nov: 10,
+      december: 11,
+      dec: 11,
+    };
     const mIdx = months[monthStr];
     if (mIdx !== undefined) {
       const start = new Date(now.getFullYear(), mIdx, 1);
@@ -117,5 +179,5 @@ export function parseDateRange(text) {
 
   const start = new Date();
   start.setDate(start.getDate() - 6);
-  return { start: dateToYMD(start), end: todayStr, label: 'Last 7 days' };
+  return { start: dateToYMD(start), end: todayStr, label: "Last 7 days" };
 }

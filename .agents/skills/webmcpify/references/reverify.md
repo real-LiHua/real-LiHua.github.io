@@ -15,7 +15,7 @@ manifest entry (an optional Manifest v4 field; absent means unknown):
   "at": "2026-09-14T12:00:00Z",
   "contractRevision": 1,
   "appRevision": "git-sha-or-build-id",
-  "files": {"src/webmcp/tools.ts": "sha256:..."},
+  "files": { "src/webmcp/tools.ts": "sha256:..." },
   "environment": {
     "origin": "https://app.example.test",
     "browser": "Chrome 150.0.7871.186",

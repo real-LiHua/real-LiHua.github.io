@@ -1,6 +1,6 @@
 ---
 name: polytype-middleware
-description: 'Design or review the public API of a PolyType middleware library so it stays complete on net472 and netstandard2.0 while modern .NET callers use where T : IShapeable<T> with no witness. Use when adding generic methods, witness or TProvider overloads, extension members, or a #if NET / #if !NET split.'
+description: "Design or review the public API of a PolyType middleware library so it stays complete on net472 and netstandard2.0 while modern .NET callers use where T : IShapeable<T> with no witness. Use when adding generic methods, witness or TProvider overloads, extension members, or a #if NET / #if !NET split."
 ---
 
 # PolyType middleware APIs
@@ -116,11 +116,11 @@ When the dynamic member cannot be an extension because the type already has an i
 
 Apply `EditorBrowsable`, `PreferDotNetAlternativeApi`, and `Obsolete` only inside `#if NET`, on the dynamic member. The downlevel compilation of that same method stays an ordinary public API: visible, not obsolete, and not hidden.
 
-| Attribute | Role |
-| --- | --- |
-| `[EditorBrowsable(EditorBrowsableState.Never)]` | Hides the dynamic member from modern completion. It stays in metadata and in overload resolution. |
-| `[PreferDotNetAlternativeApi(message)]` | Marker the library defines. An analyzer can warn when a caller actually invokes the marked member, so a multi-targeting project can suppress that warning. |
-| `[Obsolete("...", error: true)]` | Turns a modern binding to the dynamic member into a compile error. |
+| Attribute                                       | Role                                                                                                                                                       |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `[EditorBrowsable(EditorBrowsableState.Never)]` | Hides the dynamic member from modern completion. It stays in metadata and in overload resolution.                                                          |
+| `[PreferDotNetAlternativeApi(message)]`         | Marker the library defines. An analyzer can warn when a caller actually invokes the marked member, so a multi-targeting project can suppress that warning. |
+| `[Obsolete("...", error: true)]`                | Turns a modern binding to the dynamic member into a compile error.                                                                                         |
 
 Include `Obsolete(..., error: true)` when a modern call that misses the constraint should not compile. Leave it off when an unconstrained `T` must still compile against the modern assembly and fail at runtime if no shape was generated. The extension remains in the assembly either way. A call site that satisfies `where T : IShapeable<T>` binds to the member on the type and never sees the obsolete extension.
 

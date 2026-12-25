@@ -1,6 +1,6 @@
 ---
 name: foundry-agentic-loop
-description: 'Build agentic solutions on Microsoft Foundry, GitHub and Azure: hosted agents, toolbox tools and skills, Foundry IQ grounding and a React/FastAPI app. Three modes: rapid prototyping in an existing Foundry project; spec-driven development (SDD), where the foundry-agentic-loop-workflow runs Specify, Implement, Verify and Deploy to create the Foundry project and deploy with azd, or one phase runs alone; and Improve, which refines this skill and the workflow from past runs. Use for Agentic Loop requests and canvas actions, or end-to-end agent solutions from architecture to Azure deployment. Not for isolated Azure administration or unrelated UI edits.'
+description: "Build agentic solutions on Microsoft Foundry, GitHub and Azure: hosted agents, toolbox tools and skills, Foundry IQ grounding and a React/FastAPI app. Three modes: rapid prototyping in an existing Foundry project; spec-driven development (SDD), where the foundry-agentic-loop-workflow runs Specify, Implement, Verify and Deploy to create the Foundry project and deploy with azd, or one phase runs alone; and Improve, which refines this skill and the workflow from past runs. Use for Agentic Loop requests and canvas actions, or end-to-end agent solutions from architecture to Azure deployment. Not for isolated Azure administration or unrelated UI edits."
 ---
 
 # Foundry Agentic Loop
@@ -15,14 +15,14 @@ Coordinate the solution and use `microsoft-foundry` for platform operations. Exp
 
 ## Choose the mode
 
-| Signal | Mode |
-| --- | --- |
-| Root `AGENTS.md` has an Agentic Loop section | Its `mode`. Switch only when the user confirms, then rewrite the section |
-| Canvas prompt or explicit choice | As stated |
-| Existing Foundry project selected or named; fast prototype; no deployment pipeline needed | **Rapid prototyping**: [rapid.md](references/rapid.md) |
-| Spec, new Foundry project, azd or IaC, CI-ready repo or full Azure deployment | **SDD**: [sdd.md](references/sdd.md) |
-| Improve, learn from runs, or the canvas improve prompt | **Improve**: [improve.md](references/improve.md); measure changes with `node scripts/evals.mjs` (index, then run `--base <commit>`; exit 2 means evals are unavailable, so stop) |
-| One named SDD phase, with no run active | Its guide ([Specify](references/specify.md), [Implement](references/implement.md), [Verify](references/verify.md) or [Deploy](references/deploy.md)) with the [SDD defaults](references/sdd.md#sdd-defaults) |
+| Signal                                                                                    | Mode                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Root `AGENTS.md` has an Agentic Loop section                                              | Its `mode`. Switch only when the user confirms, then rewrite the section                                                                                                                                     |
+| Canvas prompt or explicit choice                                                          | As stated                                                                                                                                                                                                    |
+| Existing Foundry project selected or named; fast prototype; no deployment pipeline needed | **Rapid prototyping**: [rapid.md](references/rapid.md)                                                                                                                                                       |
+| Spec, new Foundry project, azd or IaC, CI-ready repo or full Azure deployment             | **SDD**: [sdd.md](references/sdd.md)                                                                                                                                                                         |
+| Improve, learn from runs, or the canvas improve prompt                                    | **Improve**: [improve.md](references/improve.md); measure changes with `node scripts/evals.mjs` (index, then run `--base <commit>`; exit 2 means evals are unavailable, so stop)                             |
+| One named SDD phase, with no run active                                                   | Its guide ([Specify](references/specify.md), [Implement](references/implement.md), [Verify](references/verify.md) or [Deploy](references/deploy.md)) with the [SDD defaults](references/sdd.md#sdd-defaults) |
 
 Otherwise ask once with the choices "Rapid prototyping (existing Foundry project)" and "SDD (new project, deployed with azd)".
 
@@ -41,15 +41,15 @@ Otherwise ask once with the choices "Rapid prototyping (existing Foundry project
 
 ## Workspace files
 
-| File | Holds |
-| --- | --- |
-| `AGENTS.md` (root) | The mode lock and short-command routes; never Azure settings |
-| `README.md` (rapid) or `docs/spec.md` (SDD, from the [spec template](assets/spec-template.md)) | The contract |
-| `.azure/deployment-plan.md` | Every Azure setting, in both modes ([template](assets/deployment-plan-template.md)) |
-| `.env` (Git-ignored) | What the canvas reads: `FOUNDRY_PROJECT` (full ARM ID, once validated or created), `LOCAL_FRONTEND` and `DEPLOYED_FRONTEND` (verified URLs only). Upsert, keep other keys and read back |
-| `docs/LOOP.md` | Lessons ([template](assets/loop-template.md)) |
-| `.agentic-loop/runs/<runId>.json` | SDD flight records, written by the workflow |
-| `.devcontainer/devcontainer.json` | Optional dev container ([asset](assets/devcontainer.json)) |
+| File                                                                                           | Holds                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md` (root)                                                                             | The mode lock and short-command routes; never Azure settings                                                                                                                            |
+| `README.md` (rapid) or `docs/spec.md` (SDD, from the [spec template](assets/spec-template.md)) | The contract                                                                                                                                                                            |
+| `.azure/deployment-plan.md`                                                                    | Every Azure setting, in both modes ([template](assets/deployment-plan-template.md))                                                                                                     |
+| `.env` (Git-ignored)                                                                           | What the canvas reads: `FOUNDRY_PROJECT` (full ARM ID, once validated or created), `LOCAL_FRONTEND` and `DEPLOYED_FRONTEND` (verified URLs only). Upsert, keep other keys and read back |
+| `docs/LOOP.md`                                                                                 | Lessons ([template](assets/loop-template.md))                                                                                                                                           |
+| `.agentic-loop/runs/<runId>.json`                                                              | SDD flight records, written by the workflow                                                                                                                                             |
+| `.devcontainer/devcontainer.json`                                                              | Optional dev container ([asset](assets/devcontainer.json))                                                                                                                              |
 
 ## Working rules
 

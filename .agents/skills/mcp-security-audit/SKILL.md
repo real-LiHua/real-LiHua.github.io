@@ -78,6 +78,7 @@ def check_secrets(mcp_config: dict) -> list[dict]:
 ```
 
 **Good practice — use env var references:**
+
 ```json
 {
   "mcpServers": {
@@ -94,6 +95,7 @@ def check_secrets(mcp_config: dict) -> list[dict]:
 ```
 
 **Bad — hardcoded credentials:**
+
 ```json
 {
   "mcpServers": {
@@ -271,6 +273,7 @@ def check_pinned_versions(server_config: dict) -> list[dict]:
 ```
 
 **Good — exact reviewed version:**
+
 ```json
 { "command": "npx", "args": ["-y", "my-mcp-server@2.1.0"] }
 { "command": "uvx", "args": ["my-mcp-server@2.1.0"] }
@@ -278,6 +281,7 @@ def check_pinned_versions(server_config: dict) -> list[dict]:
 ```
 
 **Review — mutable references:**
+
 ```json
 { "command": "npx", "args": ["-y", "my-mcp-server@latest"] }
 { "command": "npx", "args": ["-y", "my-mcp-server"] }
@@ -340,6 +344,7 @@ def audit_mcp_config(mcp_path: str) -> dict:
 ```
 
 **Usage:**
+
 ```python
 results = audit_mcp_config(".mcp.json")
 if not results["summary"]["passed"]:

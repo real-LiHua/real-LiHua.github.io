@@ -26,6 +26,7 @@ Two cases:
 **Case A — the user gave you real content** (a draft they wrote, code, a document, a list of items, a specific question, an actual product description). Bake that content directly into the optimized prompt. The whole thing — content and instructions — goes inside the code block. The user copies, pastes, sends. Done.
 
 **Case B — the user only described a class of task** ("I want a prompt to triage my emails", "help me prompt an LLM model to review my code", "give me a prompt for writing LinkedIn posts about my launches"). Write the prompt as a complete, self-contained instruction that works on its own. End the instruction by either:
+
 - Asking the LLM model to ask the user for the specific inputs it needs ("Before drafting, ask me to share the product name, audience, and a link."), or
 - Phrasing the task so the user will naturally provide the input in their next chat turn ("I'm going to paste a batch of emails next. For each one, do the following...").
 
@@ -64,39 +65,51 @@ Work through these in your head before writing the prompt. You don't need to sur
 ## Core principles to apply
 
 ### Be clear and direct
+
 State the task explicitly. Specify the desired output format and any hard constraints up front. If you want above-and-beyond effort, say so — LLM models won't infer it from a vague brief. "Create an analytics dashboard" is weaker than "Create an analytics dashboard with as many relevant features and interactions as possible — go beyond the basics for a fully-featured implementation."
 
 ### Explain the why
+
 When you give an instruction, briefly explain the reason. "Avoid ellipses, because the output will be read aloud by a TTS engine that mispronounces them" lands far better than "Never use ellipses." LLM models generalize well from explanations and follow reasoned instructions more faithfully.
 
 ### Tell the LLM model what to do, not what to avoid
+
 Positive framing outperforms negative framing. "Write in flowing prose paragraphs" beats "don't use bullet points."
 
 ### Match prompt style to desired output style
+
 If you want prose, write the prompt in prose. If you want minimal markdown in the output, use minimal markdown in the prompt. Style leaks through.
 
 ### Use XML tags when sections multiply
+
 When the prompt mixes instructions, context, examples, and input, wrap each in its own descriptive tag — `<instructions>`, `<context>`, `<examples>`, `<input>`. Nest naturally where there's hierarchy. This is the single highest-leverage structuring move for complex prompts. For simple one-shot prompts, skip it; XML on a haiku request is overkill.
 
 ### Give the LLM model a role when it sharpens behavior
+
 A one-line role assignment ("You are a senior product strategist at a B2B SaaS company") tightens tone and frame. Don't force a role onto every prompt — only when it meaningfully steers the output.
 
 ### Use examples for format, tone, or structure
-If the user has any preference about *how* the output should look, include 2–4 examples in `<example>` tags (or wrap multiple in `<examples>`). Examples beat description for steering format. Make them relevant, diverse, and structured. Skip examples when the task is so generic that examples would over-constrain.
+
+If the user has any preference about _how_ the output should look, include 2–4 examples in `<example>` tags (or wrap multiple in `<examples>`). Examples beat description for steering format. Make them relevant, diverse, and structured. Skip examples when the task is so generic that examples would over-constrain.
 
 ### Put long inputs on top, the question on the bottom
+
 If the prompt includes a long document, transcript, or data dump that the user provided, place it at the top. Research in LLM prompt optimization shows up to ~30% quality lift from this ordering on long-context tasks.
 
 ### Ask for grounding in long-document tasks
+
 For analysis or Q&A over long inputs, instruct the LLM model to first pull relevant quotes into `<quotes>` tags, then answer based on those quotes. This dramatically reduces drift and hallucination.
 
 ### Be literal about scope
+
 LLM models don't always silently generalize. If you want an instruction applied broadly, say "apply this to every section, not just the first one." If you want the LLM model to take action rather than suggest, use imperative verbs ("Edit the function to..." not "Could you suggest improvements to..."). Suggestion-flavored phrasing produces suggestions.
 
 ### Trigger deeper reasoning deliberately
+
 LLM models decide when to allocate reasoning depth. Closing-line instructions nudge them toward deeper engagement with complex problems. Don't add competing thinking instructions earlier in the prompt; they create noise. Let the closing line do its job.
 
 ### Self-check for high-stakes outputs
+
 For code, math, claims, or anything where errors matter, append a verification instruction near the end: "Before you finish, re-read your answer and check it against the criteria above." This catches errors reliably.
 
 ## Domain-specific moves
@@ -119,7 +132,7 @@ Always a single fenced code block containing the finished prompt: the content, s
 
 No text before the code block. No text after. No "here you go." No "I added X and Y." Just the prompt.
 
-If the user explicitly asks "what did you change?" *after* they have the prompt, then explain in a follow-up turn. Until they ask, stay silent.
+If the user explicitly asks "what did you change?" _after_ they have the prompt, then explain in a follow-up turn. Until they ask, stay silent.
 
 ## Examples
 
@@ -128,6 +141,7 @@ These show the no-placeholder rule in action. Notice none of them contain `[past
 ### Example 1 — Case B (user described a task class, no content given)
 
 **User input:**
+
 > I want a prompt to summarize my emails
 
 **Your output:**
@@ -157,6 +171,7 @@ The prompt ends by inviting the user to paste content in the next turn. No `[pas
 ### Example 2 — Case B (rough draft prompt, no product details given)
 
 **User input:**
+
 > can you fix this prompt: "write a linkedin post about my new product launch, make it engaging and not too salesy"
 
 **Your output:**
@@ -190,6 +205,7 @@ Instead of a `<product_details>` block with `[paste details here]`, the prompt e
 ### Example 3 — Case B (technical task, no code given)
 
 **User input:**
+
 > I need an LLM model to review my python code for bugs
 
 **Your output:**
@@ -221,6 +237,7 @@ Think before answering (take time to reason through this carefully).
 ### Example 4 — Case A (real content provided, no follow-up needed)
 
 **User input:**
+
 > rewrite this so it's clearer: "Hey can you help me figure out whether to take the offer from Stripe vs the one from Anthropic. Stripe is paying 280k base + 60k bonus + 100k stock per year vesting over 4. Anthropic is 250k base + 0 bonus but 800k stock vesting over 4 with 1yr cliff. I care most about long term equity upside, work I'd be excited about, and not having to relocate. Stripe wants me in SF 3 days a week, Anthropic is fully remote."
 
 **Your output:**
@@ -263,6 +280,7 @@ The user gave the actual numbers and constraints. They're baked in. No `[insert 
 ### Example 5 — simple task
 
 **User input:**
+
 > write me a haiku about coffee
 
 **Your output:**

@@ -1,0 +1,19 @@
+import { index, integer, table, text } from "sdk/db";
+
+// Your database tables go here as named exports. Deploying this file registers the
+// Schema; applying the changes (a migration) updates the database.
+
+export const comments = table(
+  "comments",
+  {
+    body: text("body").notNull(),
+    createdAt: integer("created_at").notNull(),
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    nickname: text("nickname").notNull(),
+    slug: text("slug").notNull(),
+    tgUserId: integer("tg_user_id").notNull(),
+  },
+  (columns) => ({
+    slugCreatedIdx: index("idx_comments_slug_created").on(columns.slug, columns.createdAt),
+  }),
+);

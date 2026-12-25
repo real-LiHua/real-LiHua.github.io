@@ -2,12 +2,12 @@
 
 SDD turns a brief into a deployed, reproducible solution: a new Foundry project and Azure resources provisioned with azd and Bicep (AVM), keyless and monitored. The `foundry-agentic-loop-workflow` dynamic workflow runs four phases in sequence. Each phase runs in fresh-context subagents, follows its phase guide, must pass an evidence gate and leaves durable artifacts:
 
-| Phase | Guide | Gate evidence | Artifacts |
-| --- | --- | --- | --- |
-| Specify | [specify.md](specify.md) | Independent review of EARS criteria, contract, workstreams, verification mapping, placement and RBAC verdict | `docs/spec.md`, `.azure/deployment-plan.md` |
-| Implement | [implement.md](implement.md) | `azd provision`, hosted checkpoint, parallel workstreams integrated, builds and unit tests | `docs/implementation.md` |
-| Verify | [verify.md](verify.md) | Local E2E and contract tests, independent spec-conformance review, agent evaluations | `docs/verify.md` |
-| Deploy | [deploy.md](deploy.md) | `azd up`, health checks, deployed smoke and E2E tests | `docs/deploy.md` |
+| Phase     | Guide                        | Gate evidence                                                                                                | Artifacts                                   |
+| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Specify   | [specify.md](specify.md)     | Independent review of EARS criteria, contract, workstreams, verification mapping, placement and RBAC verdict | `docs/spec.md`, `.azure/deployment-plan.md` |
+| Implement | [implement.md](implement.md) | `azd provision`, hosted checkpoint, parallel workstreams integrated, builds and unit tests                   | `docs/implementation.md`                    |
+| Verify    | [verify.md](verify.md)       | Local E2E and contract tests, independent spec-conformance review, agent evaluations                         | `docs/verify.md`                            |
+| Deploy    | [deploy.md](deploy.md)       | `azd up`, health checks, deployed smoke and E2E tests                                                        | `docs/deploy.md`                            |
 
 In each phase a lead does the work, a fresh-context reviewer reruns the checks, and fixers get up to `maxFixLoops` rounds. Only the reviewer's verdict passes a gate. Implement runs disjoint workstreams in parallel.
 
@@ -21,18 +21,19 @@ Phases reconcile existing artifacts instead of starting over, so reruns are safe
 4. **Lock the mode.** Upsert the SDD section of the root `AGENTS.md` ([lock-in](../SKILL.md#choose-the-mode)). The workflow also writes it and refuses a workspace locked to rapid prototyping.
 5. **Start** with `run_dynamic_workflow`, `name: "foundry-agentic-loop-workflow"`, and these `args`:
 
-   | Arg | Purpose |
-   | --- | --- |
-   | `brief` | Required. Self-contained, with the user's answers and decisions |
-   | `subscriptionId`, `location`, `environmentName` | Azure target when known |
-   | `scenarioId` | Canvas prompt template |
-   | `autonomy` | `gated` (default) pauses for spec approval; `auto` skips it |
-   | `maxFixLoops` | Fix rounds per phase gate, 0–5 (default 2) |
-   | `skipDeploy` | Stop after Verify |
-   | `from` | Rerun from this phase; refused unless the latest record passed every earlier phase |
-   | `to` | Last phase to run (default `Deploy`); `from` and `to` set to one phase run it alone |
+   | Arg                                             | Purpose                                                                             |
+   | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
+   | `brief`                                         | Required. Self-contained, with the user's answers and decisions                     |
+   | `subscriptionId`, `location`, `environmentName` | Azure target when known                                                             |
+   | `scenarioId`                                    | Canvas prompt template                                                              |
+   | `autonomy`                                      | `gated` (default) pauses for spec approval; `auto` skips it                         |
+   | `maxFixLoops`                                   | Fix rounds per phase gate, 0–5 (default 2)                                          |
+   | `skipDeploy`                                    | Stop after Verify                                                                   |
+   | `from`                                          | Rerun from this phase; refused unless the latest record passed every earlier phase  |
+   | `to`                                            | Last phase to run (default `Deploy`); `from` and `to` set to one phase run it alone |
 
    Pass `limits` only when the user sets them; defaults are 250 subagents, 4 concurrent and 12 hours of active time.
+
 6. Report the run ID and the checkpoints ahead. The run continues in the background, posting phase and gate lines in Chat; the Foundry Agentic Loop canvas Build tab shows live agents. No input is needed until a checkpoint. Do not poll; the run notifies when it pauses or ends.
 
 ## Checkpoints and recovery
@@ -41,14 +42,14 @@ Phases reconcile existing artifacts instead of starting over, so reruns are safe
 
 A pause posts a `Needs you:` line. Answer it in one message: what paused and why, the files to review, then the options as `ask_user` choices (approve or resume, change or fix first, leave paused).
 
-| Pause | Meaning | Chat action on request |
-| --- | --- | --- |
-| `approve-spec-v1` | Spec ready for review | Summarize scope, assumptions, region and cost drivers; apply requested edits to the artifacts |
-| `approve-spec-r<n>-v1` | The spec or plan changed since spec approval, before Implement round n | Summarize what changed; approving records the new fingerprint |
-| `approve-deploy-v1` | Verified and ready to deploy (always pauses) | Summarize resources, cost, security and region impact; apply requested edits without deploying |
-| `approve-deploy-r<n>-v1`, `approve-deploy-r<n>-a<k>-v1` | The deployment plan, spec, verify report or azd target changed since deploy approval, before round n or after its attempt k | Summarize what changed; approving records the new fingerprint |
-| `blocked-record-<step>` | The flight record could not be written | Fix the path or permission shown, then resume |
-| `blocked-<phase>-r<n>` | A gate failed after its fix rounds, a subagent ended twice without a report (usually a provider error), or a decision is needed (permissions, quota, cost, security) | List every issue from that phase and round in the flight record's `phases`, not just the first from the log. Fix and verify each root cause in the artifacts, record the evidence and `docs/LOOP.md` lessons. Resuming starts round n+1, which continues from the current state; its review first confirms these issues are resolved. To accept an issue instead, only on the user's explicit decision, write `[{"issue": "<exact issue>", "reason": "..."}]` to `.agentic-loop/waivers/<runId>.json` before resuming. After round 20, start a new run or rerun that phase alone with `from` and `to`. |
+| Pause                                                   | Meaning                                                                                                                                                              | Chat action on request                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `approve-spec-v1`                                       | Spec ready for review                                                                                                                                                | Summarize scope, assumptions, region and cost drivers; apply requested edits to the artifacts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `approve-spec-r<n>-v1`                                  | The spec or plan changed since spec approval, before Implement round n                                                                                               | Summarize what changed; approving records the new fingerprint                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `approve-deploy-v1`                                     | Verified and ready to deploy (always pauses)                                                                                                                         | Summarize resources, cost, security and region impact; apply requested edits without deploying                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `approve-deploy-r<n>-v1`, `approve-deploy-r<n>-a<k>-v1` | The deployment plan, spec, verify report or azd target changed since deploy approval, before round n or after its attempt k                                          | Summarize what changed; approving records the new fingerprint                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `blocked-record-<step>`                                 | The flight record could not be written                                                                                                                               | Fix the path or permission shown, then resume                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `blocked-<phase>-r<n>`                                  | A gate failed after its fix rounds, a subagent ended twice without a report (usually a provider error), or a decision is needed (permissions, quota, cost, security) | List every issue from that phase and round in the flight record's `phases`, not just the first from the log. Fix and verify each root cause in the artifacts, record the evidence and `docs/LOOP.md` lessons. Resuming starts round n+1, which continues from the current state; its review first confirms these issues are resolved. To accept an issue instead, only on the user's explicit decision, write `[{"issue": "<exact issue>", "reason": "..."}]` to `.agentic-loop/waivers/<runId>.json` before resuming. After round 20, start a new run or rerun that phase alone with `from` and `to`. |
 
 - Resume with `run_dynamic_workflow` and `resumeFromRunId` only when the user asks. When a canvas prompt says "Do not resume the run", don't: the canvas resumes it.
 - **Liveness.** Workflow subagents don't appear in `list_agents` or `read_agent`, and one Implement step can run for over an hour without a record change. The canvas Build tab shows live subagent activity. Never cancel, pause or restart a run to unstick it; only the user decides that.

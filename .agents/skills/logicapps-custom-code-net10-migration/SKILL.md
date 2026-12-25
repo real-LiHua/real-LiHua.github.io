@@ -1,6 +1,6 @@
 ---
 name: logicapps-custom-code-net10-migration
-description: 'Migrate Azure Logic Apps Standard local-function custom-code projects from .NET 8 to .NET 10. Use for legacy Logic Apps custom-code workspace upgrades, project/package configuration, custom-worker settings, publication, and integrated VS Code debugging. Not for ordinary .NET applications, standalone Azure Functions, Consumption workflows, or cloud deployment.'
+description: "Migrate Azure Logic Apps Standard local-function custom-code projects from .NET 8 to .NET 10. Use for legacy Logic Apps custom-code workspace upgrades, project/package configuration, custom-worker settings, publication, and integrated VS Code debugging. Not for ordinary .NET applications, standalone Azure Functions, Consumption workflows, or cloud deployment."
 license: MIT
 ---
 
@@ -30,6 +30,7 @@ for the helper; do not install dependencies or start services merely by activati
    Default edits cover framework/SDK/publication/runtime alignment, not reference
    dependency parity. Preserve absent Worker packages and existing debugger configuration.
    Use `--integrated-debug` only when coordinated launching is requested/needed.
+
 3. For a requested migration, apply the reviewed plan with the same coordinates and
    `--apply`. Do not apply for a comparison/plan-only request. The helper guards changed
    files and rolls back its own completed writes on failure; it is not an atomic

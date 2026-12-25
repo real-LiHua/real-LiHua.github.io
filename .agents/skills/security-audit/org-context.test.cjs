@@ -16,11 +16,11 @@ const CONTEXT = [
   "## Gateway headers", "Signals: forwarded_user, gateway", "- The gateway sets `x-forwarded-user` only on public routes. Does the code read it on an internal route?", "",
   "## Billing jobs", "Signals: invoice, ledger", "- Billing jobs run with the platform identity. Which tenant does each job act for?", "",
   "## No signals", "- This topic has no Signals: line.", "",
-].join("\n");
-const GATEWAY = { path: "src/api/user.js", text: "export function user(req) {\n  return req.headers['x-forwarded-user'] || gateway.anonymous;\n}\nconst forwardedUser = 1;\n" };
-const PLAIN = { path: "src/math.js", text: "export const add = (a, b) => a + b;\n" };
+].join("\n"),
+ GATEWAY = { path: "src/api/user.js", text: "export function user(req) {\n  return req.headers['x-forwarded-user'] || gateway.anonymous;\n}\nconst forwardedUser = 1;\n" },
+ PLAIN = { path: "src/math.js", text: "export const add = (a, b) => a + b;\n" },
 
-const temp = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+ temp = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 function writeFiles(dir, files) {
   for (const [name, text] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
@@ -32,7 +32,7 @@ test("a context file has topics with Signals: lines; comments and topics without
   const { topics, skipped } = parseContext(CONTEXT);
   assert.deepEqual(topics.map((t) => [t.name, t.words]), [["Gateway headers", ["forwarded_user", "gateway"]], ["Billing jobs", ["invoice", "ledger"]]]);
   assert.deepEqual(skipped, ["No signals"]);
-  assert.ok(topics.every((t) => t.lines.every((l) => !/^Signals:/.test(l))));
+  assert.ok(topics.every((t) => t.lines.every((l) => !l.startsWith('Signals:'))));
   // The template has placeholder topics only, and each of them parses.
   const template = parseContext(fs.readFileSync(path.join(__dirname, "ORG-CONTEXT-TEMPLATE.md"), "utf8"));
   assert.ok(template.topics.length >= 3 && template.skipped.length === 0);
@@ -43,27 +43,27 @@ test("a context file has topics with Signals: lines; comments and topics without
 });
 
 test("a topic whose words the code uses reaches the section; a topic that the code does not use does not", () => {
-  const context = fromText("context.md", CONTEXT);
-  const r = contextSection([GATEWAY], context);
+  const context = fromText("context.md", CONTEXT),
+   r = contextSection([GATEWAY], context);
   assert.deepEqual(r.chosen, ["Gateway headers"]);
   assert.match(r.text, /^## Organisation context\n\nFrom `context\.md`: facts that the owners or their organisation wrote, chosen for this unit by the words of its code\./);
   assert.match(r.text, /^### Gateway headers\n\n- The gateway sets/m);
   assert.doesNotMatch(r.text, /Billing|Signals:|A comment/);
-  assert.deepEqual(contextSection([PLAIN], context), { text: "", chosen: [] });
+  assert.deepEqual(contextSection([PLAIN], context), { chosen: [], text: "" });
   assert.match(contextSection([GATEWAY], context, "change").text, /chosen for this change/);
 });
 
 test("no context file, no section", () => {
-  assert.deepEqual(contextSection([GATEWAY], null), { text: "", chosen: [] });
+  assert.deepEqual(contextSection([GATEWAY], null), { chosen: [], text: "" });
   assert.equal(readContext(temp("org-none-"), null), null);
   assert.equal(readContext(null, null), null);
   assert.throws(() => readContext(null, path.join(temp("org-none-"), "missing.md")), /cannot read --org-context/);
 });
 
 test("the section stays within its byte cap: the topic with the lowest score leaves first, and a long topic alone loses its last lines", () => {
-  const long = (name, n) => [`## ${name}`, "Signals: gateway", ...Array.from({ length: n }, (_, i) => `- Fact ${i}: ${"x".repeat(90)}`), ""].join("\n");
-  const many = fromText("c.md", ["# C", "", long("One", 10), long("Two", 10), long("Three", 10)].join("\n"));
-  const r = contextSection([GATEWAY], many);
+  const long = (name, n) => [`## ${name}`, "Signals: gateway", ...Array.from({ length: n }, (_, i) => `- Fact ${i}: ${"x".repeat(90)}`), ""].join("\n"),
+   many = fromText("c.md", ["# C", "", long("One", 10), long("Two", 10), long("Three", 10)].join("\n")),
+   r = contextSection([GATEWAY], many);
   assert.ok(Buffer.byteLength(r.text) <= ORG_LIMITS.bytes, `${Buffer.byteLength(r.text)} bytes`);
   assert.deepEqual(r.chosen, ["One"]);
   const one = contextSection([GATEWAY], fromText("c.md", `# C\n\n${long("Big", 60)}`));
@@ -74,17 +74,17 @@ test("the section stays within its byte cap: the topic with the lowest score lea
 });
 
 test("the planner puts the matching topics of the repository file into the packets, above the data, and records them in plan.json", () => {
-  const planner = require("./unit-review/plan-units.cjs");
-  const repo = temp("org-repo-");
+  const planner = require("./unit-review/plan-units.cjs"),
+   repo = temp("org-repo-");
   writeFiles(repo, { "api/user.js": GATEWAY.text, "lib/math.js": PLAIN.text });
   const plan = (args = []) => {
-    const out = `${repo}-plan-${Math.random().toString(36).slice(2)}`;
-    const p = planner.build(planner.parseArgs(["--repo", repo, "--out", out, "--max-files", "1", ...args]));
-    const packet = (file) => fs.readFileSync(path.join(out, p.units.find((u) => u.files.includes(file)).packet), "utf8");
+    const out = `${repo}-plan-${Math.random().toString(36).slice(2)}`,
+     p = planner.build(planner.parseArgs(["--repo", repo, "--out", out, "--max-files", "1", ...args])),
+     packet = (file) => fs.readFileSync(path.join(out, p.units.find((u) => u.files.includes(file)).packet), "utf8");
     return { p, packet };
-  };
+  },
   // No file: no section and no record.
-  const none = plan();
+   none = plan();
   assert.ok(!("org_context" in none.p) && none.p.units.every((u) => !("org_context" in u)));
   assert.doesNotMatch(none.packet("api/user.js"), /Organisation context/);
   // The repository file.
@@ -92,8 +92,8 @@ test("the planner puts the matching topics of the repository file into the packe
   const withFile = plan();
   assert.equal(withFile.p.org_context.source, REPO_FILE);
   assert.deepEqual(withFile.p.org_context.skipped, ["No signals"]);
-  const text = withFile.packet("api/user.js");
-  const at = text.indexOf("## Organisation context");
+  const text = withFile.packet("api/user.js"),
+   at = text.indexOf("## Organisation context");
   assert.ok(at > 0 && at < text.indexOf("\n=== REVIEW DATA ===\n"), "the section is above the data");
   assert.deepEqual(withFile.p.units.find((u) => u.files.includes("api/user.js")).org_context, ["Gateway headers"]);
   assert.deepEqual(withFile.p.units.find((u) => u.files.includes("lib/math.js")).org_context, []);
@@ -106,8 +106,8 @@ test("the planner puts the matching topics of the repository file into the packe
   assert.match(explicit.packet("lib/math.js"), /^### Math$/m);
   assert.doesNotMatch(explicit.packet("api/user.js"), /Gateway headers/);
   // A new or changed file makes the units of an incremental audit stale.
-  const baseline = path.join(temp("org-base-"), "baseline.json");
-  const files = Object.fromEntries(Object.entries(none.p.files).map(([f, r]) => [f, { blob: r.blob }]));
+  const baseline = path.join(temp("org-base-"), "baseline.json"),
+   files = Object.fromEntries(Object.entries(none.p.files).map(([f, r]) => [f, { blob: r.blob }]));
   fs.writeFileSync(baseline, JSON.stringify({ files, findings: [] }));
   assert.ok(plan(["--baseline", baseline]).p.units.every((u) => u.current === false), "the file is new");
   fs.writeFileSync(baseline, JSON.stringify({ files, findings: [], org_context: { sha256: withFile.p.org_context.sha256 } }));
@@ -116,9 +116,9 @@ test("the planner puts the matching topics of the repository file into the packe
 });
 
 test("the diff packet reads the repository file from the base, and --org-context gives another file", () => {
-  const build = require("./diff-review/build-packet.cjs");
-  const repo = temp("org-diff-");
-  const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" }).trim();
+  const build = require("./diff-review/build-packet.cjs"),
+   repo = temp("org-diff-"),
+   git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo, encoding: "utf8" }).trim();
   git("init", "-q", "-b", "main");
   writeFiles(repo, { [REPO_FILE]: CONTEXT, "src/api/user.js": "export {};\n", "src/math.js": "export const add = 1;\n" });
   git("add", "-A");
@@ -141,18 +141,18 @@ test("the diff packet reads the repository file from the base, and --org-context
 });
 
 test("each cross-unit prompt gets the topics that the words of its items select", () => {
-  const cross = require("./unit-review/cross-unit.cjs");
-  const dir = temp("org-cross-");
-  const other = path.join(dir, "org.md");
+  const cross = require("./unit-review/cross-unit.cjs"),
+   dir = temp("org-cross-"),
+   other = path.join(dir, "org.md");
   fs.writeFileSync(other, CONTEXT);
-  fs.writeFileSync(path.join(dir, "findings.json"), JSON.stringify({ findings: [], leads: [{ file: "src/api/user.js", line: 2, question: "Does the gateway set x-forwarded-user on this route?", from: "u001" }], open: [], notes: [] }));
-  fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify({ units: [{ id: "u001", files: ["src/api/user.js"] }] }));
+  fs.writeFileSync(path.join(dir, "findings.json"), JSON.stringify({ findings: [], leads: [{ file: "src/api/user.js", from: "u001", line: 2, question: "Does the gateway set x-forwarded-user on this route?" }], notes: [], open: [] }));
+  fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify({ units: [{ files: ["src/api/user.js"], id: "u001" }] }));
   const run = (args) => {
     const out = path.join(dir, `x-${Math.random().toString(36).slice(2)}`);
     cross.writePackets(cross.parseArgs(["--report", path.join(dir, "findings.json"), "--plan", path.join(dir, "plan.json"), "--out", out, ...args]));
     return fs.readFileSync(path.join(out, "x001.md"), "utf8");
-  };
-  const text = run(["--org-context", other]);
+  },
+   text = run(["--org-context", other]);
   assert.match(text, /^### Gateway headers$/m);
   assert.doesNotMatch(text, /Billing jobs/);
   assert.ok(text.indexOf("## Organisation context") < text.indexOf("\n=== CROSS-UNIT DATA ===\n"));

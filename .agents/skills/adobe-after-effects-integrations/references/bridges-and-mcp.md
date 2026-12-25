@@ -31,71 +31,89 @@ A ScriptUI panel or a `Startup` script polls a folder:
 var acmeMailbox = new Folder(Folder.temp.fsName + "/acme-ae-bridge");
 /* Scripts share one global namespace, and a ScriptUI panel's script runs again
    each time the panel opens: keep an earlier run's reply, and replace its task. */
-var acmeUnsent;                   /* a reply the client has not collected yet */
+var acmeUnsent; /* a reply the client has not collected yet */
 var acmeTaskId;
-if (acmeTaskId) { app.cancelTask(acmeTaskId); }
+if (acmeTaskId) {
+  app.cancelTask(acmeTaskId);
+}
 acmeTaskId = 0;
-if (app.preferences.getPrefAsLong("Main Pref Section", "Pref_SCRIPTING_FILE_NETWORK_SECURITY") === 1) {
-    acmeTaskId = app.scheduleTask("acmeCheckMailbox()", 1000, true);
+if (
+  app.preferences.getPrefAsLong("Main Pref Section", "Pref_SCRIPTING_FILE_NETWORK_SECURITY") === 1
+) {
+  acmeTaskId = app.scheduleTask("acmeCheckMailbox()", 1000, true);
 } else {
-    writeLn("Acme bridge not started: turn on Allow Scripts To Write Files And Access Network.");
+  writeLn("Acme bridge not started: turn on Allow Scripts To Write Files And Access Network.");
 }
 
 function acmeCheckMailbox() {
-    try {
-        /* One request at a time: no new command until the last reply is out. */
-        if (acmeUnsent) {
-            if (!acmePublish(acmeUnsent)) { return; }
-            acmeUnsent = null;
-        }
-        /* Claim the command by renaming it before reading it. The rename and the
+  try {
+    /* One request at a time: no new command until the last reply is out. */
+    if (acmeUnsent) {
+      if (!acmePublish(acmeUnsent)) {
+        return;
+      }
+      acmeUnsent = null;
+    }
+    /* Claim the command by renaming it before reading it. The rename and the
            client's delete cannot both succeed, so a withdrawn command never runs,
            and a newer command.json is never touched. */
-        var command = new File(acmeMailbox.fsName + "/command.json");
-        var claimName = "working-" + new Date().getTime() + ".json";
-        if (!command.exists || !command.rename(claimName)) { return; }
-        var claimed = new File(acmeMailbox.fsName + "/" + claimName);
-        claimed.encoding = "UTF-8";
-        var request = null, problem = "Could not read it.", reply;
-        if (claimed.open("r")) {
-            var text = claimed.read();
-            claimed.close();
-            try { request = JSON.parse(text); } catch (parseErr) { problem = parseErr.toString(); }
-        }
-        if (!request) {
-            reply = { ok: false, error: "The command was not run. " + problem };
-        } else {
-            try {
-                reply = acmeRun(request);     /* a known command, inside an undo group */
-            } catch (err) {
-                reply = { ok: false, error: err.toString(), line: err.line };
-            }
-        }
-        /* Kept through the run, so a crash leaves a record of the command. Only
-           this bridge uses the name, so a file that will not go is harmless. */
-        claimed.remove();
-        reply.id = request ? request.id : null;
-        acmeUnsent = JSON.stringify(reply);
-        if (acmePublish(acmeUnsent)) { acmeUnsent = null; }
-    } catch (fileErr) {
-        /* Most often a file call: the preference was turned off, or the folder
-           is not writable. Stop, rather than throw again on every poll. */
-        app.cancelTask(acmeTaskId);
-        writeLn("Acme bridge stopped: " + fileErr.toString());
+    var command = new File(acmeMailbox.fsName + "/command.json");
+    var claimName = "working-" + new Date().getTime() + ".json";
+    if (!command.exists || !command.rename(claimName)) {
+      return;
     }
+    var claimed = new File(acmeMailbox.fsName + "/" + claimName);
+    claimed.encoding = "UTF-8";
+    var request = null,
+      problem = "Could not read it.",
+      reply;
+    if (claimed.open("r")) {
+      var text = claimed.read();
+      claimed.close();
+      try {
+        request = JSON.parse(text);
+      } catch (parseErr) {
+        problem = parseErr.toString();
+      }
+    }
+    if (!request) {
+      reply = { ok: false, error: "The command was not run. " + problem };
+    } else {
+      try {
+        reply = acmeRun(request); /* a known command, inside an undo group */
+      } catch (err) {
+        reply = { ok: false, error: err.toString(), line: err.line };
+      }
+    }
+    /* Kept through the run, so a crash leaves a record of the command. Only
+           this bridge uses the name, so a file that will not go is harmless. */
+    claimed.remove();
+    reply.id = request ? request.id : null;
+    acmeUnsent = JSON.stringify(reply);
+    if (acmePublish(acmeUnsent)) {
+      acmeUnsent = null;
+    }
+  } catch (fileErr) {
+    /* Most often a file call: the preference was turned off, or the folder
+           is not writable. Stop, rather than throw again on every poll. */
+    app.cancelTask(acmeTaskId);
+    writeLn("Acme bridge stopped: " + fileErr.toString());
+  }
 }
 
 /* Write result.json.tmp, then rename it to result.json. Returns false, to try
    again on the next poll, while the client has not yet collected (deleted) the
    last result.json, or when a step fails. */
 function acmePublish(text) {
-    var target = new File(acmeMailbox.fsName + "/result.json");
-    if (target.exists) { return false; }
-    var temp = new File(acmeMailbox.fsName + "/result.json.tmp");
-    temp.encoding = "UTF-8";
-    var written = temp.open("w") && temp.write(text);
-    var closed = temp.close();
-    return written && closed && temp.rename(target.name);
+  var target = new File(acmeMailbox.fsName + "/result.json");
+  if (target.exists) {
+    return false;
+  }
+  var temp = new File(acmeMailbox.fsName + "/result.json.tmp");
+  temp.encoding = "UTF-8";
+  var written = temp.open("w") && temp.write(text);
+  var closed = temp.close();
+  return written && closed && temp.rename(target.name);
 }
 ```
 
@@ -235,9 +253,9 @@ For After Effects in particular:
 These are what their READMEs described as of November 2026. Read the current
 code before reusing any of it.
 
-| Project | How it reaches After Effects |
-| --- | --- |
-| `Dakkshin/after-effects-mcp` | Installs a ScriptUI panel (`Window > mcp-bridge-auto.jsx`) that polls a command file with `app.scheduleTask` and writes a result file: the file mailbox. |
+| Project                              | How it reaches After Effects                                                                                                                                              |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Dakkshin/after-effects-mcp`         | Installs a ScriptUI panel (`Window > mcp-bridge-auto.jsx`) that polls a command file with `app.scheduleTask` and writes a result file: the file mailbox.                  |
 | `solomondivyananth/aftereffects-mcp` | stdio to a Node.js server, HTTP on a loopback port to a CEP panel, then `evalScript`. Loopback only, a 256-bit token, and requests with an `Origin` or `Referer` refused. |
-| `JUNKDOGE-JOE/after-effects-mcp` | The MCP server runs in the CEP panel's Node.js host on a loopback HTTP port, with a stdio connector for clients. |
-| `kumoproductions/mcp-aftereffects` | No panel by default: runs scripts with `-r` launches (Automation permission on macOS), with an optional `Startup` script that polls a mailbox in the temp folder. |
+| `JUNKDOGE-JOE/after-effects-mcp`     | The MCP server runs in the CEP panel's Node.js host on a loopback HTTP port, with a stdio connector for clients.                                                          |
+| `kumoproductions/mcp-aftereffects`   | No panel by default: runs scripts with `-r` launches (Automation permission on macOS), with an optional `Startup` script that polls a mailbox in the temp folder.         |

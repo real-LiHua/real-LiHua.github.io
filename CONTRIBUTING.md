@@ -4,17 +4,17 @@ Rule IDs and normative keywords are defined in `AGENTS.md`. These conventions ar
 
 ## Development
 
-- **DEV-1 Specs are the source of truth.** You MUST follow OpenSpec via `pnpm run openspec`; specs are the source of truth.
+- **DEV-1 Specs are the source of truth.** You MUST follow OpenSpec via `vpr openspec`; specs are the source of truth.
 - **DEV-2 TDD.** Failing test first, smallest fix, then refactor.
 - **DEV-3 Vertical slices.** You SHOULD prefer focused vertical slices.
-- **DEV-4 Stack.** You MUST use Astro, Tailwind 4, shadcn/ui, and `satteri` for Markdown. `pnpm run test:markdown-dependencies` rejects unified, remark, and rehype.
+- **DEV-4 Stack.** You MUST use Astro, Tailwind 4, shadcn/ui, and `satteri` for Markdown. `vpr test:markdown-dependencies` rejects unified, remark, and rehype.
 - **DEV-5 Semantic HTML.** You SHOULD prefer semantic HTML and native browser features; add JS only when needed.
 - **DEV-8 Least additive change.** In code and docs, prefer delete to rewrite and rewrite to add. A deletion that changes behavior, drops coverage, or removes undocumented code MUST be justified like an addition. `src/content` is out of scope.
 
 ## Package managers
 
-- **PKG-1** You MUST use `pnpm`, not `npm`; `pnx`, not `npx`; and MUST omit versions, especially `@latest`.
-- **PKG-2** You MUST use pnpm for Cargo/Python: `pnpm add crate:<name>` / `pnpm add pypi:<name>`.
+- **PKG-1** You MUST use Vite+ commands (`vp install`, `vp add`, `vpr <script>`, `vpx`), not `npm`/`npx`; omit versions, especially `@latest`.
+- **PKG-2** You MUST use Vite+ for Cargo/Python deps: `vp add crate:<name>` / `vp add pypi:<name>`.
 
 ## UX and content
 

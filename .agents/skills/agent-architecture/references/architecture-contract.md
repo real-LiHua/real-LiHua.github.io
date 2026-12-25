@@ -20,12 +20,12 @@ Domain substance is mandatory: map main capabilities, their methods, and outputs
 
 Describe the sequence: input → checks → context gathering → model/workflow decision → action validation → tool → result observation → state recording → response. Allocate the environment's four functions to existing or proposed owners:
 
-| Function | What must be defined and verifiable |
-|---|---|
-| Translation | How intent, constraints, and sources become a task and actually loaded context; what happens if a condition conflicts or is lost |
-| Execution | Who converts the model's proposal into a typed call and enforces permissions, quotas, and isolation |
+| Function    | What must be defined and verifiable                                                                                                                |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Translation | How intent, constraints, and sources become a task and actually loaded context; what happens if a condition conflicts or is lost                   |
+| Execution   | Who converts the model's proposal into a typed call and enforces permissions, quotas, and isolation                                                |
 | Observation | How tool responses and external state become a verifiable result, event, and subsequent context; how error, success, and unknown are distinguished |
-| Correction | Who chooses continuation, bounded retry, stopping, recovery, or escalation; what evidence and authority are required |
+| Correction  | Who chooses continuation, bounded retry, stopping, recovery, or escalation; what evidence and authority are required                               |
 
 This is a responsibility map, not four new services. For each function, show input/output, owner, failure, and check; a small assistant needs only a compact populated path. Deterministic boundaries do not make the model's domain answer deterministic or correct.
 
@@ -35,14 +35,14 @@ For tasks with pauses and effects, describe states, permitted transitions, the t
 
 **A limits table is mandatory for loops or retries:**
 
-| Field | Record |
-|---|---|
-| Iterations and nesting | Whole-task and child-task limits; who enforces counting |
-| Time | Overall deadline, individual call timeout, human wait, cancellation |
-| Tokens and money | Task budget including reasoning, retries, and workers; user/tenant quotas where needed |
-| Tools | Frequency/count limits; repeated identical arguments and lack of progress |
-| Stop outcome | Partial result, explanation, human queue, or managed continuation |
-| Calibration | Value/range, status “proposed/measured/agreed,” scenarios used to select the threshold |
+| Field                  | Record                                                                                 |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| Iterations and nesting | Whole-task and child-task limits; who enforces counting                                |
+| Time                   | Overall deadline, individual call timeout, human wait, cancellation                    |
+| Tokens and money       | Task budget including reasoning, retries, and workers; user/tenant quotas where needed |
+| Tools                  | Frequency/count limits; repeated identical arguments and lack of progress              |
+| Stop outcome           | Partial result, explanation, human queue, or managed continuation                      |
+| Calibration            | Value/range, status “proposed/measured/agreed,” scenarios used to select the threshold |
 
 The runtime enforces limits. A prompt instruction may aid behavior but is not a limiting mechanism. Even a fixed workflow needs a timeout, bounded retries, and an error outcome; absence of an agent loop makes only the corresponding fields inapplicable.
 

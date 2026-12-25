@@ -10,10 +10,8 @@ export interface TelegramUserLike {
   username?: string;
 }
 
-const UNKNOWN_USER = "未知用户";
-
-const clean = (value: string | undefined): string =>
-  typeof value === "string" ? value.trim() : "";
+const UNKNOWN_USER = "未知用户",
+  clean = (value: string | undefined): string => (typeof value === "string" ? value.trim() : "");
 
 export const nicknameOf = (user?: TelegramUserLike | null): string => {
   const first = clean(user?.first_name);

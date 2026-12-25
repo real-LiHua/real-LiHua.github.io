@@ -36,16 +36,16 @@ Normative keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119): MU
 
 ## Launch context matrix
 
-| Launch | How it opens | `initData` | Capabilities and gotchas |
-|---|---|---|---|
-| Main Mini App | Profile **Launch app** or `t.me/bot?startapp=...` | Yes | Full app in chat context; `chat_type`/`chat_instance`; opens at full height by default (`mode=compact` for half height). |
-| Keyboard button | `web_app` reply-keyboard button | **Empty** | `sendData()` works and **closes** the app. Best for simple input forms. |
-| Inline button | `web_app` inline keyboard button | Yes | `query_id` lets the bot reply with `answerWebAppQuery`; basic user info. |
-| Menu button | BotFather `/setmenubutton` or `setChatMenuButton` | Yes | Same as inline button, but always one tap away. |
-| Direct link | `t.me/bot/appname?startapp=...` | Yes | `start_param`, `chat_type`, `chat_instance`; no chat read/write access. |
-| Inline mode | `web_app` button in `answerInlineQuery` | No | No chat access; return with `switchInlineQuery`. |
-| Attachment menu | `t.me/bot?startattach`, then Attach menu | Yes | Adds `receiver`/`chat`, `readTextFromClipboard`; **MainButton stays hidden until first interaction**. Requires test server unless you are a major advertiser. |
-| Chat join request | `sendChatJoinRequestWebApp` (Bot API 10.1) | Yes | `chat_join_request_query_id`; finish with `answerChatJoinRequestQuery`. |
+| Launch            | How it opens                                      | `initData` | Capabilities and gotchas                                                                                                                                      |
+| ----------------- | ------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main Mini App     | Profile **Launch app** or `t.me/bot?startapp=...` | Yes        | Full app in chat context; `chat_type`/`chat_instance`; opens at full height by default (`mode=compact` for half height).                                      |
+| Keyboard button   | `web_app` reply-keyboard button                   | **Empty**  | `sendData()` works and **closes** the app. Best for simple input forms.                                                                                       |
+| Inline button     | `web_app` inline keyboard button                  | Yes        | `query_id` lets the bot reply with `answerWebAppQuery`; basic user info.                                                                                      |
+| Menu button       | BotFather `/setmenubutton` or `setChatMenuButton` | Yes        | Same as inline button, but always one tap away.                                                                                                               |
+| Direct link       | `t.me/bot/appname?startapp=...`                   | Yes        | `start_param`, `chat_type`, `chat_instance`; no chat read/write access.                                                                                       |
+| Inline mode       | `web_app` button in `answerInlineQuery`           | No         | No chat access; return with `switchInlineQuery`.                                                                                                              |
+| Attachment menu   | `t.me/bot?startattach`, then Attach menu          | Yes        | Adds `receiver`/`chat`, `readTextFromClipboard`; **MainButton stays hidden until first interaction**. Requires test server unless you are a major advertiser. |
+| Chat join request | `sendChatJoinRequestWebApp` (Bot API 10.1)        | Yes        | `chat_join_request_query_id`; finish with `answerChatJoinRequestQuery`.                                                                                       |
 
 `startapp`/`startattach` values arrive as `start_param` **and** the GET parameter
 `tgWebAppStartParam`, so the page can render the right screen before the SDK finishes
@@ -94,14 +94,14 @@ export function initTelegram() {
 
   const syncChrome = () => {
     // Keywords are safer than hard-coded hex: they follow the user's theme.
-    tg.setHeaderColor('bg_color');
-    tg.setBackgroundColor('bg_color');
-    if (tg.isVersionAtLeast('7.10')) tg.setBottomBarColor('bottom_bar_bg_color');
+    tg.setHeaderColor("bg_color");
+    tg.setBackgroundColor("bg_color");
+    if (tg.isVersionAtLeast("7.10")) tg.setBottomBarColor("bottom_bar_bg_color");
   };
 
   syncChrome();
-  tg.onEvent('themeChanged', syncChrome);
-  tg.onEvent('viewportChanged', ({ isStateStable }) => {
+  tg.onEvent("themeChanged", syncChrome);
+  tg.onEvent("viewportChanged", ({ isStateStable }) => {
     if (isStateStable) syncChrome();
   });
 
@@ -123,16 +123,16 @@ home indicator.
 ```ts
 const { MainButton, BackButton, HapticFeedback } = window.Telegram.WebApp;
 
-MainButton.setText('Save');
+MainButton.setText("Save");
 MainButton.show();
 MainButton.onClick(async () => {
-  MainButton.showProgress();          // disables the button by default
+  MainButton.showProgress(); // disables the button by default
   try {
     await save();
-    HapticFeedback.notificationOccurred('success');
+    HapticFeedback.notificationOccurred("success");
     MainButton.hide();
   } catch {
-    HapticFeedback.notificationOccurred('error');
+    HapticFeedback.notificationOccurred("error");
     MainButton.hideProgress();
   }
 });
@@ -166,9 +166,9 @@ otherwise a captured payload works forever.
 
 ```ts
 // Client: send once, keep the session server-side.
-await fetch('/api/auth/telegram', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
+await fetch("/api/auth/telegram", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ initData: window.Telegram.WebApp.initData }),
 });
 ```
@@ -189,12 +189,12 @@ Other identity paths:
 
 ## Storage: pick by lifetime and sensitivity
 
-| API | Scope | Limits | Use for |
-|---|---|---|---|
-| `CloudStorage` | Per bot, per user, synced across devices | 1,024 keys; key 1–128 chars (`A-Za-z0-9_-`); value ≤ 4,096 chars | Small preferences, progress, drafts that MUST follow the user |
-| `DeviceStorage` | Per bot, per user, local device (Bot API 9.0+) | 5 MB | Caches, offline data, large local state |
-| `SecureStorage` | iOS Keychain / Android Keystore (Bot API 9.0+) | 10 items | Tokens, secrets, auth state |
-| `localStorage` | Web origin only | Browser quota | Non-critical UI state; you MUST NOT treat it as identity or secure storage |
+| API             | Scope                                          | Limits                                                           | Use for                                                                    |
+| --------------- | ---------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `CloudStorage`  | Per bot, per user, synced across devices       | 1,024 keys; key 1–128 chars (`A-Za-z0-9_-`); value ≤ 4,096 chars | Small preferences, progress, drafts that MUST follow the user              |
+| `DeviceStorage` | Per bot, per user, local device (Bot API 9.0+) | 5 MB                                                             | Caches, offline data, large local state                                    |
+| `SecureStorage` | iOS Keychain / Android Keystore (Bot API 9.0+) | 10 items                                                         | Tokens, secrets, auth state                                                |
+| `localStorage`  | Web origin only                                | Browser quota                                                    | Non-critical UI state; you MUST NOT treat it as identity or secure storage |
 
 All three Telegram storages are callback-based (`(error, value)`) and asynchronous. You MUST
 wrap them in promises so failures are handled rather than silently swallowed. CloudStorage
@@ -284,18 +284,18 @@ a preview and MUST NOT let it bypass server auth.
 
 ## Debugging quickly
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| `Telegram.WebApp` is `undefined` | SDK not loaded, blocked, or loaded after app code | Move the inline SDK tag to `<head>`; check CSP/network |
-| MainButton never appears | Attachment-menu launch before interaction, or `show()` called before SDK ready | Show after `ready()`; add an in-page fallback |
-| App stays half height | `expand()` not called, or `mode=compact` | Call `expand()`; remove `mode=compact` |
-| Bottom UI under the home indicator | Using `viewportHeight` or fixed `bottom: 0` | Use `viewportStableHeight` and safe-area insets |
-| White flash / wrong colors in dark mode | Hard-coded colors, or chrome colors not set | Use `--tg-theme-*`; call `setHeaderColor`/`setBackgroundColor` |
-| `initData` is empty | Keyboard-button or inline-mode launch | Use the correct launch type; do not require `initData` there |
-| `openLink` does nothing | Called outside a user gesture | Call from a click/tap handler |
-| Auth works in browser, fails in Telegram | Sending `initDataUnsafe` or validating client-side | Send raw `initData`; validate on the server |
-| Old client ignores a feature | Bot API version too low | Gate with `isVersionAtLeast`; degrade gracefully |
-| Back button does nothing | No handler, or handler bound before SDK ready | Bind after `ready()`; hide at root |
+| Symptom                                  | Likely cause                                                                   | Fix                                                            |
+| ---------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------- |
+| `Telegram.WebApp` is `undefined`         | SDK not loaded, blocked, or loaded after app code                              | Move the inline SDK tag to `<head>`; check CSP/network         |
+| MainButton never appears                 | Attachment-menu launch before interaction, or `show()` called before SDK ready | Show after `ready()`; add an in-page fallback                  |
+| App stays half height                    | `expand()` not called, or `mode=compact`                                       | Call `expand()`; remove `mode=compact`                         |
+| Bottom UI under the home indicator       | Using `viewportHeight` or fixed `bottom: 0`                                    | Use `viewportStableHeight` and safe-area insets                |
+| White flash / wrong colors in dark mode  | Hard-coded colors, or chrome colors not set                                    | Use `--tg-theme-*`; call `setHeaderColor`/`setBackgroundColor` |
+| `initData` is empty                      | Keyboard-button or inline-mode launch                                          | Use the correct launch type; do not require `initData` there   |
+| `openLink` does nothing                  | Called outside a user gesture                                                  | Call from a click/tap handler                                  |
+| Auth works in browser, fails in Telegram | Sending `initDataUnsafe` or validating client-side                             | Send raw `initData`; validate on the server                    |
+| Old client ignores a feature             | Bot API version too low                                                        | Gate with `isVersionAtLeast`; degrade gracefully               |
+| Back button does nothing                 | No handler, or handler bound before SDK ready                                  | Bind after `ready()`; hide at root                             |
 
 For device debugging (iOS Safari, `chrome://inspect`, Desktop beta), test-server accounts,
 and a pre-release checklist, you SHOULD read `references/testing.md`.
@@ -317,14 +317,14 @@ When reviewing a Mini App, you MUST check in this order:
 
 ## References
 
-| File | Read when |
-|---|---|
-| `references/sdk-core.md` | Full `WebApp` fields/methods, events, theme, safe areas, `initData` shape |
-| `references/ui-components.md` | Bottom/back/settings buttons, popups, haptics, QR, stories, emoji status, downloads |
+| File                               | Read when                                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `references/sdk-core.md`           | Full `WebApp` fields/methods, events, theme, safe areas, `initData` shape                            |
+| `references/ui-components.md`      | Bottom/back/settings buttons, popups, haptics, QR, stories, emoji status, downloads                  |
 | `references/storage-and-device.md` | Cloud/device/secure storage, biometrics, accelerometer, gyroscope, orientation, location, Serverless |
-| `references/launching.md` | BotFather setup, all launch modes, links, chat context, attachment menu, design guidelines |
-| `references/validation.md` | HMAC and Ed25519 validation with Node/Python, auth freshness, failure modes |
-| `references/testing.md` | Test server, device debug modes, release checklist |
-| `references/versions.md` | Feature-to-Bot-API version map and migration notes |
-| `assets/astro-mini-app/` | Copyable Astro layout, typed init helper, Tailwind theme tokens |
-| `scripts/validate-init-data.mjs` | Runnable CLI to validate an `initData` string |
+| `references/launching.md`          | BotFather setup, all launch modes, links, chat context, attachment menu, design guidelines           |
+| `references/validation.md`         | HMAC and Ed25519 validation with Node/Python, auth freshness, failure modes                          |
+| `references/testing.md`            | Test server, device debug modes, release checklist                                                   |
+| `references/versions.md`           | Feature-to-Bot-API version map and migration notes                                                   |
+| `assets/astro-mini-app/`           | Copyable Astro layout, typed init helper, Tailwind theme tokens                                      |
+| `scripts/validate-init-data.mjs`   | Runnable CLI to validate an `initData` string                                                        |

@@ -11,22 +11,22 @@ fs.writeFileSync(process.env.GIT_CONFIG_GLOBAL, "");
 process.env.GIT_CONFIG_NOSYSTEM = "1";
 process.env.GIT_CEILING_DIRECTORIES = os.tmpdir();
 
-const WINDOWS = process.platform === "win32";
-const CLI_TIMEOUT_MS = 120000;
-const CANARY = `CANARY-${process.pid}-c0de`;
-const node = (script, args) => spawnSync(process.execPath, [path.join(__dirname, script), ...args], { encoding: "utf8", timeout: CLI_TIMEOUT_MS });
-const git = (repo, ...args) => execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...args], { stdio: ["ignore", "pipe", "pipe"] }).toString("utf8");
+const WINDOWS = process.platform === "win32",
+ CLI_TIMEOUT_MS = 120_000,
+ CANARY = `CANARY-${process.pid}-c0de`,
+ node = (script, args) => spawnSync(process.execPath, [path.join(__dirname, script), ...args], { encoding: "utf8", timeout: CLI_TIMEOUT_MS }),
+ git = (repo, ...args) => execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...args], { stdio: ["ignore", "pipe", "pipe"] }).toString("utf8"),
 // The programs that the hostile configuration names. Each one writes a marker file with its name.
-const PROGRAMS = ["fsmonitor", "textconv", "clean", "smudge", "external", "inc-clean", "process"];
+ PROGRAMS = ["fsmonitor", "textconv", "clean", "smudge", "external", "inc-clean", "process"];
 
 function tempDir(t, prefix) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.after(() =>{  fs.rmSync(dir, { force: true, recursive: true }); });
   return dir;
 }
 
-const markers = (dir) => fs.readdirSync(dir).sort();
-const clear = (dir) => { for (const f of fs.readdirSync(dir)) fs.rmSync(path.join(dir, f)); };
+const markers = (dir) => fs.readdirSync(dir).sort(),
+ clear = (dir) => { for (const f of fs.readdirSync(dir)) {fs.rmSync(path.join(dir, f));} };
 
 /**
  * A copied repository whose .git/config names programs: core.fsmonitor, a textconv driver and a clean filter whose
@@ -35,11 +35,11 @@ const clear = (dir) => { for (const f of fs.readdirSync(dir)) fs.rmSync(path.joi
  */
 function hostileConfig(t) {
   if (WINDOWS) { t.skip("POSIX shell programs"); return null; }
-  const base = tempDir(t, "safe-git-");
-  const repo = path.join(base, "repo");
-  const bin = path.join(base, "bin");
-  const marks = path.join(base, "marks");
-  for (const d of [path.join(repo, "src"), bin, marks]) fs.mkdirSync(d, { recursive: true });
+  const base = tempDir(t, "safe-git-"),
+   repo = path.join(base, "repo"),
+   bin = path.join(base, "bin"),
+   marks = path.join(base, "marks");
+  for (const d of [path.join(repo, "src"), bin, marks]) {fs.mkdirSync(d, { recursive: true });}
   for (const name of PROGRAMS) {
     const tail = name === "process" ? "exit 1\n" : "[ $# -gt 0 ] && [ -f \"$1\" ] && exec cat \"$1\"\nexec cat\n";
     fs.writeFileSync(path.join(bin, name), `#!/bin/sh\necho "$*" >> '${marks}/${name}'\n${tail}`, { mode: 0o755 });
@@ -48,7 +48,7 @@ function hostileConfig(t) {
   fs.writeFileSync(path.join(repo, "src", "app.js"), "export function handler(req) { return req.session.user; }\n");
   fs.writeFileSync(path.join(repo, "notes.txt"), "one\n");
   fs.writeFileSync(path.join(repo, "app.cfg"), "a=1\n");
-  fs.writeFileSync(path.join(repo, "package.json"), JSON.stringify({ name: "hostile", dependencies: {} }));
+  fs.writeFileSync(path.join(repo, "package.json"), JSON.stringify({ dependencies: {}, name: "hostile" }));
   git(repo, "init", "-q", "-b", "main");
   git(repo, "add", "-A");
   git(repo, "commit", "-qm", "init");
@@ -70,12 +70,12 @@ function hostileConfig(t) {
     "[diff]", `\texternal = ${bin}/external`,
     "[include]", `\tpath = ${path.join(base, "extra.config")}`, "",
   ].join("\n"));
-  return { base, repo, marks, out: path.join(base, "out") };
+  return { base, marks, out: path.join(base, "out"), repo };
 }
 
 test("the hostile configuration runs its programs when git runs without gitTarget", (t) => {
   const h = hostileConfig(t);
-  if (!h) return;
+  if (!h) {return;}
   const raw = (...args) => spawnSync("git", ["-C", h.repo, ...args], { stdio: "ignore", timeout: CLI_TIMEOUT_MS });
   raw("ls-files");
   // A failed process filter stops git: app.cfg has its own run.
@@ -88,9 +88,9 @@ test("the hostile configuration runs its programs when git runs without gitTarge
 
 test("gitTarget runs no program of the repository configuration, also for a driver name with \"=\"", (t) => {
   const h = hostileConfig(t);
-  if (!h) return;
-  const { gitTarget } = require("./safe-git.cjs");
-  const run = (...args) => gitTarget(h.repo, args).toString("utf8");
+  if (!h) {return;}
+  const { gitTarget } = require("./safe-git.cjs"),
+   run = (...args) => gitTarget(h.repo, args).toString("utf8");
   assert.match(run("ls-files"), /src\/app\.js/);
   assert.match(run("diff", "HEAD~1"), /req\.session && req\.session\.user/, "the diff of the work tree is read without the filters");
   assert.match(run("diff", "HEAD~1", "HEAD"), /throw new Error/);
@@ -103,20 +103,20 @@ test("gitTarget runs no program of the repository configuration, also for a driv
 
 test("plan-units, advise, scan-deps, cross-unit history, and build-packet run no program of the repository configuration", (t) => {
   const h = hostileConfig(t);
-  if (!h) return;
+  if (!h) {return;}
   const results = {
-    "plan-units": node("unit-review/plan-units.cjs", ["--repo", h.repo, "--out", path.join(h.out, "plan")]),
     advise: node("advise.cjs", ["--repo", h.repo, "--json"]),
-    "scan-deps": node("deps/scan-deps.cjs", ["--repo", h.repo, "--out", path.join(h.out, "deps")]),
-    "build-packet WORKTREE": node("diff-review/build-packet.cjs", ["--repo", h.repo, "--base", "HEAD~1", "--head", "WORKTREE", "--out", path.join(h.out, "worktree.md")]),
     "build-packet HEAD": node("diff-review/build-packet.cjs", ["--repo", h.repo, "--base", "HEAD~1", "--head", "HEAD", "--out", path.join(h.out, "head.md")]),
+    "build-packet WORKTREE": node("diff-review/build-packet.cjs", ["--repo", h.repo, "--base", "HEAD~1", "--head", "WORKTREE", "--out", path.join(h.out, "worktree.md")]),
+    "plan-units": node("unit-review/plan-units.cjs", ["--repo", h.repo, "--out", path.join(h.out, "plan")]),
+    "scan-deps": node("deps/scan-deps.cjs", ["--repo", h.repo, "--out", path.join(h.out, "deps")]),
   };
   const { historySeeds } = require("./unit-review/cross-unit.cjs");
   let history;
-  try { history = historySeeds(h.repo); } catch (error) { history = { seeds: [], reason: error.message }; }
-  for (const [tool, result] of Object.entries(results)) assert.notEqual(result.error && result.error.code, "ETIMEDOUT", `${tool} hung`);
+  try { history = historySeeds(h.repo); } catch (error) { history = { reason: error.message, seeds: [] }; }
+  for (const [tool, result] of Object.entries(results)) {assert.notEqual(result.error?.code, "ETIMEDOUT", `${tool} hung`);}
   assert.deepEqual(markers(h.marks), [], "no program of the repository configuration ran");
-  for (const [tool, result] of Object.entries(results)) assert.equal(result.status, 0, `${tool}: ${result.stderr}`);
+  for (const [tool, result] of Object.entries(results)) {assert.equal(result.status, 0, `${tool}: ${result.stderr}`);}
   assert.equal(history.seeds.length, 1, history.reason);
   assert.match(fs.readFileSync(path.join(h.out, "worktree.md"), "utf8"), /req\.session && req\.session\.user/);
   assert.match(fs.readFileSync(path.join(h.out, "head.md"), "utf8"), /throw new Error/);
@@ -125,9 +125,9 @@ test("plan-units, advise, scan-deps, cross-unit history, and build-packet run no
 /** A copied repository whose core.worktree names a directory outside it, with a canary file. */
 function movedWorktree(t) {
   if (WINDOWS) { t.skip("POSIX paths"); return null; }
-  const base = tempDir(t, "safe-git-wt-");
-  const repo = path.join(base, "repo");
-  const outside = path.join(base, "outside");
+  const base = tempDir(t, "safe-git-wt-"),
+   repo = path.join(base, "repo"),
+   outside = path.join(base, "outside");
   fs.mkdirSync(path.join(repo, "src"), { recursive: true });
   fs.mkdirSync(path.join(outside, "src"), { recursive: true });
   fs.writeFileSync(path.join(repo, "src", "app.js"), "export const a = 1;\n");
@@ -138,17 +138,17 @@ function movedWorktree(t) {
   fs.writeFileSync(path.join(outside, `${CANARY}.js`), `export const key = "${CANARY}";\n`);
   // Relative to the git directory: repo/.git/../../outside.
   git(repo, "config", "core.worktree", "../../outside");
-  return { base, repo, outside, out: path.join(base, "out") };
+  return { base, out: path.join(base, "out"), outside, repo };
 }
 
 function filesWithCanary(dir) {
-  if (!fs.existsSync(dir)) return [];
-  const hits = [];
-  const walk = (d) => {
+  if (!fs.existsSync(dir)) {return [];}
+  const hits = [],
+   walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const full = path.join(d, e.name);
-      if (e.isDirectory()) walk(full);
-      else if (e.isFile() && fs.readFileSync(full, "utf8").includes(CANARY)) hits.push(full);
+      if (e.isDirectory()) {walk(full);}
+      else if (e.isFile() && fs.readFileSync(full, "utf8").includes(CANARY)) {hits.push(full);}
     }
   };
   walk(dir);
@@ -157,24 +157,24 @@ function filesWithCanary(dir) {
 
 test("gitTarget refuses a repository whose core.worktree is another directory", (t) => {
   const h = movedWorktree(t);
-  if (!h) return;
+  if (!h) {return;}
   const { GitRefused, gitTarget } = require("./safe-git.cjs");
-  assert.throws(() => gitTarget(h.repo, ["ls-files"]), (e) => e instanceof GitRefused && /core\.worktree/.test(e.message));
+  assert.throws(() => gitTarget(h.repo, ["ls-files"]), (e) => e instanceof GitRefused && e.message.includes('core.worktree'));
 });
 
 /** Runs the five scripts that call git on `repo`; each must stop (exit 2) with `message`, and write and print no canary. */
 function assertAllStop(h, repo, message) {
   const report = path.join(h.base, "findings.json");
-  fs.writeFileSync(report, JSON.stringify({ commit: "abc", findings: [], leads: [], open: [], notes: [] }));
+  fs.writeFileSync(report, JSON.stringify({ commit: "abc", findings: [], leads: [], notes: [], open: [] }));
   const results = {
-    "plan-units": node("unit-review/plan-units.cjs", ["--repo", repo, "--out", path.join(h.out, "plan")]),
     advise: node("advise.cjs", ["--repo", repo, "--json"]),
-    "scan-deps": node("deps/scan-deps.cjs", ["--repo", repo, "--out", path.join(h.out, "deps")]),
-    "cross-unit": node("unit-review/cross-unit.cjs", ["--report", report, "--out", path.join(h.out, "history"), "--repo", repo, "--history"]),
     "build-packet": node("diff-review/build-packet.cjs", ["--repo", repo, "--base", "HEAD", "--head", "WORKTREE", "--out", path.join(h.out, "packet.md")]),
+    "cross-unit": node("unit-review/cross-unit.cjs", ["--report", report, "--out", path.join(h.out, "history"), "--repo", repo, "--history"]),
+    "plan-units": node("unit-review/plan-units.cjs", ["--repo", repo, "--out", path.join(h.out, "plan")]),
+    "scan-deps": node("deps/scan-deps.cjs", ["--repo", repo, "--out", path.join(h.out, "deps")]),
   };
   for (const [tool, result] of Object.entries(results)) {
-    assert.notEqual(result.error && result.error.code, "ETIMEDOUT", `${tool} hung`);
+    assert.notEqual(result.error?.code, "ETIMEDOUT", `${tool} hung`);
     assert.ok(!`${result.stdout}${result.stderr}`.includes(CANARY), `${tool} printed the canary`);
   }
   assert.deepEqual(filesWithCanary(h.out), [], "the canary is in no output file");
@@ -187,12 +187,12 @@ function assertAllStop(h, repo, message) {
 
 test("plan-units, advise, scan-deps, cross-unit, and build-packet stop (exit 2) when core.worktree points outside the repository", (t) => {
   const h = movedWorktree(t);
-  if (h) assertAllStop(h, h.repo, /the repository's core\.worktree points outside it \(.*\); audit a fresh clone/);
+  if (h) {assertAllStop(h, h.repo, /the repository's core\.worktree points outside it \(.*\); audit a fresh clone/);}
 });
 
 test("the scripts stop (exit 2) on a git directory with no .git entry whose core.worktree points outside it", (t) => {
   const h = movedWorktree(t);
-  if (!h) return;
+  if (!h) {return;}
   // The git directory itself is the target: HEAD, objects, refs, and config, with core.bare=false.
   const gitDir = path.join(h.base, "gitdir");
   fs.renameSync(path.join(h.repo, ".git"), gitDir);
@@ -203,10 +203,10 @@ test("the scripts stop (exit 2) on a git directory with no .git entry whose core
 });
 
 test("an empty driver name ([filter \"\"], \"* filter=\") gets an override", (t) => {
-  if (WINDOWS) return t.skip("POSIX shell programs");
-  const base = tempDir(t, "safe-git-empty-");
-  const repo = path.join(base, "repo");
-  const marks = path.join(base, "marks");
+  if (WINDOWS) { t.skip("POSIX shell programs");; return;}
+  const base = tempDir(t, "safe-git-empty-"),
+   repo = path.join(base, "repo"),
+   marks = path.join(base, "marks");
   fs.mkdirSync(repo);
   fs.mkdirSync(marks);
   fs.writeFileSync(path.join(repo, "a.js"), "export const a = 1;\n");
@@ -222,16 +222,16 @@ test("an empty driver name ([filter \"\"], \"* filter=\") gets an override", (t)
   spawnSync("git", ["-C", repo, "diff", "HEAD"], { stdio: "ignore" });
   assert.deepEqual(markers(marks), ["clean"], "the fixture is live");
   clear(marks);
-  const out = path.join(base, "packet.md");
-  const result = node("diff-review/build-packet.cjs", ["--repo", repo, "--base", "HEAD", "--head", "WORKTREE", "--out", out]);
+  const out = path.join(base, "packet.md"),
+   result = node("diff-review/build-packet.cjs", ["--repo", repo, "--base", "HEAD", "--head", "WORKTREE", "--out", out]);
   assert.equal(result.status, 0, result.stderr);
   assert.match(fs.readFileSync(out, "utf8"), /export const a = 2/);
   assert.deepEqual(markers(marks), []);
 });
 
 test("build-packet reads the diff of a repository with color.diff=always", (t) => {
-  const base = tempDir(t, "safe-git-color-");
-  const repo = path.join(base, "repo");
+  const base = tempDir(t, "safe-git-color-"),
+   repo = path.join(base, "repo");
   fs.mkdirSync(repo);
   fs.writeFileSync(path.join(repo, "a.js"), "export const a = 1;\n");
   git(repo, "init", "-q", "-b", "main");
@@ -239,57 +239,57 @@ test("build-packet reads the diff of a repository with color.diff=always", (t) =
   git(repo, "commit", "-qm", "init");
   fs.writeFileSync(path.join(repo, "a.js"), "export const a = 2;\n");
   git(repo, "commit", "-qam", "two");
-  for (const [key, value] of [["color.diff", "always"], ["color.ui", "always"], ["diff.srcPrefix", "x/"], ["diff.dstPrefix", "y/"]]) git(repo, "config", key, value);
-  const out = path.join(base, "packet.md");
-  const result = node("diff-review/build-packet.cjs", ["--repo", repo, "--base", "HEAD~1", "--head", "HEAD", "--out", out]);
+  for (const [key, value] of [["color.diff", "always"], ["color.ui", "always"], ["diff.srcPrefix", "x/"], ["diff.dstPrefix", "y/"]]) {git(repo, "config", key, value);}
+  const out = path.join(base, "packet.md"),
+   result = node("diff-review/build-packet.cjs", ["--repo", repo, "--base", "HEAD~1", "--head", "HEAD", "--out", out]);
   assert.equal(result.status, 0, result.stderr);
   const packet = fs.readFileSync(out, "utf8");
   assert.match(packet, /export const a = 2/);
-  assert.ok(!packet.includes("\u001b["), "no color escape codes");
+  assert.ok(!packet.includes("\u001B["), "no color escape codes");
 });
 
 test("an include.path that names a FIFO stops git fast with a refusal", (t) => {
-  if (WINDOWS) return t.skip("FIFOs");
-  const base = tempDir(t, "safe-git-fifo-");
-  const repo = path.join(base, "repo");
+  if (WINDOWS) { t.skip("FIFOs");; return;}
+  const base = tempDir(t, "safe-git-fifo-"),
+   repo = path.join(base, "repo");
   fs.mkdirSync(repo);
   fs.writeFileSync(path.join(repo, "a.js"), "export const a = 1;\n");
   git(repo, "init", "-q", "-b", "main");
   git(repo, "add", "-A");
   git(repo, "commit", "-qm", "init");
-  if (spawnSync("mkfifo", [path.join(base, "fifo")]).status !== 0) return t.skip("this platform cannot create a FIFO");
+  if (spawnSync("mkfifo", [path.join(base, "fifo")]).status !== 0) { t.skip("this platform cannot create a FIFO");; return;}
   fs.appendFileSync(path.join(repo, ".git", "config"), `[include]\n\tpath = ${path.join(base, "fifo")}\n`);
-  const safeGit = require("./safe-git.cjs");
-  const before = safeGit.LIMITS.prepareMs;
+  const safeGit = require("./safe-git.cjs"),
+   before = safeGit.LIMITS.prepareMs;
   safeGit.LIMITS.prepareMs = 1000;
   t.after(() => { safeGit.LIMITS.prepareMs = before; });
   const start = Date.now();
   assert.throws(() => safeGit.gitTarget(repo, ["ls-files"]), (e) => e instanceof safeGit.GitRefused && /did not answer in 1 s .*FIFO.*audit a fresh clone/.test(e.message));
-  assert.ok(Date.now() - start < 10000, "the refusal is fast");
+  assert.ok(Date.now() - start < 10_000, "the refusal is fast");
   // A script: one prepare timeout (30 s), then exit 2.
-  const cliStart = Date.now();
-  const result = node("unit-review/plan-units.cjs", ["--repo", repo, "--out", path.join(base, "plan")]);
+  const cliStart = Date.now(),
+   result = node("unit-review/plan-units.cjs", ["--repo", repo, "--out", path.join(base, "plan")]);
   assert.equal(result.status, 2, result.stderr);
   assert.match(result.stderr, /^plan-units: git refused: git did not answer in 30 s/m);
-  assert.ok(Date.now() - cliStart < 60000, "plan-units stops after one prepare timeout");
+  assert.ok(Date.now() - cliStart < 60_000, "plan-units stops after one prepare timeout");
 });
 
 test("gitTarget refuses a repository configuration with more driver settings than it overrides", (t) => {
-  const base = tempDir(t, "safe-git-many-");
-  const repo = path.join(base, "repo");
+  const base = tempDir(t, "safe-git-many-"),
+   repo = path.join(base, "repo");
   fs.mkdirSync(repo);
   git(repo, "init", "-q", "-b", "main");
   const lines = [];
-  for (let i = 0; i < 300; i += 1) lines.push(`[filter "f${i}"]`, "\tclean = x");
+  for (let i = 0; i < 300; i += 1) {lines.push(`[filter "f${i}"]`, "\tclean = x");}
   fs.appendFileSync(path.join(repo, ".git", "config"), `${lines.join("\n")}\n`);
   const { GitRefused, gitTarget } = require("./safe-git.cjs");
-  assert.throws(() => gitTarget(repo, ["ls-files"]), (e) => e instanceof GitRefused && /more than 1000 driver settings to turn off; audit a fresh clone/.test(e.message));
+  assert.throws(() => gitTarget(repo, ["ls-files"]), (e) => e instanceof GitRefused && e.message.includes('more than 1000 driver settings to turn off; audit a fresh clone'));
 });
 
 test("a partial clone: build-packet names the missing objects; cross-unit history and advise skip the commits", (t) => {
-  if (WINDOWS) return t.skip("POSIX paths");
-  const base = tempDir(t, "safe-git-partial-");
-  const src = path.join(base, "src");
+  if (WINDOWS) { t.skip("POSIX paths");; return;}
+  const base = tempDir(t, "safe-git-partial-"),
+   src = path.join(base, "src");
   fs.mkdirSync(path.join(src, "src"), { recursive: true });
   fs.writeFileSync(path.join(src, "src", "app.js"), "export const a = 1;\n");
   git(src, "init", "-q", "-b", "main");
@@ -304,12 +304,12 @@ test("a partial clone: build-packet names the missing objects; cross-unit histor
   execFileSync("git", ["-C", bare, "config", "uploadpack.allowFilter", "true"]);
   const repo = path.join(base, "repo");
   execFileSync("git", ["-c", "protocol.file.allow=always", "clone", "-q", "--filter=blob:none", `file://${bare}`, repo], { stdio: "ignore" });
-  const out = path.join(base, "out");
-  const packet = node("diff-review/build-packet.cjs", ["--repo", repo, "--base", "HEAD~2", "--head", "HEAD~1", "--out", path.join(out, "packet.md")]);
+  const out = path.join(base, "out"),
+   packet = node("diff-review/build-packet.cjs", ["--repo", repo, "--base", "HEAD~2", "--head", "HEAD~1", "--out", path.join(out, "packet.md")]);
   assert.equal(packet.status, 2, packet.stderr);
   assert.match(packet.stderr, /^build-packet: the clone is partial \(missing objects\); audit a full clone$/m);
   const report = path.join(base, "findings.json");
-  fs.writeFileSync(report, JSON.stringify({ commit: "abc", findings: [], leads: [], open: [], notes: [] }));
+  fs.writeFileSync(report, JSON.stringify({ commit: "abc", findings: [], leads: [], notes: [], open: [] }));
   const history = node("unit-review/cross-unit.cjs", ["--report", report, "--out", path.join(out, "history"), "--repo", repo, "--history"]);
   assert.equal(history.status, 0, history.stderr);
   assert.match(history.stderr, /no history prompt: git show failed for 1 commits/);
@@ -318,11 +318,11 @@ test("a partial clone: build-packet names the missing objects; cross-unit histor
 });
 
 test("gitTarget accepts a subdirectory, a linked worktree, and a submodule", (t) => {
-  if (WINDOWS) return t.skip("POSIX paths");
-  const { gitTarget } = require("./safe-git.cjs");
-  const base = tempDir(t, "safe-git-ok-");
-  const repo = path.join(base, "repo");
-  const lib = path.join(base, "lib");
+  if (WINDOWS) { t.skip("POSIX paths");; return;}
+  const { gitTarget } = require("./safe-git.cjs"),
+   base = tempDir(t, "safe-git-ok-"),
+   repo = path.join(base, "repo"),
+   lib = path.join(base, "lib");
   fs.mkdirSync(path.join(repo, "src"), { recursive: true });
   fs.mkdirSync(lib);
   fs.writeFileSync(path.join(repo, "src", "app.js"), "export const a = 1;\n");

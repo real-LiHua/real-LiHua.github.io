@@ -71,9 +71,9 @@ export interface ToolScopeHandle {
 
 /** The ONLY place the raw API is referenced — spec churn is a one-file fix. */
 export function getModelContext(): ModelContext | undefined {
-  if (typeof document !== 'undefined' && document.modelContext) return document.modelContext;
+  if (typeof document !== "undefined" && document.modelContext) return document.modelContext;
   // Deprecated surface used by the Chrome 149 origin trial; remove when obsolete.
-  if (typeof navigator !== 'undefined' && navigator.modelContext) return navigator.modelContext;
+  if (typeof navigator !== "undefined" && navigator.modelContext) return navigator.modelContext;
   return undefined;
 }
 
@@ -147,9 +147,7 @@ export function createToolScope(
   try {
     // Legacy registerTool implementations throw synchronously instead of
     // rejecting — normalize so the rollback path below covers both.
-    registrations = Promise.all(
-      guardedTools.map((tool) => mc.registerTool(tool, registerOptions)),
-    );
+    registrations = Promise.all(guardedTools.map((tool) => mc.registerTool(tool, registerOptions)));
   } catch (error) {
     registrations = Promise.reject(error);
   }
@@ -178,12 +176,15 @@ export function createToolScope(
 function guardToolResult(tool: ModelContextTool, reportInDevelopment: boolean): ModelContextTool {
   return {
     ...tool,
-    async execute(input: Record<string, unknown>, options?: ToolExecuteCallbackOptions): Promise<ModelContextToolResult> {
+    async execute(
+      input: Record<string, unknown>,
+      options?: ToolExecuteCallbackOptions,
+    ): Promise<ModelContextToolResult> {
       const result = await tool.execute(input, options);
       if (result !== null && result !== undefined) return result;
       const error =
-        `Tool "${tool.name}" returned ${result === null ? 'null' : 'undefined'}. ` +
-        'Return a JSON-safe structured result before any route-changing UI action.';
+        `Tool "${tool.name}" returned ${result === null ? "null" : "undefined"}. ` +
+        "Return a JSON-safe structured result before any route-changing UI action.";
       if (reportInDevelopment) console.error(`webmcpify: ${error}`);
       return { ok: false, error };
     },
@@ -220,7 +221,7 @@ export function dispatchAndWait(
     const cleanup = () => {
       clearTimeout(timer);
       window.removeEventListener(completionEvent, onDone as EventListener);
-      callerSignal?.removeEventListener('abort', onCancel);
+      callerSignal?.removeEventListener("abort", onCancel);
     };
     const cancel = (message: string, reason?: unknown) => {
       if (settled) return;
@@ -230,13 +231,18 @@ export function dispatchAndWait(
       abort.abort(reason);
       resolve(message);
     };
-    const onCancel = () => cancel(
-      'ERROR: This action was cancelled. The outcome is unknown and may still be processing — check the current page state before retrying.',
-      callerSignal?.reason,
+    const onCancel = () =>
+      cancel(
+        "ERROR: This action was cancelled. The outcome is unknown and may still be processing — check the current page state before retrying.",
+        callerSignal?.reason,
+      );
+    const timer = setTimeout(
+      () =>
+        cancel(
+          "ERROR: The interface did not confirm this action in time. The request was signalled to cancel but may still be processing — check the current page state before retrying.",
+        ),
+      timeoutMs,
     );
-    const timer = setTimeout(() => cancel(
-      'ERROR: The interface did not confirm this action in time. The request was signalled to cancel but may still be processing — check the current page state before retrying.',
-    ), timeoutMs);
     const onDone = (event: Event) => {
       if (settled) return;
       settled = true;
@@ -244,12 +250,12 @@ export function dispatchAndWait(
       const result =
         (event as CustomEvent<{ ok?: unknown; message?: string; error?: string }>).detail ?? {};
       if (result.ok === true) {
-        resolve(result.message ?? 'Action completed successfully.');
+        resolve(result.message ?? "Action completed successfully.");
       } else if (result.ok === false) {
-        resolve(`ERROR: ${result.error ?? 'The action failed.'}`);
+        resolve(`ERROR: ${result.error ?? "The action failed."}`);
       } else {
         resolve(
-          'ERROR: The interface sent a completion without a boolean `ok` — the outcome is unknown. Check the current page state before retrying.',
+          "ERROR: The interface sent a completion without a boolean `ok` — the outcome is unknown. Check the current page state before retrying.",
         );
       }
     };
@@ -257,14 +263,16 @@ export function dispatchAndWait(
       onCancel();
       return;
     }
-    callerSignal?.addEventListener('abort', onCancel, { once: true });
+    callerSignal?.addEventListener("abort", onCancel, { once: true });
     window.addEventListener(completionEvent, onDone as EventListener);
     try {
       window.dispatchEvent(
         new CustomEvent(eventName, { detail: { ...detail, requestId, signal: abort.signal } }),
       );
     } catch {
-      cancel('ERROR: The interface could not dispatch this action. The outcome is unknown — check the current page state before retrying.');
+      cancel(
+        "ERROR: The interface could not dispatch this action. The outcome is unknown — check the current page state before retrying.",
+      );
     }
   });
 }
@@ -280,7 +288,7 @@ export function dispatchAndWait(
  */
 export function singleFlight<A extends unknown[]>(
   fn: (...args: A) => string | Promise<string>,
-  busyMessage = 'ERROR: A previous invocation of this tool is still in progress. Wait for it to finish, then check the current page state before retrying.',
+  busyMessage = "ERROR: A previous invocation of this tool is still in progress. Wait for it to finish, then check the current page state before retrying.",
 ): (...args: A) => Promise<string> {
   let inFlight = false;
   return async (...args: A) => {
@@ -298,7 +306,7 @@ function shouldValidate(options?: ToolScopeOptions): boolean {
   if (options?.validate !== undefined) return options.validate;
   // Bundlers substitute the literal; unbundled, the bare reference throws → false.
   try {
-    return process.env.NODE_ENV !== 'production';
+    return process.env.NODE_ENV !== "production";
   } catch {
     return false;
   }
@@ -314,5 +322,5 @@ function validateTool(tool: ModelContextTool): void {
   else if (tool.description.length > 500) {
     problems.push(`tool "${tool.name}" description exceeds 500 chars`);
   }
-  if (problems.length) throw new Error(`webmcpify: ${problems.join('; ')}`);
+  if (problems.length) throw new Error(`webmcpify: ${problems.join("; ")}`);
 }

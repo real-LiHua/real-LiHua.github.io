@@ -51,8 +51,8 @@ The final control is normally discoverable as:
 ```javascript
 page.getByRole("button", {
   name: "Submit for certification",
-  exact: true
-})
+  exact: true,
+});
 ```
 
 Always read `disabled` immediately before asking for approval and again after
@@ -74,8 +74,7 @@ the `current` attribute. This lists the steps and marks the current one:
 
 ```javascript
 [...document.querySelectorAll("he-subway-stop")].map(
-  (stop) =>
-    stop.innerText.trim() + (stop.hasAttribute("current") ? " (current)" : ""),
+  (stop) => stop.innerText.trim() + (stop.hasAttribute("current") ? " (current)" : ""),
 );
 ```
 
@@ -102,10 +101,7 @@ Current agreement rows have been observed inside:
 The acceptance control has been observed as:
 
 ```html
-<accexp_he-button
-  appearance="link"
-  testid="agreement-accept-now-button"
-  type="button">
+<accexp_he-button appearance="link" testid="agreement-accept-now-button" type="button">
   Accept
 </accexp_he-button>
 ```
@@ -113,7 +109,7 @@ The acceptance control has been observed as:
 Useful locator:
 
 ```javascript
-page.getByText("Accept", { exact: true })
+page.getByText("Accept", { exact: true });
 ```
 
 Multiple `Accept` controls can exist, including agreements for different
@@ -170,9 +166,7 @@ page, so list them again right before using an index. To pick an option,
 search only inside the intended `he-select`, for example:
 
 ```javascript
-page
-  .locator('he-select[label="Retail price"]')
-  .getByRole("option", { name: "0", exact: true });
+page.locator('he-select[label="Retail price"]').getByRole("option", { name: "0", exact: true });
 ```
 
 Save is `input[type="submit"][value="Save draft"]`. A successful save

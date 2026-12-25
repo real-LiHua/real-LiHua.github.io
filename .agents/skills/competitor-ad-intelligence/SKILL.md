@@ -2,7 +2,7 @@
 name: competitor-ad-intelligence
 description: 'Use this skill when the user asks to analyze, tear down, or reverse-engineer a competitor''s paid ads. Trigger for prompts like "what ads is [competitor] running", "tear down their ad strategy", "competitor ad analysis", "find ad angles we haven''t tried", or "reverse-engineer their paid funnel". Do not trigger for organic/SEO competitor research or website positioning analysis.'
 license: MIT
-compatibility: 'Cross-platform. Uses web search and public ad libraries (Meta Ad Library, Google Ads Transparency Center) only — no API keys or credentials required.'
+compatibility: "Cross-platform. Uses web search and public ad libraries (Meta Ad Library, Google Ads Transparency Center) only — no API keys or credentials required."
 metadata:
   version: "1.0"
   author: GooseWorks
@@ -58,6 +58,7 @@ Use `fetch_webpage` on the Ad Library URL to extract ad details if your agent su
 > **Note:** Apify actors for Meta Ad Library scraping exist but are unreliable as of April 2026 due to Meta's anti-scraping measures. Use `web_search` as the primary method.
 
 **Collect per ad:**
+
 - Ad copy (headline + primary text)
 - Visual type (image / video / carousel)
 - CTA button text
@@ -83,6 +84,7 @@ You can also visit directly: `https://adstransparency.google.com/?search_text=<c
 Use `fetch_webpage` on the Transparency Center URL to extract ad details if your agent supports it.
 
 **Collect per ad:**
+
 - Headline variants (up to 3)
 - Description lines
 - Ad type (Search / Display / YouTube / Shopping)
@@ -97,31 +99,32 @@ After collecting all ads, perform structured analysis.
 
 Group all ad headlines/openers by hook type:
 
-| Hook Type | Pattern | Example |
-|-----------|---------|---------|
-| **Fear/Loss** | Risk of missing out or falling behind | "Your competitors are already using AI SDRs" |
-| **Outcome** | Direct result promise | "10x your pipeline in 30 days" |
-| **Question** | Challenges current assumption | "Still doing outbound manually?" |
-| **Social proof** | Names customers or numbers | "Join 500+ B2B teams using [product]" |
-| **Contrarian** | Challenges conventional wisdom | "Cold email isn't dead. Your copy is." |
-| **Empathy** | Validates their pain | "We know SDR ramp time is brutal" |
-| **Product-led** | Feature as hook | "[Feature] is live — see what's new" |
+| Hook Type        | Pattern                               | Example                                      |
+| ---------------- | ------------------------------------- | -------------------------------------------- |
+| **Fear/Loss**    | Risk of missing out or falling behind | "Your competitors are already using AI SDRs" |
+| **Outcome**      | Direct result promise                 | "10x your pipeline in 30 days"               |
+| **Question**     | Challenges current assumption         | "Still doing outbound manually?"             |
+| **Social proof** | Names customers or numbers            | "Join 500+ B2B teams using [product]"        |
+| **Contrarian**   | Challenges conventional wisdom        | "Cold email isn't dead. Your copy is."       |
+| **Empathy**      | Validates their pain                  | "We know SDR ramp time is brutal"            |
+| **Product-led**  | Feature as hook                       | "[Feature] is live — see what's new"         |
 
 Count how many ads per competitor use each hook type. This reveals their primary messaging strategy.
 
 ### Format Distribution
 
-| Format | Meta | Google |
-|--------|------|--------|
-| Static image | [N] | N/A |
-| Video | [N] | [N] |
-| Carousel | [N] | N/A |
-| Search text | N/A | [N] |
-| Display banner | N/A | [N] |
+| Format         | Meta | Google |
+| -------------- | ---- | ------ |
+| Static image   | [N]  | N/A    |
+| Video          | [N]  | [N]    |
+| Carousel       | [N]  | N/A    |
+| Search text    | N/A  | [N]    |
+| Display banner | N/A  | [N]    |
 
 ### CTA Taxonomy
 
 List all unique CTAs found. Common patterns:
+
 - **Urgency:** "Start free", "Try now", "Get started today"
 - **Low-friction:** "See how it works", "Watch demo", "Learn more"
 - **Outcome:** "Book a demo", "Get your free audit", "Calculate your ROI"
@@ -137,6 +140,7 @@ fetch_webpage: [landing_page_url]
 Or use `curl` if `fetch_webpage` is unavailable.
 
 **Extract per landing page:**
+
 - **Hero headline** — Does it match the ad promise?
 - **Subheadline** — Value prop expansion
 - **Primary CTA** — What action are they driving? (Demo / Free trial / Sign up / Download)
@@ -149,6 +153,7 @@ Or use `curl` if `fetch_webpage` is unavailable.
 ### Campaign Clustering
 
 Group all ads into logical campaigns by:
+
 - **Landing page destination** — Ads pointing to the same URL = same campaign
 - **Messaging theme** — Similar copy angles = same strategic bet
 - **Audience signal** — Different copy for different personas
@@ -157,27 +162,27 @@ Group all ads into logical campaigns by:
 
 For each campaign cluster:
 
-| Dimension | Analysis |
-|-----------|----------|
-| **Strategic intent** | What is this campaign trying to achieve? (Awareness / Lead gen / Free trial / Competitive displacement) |
-| **Target persona** | Who is this ad speaking to? (Role, pain, stage) |
-| **Positioning bet** | What market position are they claiming? |
-| **Hook strategy** | Fear / Outcome / Social proof / Contrarian / Product-led |
-| **Conversion path** | Ad → LP → CTA → [Demo call / Free trial / Content download] |
-| **Longevity signal** | How long has this been running? (Longer = likely working) |
-| **A/B tests detected** | Multiple creatives to same LP = active testing |
+| Dimension              | Analysis                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| **Strategic intent**   | What is this campaign trying to achieve? (Awareness / Lead gen / Free trial / Competitive displacement) |
+| **Target persona**     | Who is this ad speaking to? (Role, pain, stage)                                                         |
+| **Positioning bet**    | What market position are they claiming?                                                                 |
+| **Hook strategy**      | Fear / Outcome / Social proof / Contrarian / Product-led                                                |
+| **Conversion path**    | Ad → LP → CTA → [Demo call / Free trial / Content download]                                             |
+| **Longevity signal**   | How long has this been running? (Longer = likely working)                                               |
+| **A/B tests detected** | Multiple creatives to same LP = active testing                                                          |
 
 ### Budget Allocation Inference
 
 Based on ad volume and platform distribution, estimate where they're concentrating spend:
 
-| Platform | Ad Count | % of Total | Estimated Focus |
-|----------|----------|-----------|-----------------|
-| Meta (Facebook) | [N] | [X%] | [Awareness / Retargeting] |
-| Meta (Instagram) | [N] | [X%] | [Visual / younger audience] |
-| Google Search | [N] | [X%] | [Bottom-funnel capture] |
-| Google Display | [N] | [X%] | [Awareness / retargeting] |
-| YouTube | [N] | [X%] | [Education / awareness] |
+| Platform         | Ad Count | % of Total | Estimated Focus             |
+| ---------------- | -------- | ---------- | --------------------------- |
+| Meta (Facebook)  | [N]      | [X%]       | [Awareness / Retargeting]   |
+| Meta (Instagram) | [N]      | [X%]       | [Visual / younger audience] |
+| Google Search    | [N]      | [X%]       | [Bottom-funnel capture]     |
+| Google Display   | [N]      | [X%]       | [Awareness / retargeting]   |
+| YouTube          | [N]      | [X%]       | [Education / awareness]     |
 
 ## Phase 5: Strategic Analysis
 
@@ -195,19 +200,20 @@ Identify across all competitors:
 
 Identify weaknesses in each competitor's ad strategy:
 
-| Vulnerability Type | Description |
-|-------------------|-------------|
-| **Message-LP mismatch** | Ad promises one thing, LP delivers another |
-| **Single-persona dependency** | All ads target the same persona — missing segments |
-| **Platform concentration** | Heavy on one platform, absent from others |
-| **No social proof** | Ads or LPs lack credibility markers |
-| **Weak CTA** | Asking for too much too soon (demo before value) |
-| **Generic positioning** | Claims anyone could make — not differentiated |
-| **Stale creative** | Same ads running unchanged for months — fatigue risk |
+| Vulnerability Type            | Description                                          |
+| ----------------------------- | ---------------------------------------------------- |
+| **Message-LP mismatch**       | Ad promises one thing, LP delivers another           |
+| **Single-persona dependency** | All ads target the same persona — missing segments   |
+| **Platform concentration**    | Heavy on one platform, absent from others            |
+| **No social proof**           | Ads or LPs lack credibility markers                  |
+| **Weak CTA**                  | Asking for too much too soon (demo before value)     |
+| **Generic positioning**       | Claims anyone could make — not differentiated        |
+| **Stale creative**            | Same ads running unchanged for months — fatigue risk |
 
 ### Historical Comparison (Deep Mode)
 
 If Web Archive data exists for their landing pages:
+
 - Has their positioning changed in the last 6-12 months?
 - What campaigns did they retire? (Possible losers)
 - What campaigns have they scaled up? (Possible winners)
@@ -218,6 +224,7 @@ If Web Archive data exists for their landing pages:
 # Competitor Ad Intelligence Report — [DATE]
 
 ## Coverage
+
 - Competitors analyzed: [list]
 - Meta ads collected: [N]
 - Google ads collected: [N]
@@ -235,15 +242,19 @@ If Web Archive data exists for their landing pages:
 ## Meta Ad Analysis
 
 ### Hook Distribution
+
 | Hook Type | [Comp1] | [Comp2] | [Comp3] |
-|-----------|---------|---------|---------|
-| Fear/Loss | 40% | 10% | 0% |
-| Outcome | 30% | 50% | 60% |
-...
+| --------- | ------- | ------- | ------- |
+| Fear/Loss | 40%     | 10%     | 0%      |
+| Outcome   | 30%     | 50%     | 60%     |
+| ...       |
 
 ### Top Performing Ads (Longest Running)
+
 **[Competitor] — [Ad Title/Hook]**
+
 > [Ad copy excerpt]
+
 - Format: [type]
 - CTA: [text]
 - Running since: [date]
@@ -254,9 +265,11 @@ If Web Archive data exists for their landing pages:
 ## Google Ad Analysis
 
 ### Headline Patterns
+
 [Top headline structures with examples]
 
 ### Most Common CTAs
+
 [ranked list]
 
 ---
@@ -264,6 +277,7 @@ If Web Archive data exists for their landing pages:
 ## Campaign Breakdown
 
 ### Campaign 1: [Inferred Campaign Name]
+
 - **Competitor:** [name]
 - **Ads in cluster:** [N]
 - **Platform(s):** [Meta / Google / Both]
@@ -278,6 +292,7 @@ If Web Archive data exists for their landing pages:
 - **A/B tests detected:** [Yes/No — what they're testing]
 
 **Sample ad:**
+
 > **Headline:** [text]
 > **Body:** [text]
 > **CTA:** [button]
@@ -290,11 +305,12 @@ If Web Archive data exists for their landing pages:
 ---
 
 ## Funnel Map
-
 ```
+
 [Ad: Hook/Angle] → [LP: /landing-page-url] → [CTA: Book Demo]
-                                               ↓
+↓
 [Ad: Different angle] → [LP: /same-or-different] → [CTA: Free Trial]
+
 ```
 
 ---
@@ -348,13 +364,13 @@ If Web Archive data exists for their landing pages:
 
 ## Cost
 
-| Component | Cost |
-|-----------|------|
-| Ad library research (web_search) | Free |
-| Landing page fetching | Free |
-| Web Archive lookup (deep mode) | Free |
-| Analysis | Free (LLM reasoning) |
-| **Total** | **Free** |
+| Component                        | Cost                 |
+| -------------------------------- | -------------------- |
+| Ad library research (web_search) | Free                 |
+| Landing page fetching            | Free                 |
+| Web Archive lookup (deep mode)   | Free                 |
+| Analysis                         | Free (LLM reasoning) |
+| **Total**                        | **Free**             |
 
 ## Environment Variables
 

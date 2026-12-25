@@ -1,6 +1,6 @@
 ---
 name: adobe-illustrator-integrations
-description: 'Build, debug, package, and document Adobe Illustrator integrations: CEP extension panels, C++ SDK plug-ins (.aip), the coming UXP plugins, MCP servers that drive Illustrator, computer-use automation, and OS scripts (batch, PowerShell, bash, AppleScript) that run ExtendScript in Illustrator. Use when creating or fixing an Illustrator extension or plug-in, choosing between a script, extension, or plug-in, connecting an AI tool to Illustrator, automating Illustrator from the command line, or writing install and usage docs for an Illustrator tool someone will publish. Pairs with adobe-illustrator-scripting for the ExtendScript DOM.'
+description: "Build, debug, package, and document Adobe Illustrator integrations: CEP extension panels, C++ SDK plug-ins (.aip), the coming UXP plugins, MCP servers that drive Illustrator, computer-use automation, and OS scripts (batch, PowerShell, bash, AppleScript) that run ExtendScript in Illustrator. Use when creating or fixing an Illustrator extension or plug-in, choosing between a script, extension, or plug-in, connecting an AI tool to Illustrator, automating Illustrator from the command line, or writing install and usage docs for an Illustrator tool someone will publish. Pairs with adobe-illustrator-scripting for the ExtendScript DOM."
 ---
 
 # Adobe Illustrator Integrations
@@ -26,15 +26,15 @@ Adobe's own terms:
 - An **extension** is a CEP panel: an HTML and JavaScript UI hosted in Illustrator that calls ExtendScript through `CSInterface.evalScript`.
 - A **plug-in** is native code built with the Illustrator C++ SDK (`.aip`). In apps that already run UXP (Photoshop, InDesign, Premiere Pro), "plugin" also means a UXP plugin; Illustrator UXP plugins are not public yet.
 
-| Option | What it is | UI | Installs to | Ships as | Pick it when |
-| --- | --- | --- | --- | --- | --- |
-| Manual instructions | Steps a person follows | Illustrator's own | Nothing | A document | The task is rare, or needs judgment at every step |
-| ExtendScript script | `.jsx` run in Illustrator | Optional ScriptUI dialog | `Presets/<locale>/Scripts` or anywhere (File > Scripts > Other Script) | `.jsx` file | One action, batch work, or a step another tool calls |
-| CEP extension | HTML panel plus ExtendScript host | Dockable panel | CEP `extensions` folder | Signed `.zxp` | Users need a persistent panel with controls and previews |
-| C++ plug-in | Native `.aip` from the Illustrator SDK | Tools, menus, notifiers, native dialogs | Plug-ins folder or the Additional Plug-ins Folder | `.aip` per OS and major version | You need a custom tool, live effects, speed, or events scripts cannot reach |
-| UXP plugin | Modern JavaScript plugin model | Panels and dialogs | Through Creative Cloud | `.ccx` | Plan for it; Illustrator's public beta is due by Spring 2027 |
-| MCP server | A process an AI tool calls, which runs scripts in Illustrator | The AI tool's chat | The AI tool's MCP config | A package or repo | An agent should create or inspect artwork through tools |
-| OS automation | Batch, PowerShell, bash, or AppleScript that starts scripts | None | Anywhere | Script files | Illustrator work is one step of a larger pipeline |
+| Option              | What it is                                                    | UI                                      | Installs to                                                            | Ships as                        | Pick it when                                                                |
+| ------------------- | ------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------- |
+| Manual instructions | Steps a person follows                                        | Illustrator's own                       | Nothing                                                                | A document                      | The task is rare, or needs judgment at every step                           |
+| ExtendScript script | `.jsx` run in Illustrator                                     | Optional ScriptUI dialog                | `Presets/<locale>/Scripts` or anywhere (File > Scripts > Other Script) | `.jsx` file                     | One action, batch work, or a step another tool calls                        |
+| CEP extension       | HTML panel plus ExtendScript host                             | Dockable panel                          | CEP `extensions` folder                                                | Signed `.zxp`                   | Users need a persistent panel with controls and previews                    |
+| C++ plug-in         | Native `.aip` from the Illustrator SDK                        | Tools, menus, notifiers, native dialogs | Plug-ins folder or the Additional Plug-ins Folder                      | `.aip` per OS and major version | You need a custom tool, live effects, speed, or events scripts cannot reach |
+| UXP plugin          | Modern JavaScript plugin model                                | Panels and dialogs                      | Through Creative Cloud                                                 | `.ccx`                          | Plan for it; Illustrator's public beta is due by Spring 2027                |
+| MCP server          | A process an AI tool calls, which runs scripts in Illustrator | The AI tool's chat                      | The AI tool's MCP config                                               | A package or repo               | An agent should create or inspect artwork through tools                     |
+| OS automation       | Batch, PowerShell, bash, or AppleScript that starts scripts   | None                                    | Anywhere                                                               | Script files                    | Illustrator work is one step of a larger pipeline                           |
 
 Start with the lowest tier that meets the need. CEP panels commonly use ExtendScript for Illustrator operations, and OS automation can launch ExtendScript scripts. C++ plug-ins use the Illustrator SDK directly. UXP plugins use the UXP runtime and Illustrator's supported host APIs rather than the CEP-to-ExtendScript bridge. An MCP server can expose whichever automation route fits the task.
 
@@ -66,12 +66,12 @@ So a CEP extension built today has a working life of a few years. Keeping Illust
 
 ## Running a Script From Outside Illustrator
 
-| Platform | Route | Notes |
-| --- | --- | --- |
-| Windows | COM `Illustrator.Application` | `DoJavaScriptFile(JavaScriptFile, [Arguments], [ExecutionMode])` and `DoJavaScript(JavaScriptCode, [Arguments], [ExecutionMode])`; ExecutionMode 1 never shows the debugger |
-| macOS | AppleScript `do javascript` | `do javascript "$.evalFile(new File(arguments[0]))" with arguments {scriptPath}`, with the path passed to `osascript` as an argument so it never enters script source; check the exact app name for your version |
-| Both | VS Code ExtendScript Debugger | Adobe's extension for running and debugging `.jsx` against a running app |
-| Windows (legacy) | ExtendScript Toolkit `-run` | 32-bit, does not run on macOS 10.15 or later; keep only for old pipelines |
+| Platform         | Route                         | Notes                                                                                                                                                                                                            |
+| ---------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows          | COM `Illustrator.Application` | `DoJavaScriptFile(JavaScriptFile, [Arguments], [ExecutionMode])` and `DoJavaScript(JavaScriptCode, [Arguments], [ExecutionMode])`; ExecutionMode 1 never shows the debugger                                      |
+| macOS            | AppleScript `do javascript`   | `do javascript "$.evalFile(new File(arguments[0]))" with arguments {scriptPath}`, with the path passed to `osascript` as an argument so it never enters script source; check the exact app name for your version |
+| Both             | VS Code ExtendScript Debugger | Adobe's extension for running and debugging `.jsx` against a running app                                                                                                                                         |
+| Windows (legacy) | ExtendScript Toolkit `-run`   | 32-bit, does not run on macOS 10.15 or later; keep only for old pipelines                                                                                                                                        |
 
 Pass parameters through a sidecar `key=value` file (no JSON parser or `eval` needed in ES3) and have the script write its result to a file, because `arguments` handling differs between launchers. The patterns are in [references/automation-and-mcp.md](references/automation-and-mcp.md).
 

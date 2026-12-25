@@ -4,14 +4,14 @@ Read only for Copilot SDK agents, SDK/identity troubleshooting, or the dependenc
 
 **Recipe revision 3 (2026-10-19).** Configuration/signatures were source-checked against `github/copilot-sdk` **v1.0.14** and re-inspected on the installed packages below. The "v1.0.14" labels mark the first checked release, not an upper bound. This is not a claim that every SDK/runtime pair has passed a hosted deployment. Keep the project's approved compatible pins; record and validate its actual combination at the [hosted checkpoint](hosted-integration-checkpoint.md).
 
-| Surface used by this recipe | 1.0.14 | 1.0.20 (installed check) | Later |
-| --- | --- | --- | --- |
-| `create_session(*, provider=..., mcp_servers=...)` keyword-only | yes | yes | inspect |
-| `send_and_wait(prompt: str, *, request_headers=...)` | yes | yes | inspect |
-| `ProviderConfig.bearer_token_provider` refresh callback | yes | yes | inspect |
-| `MCPHTTPServerConfig.headers` static dict (no refresh callback) | yes | yes | inspect |
-| `CopilotClient(telemetry=TelemetryConfig)` and `get_status().version` | yes | yes | inspect |
-| `azure-ai-agentserver-responses` `ResponseEventStream` items ([hosted agent](foundry-hosted-agent.md#hosted-agent-protocol)) | 2.2.0 | 2.3.0 | inspect |
+| Surface used by this recipe                                                                                                  | 1.0.14 | 1.0.20 (installed check) | Later   |
+| ---------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------ | ------- |
+| `create_session(*, provider=..., mcp_servers=...)` keyword-only                                                              | yes    | yes                      | inspect |
+| `send_and_wait(prompt: str, *, request_headers=...)`                                                                         | yes    | yes                      | inspect |
+| `ProviderConfig.bearer_token_provider` refresh callback                                                                      | yes    | yes                      | inspect |
+| `MCPHTTPServerConfig.headers` static dict (no refresh callback)                                                              | yes    | yes                      | inspect |
+| `CopilotClient(telemetry=TelemetryConfig)` and `get_status().version`                                                        | yes    | yes                      | inspect |
+| `azure-ai-agentserver-responses` `ResponseEventStream` items ([hosted agent](foundry-hosted-agent.md#hosted-agent-protocol)) | 2.2.0  | 2.3.0                    | inspect |
 
 For an unlisted version, inspect these signatures before coding and record the result with the compatibility record.
 
@@ -86,6 +86,7 @@ Configure telemetry in the minimal slice, before deployment. The Python hosting 
    ```
 
    Verify the receiver's supported onward export to the intended Azure Monitor/Application Insights destination. Reuse a working route; obtain approval before provisioning a collector or other ingestion resources. Native Azure Monitor OTLP ingestion requires its discovered endpoints, Data Collection Rule (DCR) and authentication; an ordinary connection string does not configure that route. Do not point an HTTP/protobuf client at a gRPC-only receiver or assume the Python host is an OTLP receiver.
+
 4. **Check the actual exporter identity.** Verify supported authentication for the installed version and chosen route. Current Core source supports `APPLICATIONINSIGHTS_AUTH_MODE=entra` using managed identity for Azure Monitor export. Direct authenticated Application Insights ingestion requires the actual emitter's applicable permission on the component; native OTLP collector ingestion requires the collector identity's Monitoring Metrics Publisher role on the DCR. A remote collector can have a different identity from the agent. Recheck actual principals after deployment and defer current role/resource mechanics to `microsoft-foundry`; do not grant both scopes indiscriminately.
 5. **Preserve distributed trace context.** Keep session creation/resume/send under the intended active hosting-request span. With OpenTelemetry available and configured, v1.0.14 Python propagates W3C `traceparent`/`tracestate` into the runtime and restores context around tool callbacks. Preserve context through supported MCP transports or owned boundary instrumentation. Test concurrent requests for correct trace/parent association; never use a global mutable trace-header dictionary. W3C tracing is separate from `x-agent-foundry-call-id` authentication context; neither substitutes for the other. Do not fabricate remote child spans as execution evidence.
 6. **Keep content private.** Keep Copilot `capture_content=False` and hosting sensitive-data capture disabled unless explicitly approved with redaction and retention controls. These options do not sanitize explicit application, adapter or tool logs: avoid prompts, completions, tool arguments/results, credentials and opaque caller-context values. Record safe identifiers, status, duration and available usage metadata instead.
@@ -107,6 +108,7 @@ Remote build remains the default. When server-side dependency resolution fails, 
    ```
 
    `requirements.lock` here is the exported pip-compatible hash-locked file. If required wheels are unavailable, report the package/platform blocker; use a reproducible matching Linux build with verified artifacts rather than silently dropping hashes or shipping host-native binaries.
+
 3. Validate imports and runtime startup in matching Linux/Python 3.13. The Copilot runtime/native assets are separate from Python wheels: resolve the SDK-supported Linux runtime, preserve executable permissions, and record its version/checksum. Do not bundle the developer's desktop binary or depend on an untested first-start download.
 4. Produce a flat deployment archive with entry point, application sources, locked requirements, required assets and extracted `packages/` at the root. Set `runtime: python_3_13` and `dependency_resolution: bundled` using the current platform/tool schema. Inspect the archive and confirm packaging ignore rules did not remove `packages/`; compute and verify the deployed ZIP hash.
 5. Exclude staging directories, `packages/`, runtime binaries and deployment archives from **Git and pytest discovery** (`testpaths`/`norecursedirs` or the repository's equivalent), but explicitly include required artifacts in the deployment ZIP. Keep the lockfile and packaging instructions in Git. Exclude `.env`, caches, credentials and unrelated files from the archive.

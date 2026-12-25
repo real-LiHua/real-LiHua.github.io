@@ -1,57 +1,59 @@
-import assert from "node:assert/strict";
-import { before, describe, it } from "node:test";
+import { describe, expect, it } from "vite-plus/test";
+
 import { markdownProcessor } from "../../src/lib/markdown";
 
-let renderMarkdown: (source: string) => Promise<string>;
-
-before(async () => {
+const renderMarkdown = async (source: string): Promise<string> => {
   const renderer = await markdownProcessor.createRenderer({});
-  renderMarkdown = async (source) => (await renderer.render(source)).code;
-});
+  const rendered = await renderer.render(source);
+  return rendered.code;
+};
 
 describe("mermaid diagram rendering", () => {
   it("renders mermaid code blocks as static inline SVG", async () => {
+    expect.hasAssertions();
+
     const html = await renderMarkdown("```mermaid\nflowchart LR\n  A[开始] --> B[结束]\n```");
 
-    assert.match(html, /<div class="mermaid" data-mermaid-ssg="true"/u);
-    assert.match(html, /<svg\b/u);
-    assert.ok(!html.includes("<pre"), "expected no code block fallback for a valid diagram");
-  });
+    expect(html).toMatch(/<div class="mermaid" data-mermaid-ssg="true"/u);
+    expect(html).toMatch(/<svg\b/u);
+    expect(html).not.toContain("<pre");
+  }, 10_000);
 
   it("styles diagrams with the site theme variables", async () => {
+    expect.hasAssertions();
+
     const html = await renderMarkdown("```mermaid\nflowchart LR\n  A --> B\n```");
 
     for (const variable of ["--primary", "--background", "--foreground", "--muted"]) {
-      assert.ok(
-        html.includes(`var(${variable}`),
-        `expected diagram to reference ${variable} so it follows light/dark mode`,
-      );
+      expect(html).toContain(`var(${variable}`);
     }
-  });
+  }, 10_000);
 
   it("keeps diagram geometry intact for CSS-based scaling", async () => {
+    expect.hasAssertions();
+
     const html = await renderMarkdown("```mermaid\nflowchart LR\n  A --> B\n```");
 
-    assert.match(
-      html,
-      /<rect[^>]*\swidth="/u,
-      "node rects must keep their width/height attributes to stay visible",
-    );
-    assert.match(html, /<svg[^>]*\sviewBox="/u);
-  });
+    expect(html).toMatch(/<rect[^>]*\swidth="/u);
+    expect(html).toMatch(/<svg[^>]*\sviewBox="/u);
+  }, 10_000);
 
   it("falls back to a code block when a diagram cannot be rendered", async () => {
+    expect.hasAssertions();
+
     const html = await renderMarkdown("```mermaid\n不是一张图的乱码 text\n```");
 
-    assert.match(html, /<pre class="mermaid"/u);
-    assert.ok(html.includes("不是一张图的乱码"), "expected the raw source to stay readable");
-    assert.ok(!html.includes("data-mermaid-ssg"), "expected no SVG for an invalid diagram");
-  });
+    expect(html).toMatch(/<pre class="mermaid"/u);
+    expect(html).toContain("不是一张图的乱码");
+    expect(html).not.toContain("data-mermaid-ssg");
+  }, 10_000);
 
   it("leaves non-mermaid code blocks untouched", async () => {
+    expect.hasAssertions();
+
     const html = await renderMarkdown("```ts\nconst answer = 42;\n```");
 
-    assert.ok(!html.includes("mermaid"));
-    assert.match(html, /<pre\b/u);
-  });
+    expect(html).not.toContain("mermaid");
+    expect(html).toMatch(/<pre\b/u);
+  }, 10_000);
 });

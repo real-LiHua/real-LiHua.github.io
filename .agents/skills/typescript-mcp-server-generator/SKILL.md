@@ -1,7 +1,7 @@
 ---
 name: typescript-mcp-server-generator
-description: 'Use this skill when the user wants to create a new Model Context Protocol (MCP) server in TypeScript or Node.js. Also use it to expose TypeScript code, an API, or a database to AI clients as MCP tools. The skill makes an npm project with the MCP TypeScript SDK 2.x, Vitest tests, and client configuration. Do not use it for an MCP client or for a server in another language.'
-compatibility: 'Node.js 22.12 or later on an LTS line (22, 24, or 26), npm, and network access to download packages. The minimum Node.js versions for the MCP Inspector are 22.23.4, 24.22.1, and 26.12.1, one for each LTS line.'
+description: "Use this skill when the user wants to create a new Model Context Protocol (MCP) server in TypeScript or Node.js. Also use it to expose TypeScript code, an API, or a database to AI clients as MCP tools. The skill makes an npm project with the MCP TypeScript SDK 2.x, Vitest tests, and client configuration. Do not use it for an MCP client or for a server in another language."
+compatibility: "Node.js 22.12 or later on an LTS line (22, 24, or 26), npm, and network access to download packages. The minimum Node.js versions for the MCP Inspector are 22.23.4, 24.22.1, and 26.12.1, one for each LTS line."
 ---
 
 # TypeScript MCP Server Generator
@@ -81,41 +81,41 @@ Start from this template in `src/index.ts`:
 
 ```typescript
 #!/usr/bin/env node
-import { McpServer } from '@modelcontextprotocol/server';
-import { serveStdio } from '@modelcontextprotocol/server/stdio';
-import * as z from 'zod/v4';
+import { McpServer } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
 
 function createServer(): McpServer {
-    const server = new McpServer({ name: 'demo', version: '0.1.0' });
+  const server = new McpServer({ name: "demo", version: "0.1.0" });
 
-    server.registerTool(
-        'divide',
-        {
-            title: 'Divide',
-            description: 'Divide a by b.',
-            inputSchema: z.object({
-                a: z.number().describe('Dividend'),
-                b: z.number().describe('Divisor')
-            }),
-            outputSchema: z.object({ result: z.number() })
-        },
-        async ({ a, b }) => {
-            if (b === 0) {
-                return { content: [{ type: 'text', text: 'b must not be zero.' }], isError: true };
-            }
-            const result = a / b;
-            return {
-                content: [{ type: 'text', text: JSON.stringify({ result }) }],
-                structuredContent: { result }
-            };
-        }
-    );
+  server.registerTool(
+    "divide",
+    {
+      title: "Divide",
+      description: "Divide a by b.",
+      inputSchema: z.object({
+        a: z.number().describe("Dividend"),
+        b: z.number().describe("Divisor"),
+      }),
+      outputSchema: z.object({ result: z.number() }),
+    },
+    async ({ a, b }) => {
+      if (b === 0) {
+        return { content: [{ type: "text", text: "b must not be zero." }], isError: true };
+      }
+      const result = a / b;
+      return {
+        content: [{ type: "text", text: JSON.stringify({ result }) }],
+        structuredContent: { result },
+      };
+    },
+  );
 
-    return server;
+  return server;
 }
 
 void serveStdio(createServer);
-console.error('demo MCP server running on stdio');
+console.error("demo MCP server running on stdio");
 ```
 
 Then change the template to match the request of the user:
@@ -133,34 +133,39 @@ Use stdio by default. Read [references/streamable-http.md](references/streamable
 The test starts the built server as a subprocess. It connects to the server with the SDK client. Write a test for each tool and for each error result in `test/server.test.ts`:
 
 ```typescript
-import { Client } from '@modelcontextprotocol/client';
-import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
-import { afterAll, beforeAll, expect, test } from 'vitest';
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+import { afterAll, beforeAll, expect, test } from "vitest";
 
 let client: Client;
 
 beforeAll(async () => {
-    client = new Client({ name: 'test-client', version: '1.0.0' }, { versionNegotiation: { mode: { pin: '2026-07-28' } } });
-    await client.connect(new StdioClientTransport({ command: process.execPath, args: ['dist/index.js'] }));
+  client = new Client(
+    { name: "test-client", version: "1.0.0" },
+    { versionNegotiation: { mode: { pin: "2026-07-28" } } },
+  );
+  await client.connect(
+    new StdioClientTransport({ command: process.execPath, args: ["dist/index.js"] }),
+  );
 });
 
 afterAll(async () => {
-    await client.close();
+  await client.close();
 });
 
-test('negotiates the 2026-07-28 revision', () => {
-    expect(client.getNegotiatedProtocolVersion()).toBe('2026-07-28');
+test("negotiates the 2026-07-28 revision", () => {
+  expect(client.getNegotiatedProtocolVersion()).toBe("2026-07-28");
 });
 
-test('divide', async () => {
-    const result = await client.callTool({ name: 'divide', arguments: { a: 6, b: 3 } });
-    expect(result.structuredContent).toEqual({ result: 2 });
+test("divide", async () => {
+  const result = await client.callTool({ name: "divide", arguments: { a: 6, b: 3 } });
+  expect(result.structuredContent).toEqual({ result: 2 });
 });
 
-test('divide by zero', async () => {
-    const result = await client.callTool({ name: 'divide', arguments: { a: 1, b: 0 } });
-    expect(result.isError).toBe(true);
-    expect(JSON.stringify(result.content)).toContain('must not be zero');
+test("divide by zero", async () => {
+  const result = await client.callTool({ name: "divide", arguments: { a: 1, b: 0 } });
+  expect(result.isError).toBe(true);
+  expect(JSON.stringify(result.content)).toContain("must not be zero");
 });
 ```
 

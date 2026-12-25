@@ -19,17 +19,40 @@ export interface TelegramWebApp {
   onEvent: (event: string, handler: () => void) => void;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+const isTelegramWebApp = (value: unknown): value is TelegramWebApp =>
+  isRecord(value) &&
+  typeof value.platform === "string" &&
+  typeof value.version === "string" &&
+  typeof value.initData === "string";
+
+const getWindowTelegram = (): Record<string, unknown> | null => {
+  const rawWindow: unknown = window;
+  if (!isRecord(rawWindow)) {
+    return null;
+  }
+  const telegram = rawWindow.Telegram;
+  return isRecord(telegram) ? telegram : null;
+};
+
 const readWebApp = (): TelegramWebApp | null => {
-  const tg = (window as { Telegram?: { WebApp?: TelegramWebApp } }).Telegram?.WebApp;
-  if (!tg) {
+  const telegram = getWindowTelegram();
+  if (!telegram) {
+    return null;
+  }
+  const webApp = telegram.WebApp;
+  if (!isTelegramWebApp(webApp)) {
     return null;
   }
   // The SDK defines WebApp even in a plain browser (platform "unknown", empty
-  // initData); only a real launch may flip the page into Telegram mode.
-  if (tg.platform === "unknown" && !tg.initData) {
+  // InitData); only a real launch may flip the page into Telegram mode.
+  if (webApp.platform === "unknown" && !webApp.initData) {
     return null;
   }
-  return tg;
+  return webApp;
 };
 
 export const getTelegram = (): TelegramWebApp | null => {
@@ -42,7 +65,7 @@ export const getTelegram = (): TelegramWebApp | null => {
 
 export const isTelegram = (): boolean => getTelegram() !== null;
 
-const applyScheme = (tg: TelegramWebApp) => {
+const applyScheme = (tg: TelegramWebApp): void => {
   const dark = tg.colorScheme === "dark";
   document.documentElement.classList.toggle("dark", dark);
   const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
@@ -55,30 +78,75 @@ let initialized = false;
 
 const TGLAUNCH_KEY = "tg-launch";
 
-// Keep the sessionStorage launch record in sync with the client's latest
-// color scheme and theme parameters. In-app navigations are full page loads
-// that drop the URL fragment; the head bootstrap restores Telegram mode from
-// this record, so it must reflect themeChanged updates.
-const persistLaunch = (tg: TelegramWebApp) => {
+const serializeLaunch = (tg: TelegramWebApp): string => {
+  const stored = new URLSearchParams(sessionStorage.getItem(TGLAUNCH_KEY) ?? "");
+  stored.set("tgWebAppColorScheme", tg.colorScheme);
+  if (tg.platform && tg.platform !== "unknown") {
+    stored.set("tgWebAppPlatform", tg.platform);
+  }
+  if (tg.initData) {
+    stored.set("tgWebAppData", tg.initData);
+  }
+  if (tg.themeParams && typeof tg.themeParams === "object") {
+    stored.set("tgWebAppThemeParams", JSON.stringify(tg.themeParams));
+  }
+  return stored.toString();
+};
+
+const persistLaunch = (tg: TelegramWebApp): void => {
   try {
-    const stored = new URLSearchParams(sessionStorage.getItem(TGLAUNCH_KEY) ?? "");
-    stored.set("tgWebAppColorScheme", tg.colorScheme);
-    if (tg.platform && tg.platform !== "unknown") {
-      stored.set("tgWebAppPlatform", tg.platform);
-    }
-    if (tg.initData) {
-      stored.set("tgWebAppData", tg.initData);
-    }
-    if (tg.themeParams && typeof tg.themeParams === "object") {
-      stored.set("tgWebAppThemeParams", JSON.stringify(tg.themeParams));
-    }
-    if (stored.has("tgWebAppPlatform") || stored.has("tgWebAppData")) {
-      sessionStorage.setItem(TGLAUNCH_KEY, stored.toString());
+    const payload = serializeLaunch(tg);
+    if (payload.includes("tgWebAppPlatform") || payload.includes("tgWebAppData")) {
+      sessionStorage.setItem(TGLAUNCH_KEY, payload);
     }
   } catch {
     // Storage unavailable (private mode, quota) — page works with in-memory state only.
   }
 };
+
+const launchChrome = (tg: TelegramWebApp): void => {
+  try {
+    tg.ready();
+    if (!tg.isExpanded) {
+      tg.expand();
+    }
+  } catch {
+    // A client-side SDK error must not break the reader.
+  }
+};
+
+const syncChrome = (tg: TelegramWebApp): void => {
+  try {
+    tg.setHeaderColor("bg_color");
+  } catch {
+    // Older clients may not know the keyword; header just stays default.
+  }
+  try {
+    tg.setBackgroundColor("bg_color");
+  } catch {
+    // Same degradation path as the header.
+  }
+  if (tg.isVersionAtLeast("7.10")) {
+    try {
+      tg.setBottomBarColor?.("bottom_bar_bg_color");
+    } catch {
+      // Bottom bar color is optional chrome.
+    }
+  }
+};
+
+const handleThemeChanged = (tg: TelegramWebApp): void => {
+  applyScheme(tg);
+  syncChrome(tg);
+  persistLaunch(tg);
+};
+
+function initChrome(tg: TelegramWebApp): void {
+  launchChrome(tg);
+  applyScheme(tg);
+  syncChrome(tg);
+  persistLaunch(tg);
+}
 
 export const initTelegram = (): TelegramWebApp | null => {
   if (initialized) {
@@ -90,46 +158,10 @@ export const initTelegram = (): TelegramWebApp | null => {
   }
   initialized = true;
 
-  try {
-    tg.ready();
-    if (!tg.isExpanded) {
-      tg.expand();
-    }
-  } catch {
-    // A client-side SDK error must not break the reader.
-  }
-
-  const syncChrome = () => {
-    try {
-      tg.setHeaderColor("bg_color");
-    } catch {
-      // Older clients may not know the keyword; header just stays default.
-    }
-    try {
-      tg.setBackgroundColor("bg_color");
-    } catch {
-      // Same degradation path as the header.
-    }
-    if (tg.isVersionAtLeast("7.10")) {
-      try {
-        tg.setBottomBarColor?.("bottom_bar_bg_color");
-      } catch {
-        // Bottom bar color is optional chrome.
-      }
-    }
-  };
-
-  applyScheme(tg);
-  syncChrome();
-  persistLaunch(tg);
+  initChrome(tg);
 
   tg.onEvent("themeChanged", () => {
-    // The client re-injects --tg-theme-* before this fires; re-mirror the
-    // scheme and chrome onto our meta/class/chrome state, and persist them
-    // so the next in-app navigation restores the client's latest palette.
-    applyScheme(tg);
-    syncChrome();
-    persistLaunch(tg);
+    handleThemeChanged(tg);
   });
 
   return tg;

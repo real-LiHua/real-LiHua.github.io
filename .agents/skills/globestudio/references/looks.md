@@ -17,29 +17,29 @@ Dot color says what the look's shader does with `dotColor` and `dotGradient`. On
 
 ## All looks
 
-| id | Name | Blurb | Effect | Dot color | Shape | Background |
-|---|---|---|---|---|---|---|
-| `default` | Default | Clean cartography | `none` | kept | Circle | solid `#0a0a0a` |
-| `halftone` | Halftone | Newspaper print, browser-rendered | `halftone` | ignored: white ink, graphite with `theme=light` | Circle | solid `#0a0a0c` |
-| `risograph` | Risograph | Pink + cyan ink, misregistered on purpose | `risograph` | changed: light colors turn to pink and cyan ink | Circle | solid `#1a1410` |
-| `newsprint` | Newsprint | CMYK, four plates, rotated like the pros | `newsprint` | ignored: a CMYK print on white paper | Circle | solid `#15110c` |
-| `aurora` | Aurora | Northern-lights bands across the planet | `aurora` | changed: green, cyan and magenta bands over it | Particle Grid | space |
-| `pixel` | Pixel | An 8-bit world atlas | `pixel` | kept | Square | solid `#0a0814` |
-| `bayer` | Bayer | Classic-Mac threshold dither | `bayer` | kept | Square | solid `#171719` |
-| `atkinson` | Atkinson | Atkinson dither, sparser than Bayer | `atkinson` | kept | Square | solid `#171719` |
-| `wireframe` | Wireframe | Edge-traced, like a hand pulled print | `edge` | ignored: white ink, graphite with `theme=light` | Triangle | transparent |
-| `crt` | CRT | Cathode-ray phosphor glow | `crt` | kept | ASCII | solid `#020a10` |
-| `glitch` | Glitch | Signal break, RGB split | `glitch` | kept | Square | solid `#08020c` |
-| `badtv` | Bad TV | Analog tape decay | `badtv` | kept | Square | solid `#060608` |
-| `bloom` | Bloom | Atmosphere on fire | `bloom` | no dots: solid land, colored by `worldFill` | solid land | space |
-| `metal` | Metal | Liquid chrome, soft reflections | `metal` | ignored: chrome | Voxel | solid `#08080e` |
-| `iridescent` | Iridescent | Holographic foil sticker | `iridescent` | changed: light colors turn to a shifting foil hue | Star | solid `#000000` |
-| `pencil` | Pencil | Pencil-traced continents | `pencil` | ignored: graphite on paper | ASCII | solid `#14100a` |
-| `corrupt` | Corrupt | Datamosh corruption, on purpose | `corrupt` | changed: snapped to pure RGB colors | Square | solid `#100008` |
-| `toon` | Toon | Cel-shaded pop-art world | `toon` | ignored: white ink, graphite with `theme=light` | Circle | solid `#0b1a2c` |
-| `threshold` | Threshold | Pure two-tone binary | `threshold` | ignored: white ink, graphite with `theme=light` | Square | solid `#0a0a0a` |
-| `vapor` | Vapor | Synthwave horizon, pastel split | `chromatic` | kept | Diamond | solid `#1c0a2a` |
-| `topographic` | Sonar | Rings on a sonar screen | `wave` | kept | Ring | solid `#0f1419` |
+| id            | Name       | Blurb                                     | Effect       | Dot color                                         | Shape         | Background      |
+| ------------- | ---------- | ----------------------------------------- | ------------ | ------------------------------------------------- | ------------- | --------------- |
+| `default`     | Default    | Clean cartography                         | `none`       | kept                                              | Circle        | solid `#0a0a0a` |
+| `halftone`    | Halftone   | Newspaper print, browser-rendered         | `halftone`   | ignored: white ink, graphite with `theme=light`   | Circle        | solid `#0a0a0c` |
+| `risograph`   | Risograph  | Pink + cyan ink, misregistered on purpose | `risograph`  | changed: light colors turn to pink and cyan ink   | Circle        | solid `#1a1410` |
+| `newsprint`   | Newsprint  | CMYK, four plates, rotated like the pros  | `newsprint`  | ignored: a CMYK print on white paper              | Circle        | solid `#15110c` |
+| `aurora`      | Aurora     | Northern-lights bands across the planet   | `aurora`     | changed: green, cyan and magenta bands over it    | Particle Grid | space           |
+| `pixel`       | Pixel      | An 8-bit world atlas                      | `pixel`      | kept                                              | Square        | solid `#0a0814` |
+| `bayer`       | Bayer      | Classic-Mac threshold dither              | `bayer`      | kept                                              | Square        | solid `#171719` |
+| `atkinson`    | Atkinson   | Atkinson dither, sparser than Bayer       | `atkinson`   | kept                                              | Square        | solid `#171719` |
+| `wireframe`   | Wireframe  | Edge-traced, like a hand pulled print     | `edge`       | ignored: white ink, graphite with `theme=light`   | Triangle      | transparent     |
+| `crt`         | CRT        | Cathode-ray phosphor glow                 | `crt`        | kept                                              | ASCII         | solid `#020a10` |
+| `glitch`      | Glitch     | Signal break, RGB split                   | `glitch`     | kept                                              | Square        | solid `#08020c` |
+| `badtv`       | Bad TV     | Analog tape decay                         | `badtv`      | kept                                              | Square        | solid `#060608` |
+| `bloom`       | Bloom      | Atmosphere on fire                        | `bloom`      | no dots: solid land, colored by `worldFill`       | solid land    | space           |
+| `metal`       | Metal      | Liquid chrome, soft reflections           | `metal`      | ignored: chrome                                   | Voxel         | solid `#08080e` |
+| `iridescent`  | Iridescent | Holographic foil sticker                  | `iridescent` | changed: light colors turn to a shifting foil hue | Star          | solid `#000000` |
+| `pencil`      | Pencil     | Pencil-traced continents                  | `pencil`     | ignored: graphite on paper                        | ASCII         | solid `#14100a` |
+| `corrupt`     | Corrupt    | Datamosh corruption, on purpose           | `corrupt`    | changed: snapped to pure RGB colors               | Square        | solid `#100008` |
+| `toon`        | Toon       | Cel-shaded pop-art world                  | `toon`       | ignored: white ink, graphite with `theme=light`   | Circle        | solid `#0b1a2c` |
+| `threshold`   | Threshold  | Pure two-tone binary                      | `threshold`  | ignored: white ink, graphite with `theme=light`   | Square        | solid `#0a0a0a` |
+| `vapor`       | Vapor      | Synthwave horizon, pastel split           | `chromatic`  | kept                                              | Diamond       | solid `#1c0a2a` |
+| `topographic` | Sonar      | Rings on a sonar screen                   | `wave`       | kept                                              | Ring          | solid `#0f1419` |
 
 ## Each look
 

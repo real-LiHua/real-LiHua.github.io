@@ -12,9 +12,9 @@ Reference data for the `lsp-setup` skill. Each section contains install commands
 
 ### Install
 
-| OS      | Command                                               |
-|---------|-------------------------------------------------------|
-| Any     | `npm install -g typescript typescript-language-server` |
+| OS  | Command                                                |
+| --- | ------------------------------------------------------ |
+| Any | `npm install -g typescript typescript-language-server` |
 
 ### Config snippet
 
@@ -43,11 +43,11 @@ jdtls itself needs a recent JDK (**21 or newer** for current releases) on `JAVA_
 
 ### Install
 
-| OS      | Command                           |
-|---------|-----------------------------------|
-| macOS   | `brew install jdtls`              |
+| OS      | Command                                                                                                                                                                                      |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS   | `brew install jdtls`                                                                                                                                                                         |
 | Linux   | `brew install jdtls` (Homebrew on Linux), a distro package if available, or download a release from https://download.eclipse.org/jdtls/milestones/, extract it, and put its `bin/` on `PATH` |
-| Windows | Download from https://download.eclipse.org/jdtls/milestones/, extract, and add `bin\` to `PATH` (or use WSL with the Linux steps) |
+| Windows | Download from https://download.eclipse.org/jdtls/milestones/, extract, and add `bin\` to `PATH` (or use WSL with the Linux steps)                                                            |
 
 Windows note: the `bin/jdtls` wrapper is a Python 3.9+ script with no `.exe`/`.cmd` extension, so Windows cannot launch `jdtls` from `PATH` directly. Either use WSL, or configure the LSP `command` as `python` with the full path to the extensionless `bin\jdtls` launcher as the first argument followed by the other args (`jdtls.py` next to it is only the implementation module; running it directly does nothing), or launch the server JAR directly as described in the jdtls README.
 
@@ -62,10 +62,7 @@ Repo-level `.github/lsp.json` (no absolute paths; the data dir is relative to th
   "lspServers": {
     "java": {
       "command": "jdtls",
-      "args": [
-        "--jvm-arg=-Xmx2G",
-        "-data", ".jdtls-workspace"
-      ],
+      "args": ["--jvm-arg=-Xmx2G", "-data", ".jdtls-workspace"],
       "fileExtensions": {
         ".java": "java"
       }
@@ -86,10 +83,10 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                    |
-|---------|----------------------------|
-| Any     | `npm install -g pyright`   |
-| Any     | `pip install pyright`      |
+| OS  | Command                  |
+| --- | ------------------------ |
+| Any | `npm install -g pyright` |
+| Any | `pip install pyright`    |
 
 ### Config snippet
 
@@ -113,10 +110,10 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                                    |
-|---------|--------------------------------------------|
-| Any     | `go install golang.org/x/tools/gopls@latest` |
-| macOS   | `brew install gopls`                       |
+| OS    | Command                                      |
+| ----- | -------------------------------------------- |
+| Any   | `go install golang.org/x/tools/gopls@latest` |
+| macOS | `brew install gopls`                         |
 
 ### Config snippet
 
@@ -140,11 +137,11 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                        |
-|---------|--------------------------------|
-| Any     | `rustup component add rust-analyzer` |
-| macOS   | `brew install rust-analyzer`   |
-| Linux   | Distribution package or `rustup` |
+| OS      | Command                                                               |
+| ------- | --------------------------------------------------------------------- |
+| Any     | `rustup component add rust-analyzer`                                  |
+| macOS   | `brew install rust-analyzer`                                          |
+| Linux   | Distribution package or `rustup`                                      |
 | Windows | `rustup component add rust-analyzer` or download from GitHub releases |
 
 ### Config snippet
@@ -169,11 +166,11 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                                |
-|---------|----------------------------------------|
+| OS      | Command                                                           |
+| ------- | ----------------------------------------------------------------- |
 | macOS   | `brew install llvm` (clangd included) or Xcode command line tools |
-| Linux   | `apt install clangd` / `dnf install clang-tools-extra` |
-| Windows | Download LLVM from https://releases.llvm.org/ |
+| Linux   | `apt install clangd` / `dnf install clang-tools-extra`            |
+| Windows | Download LLVM from https://releases.llvm.org/                     |
 
 ### Config snippet
 
@@ -203,9 +200,9 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                                                        |
-|---------|----------------------------------------------------------------|
-| Any     | Requires the [.NET SDK](https://dot.net/download) installed    |
+| OS  | Command                                                     |
+| --- | ----------------------------------------------------------- |
+| Any | Requires the [.NET SDK](https://dot.net/download) installed |
 
 ### Config snippet
 
@@ -213,7 +210,15 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 {
   "csharp": {
     "command": "dotnet",
-    "args": ["dnx", "roslyn-language-server", "--yes", "--prerelease", "--", "--stdio", "--autoLoadProjects"],
+    "args": [
+      "dnx",
+      "roslyn-language-server",
+      "--yes",
+      "--prerelease",
+      "--",
+      "--stdio",
+      "--autoLoadProjects"
+    ],
     "fileExtensions": {
       ".cs": "csharp"
     }
@@ -229,9 +234,9 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                   |
-|---------|---------------------------|
-| Any     | `gem install solargraph`  |
+| OS  | Command                  |
+| --- | ------------------------ |
+| Any | `gem install solargraph` |
 
 ### Config snippet
 
@@ -257,9 +262,9 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                                    |
-|---------|--------------------------------------------|
-| Any     | `npm install -g intelephense`              |
+| OS  | Command                       |
+| --- | ----------------------------- |
+| Any | `npm install -g intelephense` |
 
 ### Config snippet
 
@@ -283,10 +288,10 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                                           |
-|---------|---------------------------------------------------|
-| macOS   | `brew install kotlin-language-server`             |
-| Any     | Download from GitHub releases and add to `PATH`   |
+| OS    | Command                                         |
+| ----- | ----------------------------------------------- |
+| macOS | `brew install kotlin-language-server`           |
+| Any   | Download from GitHub releases and add to `PATH` |
 
 ### Config snippet
 
@@ -311,11 +316,11 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                                                        |
-|---------|----------------------------------------------------------------|
-| macOS   | Included with Xcode; binary at `xcrun sourcekit-lsp`           |
-| Linux   | Included with Swift toolchain; install from https://swift.org  |
-| Windows | Included with Swift toolchain; install from https://swift.org  |
+| OS      | Command                                                       |
+| ------- | ------------------------------------------------------------- |
+| macOS   | Included with Xcode; binary at `xcrun sourcekit-lsp`          |
+| Linux   | Included with Swift toolchain; install from https://swift.org |
+| Windows | Included with Swift toolchain; install from https://swift.org |
 
 ### Config snippet
 
@@ -341,11 +346,11 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                              |
-|---------|--------------------------------------|
-| macOS   | `brew install lua-language-server`   |
-| Linux   | Download from GitHub releases        |
-| Windows | Download from GitHub releases        |
+| OS      | Command                            |
+| ------- | ---------------------------------- |
+| macOS   | `brew install lua-language-server` |
+| Linux   | Download from GitHub releases      |
+| Windows | Download from GitHub releases      |
 
 ### Config snippet
 
@@ -369,9 +374,9 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                                      |
-|---------|----------------------------------------------|
-| Any     | `npm install -g yaml-language-server`        |
+| OS  | Command                               |
+| --- | ------------------------------------- |
+| Any | `npm install -g yaml-language-server` |
 
 ### Config snippet
 
@@ -396,9 +401,9 @@ Maven (`pom.xml`) and Gradle (`build.gradle[.kts]`) projects are imported automa
 
 ### Install
 
-| OS      | Command                                       |
-|---------|-----------------------------------------------|
-| Any     | `npm install -g bash-language-server`         |
+| OS  | Command                               |
+| --- | ------------------------------------- |
+| Any | `npm install -g bash-language-server` |
 
 ### Config snippet
 

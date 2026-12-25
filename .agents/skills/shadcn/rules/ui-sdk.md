@@ -92,11 +92,11 @@ UI SDK needs no `TooltipProvider` and no `DirectionProvider`. Neither is exporte
 **Incorrect:**
 
 ```tsx
-import { TooltipProvider } from "@/components/ui/tooltip"
+import { TooltipProvider } from "@/components/ui/tooltip";
 
-;<TooltipProvider>
+<TooltipProvider>
   <App />
-</TooltipProvider>
+</TooltipProvider>;
 ```
 
 **Correct:**
@@ -254,28 +254,28 @@ Render `Toaster` once near the root and call `toast()` from the `toast` componen
 **Incorrect:**
 
 ```tsx
-import { toast } from "sonner"
+import { toast } from "sonner";
 
-toast.add({ title: "Changes saved." })
+toast.add({ title: "Changes saved." });
 ```
 
 **Correct:**
 
 ```tsx
-import { toast, Toaster } from "@/components/ui/toast"
+import { toast, Toaster } from "@/components/ui/toast";
 
 // Once, in the app root.
 
-;<Toaster>
+<Toaster>
   <App />
-</Toaster>
+</Toaster>;
 
-toast("Event created", { description: "Friday at 10:00 AM" })
-toast.success("Changes saved.")
-toast.error("Couldn't save changes.")
+toast("Event created", { description: "Friday at 10:00 AM" });
+toast.success("Changes saved.");
+toast.error("Couldn't save changes.");
 toast("Message archived", {
   action: { label: "Undo", onAction: () => restore() },
-})
+});
 ```
 
 ---

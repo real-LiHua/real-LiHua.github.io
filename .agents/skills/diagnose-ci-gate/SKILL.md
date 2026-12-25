@@ -1,5 +1,5 @@
 ---
-name: 'diagnose-ci-gate'
+name: "diagnose-ci-gate"
 description: 'Determine whether a failing CI check was caused by the current change, then recommend exactly one action. Use when a required check fails on a pull request, when asked "is this failure mine?", when a job passes locally but fails in CI, or before retrying a red build. Covers fetching the real log, reading the first error instead of the tail, classifying bug / flaky / environment / pipeline, comparing against the base branch and recent runs, reproducing with CI versions, and fixing a flaky test rather than re-running it forever.'
 ---
 
@@ -57,12 +57,12 @@ that emitted it and read that step's output.
 
 ### 3. Classify the failure
 
-| Class | Signal | Confirm by |
-| --- | --- | --- |
-| **Bug** | Same failure every run, deterministic input | Re-running fails identically at the same assertion |
-| **Flaky** | Passes sometimes, timing/ordering/network/shared state | At least one green run of the same job on the same SHA, or a local loop that fails intermittently |
-| **Environment** | Tool version, missing secret, runner image, cache, disk or memory | Version in CI differs from local, or the step fails before any project code runs |
-| **Pipeline** | The workflow itself is wrong: bad path filter, wrong working directory, missing dependency install, YAML error, or a check that asserts a target the pull request cannot produce (such as a production URL for a page that is not merged yet) | The command succeeds against the pull request's own build, and the workflow line or its target is demonstrably wrong |
+| Class           | Signal                                                                                                                                                                                                                                        | Confirm by                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| **Bug**         | Same failure every run, deterministic input                                                                                                                                                                                                   | Re-running fails identically at the same assertion                                                                   |
+| **Flaky**       | Passes sometimes, timing/ordering/network/shared state                                                                                                                                                                                        | At least one green run of the same job on the same SHA, or a local loop that fails intermittently                    |
+| **Environment** | Tool version, missing secret, runner image, cache, disk or memory                                                                                                                                                                             | Version in CI differs from local, or the step fails before any project code runs                                     |
+| **Pipeline**    | The workflow itself is wrong: bad path filter, wrong working directory, missing dependency install, YAML error, or a check that asserts a target the pull request cannot produce (such as a production URL for a page that is not merged yet) | The command succeeds against the pull request's own build, and the workflow line or its target is demonstrably wrong |
 
 Write the class and the evidence for it in one sentence each. A failure that
 cannot be classified is not ready for a fix.

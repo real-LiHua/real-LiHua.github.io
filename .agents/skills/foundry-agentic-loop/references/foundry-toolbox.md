@@ -30,10 +30,10 @@ Reference for the `foundry-agentic-loop` skill: how a solution's skills, MCP too
   # toolbox.yaml
   description: Claims tools
   skills:
-    - name: claims-policy          # omit version to follow the skill's default
+    - name: claims-policy # omit version to follow the skill's default
   connections:
-    - name: claims-mcp-conn        # RemoteTool (MCP)
-    - name: policy-search          # CognitiveSearch needs index
+    - name: claims-mcp-conn # RemoteTool (MCP)
+    - name: policy-search # CognitiveSearch needs index
       index: policies
   tools:
     - type: web_search

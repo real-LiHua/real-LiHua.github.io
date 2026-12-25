@@ -46,7 +46,7 @@ import { ClientSecretCredential } from "@azure/identity";
 const credential = new ClientSecretCredential(
   process.env.AZURE_TENANT_ID!,
   process.env.AZURE_CLIENT_ID!,
-  process.env.AZURE_CLIENT_SECRET!
+  process.env.AZURE_CLIENT_SECRET!,
 );
 
 const authProvider = new TokenCredentialAuthenticationProvider(credential, {
@@ -108,10 +108,7 @@ Both require the app registration platform to be **"Mobile and desktop applicati
 ```typescript
 import { User } from "@microsoft/microsoft-graph-types";
 
-const user: User = await graphClient
-  .api("/me")
-  .select("displayName,mail,jobTitle")
-  .get();
+const user: User = await graphClient.api("/me").select("displayName,mail,jobTitle").get();
 ```
 
 ### List with filter, select, and ordering
@@ -136,14 +133,10 @@ const firstPage = await graphClient.api("/me/messages").top(25).get();
 
 const allMessages: Message[] = [];
 
-const pageIterator = new PageIterator(
-  graphClient,
-  firstPage,
-  (message: Message) => {
-    allMessages.push(message);
-    return true; // return false to stop early
-  }
-);
+const pageIterator = new PageIterator(graphClient, firstPage, (message: Message) => {
+  allMessages.push(message);
+  return true; // return false to stop early
+});
 
 await pageIterator.iterate();
 ```
@@ -172,9 +165,7 @@ await graphClient.api(`/teams/${teamId}/channels/${channelId}/messages`).post({
 
 ```typescript
 const content = Buffer.from("file contents");
-await graphClient
-  .api(`/me/drive/root:/${fileName}:/content`)
-  .putStream(content);
+await graphClient.api(`/me/drive/root:/${fileName}:/content`).putStream(content);
 ```
 
 For files > 4 MB, use an upload session (`createUploadSession`).

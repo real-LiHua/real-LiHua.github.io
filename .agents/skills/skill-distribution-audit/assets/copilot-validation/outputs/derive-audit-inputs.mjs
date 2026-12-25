@@ -17,27 +17,35 @@ for (const stage of ["before", "after"]) {
   const source = readJson(`${stage}-source-index.json`);
   const marketplace = readJson(`${stage}-marketplace.json`);
   const discovery = readJson(`${stage}-discovery.json`);
-  const active = source.filter(item => item.status !== "deprecated");
+  const active = source.filter((item) => item.status !== "deprecated");
   const sourceByName = new Map();
   for (const item of source) {
     const paths = sourceByName.get(item.name) ?? [];
     paths.push(item.path);
     sourceByName.set(item.name, paths);
   }
-  const manifestPaths = marketplace.plugins.flatMap(plugin => plugin.skills);
-  const manifestDirs = manifestPaths.map(p => p.replaceAll("\\", "/").replace(/^\.\/|\/+$/g, ""));
-  const invalidManifestPaths = manifestDirs.filter(dir =>
-    !source.some(item => item.status !== "deprecated" && item.path.replace(/\/SKILL\.md$/, "") === dir));
+  const manifestPaths = marketplace.plugins.flatMap((plugin) => plugin.skills);
+  const manifestDirs = manifestPaths.map((p) => p.replaceAll("\\", "/").replace(/^\.\/|\/+$/g, ""));
+  const invalidManifestPaths = manifestDirs.filter(
+    (dir) =>
+      !source.some(
+        (item) => item.status !== "deprecated" && item.path.replace(/\/SKILL\.md$/, "") === dir,
+      ),
+  );
   const duplicateNames = [...sourceByName.entries()]
     .filter(([, paths]) => paths.length > 1)
     .map(([name, paths]) => ({ name, paths }));
-  const ambiguousDiscoveryNames = [...new Set(discovery)]
-    .filter(name => (sourceByName.get(name)?.length ?? 0) > 1);
+  const ambiguousDiscoveryNames = [...new Set(discovery)].filter(
+    (name) => (sourceByName.get(name)?.length ?? 0) > 1,
+  );
 
-  const expectedPaths = active.map(item => item.path.replace(/\/SKILL\.md$/, ""));
+  const expectedPaths = active.map((item) => item.path.replace(/\/SKILL\.md$/, ""));
   writeJson(`${stage}-expected-manifest.json`, expectedPaths);
   writeJson(`${stage}-manifest-paths.json`, manifestDirs);
-  writeJson(`${stage}-expected-discovery.json`, active.map(item => item.name));
+  writeJson(
+    `${stage}-expected-discovery.json`,
+    active.map((item) => item.name),
+  );
   writeJson(`${stage}-discovered-names.json`, discovery);
   writeJson(`${stage}-source-identity-map.json`, {
     sourceCount: source.length,

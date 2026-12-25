@@ -4,11 +4,11 @@ This contract applies to results of using agent-architecture on the user's task.
 
 ## Content by mode
 
-| Mode | Required final PDF content | What the visualization explains |
-|---|---|---|
-| Design | Goal/requirements and status; selected decisions/alternatives; domain capabilities, methods, context; applicable contracts, limits, authority; populated examples; acceptance/open limitations | Proposed agent, responsibility/data boundaries, main execution path |
-| Audit or diagnosis | Object/version/review scope; actual evidence; prioritized findings; failure chain/hypotheses; minimal corrections/closure checks; unknowns/conclusion limits | Actual path, first observable discrepancy, control that missed it; explicitly labeled proposed change |
-| Follow-up review | Previous finding statuses, inspected diff/new evidence, closed and still unknown items | Affected path or control change, without a new full redesign |
+| Mode               | Required final PDF content                                                                                                                                                                     | What the visualization explains                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Design             | Goal/requirements and status; selected decisions/alternatives; domain capabilities, methods, context; applicable contracts, limits, authority; populated examples; acceptance/open limitations | Proposed agent, responsibility/data boundaries, main execution path                                   |
+| Audit or diagnosis | Object/version/review scope; actual evidence; prioritized findings; failure chain/hypotheses; minimal corrections/closure checks; unknowns/conclusion limits                                   | Actual path, first observable discrepancy, control that missed it; explicitly labeled proposed change |
+| Follow-up review   | Previous finding statuses, inspected diff/new evidence, closed and still unknown items                                                                                                         | Affected path or control change, without a new full redesign                                          |
 
 Scale to the task: a small case may have a compact report. The PDF contains the substantive result, not just a summary linking an absent architecture. Detailed tables/evidence may be appendices or a companion editable document if the PDF makes their purpose and decision links clear. Preserve source links/versions and “requirement / proposal / assumption” and “designed / inspected / verified” statuses. Report date does not replace evidence date. Exclude secrets and sensitive raw data.
 

@@ -125,24 +125,31 @@ No code changed. I reviewed <brief scope>, existing tests, and repo test convent
    Suggested test: <specific recommendation>.
 
 **Suggested Test Plan**
+
 - <ordered list of concrete tests to add first>
 
 **Untested Or Weakly Tested Areas**
+
 - <for full-repo audits, list important routes/features/services/packages/workflows that lack proper tests, with brief evidence>
 
 **Existing Coverage Worth Keeping**
+
 - <only include useful tests that already protect important behavior>
 
 **Surveyed But Not Deeply Inspected**
+
 - <For full-repo audits only: surfaces that were inventoried but not inspected deeply this pass, and which to run next. Omit this section entirely for scoped audits.>
 
 **Checks Run**
+
 - `<command>`: <result>
 
 **Not Tested**
+
 - <test suites, services, browsers, credentials, or dependency gaps and why>
 
 **Assumptions**
+
 - <only include if useful>
 ```
 

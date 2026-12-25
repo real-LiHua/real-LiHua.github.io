@@ -51,10 +51,10 @@ export type Asset = {
 export function buildComparison(assets: Asset[]) {
   if (assets.length === 0) return null;
   const indexes = assets.map(
-    asset => new Map(asset.data.map(point => [point.time, point.value]))
+    (asset) => new Map(asset.data.map((point) => [point.time, point.value])),
   );
-  const baselineTime = assets[0].data.find(point =>
-    indexes.every(index => index.has(point.time))
+  const baselineTime = assets[0].data.find((point) =>
+    indexes.every((index) => index.has(point.time)),
   )?.time;
   if (baselineTime === undefined) return null;
 
@@ -64,8 +64,8 @@ export function buildComparison(assets: Asset[]) {
       throw new Error(`Invalid baseline for ${asset.id}`);
     }
     const data = asset.data
-      .filter(point => point.time >= baselineTime)
-      .map(point => ({ time: point.time, value: (point.value / baseline - 1) * 100 }));
+      .filter((point) => point.time >= baselineTime)
+      .map((point) => ({ time: point.time, value: (point.value / baseline - 1) * 100 }));
     return { ...asset, data };
   });
   return { baselineTime, series };
@@ -75,19 +75,17 @@ export function ReturnComparison({ assets }: { assets: Asset[] }) {
   const comparison = useMemo(() => buildComparison(assets), [assets]);
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   if (!comparison) return <p>No common baseline observation</p>;
-  const baselineLabel = new Date(comparison.baselineTime * 1000)
-    .toISOString()
-    .slice(0, 10);
+  const baselineLabel = new Date(comparison.baselineTime * 1000).toISOString().slice(0, 10);
 
   return (
     <section>
       <p>Price return since {baselineLabel} UTC</p>
-      {comparison.series.map(asset => (
+      {comparison.series.map((asset) => (
         <button
           key={asset.id}
           aria-pressed={!hidden.has(asset.id)}
           onClick={() =>
-            setHidden(previous => {
+            setHidden((previous) => {
               const next = new Set(previous);
               if (next.has(asset.id)) next.delete(asset.id);
               else next.add(asset.id);
@@ -103,7 +101,7 @@ export function ReturnComparison({ assets }: { assets: Asset[] }) {
         containerProps={{ style: { height: 360 } }}
       >
         <Pane>
-          {comparison.series.map(asset => (
+          {comparison.series.map((asset) => (
             <LineSeries
               key={asset.id}
               data={asset.data}
@@ -115,8 +113,7 @@ export function ReturnComparison({ assets }: { assets: Asset[] }) {
                 priceFormat: {
                   type: "custom",
                   minMove: 0.01,
-                  formatter: (value: number) =>
-                    `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`,
+                  formatter: (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`,
                 },
               }}
             />

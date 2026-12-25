@@ -14,7 +14,5 @@
   },
   "changes": [],
   "verification": [],
-  "gaps": [
-    "Replace this with the exact missing proof layer."
-  ]
+  "gaps": ["Replace this with the exact missing proof layer."]
 }

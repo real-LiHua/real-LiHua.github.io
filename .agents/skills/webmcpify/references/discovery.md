@@ -1,29 +1,29 @@
 # Discovery — publishing the tool surface off-page
 
 WebMCP tools only exist once the page runs. Crawlers, directories, and browser
-extensions want to know *before* navigating, so an ecosystem of pre-visit
+extensions want to know _before_ navigating, so an ecosystem of pre-visit
 discovery conventions has grown around the spec. This layer is **optional,
 non-normative, and public** — treat it as a separate deliverable, never as part
 of a default integration.
 
 ## Draft, experimental implementation and conventions — checked 2026-10-12
 
-| Surface | Status | Source |
-|---|---|---|
-| `document.modelContext` (imperative) | **CG draft**, not a finalized standard (Chrome origin trial) | [webmcp explainer](https://webmachinelearning.github.io/webmcp/) |
-| `navigator.modelContext` | **Deprecated** compatibility surface from the Chrome 149 trial — probe it as a fallback, never target it | same |
-| `toolname`, `tooldescription`, `toolautosubmit` on the `<form>`; `toolparamdescription` on the form **control** (or enclosing `<fieldset>`) | **Chrome experimental implementation / separate explainer** | [declarative-api-explainer](https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md) |
-| `toolactivated` / `toolcancel` events, `:tool-form-active` / `:tool-submit-active` | **Chrome experimental implementation / separate explainer** | [Chrome declarative guide](https://developer.chrome.com/docs/ai/webmcp/declarative-api) |
-| `/.well-known/webmcp` manifest | **Not specified.** Chrome discussed pre-visit discovery; nothing shipped. De-facto convention pushed by third-party checkers/registries | community |
-| `<link rel="webmcp">`, `Link: </.well-known/webmcp>; rel="webmcp"` | **Not specified** (RFC 8288 is, the `webmcp` relation is not registered) | community |
-| `llms.txt`, `AGENTS.md`, robots.txt AI-bot rules | Conventions, widely read | community |
+| Surface                                                                                                                                     | Status                                                                                                                                  | Source                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `document.modelContext` (imperative)                                                                                                        | **CG draft**, not a finalized standard (Chrome origin trial)                                                                            | [webmcp explainer](https://webmachinelearning.github.io/webmcp/)                                                 |
+| `navigator.modelContext`                                                                                                                    | **Deprecated** compatibility surface from the Chrome 149 trial — probe it as a fallback, never target it                                | same                                                                                                             |
+| `toolname`, `tooldescription`, `toolautosubmit` on the `<form>`; `toolparamdescription` on the form **control** (or enclosing `<fieldset>`) | **Chrome experimental implementation / separate explainer**                                                                             | [declarative-api-explainer](https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md) |
+| `toolactivated` / `toolcancel` events, `:tool-form-active` / `:tool-submit-active`                                                          | **Chrome experimental implementation / separate explainer**                                                                             | [Chrome declarative guide](https://developer.chrome.com/docs/ai/webmcp/declarative-api)                          |
+| `/.well-known/webmcp` manifest                                                                                                              | **Not specified.** Chrome discussed pre-visit discovery; nothing shipped. De-facto convention pushed by third-party checkers/registries | community                                                                                                        |
+| `<link rel="webmcp">`, `Link: </.well-known/webmcp>; rel="webmcp"`                                                                          | **Not specified** (RFC 8288 is, the `webmcp` relation is not registered)                                                                | community                                                                                                        |
+| `llms.txt`, `AGENTS.md`, robots.txt AI-bot rules                                                                                            | Conventions, widely read                                                                                                                | community                                                                                                        |
 
 The CG draft focuses on the imperative API: [upstream PR #338](https://github.com/webmachinelearning/webmcp/pull/338),
 merged 2026-10-08, removed the declarative section. Declarative forms remain an
 experimental Chrome implementation described by its [official guide](https://developer.chrome.com/docs/ai/webmcp/declarative-api)
 and the separate explainer; do not call them part of the current CG draft.
 
-Never invent attributes to satisfy a checker (see *Third-party audits* below).
+Never invent attributes to satisfy a checker (see _Third-party audits_ below).
 
 ## Rule 0 — record the approval before writing anything
 
@@ -108,6 +108,7 @@ are `name`, `description`, `version`, `tools[].name`, `tools[].description`;
   duplicated case. Public discovery documents are fetched cross-origin —
   `Access-Control-Allow-Origin: *` is appropriate here **because the file is public
   by construction**; never copy that header onto app routes.
+
 - Advertise it once per page: `<link rel="webmcp" href="/.well-known/webmcp" type="application/json">`
   and, where response headers are cheap to set, `Link: </.well-known/webmcp>; rel="webmcp"`.
   The same inheritance question applies to every location where you add `Link`:
@@ -136,11 +137,11 @@ extension, 2026-08):
 Classify every finding before reacting — **spec / convention / invented**:
 
 - **Spec.** Check it against the explainer or Chrome docs yourself. If it is a real
-  violation of a specified behaviour in *our* integration, the harness has a gap:
+  violation of a specified behaviour in _our_ integration, the harness has a gap:
   add the assertion to the spec file, watch it fail, then heal it like any other
   failure (contract changes still go back to the gate).
 - **Convention.** Report it with the trade-off; publishing is the human's call.
 - **Invented.** Say so in the report, with the source you checked, and stop.
 
-Never let the *score* drive the work: a red check is a question, and the answer is
+Never let the _score_ drive the work: a red check is a question, and the answer is
 sometimes "that check is wrong".

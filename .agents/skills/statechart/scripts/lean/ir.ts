@@ -15,8 +15,8 @@ export const LINE_WIDTH = 64;
 
 export type GoalId = number;
 export type StepId = number;
-export type Place = { line: number; column: number };
-export type Span = { line: number; column: number; endLine: number; endColumn: number };
+export interface Place { line: number; column: number }
+export interface Span { line: number; column: number; endLine: number; endColumn: number }
 
 export type DeclKind =
   | "theorem"
@@ -39,9 +39,9 @@ export const DECL_KINDS: readonly DeclKind[] = [
   "quot",
 ];
 
-export type SorryUse = { synthetic: boolean; at: Place | undefined; in?: string };
+export interface SorryUse { synthetic: boolean; at: Place | undefined; in?: string }
 
-export type Decl = {
+export interface Decl {
   name: string;
   userName: string;
   kind: DeclKind;
@@ -54,38 +54,38 @@ export type Decl = {
   group: string[];
   uses: string[];
   sorries: SorryUse[];
-};
+}
 
-export type Outside = {
+export interface Outside {
   name: string;
   kind: DeclKind;
   home: string;
   axioms: string[];
-};
+}
 
-export type Hyp = { name: string; type: string; value: string | undefined };
+export interface Hyp { name: string; type: string; value: string | undefined }
 
 export type GoalFinal = "assigned" | "open" | "gone";
 export type GoalClosedBy = "proof" | "sorry" | "error" | undefined;
 
-export type Goal = {
+export interface Goal {
   id: GoalId;
   tag: string | undefined;
   hyps: number[];
   target: string;
   final: GoalFinal;
   closedBy: GoalClosedBy;
-};
+}
 
-export type Step = {
+export interface Step {
   id: StepId;
   kind: string;
   text: string;
   span: Span;
   names: string[];
-};
+}
 
-export type Event = {
+export interface Event {
   step: StepId;
   before: GoalId[];
   after: GoalId[];
@@ -93,11 +93,11 @@ export type Event = {
   declared: GoalId[];
   reach: [GoalId, GoalId[]][];
   children: Event[];
-};
+}
 
-export type Root = { goal: GoalId; where: "body" | "term" | "termination" };
+export interface Root { goal: GoalId; where: "body" | "term" | "termination" }
 
-export type Script = {
+export interface Script {
   bodyText: string;
   roots: Root[];
   goals: Goal[];
@@ -105,11 +105,11 @@ export type Script = {
   steps: Step[];
   events: Event[];
   partial?: boolean;
-};
+}
 
-export type Message = { severity: "error" | "warning"; at: Place; text: string };
+export interface Message { severity: "error" | "warning"; at: Place; text: string }
 
-export type Facts = {
+export interface Facts {
   format: 1;
   lean: string;
   file: string;
@@ -122,29 +122,29 @@ export type Facts = {
   outside: Outside[];
   script: Script | undefined;
   messages: Message[];
-};
+}
 
 export type Through = "proof" | "definition";
 
-export type LemmaSorry = {
+export interface LemmaSorry {
   in: string;
   synthetic: boolean;
   at: Place | undefined;
-};
+}
 
-export type Lemma = {
+export interface Lemma {
   decl: Decl;
   to: { name: string; through: Through }[];
   library: string[];
   axioms: string[];
   sorries: LemmaSorry[];
-};
+}
 
-export type LemmaGraph = {
+export interface LemmaGraph {
   target: string;
   lemmas: Map<string, Lemma>;
   reducedEdges: number;
-};
+}
 
 export type DoubtKind = "sorry" | "error" | "axiom" | "native";
 
@@ -152,28 +152,28 @@ export type Doubt =
   | { kind: "sorry" | "error"; in: string; at: Place | undefined }
   | { kind: "axiom" | "native"; name: string };
 
-export type Trust = {
+export interface Trust {
   own: Map<string, Doubt[]>;
   below: Map<string, Doubt[]>;
   paths: { doubt: Doubt; path: string[] }[];
-};
+}
 
 export type TrustStatus = "clean" | "sorry" | "error" | "axiom" | "native" | "restsOn";
 export type BranchStatus = "clean" | "sorry" | "error" | "open" | "restsOn";
 
-export type BudgetedLemmas = {
+export interface BudgetedLemmas {
   graph: LemmaGraph;
   kept: Set<string>;
   hidden: Map<string, number>;
   total: number;
   cut: number;
-};
+}
 
-export type Close = { step: StepId; opens: GoalId[] };
-export type ProofTree = { roots: Root[]; closes: Map<GoalId, Close>; notes: string[] };
+export interface Close { step: StepId; opens: GoalId[] }
+export interface ProofTree { roots: Root[]; closes: Map<GoalId, Close>; notes: string[] }
 
 export type Mark = "sorry" | "error" | "open" | "restsOn";
-export type Block = {
+export interface Block {
   entry: GoalId;
   steps: StepId[];
   inlined: Map<StepId, string[]>;
@@ -182,18 +182,18 @@ export type Block = {
   into: Block[];
   marks: Set<Mark>;
   restsOnKinds?: Set<DoubtKind>;
-};
+}
 
-export type RootBlock = { root: Root; block: Block };
+export interface RootBlock { root: Root; block: Block }
 
-export type FoldedEntry = {
+export interface FoldedEntry {
   entry: GoalId;
   last: GoalId;
   tag: string | undefined;
   steps: StepId[];
   inlined: Map<StepId, string[]>;
   errorLabel: string | undefined;
-};
+}
 
 export type Drawn = Omit<Block, "into"> & {
   into: Drawn[];
@@ -204,21 +204,21 @@ export type Drawn = Omit<Block, "into"> & {
   hidden: { steps: number; cases: number } | undefined;
 };
 
-export type RootDrawn = { root: Root; block: Drawn };
+export interface RootDrawn { root: Root; block: Drawn }
 
-export type BudgetedBlocks = {
+export interface BudgetedBlocks {
   roots: RootDrawn[];
   totalBlocks: number;
   shownBlocks: number;
   hiddenBlocks: number;
-};
+}
 
-export type Verdict = {
+export interface Verdict {
   clean: boolean;
   reasons: string[];
-};
+}
 
-export type LemmaViewInfo = {
+export interface LemmaViewInfo {
   name: string;
   userName: string;
   shortName: string;
@@ -231,13 +231,13 @@ export type LemmaViewInfo = {
   status: TrustStatus;
   axioms: string[];
   library: string[];
-};
+}
 
 export type LemmaViewAnswer =
   | { hide: true }
   | { hide: false; label: string; group: string | undefined };
 
-export type BranchViewInfo = {
+export interface BranchViewInfo {
   id: string;
   goal: string;
   newHyps: Hyp[];
@@ -250,96 +250,96 @@ export type BranchViewInfo = {
   isRoot: boolean;
   isLeaf: boolean;
   times: number;
-};
+}
 
-export type BranchViewAnswer = {
+export interface BranchViewAnswer {
   label: string;
   detail: string | undefined;
-};
+}
 
-export type CaseLabelInfo = {
+export interface CaseLabelInfo {
   id: string;
   rawTag: string;
   parentTag: string | undefined;
   goal: string;
   status: BranchStatus;
   isLeaf: boolean;
-};
+}
 
-export type LeanViewTitle = {
+export interface LeanViewTitle {
   lemmas: string | undefined;
   proof: string | undefined;
-};
+}
 
 export const leanViewChecked: unique symbol = Symbol("leanViewChecked");
 
-export type CheckedLeanView = {
+export interface CheckedLeanView {
   readonly [leanViewChecked]: true;
   readonly title: LeanViewTitle | undefined;
   readonly lemma: ((info: LemmaViewInfo) => LemmaViewAnswer | undefined) | undefined;
   readonly group: ((info: LemmaViewInfo) => string | null | undefined) | undefined;
   readonly branch: ((info: BranchViewInfo) => BranchViewAnswer | undefined) | undefined;
   readonly caseLabel: ((tag: string, info: CaseLabelInfo) => string | undefined) | undefined;
-};
+}
 
-export type LemmaViewApplied = {
+export interface LemmaViewApplied {
   graph: LemmaGraph;
   labels: Map<string, string>;
   groups: Map<string, string | null>;
   hiddenCount: number;
-};
+}
 
-export type LeanCompileOptions = {
+export interface LeanCompileOptions {
   view?: CheckedLeanView;
   tactics?: boolean;
-};
+}
 
 export type FlowShape = "box" | "round" | "hexagon" | "circle" | "stub";
-export type FlowNode = { id: string; lines: string[]; shape: FlowShape; classes: string[] };
-export type FlowEdge = {
+export interface FlowNode { id: string; lines: string[]; shape: FlowShape; classes: string[] }
+export interface FlowEdge {
   from: string;
   to: string;
   label: string | undefined;
   dotted: boolean;
   thick: boolean;
-};
-export type Flow = {
+}
+export interface Flow {
   title: string | undefined;
   nodes: FlowNode[];
   edges: FlowEdge[];
   groups: { title: string; nodes: string[] }[];
   legend: { text: string; cls: string }[];
-};
+}
 
-export type CompileOutput = {
+export interface CompileOutput {
   report: string;
   files: Map<string, string>;
   exit: 0 | 1;
-};
+}
 
-const STANDARD_SET: ReadonlySet<string> = new Set(STANDARD_AXIOMS);
-const COMPILER_SET: ReadonlySet<string> = new Set(COMPILER_AXIOMS);
-const NATIVE_AXIOM_RE = /(?:^|\.)_native\.[^.]+\.ax(?:_\d+)?$/;
+const STANDARD_SET: ReadonlySet<string> = new Set(STANDARD_AXIOMS),
+ COMPILER_SET: ReadonlySet<string> = new Set(COMPILER_AXIOMS),
+ NATIVE_AXIOM_RE = /(?:^|\.)_native\.[^.]+\.ax(?:_\d+)?$/,
 
-const STANDARD_CASE_TAGS: Readonly<Record<string, string>> = {
-  mp: "Forward",
-  mpr: "Reverse",
+ STANDARD_CASE_TAGS: Readonly<Record<string, string>> = {
+  cons: "Non-empty list",
+  false: "When false",
   inl: "Left case",
   inr: "Right case",
-  zero: "Base case",
-  succ: "Inductive step",
+  mp: "Forward",
+  mpr: "Reverse",
   nil: "Empty list",
-  cons: "Non-empty list",
+  succ: "Inductive step",
   true: "When true",
-  false: "When false",
+  zero: "Base case",
 };
 
-export const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+export const byText = (a: string, b: string): number => (a < b ? -1 : (a > b ? 1 : 0));
 
 export const list = (items: readonly string[], join = "and"): string =>
   items.length <= 2
     ? items.join(` ${join} `)
-    : `${items.slice(0, -1).join(", ")}, ${join} ${items[items.length - 1]}`;
+    : `${items.slice(0, -1).join(", ")}, ${join} ${items.at(-1)}`;
 
 export const isStandardAxiom = (name: string): boolean => STANDARD_SET.has(name);
 
@@ -354,33 +354,33 @@ export const sortUnique = (items: Iterable<string>): string[] => [...new Set(ite
 
 export const must = <K, V>(map: ReadonlyMap<K, V>, key: K): V => {
   const value = map.get(key);
-  if (value === undefined) throw new Error(`Missing key ${String(key)}.`);
+  if (value === undefined) {throw new Error(`Missing key ${String(key)}.`);}
   return value;
 };
 
 export const append = <K, V>(map: Map<K, V[]>, key: K, value: V): void => {
   const listValue = map.get(key);
-  if (listValue) listValue.push(value);
-  else map.set(key, [value]);
+  if (listValue) {listValue.push(value);}
+  else {map.set(key, [value]);}
 };
 
 export const edgeKey = (edge: { from: string; to: string }): string => `${edge.from}\0${edge.to}`;
 
 export const shortName = (name: string): string => {
   const parts = name.split(".");
-  return parts[parts.length - 1] ?? name;
+  return parts.at(-1) ?? name;
 };
 
 export const firstSentence = (doc: string): string => {
-  const clean = doc.replace(/\s+/g, " ").trim();
-  const match = clean.match(/^(.+?[.!?])(?:\s|$)/);
+  const clean = doc.replaceAll(/\s+/g, " ").trim(),
+   match = clean.match(/^(.+?[.!?])(?:\s|$)/);
   return match ? match[1] : clean;
 };
 
 export const clipLine = (text: string, width: number = LINE_WIDTH): string => {
-  const clean = text.replace(/\s+/g, " ").trim();
-  const points = Array.from(clean);
-  if (points.length <= width) return clean;
+  const clean = text.replaceAll(/\s+/g, " ").trim(),
+   points = [...clean];
+  if (points.length <= width) {return clean;}
   const maxContent = Math.max(1, width - 1);
   if (points[maxContent] === " ") {
     return `${points
@@ -389,8 +389,8 @@ export const clipLine = (text: string, width: number = LINE_WIDTH): string => {
       .replace(/[,:;([-]+$/, "")
       .trimEnd()}…`;
   }
-  const slice = points.slice(0, maxContent);
-  const lastSpace = slice.lastIndexOf(" ");
+  const slice = points.slice(0, maxContent),
+   lastSpace = slice.lastIndexOf(" ");
   if (lastSpace > 0) {
     return `${slice
       .slice(0, lastSpace)
@@ -402,14 +402,14 @@ export const clipLine = (text: string, width: number = LINE_WIDTH): string => {
 };
 
 export const summarizeDoc = (doc: string, width: number = LINE_WIDTH): string => {
-  const clean = firstSentence(doc).replaceAll("`", "").replace(/\s+/g, " ").trim();
-  const points = Array.from(clean);
-  if (points.length <= width) return clean;
+  const clean = firstSentence(doc).replaceAll("`", "").replaceAll(/\s+/g, " ").trim(),
+   points = [...clean];
+  if (points.length <= width) {return clean;}
   const colonAt = clean.indexOf(": ");
-  if (colonAt >= 0) {
-    const prefix = clean.slice(0, colonAt).trimEnd();
-    const prefixLen = Array.from(prefix).length;
-    if (prefixLen >= 12 && prefixLen <= width) return prefix;
+  if (colonAt !== -1) {
+    const prefix = clean.slice(0, colonAt).trimEnd(),
+     prefixLen = [...prefix].length;
+    if (prefixLen >= 12 && prefixLen <= width) {return prefix;}
   }
   return clipLine(clean, width);
 };
@@ -418,10 +418,10 @@ export const stripCasePrefix = (input: {
   rawTag: string;
   ancestorTags: readonly string[];
 }): string => {
-  let best = input.rawTag;
-  let longest = -1;
+  let best = input.rawTag,
+   longest = -1;
   for (const anc of input.ancestorTags) {
-    if (!anc) continue;
+    if (!anc) {continue;}
     const prefix = `${anc}.`;
     if (input.rawTag.startsWith(prefix) && prefix.length > longest) {
       longest = prefix.length;
@@ -443,17 +443,17 @@ export const placeLeq = (a: Place, b: Place): boolean =>
   a.line < b.line || (a.line === b.line && a.column <= b.column);
 
 export const spanContainsPlace = (span: Span, at: Place): boolean =>
-  placeLeq({ line: span.line, column: span.column }, at) &&
-  placeLeq(at, { line: span.endLine, column: span.endColumn });
+  placeLeq({ column: span.column, line: span.line }, at) &&
+  placeLeq(at, { column: span.endColumn, line: span.endLine });
 
 export const spanContainsSpan = (outer: Span, inner: Span): boolean =>
   placeLeq(
-    { line: outer.line, column: outer.column },
-    { line: inner.line, column: inner.column },
+    { column: outer.column, line: outer.line },
+    { column: inner.column, line: inner.line },
   ) &&
   placeLeq(
-    { line: inner.endLine, column: inner.endColumn },
-    { line: outer.endLine, column: outer.endColumn },
+    { column: inner.endColumn, line: inner.endLine },
+    { column: outer.endColumn, line: outer.endLine },
   );
 
 export const spanStrictlyInside = (outer: Span, inner: Span): boolean =>
@@ -464,14 +464,14 @@ export const spanStrictlyInside = (outer: Span, inner: Span): boolean =>
     outer.endColumn !== inner.endColumn);
 
 export const spanSize = (span: Span): number =>
-  (span.endLine - span.line) * 10000 + (span.endColumn - span.column);
+  (span.endLine - span.line) * 10_000 + (span.endColumn - span.column);
 
 export const hasSubtreeMark = <T extends { marks: ReadonlySet<Mark>; into: readonly T[] }>(
   block: T,
 ): boolean => {
-  if (block.marks.size > 0) return true;
+  if (block.marks.size > 0) {return true;}
   for (const child of block.into) {
-    if (hasSubtreeMark(child)) return true;
+    if (hasSubtreeMark(child)) {return true;}
   }
   return false;
 };
@@ -480,30 +480,32 @@ export const trustStatusOf = (input: {
   own: readonly Doubt[];
   below: readonly Doubt[];
 }): TrustStatus => {
-  if (input.own.some((d) => d.kind === "error")) return "error";
-  if (input.own.some((d) => d.kind === "sorry")) return "sorry";
-  if (input.own.some((d) => d.kind === "native")) return "native";
-  if (input.own.some((d) => d.kind === "axiom")) return "axiom";
-  if (input.below.length > 0) return "restsOn";
+  if (input.own.some((d) => d.kind === "error")) {return "error";}
+  if (input.own.some((d) => d.kind === "sorry")) {return "sorry";}
+  if (input.own.some((d) => d.kind === "native")) {return "native";}
+  if (input.own.some((d) => d.kind === "axiom")) {return "axiom";}
+  if (input.below.length > 0) {return "restsOn";}
   return "clean";
 };
 
 export const branchStatusOf = (marks: ReadonlySet<Mark>): BranchStatus => {
-  if (marks.has("error")) return "error";
-  if (marks.has("sorry")) return "sorry";
-  if (marks.has("open")) return "open";
-  if (marks.has("restsOn")) return "restsOn";
+  if (marks.has("error")) {return "error";}
+  if (marks.has("sorry")) {return "sorry";}
+  if (marks.has("open")) {return "open";}
+  if (marks.has("restsOn")) {return "restsOn";}
   return "clean";
 };
 
 export const doubtKey = (d: Doubt): string => {
   switch (d.kind) {
     case "sorry":
-    case "error":
+    case "error": {
       return `${d.kind}\0${d.in}\0${d.at ? `${d.at.line}:${d.at.column}` : ""}`;
+    }
     case "axiom":
-    case "native":
+    case "native": {
       return `${d.kind}\0${d.name}`;
+    }
     default: {
       const _exhaustive: never = d;
       return _exhaustive;
@@ -513,18 +515,22 @@ export const doubtKey = (d: Doubt): string => {
 
 export const formatDoubt = (d: Doubt): string => {
   switch (d.kind) {
-    case "sorry":
+    case "sorry": {
       return d.at
         ? `unproven gap (sorry) in ${d.in} (${d.at.line}:${d.at.column})`
         : `unproven gap (sorry) in ${d.in}`;
-    case "error":
+    }
+    case "error": {
       return d.at
         ? `failing step in ${d.in} (${d.at.line}:${d.at.column})`
         : `failing step in ${d.in}`;
-    case "native":
+    }
+    case "native": {
       return `unchecked native code (${d.name})`;
-    case "axiom":
+    }
+    case "axiom": {
       return `custom axiom ${d.name}`;
+    }
     default: {
       const _exhaustive: never = d;
       return _exhaustive;

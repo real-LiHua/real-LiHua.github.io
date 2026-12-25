@@ -2,7 +2,7 @@
 name: ad-campaign-analyzer
 description: 'Use this skill when the user shares ad campaign performance data and asks what to cut, scale, or test. Trigger for prompts like "analyze my ad campaigns", "where am I wasting ad spend", "reallocate my ad budget", "which ads are actually working", or "ROAS analysis". Do not trigger for campaign planning or creative generation without performance data.'
 license: MIT
-compatibility: 'Cross-platform. Pure reasoning skill over user-provided campaign exports (CSV, paste, or screenshot from Google, Meta, or LinkedIn) — no external tools, network calls, or API keys.'
+compatibility: "Cross-platform. Pure reasoning skill over user-provided campaign exports (CSV, paste, or screenshot from Google, Meta, or LinkedIn) — no external tools, network calls, or API keys."
 metadata:
   version: "1.0"
   author: GooseWorks
@@ -53,29 +53,29 @@ Take raw campaign performance data and turn it into clear decisions. This skill 
 
 ### Accepted Data Formats
 
-| Source | Key Columns Expected |
-|--------|---------------------|
-| **Google Ads** | Campaign, Ad Group, Keyword, Impressions, Clicks, CTR, CPC, Conversions, Conv Rate, Cost, Conv Value |
-| **Meta Ads** | Campaign, Ad Set, Ad, Impressions, Reach, Clicks, CTR, CPC, Conversions, Cost Per Result, Amount Spent, ROAS |
-| **LinkedIn Ads** | Campaign, Impressions, Clicks, CTR, CPC, Conversions, Cost, Leads |
+| Source           | Key Columns Expected                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Google Ads**   | Campaign, Ad Group, Keyword, Impressions, Clicks, CTR, CPC, Conversions, Conv Rate, Cost, Conv Value         |
+| **Meta Ads**     | Campaign, Ad Set, Ad, Impressions, Reach, Clicks, CTR, CPC, Conversions, Cost Per Result, Amount Spent, ROAS |
+| **LinkedIn Ads** | Campaign, Impressions, Clicks, CTR, CPC, Conversions, Cost, Leads                                            |
 
 Normalize all data into a standard analysis format:
 
 | Dimension | Impressions | Clicks | CTR | CPC | Conversions | Conv Rate | CPA | Spend | Revenue/Value |
-|-----------|------------|--------|-----|-----|-------------|----------|-----|-------|--------------|
+| --------- | ----------- | ------ | --- | --- | ----------- | --------- | --- | ----- | ------------- |
 
 ### Multi-Channel Normalization
 
 When data spans multiple channels, also produce a channel-level rollup:
 
-| Channel | Monthly Spend | Impressions | Clicks | CTR | CPC | Conversions | Conv Rate | CPA | ROAS | CAC* |
-|---------|-------------|------------|--------|-----|-----|-------------|----------|-----|------|------|
-| Google Search | $[X] | [N] | [N] | [X%] | $[X] | [N] | [X%] | $[X] | [X] | $[X] |
-| Google Display | ... | | | | | | | | | |
-| Meta (FB/IG) | ... | | | | | | | | | |
-| LinkedIn | ... | | | | | | | | | |
-| [Other] | ... | | | | | | | | | |
-| **Total** | $[X] | | | | | [N] | | $[X] avg | [X] avg | $[X] avg |
+| Channel        | Monthly Spend | Impressions | Clicks | CTR  | CPC  | Conversions | Conv Rate | CPA      | ROAS    | CAC*     |
+| -------------- | ------------- | ----------- | ------ | ---- | ---- | ----------- | --------- | -------- | ------- | -------- |
+| Google Search  | $[X]          | [N]         | [N]    | [X%] | $[X] | [N]         | [X%]      | $[X]     | [X]     | $[X]     |
+| Google Display | ...           |             |        |      |      |             |           |          |         |          |
+| Meta (FB/IG)   | ...           |             |        |      |      |             |           |          |         |          |
+| LinkedIn       | ...           |             |        |      |      |             |           |          |         |          |
+| [Other]        | ...           |             |        |      |      |             |           |          |         |          |
+| **Total**      | $[X]          |             |        |      |      | [N]         |           | $[X] avg | [X] avg | $[X] avg |
 
 *CAC = Full customer acquisition cost if funnel data provided (CPA × close-rate adjustment)
 
@@ -93,38 +93,38 @@ This reveals which channels produce leads that actually close, not just convert.
 
 For each campaign:
 
-| Metric | Value | Benchmark | Status |
-|--------|-------|-----------|--------|
-| CTR | [X%] | [Industry avg] | [Good/Okay/Poor] |
-| CPC | $[X] | [Category avg] | [Good/Okay/Poor] |
-| Conv Rate | [X%] | [Benchmark] | [Good/Okay/Poor] |
-| CPA | $[X] | [Target or benchmark] | [Good/Okay/Poor] |
-| ROAS | [X] | [Target or benchmark] | [Good/Okay/Poor] |
-| Impression Share | [X%] | [>60% ideal] | [Good/Okay/Poor] |
+| Metric           | Value | Benchmark             | Status           |
+| ---------------- | ----- | --------------------- | ---------------- |
+| CTR              | [X%]  | [Industry avg]        | [Good/Okay/Poor] |
+| CPC              | $[X]  | [Category avg]        | [Good/Okay/Poor] |
+| Conv Rate        | [X%]  | [Benchmark]           | [Good/Okay/Poor] |
+| CPA              | $[X]  | [Target or benchmark] | [Good/Okay/Poor] |
+| ROAS             | [X]   | [Target or benchmark] | [Good/Okay/Poor] |
+| Impression Share | [X%]  | [>60% ideal]          | [Good/Okay/Poor] |
 
 ### 2B: Budget Waste Detection
 
 Identify spend that produced no or negative return:
 
-| Waste Type | Signal | Action |
-|-----------|--------|--------|
-| **Zero-conversion keywords/ads** | Spend > $[X] with 0 conversions | Pause or add negatives |
-| **High CPA outliers** | CPA > 3x target | Pause or restructure |
-| **Low CTR ads** | CTR < 50% of campaign average | Replace creative |
-| **Broad match bleed** | Search terms report showing irrelevant clicks | Add negative keywords |
-| **Audience overlap** | Same users hit by multiple campaigns | Exclude audiences |
-| **Dayparting waste** | Conversions cluster at certain hours; spend is 24/7 | Set ad schedule |
+| Waste Type                       | Signal                                              | Action                 |
+| -------------------------------- | --------------------------------------------------- | ---------------------- |
+| **Zero-conversion keywords/ads** | Spend > $[X] with 0 conversions                     | Pause or add negatives |
+| **High CPA outliers**            | CPA > 3x target                                     | Pause or restructure   |
+| **Low CTR ads**                  | CTR < 50% of campaign average                       | Replace creative       |
+| **Broad match bleed**            | Search terms report showing irrelevant clicks       | Add negative keywords  |
+| **Audience overlap**             | Same users hit by multiple campaigns                | Exclude audiences      |
+| **Dayparting waste**             | Conversions cluster at certain hours; spend is 24/7 | Set ad schedule        |
 
 ### 2C: Winner Identification
 
 Find what's actually working:
 
-| Winner Type | Signal | Action |
-|------------|--------|--------|
-| **Top-performing keywords** | Lowest CPA, highest conv rate | Increase bid, add variants |
-| **Winning ads** | Highest CTR + conv rate combo | Scale spend, clone for other groups |
-| **Best audiences** | Lowest CPA segment | Increase budget allocation |
-| **Best times** | Peak conversion hours/days | Concentrate budget |
+| Winner Type                 | Signal                        | Action                              |
+| --------------------------- | ----------------------------- | ----------------------------------- |
+| **Top-performing keywords** | Lowest CPA, highest conv rate | Increase bid, add variants          |
+| **Winning ads**             | Highest CTR + conv rate combo | Scale spend, clone for other groups |
+| **Best audiences**          | Lowest CPA segment            | Increase budget allocation          |
+| **Best times**              | Peak conversion hours/days    | Concentrate budget                  |
 
 ### 2D: Statistical Significance Check
 
@@ -158,11 +158,11 @@ Revenue: $[N]
 
 ### Funnel Drop-Off Diagnosis
 
-| Drop-Off Point | Rate | Benchmark | Likely Cause | Fix |
-|----------------|------|-----------|-------------|-----|
-| Impression → Click | [CTR%] | [Benchmark] | [Ad relevance / targeting] | [Copy/targeting change] |
-| Click → Conversion | [Conv%] | [Benchmark] | [Landing page / offer / audience mismatch] | [LP optimization] |
-| Conversion → Revenue | [Close%] | [Benchmark] | [Lead quality / sales process] | [Qualification criteria] |
+| Drop-Off Point       | Rate     | Benchmark   | Likely Cause                               | Fix                      |
+| -------------------- | -------- | ----------- | ------------------------------------------ | ------------------------ |
+| Impression → Click   | [CTR%]   | [Benchmark] | [Ad relevance / targeting]                 | [Copy/targeting change]  |
+| Click → Conversion   | [Conv%]  | [Benchmark] | [Landing page / offer / audience mismatch] | [LP optimization]        |
+| Conversion → Revenue | [Close%] | [Benchmark] | [Lead quality / sales process]             | [Qualification criteria] |
 
 ## Phase 4: Budget Reallocation
 
@@ -170,11 +170,12 @@ When data spans multiple channels, perform cross-channel budget optimization.
 
 ### 4A: Channel Efficiency Ranking
 
-| Rank | Channel | CPA | Funnel-Adj CAC | Share of Spend | Share of Conversions | Efficiency Index |
-|------|---------|-----|---------------|----------------|---------------------|-----------------|
-| 1 | [Channel] | $[X] | $[X] | [X%] | [X%] | [Conv share ÷ Spend share] |
+| Rank | Channel   | CPA  | Funnel-Adj CAC | Share of Spend | Share of Conversions | Efficiency Index           |
+| ---- | --------- | ---- | -------------- | -------------- | -------------------- | -------------------------- |
+| 1    | [Channel] | $[X] | $[X]           | [X%]           | [X%]                 | [Conv share ÷ Spend share] |
 
 **Efficiency Index:**
+
 - **> 1.0** = Under-invested (getting more than its share of conversions)
 - **= 1.0** = Proportional (fair share)
 - **< 1.0** = Over-invested (getting less than its share)
@@ -183,44 +184,47 @@ When data spans multiple channels, perform cross-channel budget optimization.
 
 For each channel, estimate if additional spend would yield proportional returns:
 
-| Channel | Current CPA | Impression Share / Saturation Signal | Marginal Return Estimate |
-|---------|-------------|-------------------------------------|------------------------|
-| Google Search | $[X] | [X%] impression share — room to grow | Likely positive |
-| Meta | $[X] | Frequency [X] — audience may be saturated | Diminishing |
-| LinkedIn | $[X] | Low volume — limited targeting pool | Ceiling soon |
+| Channel       | Current CPA | Impression Share / Saturation Signal      | Marginal Return Estimate |
+| ------------- | ----------- | ----------------------------------------- | ------------------------ |
+| Google Search | $[X]        | [X%] impression share — room to grow      | Likely positive          |
+| Meta          | $[X]        | Frequency [X] — audience may be saturated | Diminishing              |
+| LinkedIn      | $[X]        | Low volume — limited targeting pool       | Ceiling soon             |
 
 ### 4C: Funnel Stage Coverage
 
-| Funnel Stage | Channels Covering It | Current Spend | Gap? |
-|-------------|---------------------|--------------|------|
-| **Awareness** (top) | [Meta Display, YouTube] | $[X] | [Yes/No] |
-| **Consideration** (mid) | [Google Search, Meta retargeting] | $[X] | [Yes/No] |
-| **Decision** (bottom) | [Google Brand, Google Search] | $[X] | [Yes/No] |
-| **Retargeting** | [Meta, Google Display] | $[X] | [Yes/No] |
+| Funnel Stage            | Channels Covering It              | Current Spend | Gap?     |
+| ----------------------- | --------------------------------- | ------------- | -------- |
+| **Awareness** (top)     | [Meta Display, YouTube]           | $[X]          | [Yes/No] |
+| **Consideration** (mid) | [Google Search, Meta retargeting] | $[X]          | [Yes/No] |
+| **Decision** (bottom)   | [Google Brand, Google Search]     | $[X]          | [Yes/No] |
+| **Retargeting**         | [Meta, Google Display]            | $[X]          | [Yes/No] |
 
 ### 4D: Budget Shift Recommendations
 
-| Channel | Current Spend | Recommended Spend | Change | Reasoning |
-|---------|-------------|------------------|--------|-----------|
-| Google Search | $[X] | $[Y] | +$[Z] | [Lowest CPA, room to scale] |
-| Meta | $[X] | $[Y] | -$[Z] | [Audience saturation, frequency too high] |
-| LinkedIn | $[X] | $[Y] | $0 | [Maintain — niche but valuable] |
-| [New channel] | $0 | $[Y] | +$[Y] | [Test budget — competitors succeeding here] |
-| **Total** | $[X] | $[X] | $0 | Budget-neutral reallocation |
+| Channel       | Current Spend | Recommended Spend | Change | Reasoning                                   |
+| ------------- | ------------- | ----------------- | ------ | ------------------------------------------- |
+| Google Search | $[X]          | $[Y]              | +$[Z]  | [Lowest CPA, room to scale]                 |
+| Meta          | $[X]          | $[Y]              | -$[Z]  | [Audience saturation, frequency too high]   |
+| LinkedIn      | $[X]          | $[Y]              | $0     | [Maintain — niche but valuable]             |
+| [New channel] | $0            | $[Y]              | +$[Y]  | [Test budget — competitors succeeding here] |
+| **Total**     | $[X]          | $[X]              | $0     | Budget-neutral reallocation                 |
 
 ### 4E: Scenario Modeling
 
 **Scenario 1: Conservative shift (+/- 20%)**
+
 - Expected conversions: [N] (currently [N]) = [X%] improvement
 - Expected blended CPA: $[X] (currently $[X])
 - Risk: Low
 
 **Scenario 2: Aggressive shift (+/- 40%)**
+
 - Expected conversions: [N] = [X%] improvement
 - Expected blended CPA: $[X]
 - Risk: Medium — less data on scaled channels
 
 **Scenario 3: Budget increase to $[Y]/mo**
+
 - Recommended allocation: [table]
 - Expected conversions: [N]
 - New channels to test: [list]
@@ -245,9 +249,9 @@ Primary goal: [Conversions / Revenue / Leads]
 
 ## Performance Dashboard
 
-| Campaign | Spend | Impressions | Clicks | CTR | CPC | Conversions | CPA | ROAS | Verdict |
-|----------|-------|------------|--------|-----|-----|-------------|-----|------|---------|
-| [Name] | $[X] | [N] | [N] | [X%] | $[X] | [N] | $[X] | [X] | [Scale/Optimize/Pause] |
+| Campaign | Spend | Impressions | Clicks | CTR  | CPC  | Conversions | CPA  | ROAS | Verdict                |
+| -------- | ----- | ----------- | ------ | ---- | ---- | ----------- | ---- | ---- | ---------------------- |
+| [Name]   | $[X]  | [N]         | [N]    | [X%] | $[X] | [N]         | $[X] | [X]  | [Scale/Optimize/Pause] |
 
 ---
 
@@ -256,12 +260,15 @@ Primary goal: [Conversions / Revenue / Leads]
 **Total estimated waste: $[X] ([X%] of total spend)**
 
 ### Wasted on zero-conversion items: $[X]
+
 [List of keywords/ads/audiences with spend but no conversions]
 
 ### Wasted on high-CPA items: $[X]
+
 [List of items with CPA > 3x target]
 
 ### Recommended saves: $[X]/month
+
 [Specific items to pause]
 
 ---
@@ -269,18 +276,21 @@ Primary goal: [Conversions / Revenue / Leads]
 ## Winners to Scale
 
 ### Top Keywords/Audiences
+
 | Item | CPA | Conv Rate | Current Spend | Recommended Spend |
-|------|-----|----------|--------------|-------------------|
+| ---- | --- | --------- | ------------- | ----------------- |
 
 ### Top Ads
-| Ad | CTR | Conv Rate | Why It Works |
-|----|-----|----------|-------------|
+
+| Ad  | CTR | Conv Rate | Why It Works |
+| --- | --- | --------- | ------------ |
 
 ---
 
 ## A/B Test Results
 
 ### [Test Name]
+
 - Variant A: [Metric] (n=[N])
 - Variant B: [Metric] (n=[N])
 - Confidence: [X%]
@@ -292,20 +302,23 @@ Primary goal: [Conversions / Revenue / Leads]
 
 ### Current vs Recommended Allocation
 
-| Channel | Current | Recommended | Change | Why |
-|---------|---------|------------|--------|-----|
-| [Channel] | $[X] | $[Y] | [+/-$Z] | [1-line reason] |
+| Channel   | Current | Recommended | Change  | Why             |
+| --------- | ------- | ----------- | ------- | --------------- |
+| [Channel] | $[X]    | $[Y]        | [+/-$Z] | [1-line reason] |
 
 **Projected impact:**
+
 - Conversions: [N] → [N] (+[X%])
 - Blended CPA: $[X] → $[Y] (-[X%])
 
 ### Funnel Stage Coverage
+
 [Coverage map with gaps identified]
 
 ### New Channel Recommendations
 
 #### [Channel Name]
+
 - **Why test:** [Reasoning]
 - **Recommended test budget:** $[X]/mo for [X weeks]
 - **Success criteria:** CPA < $[X]
@@ -316,18 +329,21 @@ Primary goal: [Conversions / Revenue / Leads]
 ## Action Plan
 
 ### Immediate (This Week)
+
 - [ ] **Pause:** [Specific items — keywords, ads, audiences]
 - [ ] **Scale:** [Specific items — increase budget/bids]
 - [ ] **Add negatives:** [Specific keywords from search terms]
 - [ ] **Reallocate:** [Specific dollar shifts between channels]
 
 ### This Month
+
 - [ ] **Test:** [New ad angles / audiences / landing pages]
 - [ ] **Restructure:** [Ad groups that need splitting or merging]
 - [ ] **Optimize:** [Bid strategy changes]
 - [ ] **Monitor reallocation:** Track CPA shifts on scaled channels, watch for diminishing returns
 
 ### Next Month
+
 - [ ] **Expand:** [New campaigns / channels to test]
 - [ ] **Re-evaluate:** [Run this analysis again with new data, adjust allocations based on actual results]
 ```
@@ -336,11 +352,11 @@ Save to `campaign-analysis-[YYYY-MM-DD].md` in the current working directory (or
 
 ## Cost
 
-| Component | Cost |
-|-----------|------|
-| Data analysis | Free (LLM reasoning) |
-| Statistical calculations | Free |
-| **Total** | **Free** |
+| Component                | Cost                 |
+| ------------------------ | -------------------- |
+| Data analysis            | Free (LLM reasoning) |
+| Statistical calculations | Free                 |
+| **Total**                | **Free**             |
 
 ## Tools Required
 

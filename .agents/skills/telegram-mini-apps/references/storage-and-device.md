@@ -19,22 +19,22 @@ read it, so you MUST NOT put secrets here.
 Limits: 1,024 keys per bot per user; key 1–128 chars (`A-Z`, `a-z`, `0-9`, `_`, `-`);
 value 0–4,096 chars.
 
-| Method | Callback |
-|---|---|
-| `setItem(key, value[, cb])` | `(err, stored: boolean)` |
-| `getItem(key, cb)` | `(err, value: string)` |
-| `getItems(keys, cb)` | `(err, values: Record<string, string>)` |
-| `removeItem(key[, cb])` | `(err, removed: boolean)` |
-| `removeItems(keys[, cb])` | `(err, removed: boolean)` |
-| `getKeys(cb)` | `(err, keys: string[])` |
+| Method                      | Callback                                |
+| --------------------------- | --------------------------------------- |
+| `setItem(key, value[, cb])` | `(err, stored: boolean)`                |
+| `getItem(key, cb)`          | `(err, value: string)`                  |
+| `getItems(keys, cb)`        | `(err, values: Record<string, string>)` |
+| `removeItem(key[, cb])`     | `(err, removed: boolean)`               |
+| `removeItems(keys[, cb])`   | `(err, removed: boolean)`               |
+| `getKeys(cb)`               | `(err, keys: string[])`                 |
 
 ```ts
 const { CloudStorage } = Telegram.WebApp;
 
-await call<string>((cb) => CloudStorage.getItem('draft', cb));
-await call<boolean>((cb) => CloudStorage.setItem('draft', JSON.stringify(draft), cb));
+await call<string>((cb) => CloudStorage.getItem("draft", cb));
+await call<boolean>((cb) => CloudStorage.setItem("draft", JSON.stringify(draft), cb));
 const all = await call<Record<string, string>>((cb) =>
-  CloudStorage.getItems(['draft', 'lastTab'], cb),
+  CloudStorage.getItems(["draft", "lastTab"], cb),
 );
 ```
 
@@ -47,12 +47,12 @@ items you SHOULD use `SecureStorage`.
 Local persistent storage on the user's device, conceptually `localStorage` but scoped to
 the bot and available inside Telegram's WebView. Up to **5 MB per bot per user**.
 
-| Method | Callback |
-|---|---|
-| `setItem(key, value[, cb])` | `(err, stored: boolean)` |
-| `getItem(key, cb)` | `(err, value: string)` |
-| `removeItem(key[, cb])` | `(err, removed: boolean)` |
-| `clear([cb])` | `(err, cleared: boolean)` |
+| Method                      | Callback                  |
+| --------------------------- | ------------------------- |
+| `setItem(key, value[, cb])` | `(err, stored: boolean)`  |
+| `getItem(key, cb)`          | `(err, value: string)`    |
+| `removeItem(key[, cb])`     | `(err, removed: boolean)` |
+| `clear([cb])`               | `(err, cleared: boolean)` |
 
 You SHOULD use it for caches, offline copies, media metadata, and large UI state. It is
 local, so it does not sync and disappears if the user clears Telegram data or changes
@@ -62,13 +62,13 @@ device.
 
 Encrypted at rest — iOS Keychain, Android Keystore. Up to **10 items per bot per user**.
 
-| Method | Callback |
-|---|---|
-| `setItem(key, value[, cb])` | `(err, stored: boolean)` |
-| `getItem(key, cb)` | `(err, value, canRestore: boolean)` |
-| `restoreItem(key[, cb])` | `(err, value)`; prompts the user to restore from iCloud/backup |
-| `removeItem(key[, cb])` | `(err, removed: boolean)` |
-| `clear([cb])` | `(err, cleared: boolean)` |
+| Method                      | Callback                                                       |
+| --------------------------- | -------------------------------------------------------------- |
+| `setItem(key, value[, cb])` | `(err, stored: boolean)`                                       |
+| `getItem(key, cb)`          | `(err, value, canRestore: boolean)`                            |
+| `restoreItem(key[, cb])`    | `(err, value)`; prompts the user to restore from iCloud/backup |
+| `removeItem(key[, cb])`     | `(err, removed: boolean)`                                      |
+| `clear([cb])`               | `(err, cleared: boolean)`                                      |
 
 You SHOULD use it for refresh tokens, session keys, and biometric tokens. Ten items is
 small, so you SHOULD store one session blob rather than one key per field. If `getItem`
@@ -79,23 +79,23 @@ user out.
 
 You MUST call `init()` before reading any field.
 
-| Field | Notes |
-|---|---|
-| `isInited` | Init complete. |
-| `isBiometricAvailable` | Hardware and enrollment available. |
-| `biometricType` | `finger`, `face`, `unknown`. |
-| `isAccessRequested` | Permission was requested before. |
-| `isAccessGranted` | Permission granted. |
-| `isBiometricTokenSaved` | Token stored on this device. |
-| `deviceId` | Stable device identifier; bind tokens to it. |
+| Field                   | Notes                                        |
+| ----------------------- | -------------------------------------------- |
+| `isInited`              | Init complete.                               |
+| `isBiometricAvailable`  | Hardware and enrollment available.           |
+| `biometricType`         | `finger`, `face`, `unknown`.                 |
+| `isAccessRequested`     | Permission was requested before.             |
+| `isAccessGranted`       | Permission granted.                          |
+| `isBiometricTokenSaved` | Token stored on this device.                 |
+| `deviceId`              | Stable device identifier; bind tokens to it. |
 
-| Method | Callback |
-|---|---|
-| `init([cb])` | none |
-| `requestAccess({ reason }[, cb])` | `(granted: boolean)` |
-| `authenticate({ reason }[, cb])` | `(ok: boolean, token?: string)` |
-| `updateBiometricToken(token[, cb])` | `(updated: boolean)`; empty string removes |
-| `openSettings()` | User gesture only; opens system biometric settings |
+| Method                              | Callback                                           |
+| ----------------------------------- | -------------------------------------------------- |
+| `init([cb])`                        | none                                               |
+| `requestAccess({ reason }[, cb])`   | `(granted: boolean)`                               |
+| `authenticate({ reason }[, cb])`    | `(ok: boolean, token?: string)`                    |
+| `updateBiometricToken(token[, cb])` | `(updated: boolean)`; empty string removes         |
+| `openSettings()`                    | User gesture only; opens system biometric settings |
 
 ```ts
 const bm = Telegram.WebApp.BiometricManager;
@@ -105,12 +105,12 @@ if (!bm.isBiometricAvailable) return;
 
 if (!bm.isAccessGranted) {
   const granted = await new Promise<boolean>((resolve) =>
-    bm.requestAccess({ reason: 'Unlock your account' }, resolve),
+    bm.requestAccess({ reason: "Unlock your account" }, resolve),
   );
   if (!granted) return;
 }
 
-bm.authenticate({ reason: 'Confirm payment' }, async (ok, token) => {
+bm.authenticate({ reason: "Confirm payment" }, async (ok, token) => {
   if (!ok) return;
   // Send token + deviceId to the server for verification.
 });
@@ -130,7 +130,7 @@ const { Accelerometer, Gyroscope, DeviceOrientation } = Telegram.WebApp;
 Accelerometer.start({ refresh_rate: 100 }, (ok) => {
   if (!ok) return; // unsupported
 });
-Accelerometer.onEvent('accelerometerChanged', () => {
+Accelerometer.onEvent("accelerometerChanged", () => {
   use(Accelerometer.x, Accelerometer.y, Accelerometer.z);
 });
 Accelerometer.stop();
@@ -139,10 +139,10 @@ Gyroscope.start({ refresh_rate: 100 });
 DeviceOrientation.start({ refresh_rate: 100, need_absolute: true });
 ```
 
-| Object | Fields | Start params |
-|---|---|---|
-| `Accelerometer` | `isStarted`, `x`, `y`, `z` (m/s²) | `refresh_rate` 20–1000 ms, default 1000 |
-| `Gyroscope` | `isStarted`, `x`, `y`, `z` (rad/s) | `refresh_rate` 20–1000 ms |
+| Object              | Fields                                                      | Start params                                      |
+| ------------------- | ----------------------------------------------------------- | ------------------------------------------------- |
+| `Accelerometer`     | `isStarted`, `x`, `y`, `z` (m/s²)                           | `refresh_rate` 20–1000 ms, default 1000           |
+| `Gyroscope`         | `isStarted`, `x`, `y`, `z` (rad/s)                          | `refresh_rate` 20–1000 ms                         |
 | `DeviceOrientation` | `isStarted`, `absolute`, `alpha`, `beta`, `gamma` (radians) | `refresh_rate`, `need_absolute` (default `false`) |
 
 Events: `<name>Started`, `<name>Stopped`, `<name>Changed`, `<name>Failed` with
@@ -157,16 +157,16 @@ even when `need_absolute: true` was requested.
 
 You MUST call `init()` before use.
 
-| Field | Notes |
-|---|---|
-| `isInited`, `isLocationAvailable` | Availability state. |
-| `isAccessRequested`, `isAccessGranted` | Permission state. |
+| Field                                  | Notes               |
+| -------------------------------------- | ------------------- |
+| `isInited`, `isLocationAvailable`      | Availability state. |
+| `isAccessRequested`, `isAccessGranted` | Permission state.   |
 
-| Method | Callback |
-|---|---|
-| `init([cb])` | none |
+| Method            | Callback                                             |
+| ----------------- | ---------------------------------------------------- |
+| `init([cb])`      | none                                                 |
 | `getLocation(cb)` | `(locationData \| null)`; null when access is denied |
-| `openSettings()` | User gesture only |
+| `openSettings()`  | User gesture only                                    |
 
 ### LocationData
 
@@ -195,7 +195,7 @@ path when permission was denied permanently.
 and validates `initData`, so the endpoint knows the caller.
 
 ```ts
-Telegram.WebApp.Serverless.call('getProfile', { lang: 'en' }, (error, profile) => {
+Telegram.WebApp.Serverless.call("getProfile", { lang: "en" }, (error, profile) => {
   if (error) {
     console.error(error.message, error.type, error.status);
     return;
@@ -212,13 +212,13 @@ a generic backend proxy.
 
 ## Choosing storage
 
-| Need | Use |
-|---|---|
-| Preference that follows the user across devices | `CloudStorage` |
-| Large local cache or offline data | `DeviceStorage` |
-| Token or secret | `SecureStorage` (server-issued, short-lived) |
-| Non-critical UI state during a session | In-memory store |
-| Anything security-critical | Server database, keyed by validated `user.id` |
+| Need                                            | Use                                           |
+| ----------------------------------------------- | --------------------------------------------- |
+| Preference that follows the user across devices | `CloudStorage`                                |
+| Large local cache or offline data               | `DeviceStorage`                               |
+| Token or secret                                 | `SecureStorage` (server-issued, short-lived)  |
+| Non-critical UI state during a session          | In-memory store                               |
+| Anything security-critical                      | Server database, keyed by validated `user.id` |
 
 You MUST NOT treat client storage as authoritative for entitlements, balances, or
 identity. The client can be modified; the server cannot.

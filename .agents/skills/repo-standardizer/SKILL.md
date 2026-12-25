@@ -52,11 +52,11 @@ gh repo view OWNER/REPO --json name,owner,visibility,defaultBranchRef,isArchived
   -q '{name:.name, ownerType:.owner.type, visibility:.visibility, defaultBranch:.defaultBranchRef.name, archived:.isArchived, fork:.isFork}'
 ```
 
-| Field | Meaning | Consequence |
-|---|---|---|
-| `ownerType` | `User` = personal, `Organization` = org | Org repos can also use org-level rulesets; both support repo-level rulesets |
-| `visibility` | `PUBLIC` / `PRIVATE` / `INTERNAL` | Private: skip public-facing docs pressure, keep CI secrets minimal; public: README badges + CONTRIBUTING/SECURITY matter |
-| `archived` / `fork` | Read-only / fork | **Skip write modules**; report why |
+| Field               | Meaning                                 | Consequence                                                                                                              |
+| ------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `ownerType`         | `User` = personal, `Organization` = org | Org repos can also use org-level rulesets; both support repo-level rulesets                                              |
+| `visibility`        | `PUBLIC` / `PRIVATE` / `INTERNAL`       | Private: skip public-facing docs pressure, keep CI secrets minimal; public: README badges + CONTRIBUTING/SECURITY matter |
+| `archived` / `fork` | Read-only / fork                        | **Skip write modules**; report why                                                                                       |
 
 If the repo was not explicitly named by the user, confirm before touching an
 org or private repository.
@@ -168,40 +168,40 @@ that applies, but never force one the repo doesn't use.
 Examples in the tables below show the optional emoji style — apply them
 all or none per dimension (baseline ships plain `P0`–`P3`):
 
-| Label | Meaning | Color |
-|---|---|---|
+| Label   | Meaning                                                          | Color    |
+| ------- | ---------------------------------------------------------------- | -------- |
 | `🔴 P0` | Emergency: data loss, security bypass, crash loop, unusable core | `b60205` |
-| `🟠 P1` | High: blocks planned work, needs attention soon | `d93f0b` |
-| `🟡 P2` | Medium: normal priority | `fbca04` |
-| `🟢 P3` | Low: nice to have | `1a7f37` |
+| `🟠 P1` | High: blocks planned work, needs attention soon                  | `d93f0b` |
+| `🟡 P2` | Medium: normal priority                                          | `fbca04` |
+| `🟢 P3` | Low: nice to have                                                | `1a7f37` |
 
 **Dimension menu** (write each label in the user's chosen language):
 
-| Dimension | Labels (examples) | Add when |
-|---|---|---|
-| Type (always) | `🐛 bug` `✨ enhancement` `📚 documentation` `❓ question` `🙋 help wanted` `🌱 good first issue` | always |
-| Priority | `🔴 P0` `🟠 P1` `🟡 P2` `🟢 P3` | recommended |
-| Status | `🚧 in progress` `🧱 blocked` `✅ ready to merge` `🎉 merged` `🚫 wontfix` | recommended |
-| Impact | `impact: security` `impact: data-loss` `impact: availability` … | recommended; required for security-sensitive repos |
-| Rating (PR quality) | `rating: 🦞 diamond lobster` … themed tiers | PR-quality gate exists |
-| Issue rating | `issue-rating: 🦞 diamond lobster` … | issue-quality gate exists (may fold into Rating) |
-| Merge risk | `merge-risk: 🚨 security-boundary` `merge-risk: 🚨 availability` … | maintainer review process exists |
-| Size | `size: XS` `size: S` `size: M` `size: L` `size: XL` | large repo / team estimation |
-| Area / module | `area: core` `area: api` `area: cli` … | multi-module project |
-| Bug detail | `bug: behavior` `bug: crash` | crash-prone / many bug reports |
-| Governance / auto-close rules | `r: spam` `r: support` `r: no-ci-pr` … `clawsweeper:*` `triage:*` | automation bot enforces close/lock/review rules |
-| Close reason | `close: duplicate` `close: superseded` `close: invalid` … | close-automation bot exists |
-| Triage | `triage: bug` `triage: blocked` `triage: needs-review` … | triage workflow exists |
-| Proof | `proof: 🎥 video` `proof: 📸 screenshot` | reproduction evidence required |
-| Dependencies | `📦 dependencies` | dependabot / dependency PRs |
-| Security | `🔒 security` | security-sensitive repo |
-| Regression | `↩️ regression` | stable project (was-working-now-fails) |
-| Stale | `🕰️ stale` `🚫 no-stale` | stale automation exists |
-| Team | `team: <group>` | explicit division of labor |
-| Duplicate / invalid | `👯 duplicate` `🚫 invalid` | active public repo with many issues |
-| Channel | `channel: discord` `channel: telegram` … | multi-channel product (OpenClaw-style) |
-| App / platform | `app: ios` `app: android` `app: web-ui` … | multi-platform app |
-| Extensions / plugins | `extensions: <name>` `plugin: <name>` | plugin/extension ecosystem |
+| Dimension                     | Labels (examples)                                                                                 | Add when                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Type (always)                 | `🐛 bug` `✨ enhancement` `📚 documentation` `❓ question` `🙋 help wanted` `🌱 good first issue` | always                                             |
+| Priority                      | `🔴 P0` `🟠 P1` `🟡 P2` `🟢 P3`                                                                   | recommended                                        |
+| Status                        | `🚧 in progress` `🧱 blocked` `✅ ready to merge` `🎉 merged` `🚫 wontfix`                        | recommended                                        |
+| Impact                        | `impact: security` `impact: data-loss` `impact: availability` …                                   | recommended; required for security-sensitive repos |
+| Rating (PR quality)           | `rating: 🦞 diamond lobster` … themed tiers                                                       | PR-quality gate exists                             |
+| Issue rating                  | `issue-rating: 🦞 diamond lobster` …                                                              | issue-quality gate exists (may fold into Rating)   |
+| Merge risk                    | `merge-risk: 🚨 security-boundary` `merge-risk: 🚨 availability` …                                | maintainer review process exists                   |
+| Size                          | `size: XS` `size: S` `size: M` `size: L` `size: XL`                                               | large repo / team estimation                       |
+| Area / module                 | `area: core` `area: api` `area: cli` …                                                            | multi-module project                               |
+| Bug detail                    | `bug: behavior` `bug: crash`                                                                      | crash-prone / many bug reports                     |
+| Governance / auto-close rules | `r: spam` `r: support` `r: no-ci-pr` … `clawsweeper:*` `triage:*`                                 | automation bot enforces close/lock/review rules    |
+| Close reason                  | `close: duplicate` `close: superseded` `close: invalid` …                                         | close-automation bot exists                        |
+| Triage                        | `triage: bug` `triage: blocked` `triage: needs-review` …                                          | triage workflow exists                             |
+| Proof                         | `proof: 🎥 video` `proof: 📸 screenshot`                                                          | reproduction evidence required                     |
+| Dependencies                  | `📦 dependencies`                                                                                 | dependabot / dependency PRs                        |
+| Security                      | `🔒 security`                                                                                     | security-sensitive repo                            |
+| Regression                    | `↩️ regression`                                                                                   | stable project (was-working-now-fails)             |
+| Stale                         | `🕰️ stale` `🚫 no-stale`                                                                          | stale automation exists                            |
+| Team                          | `team: <group>`                                                                                   | explicit division of labor                         |
+| Duplicate / invalid           | `👯 duplicate` `🚫 invalid`                                                                       | active public repo with many issues                |
+| Channel                       | `channel: discord` `channel: telegram` …                                                          | multi-channel product (OpenClaw-style)             |
+| App / platform                | `app: ios` `app: android` `app: web-ui` …                                                         | multi-platform app                                 |
+| Extensions / plugins          | `extensions: <name>` `plugin: <name>`                                                             | plugin/extension ecosystem                         |
 
 **Governance rules (`r:` / bot labels) — gated by Preflight step 6.** Only
 consider this dimension if the user answered "yes" to automation bots / AI
@@ -218,17 +218,17 @@ boundaries.
 **Impact dimension** — the security "blast radius" judgement (generalized
 from OpenClaw; trim to the repo's actual failure modes):
 
-| Label | Meaning |
-|---|---|
-| `impact: security` | security boundary, credentials, authz, sandbox, sensitive data |
-| `impact: data-loss` | loses/corrupts/drops user, session, or config data |
-| `impact: availability` | crash, hang, restart loop, or process outage |
-| `impact: auth-provider` | auth / routing / model choice / secret resolution breaks |
-| `impact: session-state` | session / memory / state drifts or corrupts (stateful systems) |
-| `impact: message-loss` | messages/events lost, duplicated, or misrouted (messaging systems) |
-| `impact: ux-blocker` | user blocked with no terminal/logs/support (GUI products) |
-| `impact: ux-friction` | confusing flow / support burden (GUI products) |
-| `impact: other` | meaningful impact outside the owned taxonomy |
+| Label                   | Meaning                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| `impact: security`      | security boundary, credentials, authz, sandbox, sensitive data     |
+| `impact: data-loss`     | loses/corrupts/drops user, session, or config data                 |
+| `impact: availability`  | crash, hang, restart loop, or process outage                       |
+| `impact: auth-provider` | auth / routing / model choice / secret resolution breaks           |
+| `impact: session-state` | session / memory / state drifts or corrupts (stateful systems)     |
+| `impact: message-loss`  | messages/events lost, duplicated, or misrouted (messaging systems) |
+| `impact: ux-blocker`    | user blocked with no terminal/logs/support (GUI products)          |
+| `impact: ux-friction`   | confusing flow / support burden (GUI products)                     |
+| `impact: other`         | meaningful impact outside the owned taxonomy                       |
 
 **Step 3 — Color rules (mandatory):**
 
@@ -382,8 +382,8 @@ README (ask about languages FIRST):
   - Extra languages: `README.<lang>.md` (e.g. `README.zh.md`, `README.ja.md`).
   - Top of every file, a switcher line — current language as plain text,
     others as relative links:
-    - `README.md`:       `< English | 简体中文 >`  (简体中文 links to `README.zh.md`)
-    - `README.zh.md`:    `< English | 简体中文 >`  (English links to `README.md`)
+    - `README.md`: `< English | 简体中文 >` (简体中文 links to `README.zh.md`)
+    - `README.zh.md`: `< English | 简体中文 >` (English links to `README.md`)
   - Keep structure, badges, and anchors parallel across language files.
 - `README.md`: if missing or bare, generate one from `templates/README.md`
   (badges, install, usage, modules table). Keep the user's existing content if
@@ -444,13 +444,13 @@ into the target repo. **Unreplaced placeholders ship broken links** (badges,
 clone URL, discussions, security advisory, CODEOWNERS handle) into the
 user's repo.
 
-| Placeholder | Replace with |
-|---|---|
-| `OWNER` | target repo owner login (user or org) |
-| `REPO` | target repo name |
+| Placeholder      | Replace with                           |
+| ---------------- | -------------------------------------- |
+| `OWNER`          | target repo owner login (user or org)  |
+| `REPO`           | target repo name                       |
 | `OWNER_USERNAME` | owner's default reviewer / team handle |
-| `PROJECT_NAME` | project display name |
-| `YYYY-MM-DD` | current date |
+| `PROJECT_NAME`   | project display name                   |
+| `YYYY-MM-DD`     | current date                           |
 
 Resolve the values once up front, then substitute in every copied file
 (`config.yml`, `README*.md`, `SECURITY.md`, `CODEOWNERS`, `AGENTS.md` /

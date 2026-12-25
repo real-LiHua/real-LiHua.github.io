@@ -24,12 +24,12 @@ Normative keywords follow [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119): MU
 
 Every page MUST have all four. Missing any one is the usual cause of a bare link.
 
-| Property | Good value | Common mistake |
-|---|---|---|
-| `og:title` | Page-specific title, roughly 60–70 characters | Site name only, or the same title on every page |
-| `og:type` | `website` for hubs, `article` for posts, `profile` for people | Omitted, or a free-text word like `blog` |
-| `og:image` | Absolute `https://` URL to a 1200×630 (1.91:1) image, under ~5 MB | Relative `/og.png`, a logo, a 200×200 favicon |
-| `og:url` | Canonical absolute URL for this page | Omitted, or pointing at the site root on every page |
+| Property   | Good value                                                        | Common mistake                                      |
+| ---------- | ----------------------------------------------------------------- | --------------------------------------------------- |
+| `og:title` | Page-specific title, roughly 60–70 characters                     | Site name only, or the same title on every page     |
+| `og:type`  | `website` for hubs, `article` for posts, `profile` for people     | Omitted, or a free-text word like `blog`            |
+| `og:image` | Absolute `https://` URL to a 1200×630 (1.91:1) image, under ~5 MB | Relative `/og.png`, a logo, a 200×200 favicon       |
+| `og:url`   | Canonical absolute URL for this page                              | Omitted, or pointing at the site root on every page |
 
 `og:type` also accepts namespaced types from the protocol: `article`, `book`, `profile`, `music.song`, `music.album`, `music.playlist`, `music.radio_station`, `video.movie`, `video.episode`, `video.tv_show`, `video.other`, `website`. Custom types use a CURIE (`my_ns:thing`) plus a `prefix` attribute — if the user needs one, you MUST read the protocol link in [References](#references).
 

@@ -64,9 +64,7 @@ export function trailingSma(candles: CandleWithVolume[], period: number): SmaPoi
   return candles.map((bar, index) => {
     sum += bar.close;
     if (index >= period) sum -= candles[index - period].close;
-    return index + 1 < period
-      ? { time: bar.time }
-      : { time: bar.time, value: sum / period };
+    return index + 1 < period ? { time: bar.time } : { time: bar.time, value: sum / period };
   });
 }
 
@@ -89,22 +87,22 @@ export function AnalysisChart({
         low,
         close,
       })),
-    [candles]
+    [candles],
   );
   const volume = useMemo<HistogramData<UTCTimestamp>[]>(
     () =>
-      candles.map(bar => ({
+      candles.map((bar) => ({
         time: bar.time,
         value: bar.volume,
         color: bar.close >= bar.open ? "#26a69a80" : "#ef535080",
       })),
-    [candles]
+    [candles],
   );
   const sma = useMemo(() => trailingSma(candles, 20), [candles]);
 
   return (
     <section>
-      <button onClick={() => setShowRsi(value => !value)}>
+      <button onClick={() => setShowRsi((value) => !value)}>
         {showRsi ? "Hide RSI" : "Show RSI"}
       </button>
       <Chart
@@ -123,9 +121,7 @@ export function AnalysisChart({
               priceLineVisible: false,
             }}
           />
-          <WatermarkText
-            lines={[{ text: "PRICE + SMA 20", color: "#64748b80", fontSize: 14 }]}
-          />
+          <WatermarkText lines={[{ text: "PRICE + SMA 20", color: "#64748b80", fontSize: 14 }]} />
         </Pane>
         <Pane stretchFactor={1}>
           <HistogramSeries
@@ -148,18 +144,10 @@ export function AnalysisChart({
                 }),
               }}
             >
-              <PriceLine
-                price={70}
-                options={{ title: "70", color: "#a855f7", lineStyle: 2 }}
-              />
-              <PriceLine
-                price={30}
-                options={{ title: "30", color: "#a855f7", lineStyle: 2 }}
-              />
+              <PriceLine price={70} options={{ title: "70", color: "#a855f7", lineStyle: 2 }} />
+              <PriceLine price={30} options={{ title: "30", color: "#a855f7", lineStyle: 2 }} />
             </LineSeries>
-            <WatermarkText
-              lines={[{ text: "RSI 14", color: "#64748b80", fontSize: 14 }]}
-            />
+            <WatermarkText lines={[{ text: "RSI 14", color: "#64748b80", fontSize: 14 }]} />
           </Pane>
         )}
         <TimeScale>
@@ -222,9 +210,7 @@ export function PriceWithVolumeOverlay({
         frame = requestAnimationFrame(configureScales);
         return;
       }
-      priceSeries
-        .priceScale()
-        .applyOptions({ scaleMargins: { top: 0.05, bottom: 0.25 } });
+      priceSeries.priceScale().applyOptions({ scaleMargins: { top: 0.05, bottom: 0.25 } });
       volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
     };
     configureScales();
@@ -234,11 +220,7 @@ export function PriceWithVolumeOverlay({
   return (
     <Chart options={{ autoSize: true }} containerProps={{ style: { height: 360 } }}>
       <Pane>
-        <CandlestickSeries
-          ref={priceRef}
-          data={price}
-          options={{ priceScaleId: "right" }}
-        />
+        <CandlestickSeries ref={priceRef} data={price} options={{ priceScaleId: "right" }} />
         <HistogramSeries
           ref={volumeRef}
           data={volume}

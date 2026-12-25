@@ -32,9 +32,9 @@ evidence node.
 
 ## Edge test
 
-| Relation | Use when | Common counterfeit |
-| --- | --- | --- |
-| `supports` | The source increases reason to accept the target | Topical similarity |
-| `contradicts` | Both cannot hold under the same scope and conditions | Different dates or populations |
-| `qualifies` | The source narrows scope, strength, or applicability | Hiding inconvenient evidence |
-| `missing` | A specific absent fact blocks or could reverse the target | Generic “more research needed” |
+| Relation      | Use when                                                  | Common counterfeit             |
+| ------------- | --------------------------------------------------------- | ------------------------------ |
+| `supports`    | The source increases reason to accept the target          | Topical similarity             |
+| `contradicts` | Both cannot hold under the same scope and conditions      | Different dates or populations |
+| `qualifies`   | The source narrows scope, strength, or applicability      | Hiding inconvenient evidence   |
+| `missing`     | A specific absent fact blocks or could reverse the target | Generic “more research needed” |

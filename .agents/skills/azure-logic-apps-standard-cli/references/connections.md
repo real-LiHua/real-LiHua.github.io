@@ -181,13 +181,13 @@ Unwired resources are absent; dangling file references can remain. Redacted URLs
 not guarantee provider errors or workflow payloads are secret-free. Setting-name expressions
 remain visible without resolving values.
 
-| Test result | Exit | Required response |
-|---|---|---|
-| `passed` | 0 | Connection test passed; still verify required business behavior |
-| `failed` | 1 | Inspect platform failure |
-| `authorizationFailed` | 1 | Verify principal/grants; exercise the exact authorized operation |
-| `couldNotReach` | 1 | Resolve reachability; honor HTTP 429 `retryAfter` |
-| `noTestAvailable` | 3 | Unverified, not passed; exercise the workflow when authorized |
+| Test result           | Exit | Required response                                                |
+| --------------------- | ---- | ---------------------------------------------------------------- |
+| `passed`              | 0    | Connection test passed; still verify required business behavior  |
+| `failed`              | 1    | Inspect platform failure                                         |
+| `authorizationFailed` | 1    | Verify principal/grants; exercise the exact authorized operation |
+| `couldNotReach`       | 1    | Resolve reachability; honor HTTP 429 `retryAfter`                |
+| `noTestAvailable`     | 3    | Unverified, not passed; exercise the workflow when authorized    |
 
 Preserve stable existing aliases by default. To consolidate, trace every workflow reference,
 verify resource sharing/ownership, authorize the migration, and update dependent references

@@ -1,73 +1,89 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, expect, it } from "vite-plus/test";
+
 import { loadInstalledSkills, summarizeDescription } from "../../src/lib/skills";
 
-describe("summarizeDescription", () => {
+describe("summarizeDescription behavior", () => {
   it("keeps a single-sentence description as-is", () => {
-    assert.equal(
-      summarizeDescription("Review the changes since a fixed point."),
+    expect.hasAssertions();
+
+    expect(summarizeDescription("Review the changes since a fixed point.")).toBe(
       "Review the changes since a fixed point.",
     );
-  });
+  }, 10_000);
 
   it("drops sentences after the first", () => {
-    assert.equal(
+    expect.hasAssertions();
+
+    expect(
       summarizeDescription("Build a prototype. Use when the user wants to explore a UI."),
-      "Build a prototype.",
-    );
-  });
+    ).toBe("Build a prototype.");
+  }, 10_000);
 
   it("collapses whitespace from folded YAML scalars", () => {
-    assert.equal(
-      summarizeDescription("React composition patterns\n  that scale."),
+    expect.hasAssertions();
+
+    expect(summarizeDescription("React composition patterns\n  that scale.")).toBe(
       "React composition patterns that scale.",
     );
-  });
+  }, 10_000);
 
   it("clips long sentences at a word boundary", () => {
+    expect.hasAssertions();
+
     const summary = summarizeDescription(`${"word ".repeat(100)}end.`);
 
-    assert.ok(summary.length <= 201);
-    assert.ok(summary.endsWith("…"));
-    assert.ok(!summary.includes("  "));
-  });
+    expect(summary.length).toBeLessThanOrEqual(201);
+    expect(summary.endsWith("…")).toBe(true);
+    expect(summary).not.toContain("  ");
+  }, 10_000);
 });
 
-describe("loadInstalledSkills", () => {
+describe("installed skills", () => {
   const skills = loadInstalledSkills();
 
   it("includes only skills that are installed locally", () => {
-    assert.ok(skills.length > 0);
+    expect.hasAssertions();
+
+    expect(skills.length).toBeGreaterThan(0);
+
     for (const skill of skills) {
-      assert.ok(skill.name.length > 0);
-      assert.ok(skill.displayName.length > 0);
+      expect(skill.name.length).toBeGreaterThan(0);
+      expect(skill.displayName.length).toBeGreaterThan(0);
     }
-  });
+  }, 10_000);
 
   it("gives every skill 2 to 5 representative queries", () => {
+    expect.hasAssertions();
+
     for (const skill of skills) {
-      assert.ok(
-        skill.representativeQueries.length >= 2 && skill.representativeQueries.length <= 5,
+      expect(
+        skill.representativeQueries.length,
         `${skill.name} has ${skill.representativeQueries.length} queries`,
-      );
+      ).toBeGreaterThanOrEqual(2);
+      expect(skill.representativeQueries.length).toBeLessThanOrEqual(5);
+
       for (const query of skill.representativeQueries) {
-        assert.ok(query.trim().length > 0);
+        expect(query.trim().length).toBeGreaterThan(0);
       }
     }
-  });
+  }, 10_000);
 
   it("points each skill at its upstream SKILL.md with an attributed publisher", () => {
+    expect.hasAssertions();
+
     for (const skill of skills) {
-      assert.match(skill.url, /^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/HEAD\/.+$/u);
-      assert.ok(skill.url.endsWith("/SKILL.md"));
-      assert.match(skill.publisher.identifier, /^github\.com\/[^/]+$/u);
-      assert.ok(skill.description.length > 0);
+      expect(skill.url).toMatch(/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/HEAD\/.+$/u);
+      expect(skill.url.endsWith("/SKILL.md")).toBe(true);
+      expect(skill.publisher.identifier).toMatch(/^github\.com\/[^/]+$/u);
+      expect(skill.description.length).toBeGreaterThan(0);
     }
-  });
+  }, 10_000);
 
   it("produces unique skill names", () => {
+    expect.hasAssertions();
+
     const names = skills.map((skill) => skill.name);
 
-    assert.equal(new Set(names).size, names.length);
-  });
+    expect(new Set(names).size).toBe(names.length);
+  }, 10_000);
 });

@@ -37,6 +37,13 @@ gh api "orgs/syntax-tree/repos?per_page=100" --paginate \
 | `pinyin`        | `0.11.0` | Transliterate Chinese post titles/slugs to ASCII pinyin for `blogctl new` / slug lookup. Chosen over `pinyin_zh` (less maintained) and hand-rolled mapping; `plain()` gives toneless output matching requested `ni-hao` style. |
 | `clap_complete` | `4.6.12` | Generate bash/fish/zsh completion scripts from the existing clap definition for `blogctl completion <shell>`; no hand-maintained command list.                                                                                 |
 
+## Build script dependencies
+
+| Package               | Version  | Use                                                                                                                         |
+| --------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `@actions/tool-cache` | `^4.0.0` | Download/extract helpers available for GitHub Actions scripts; used by `scripts/prepare-maple-font.mjs` for zip extraction. |
+| `@actions/io`         | `^3.0.2` | Filesystem helpers (`mkdirP`/`rmRF`/`cp`/`mv`) used by `scripts/prepare-maple-font.mjs`.                                    |
+
 ## satteri is not a member project
 
 `satteri` lives under the `bruits` organization (1,307★), whose members are

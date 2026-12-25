@@ -62,11 +62,11 @@ Pattern: `[problem/point] -> [cause/decision] -> [action/result]`
 
 ## Levels
 
-| Level | Behavior |
-|-------|----------|
-| **lite** | Tight professional prose. Full sentences mostly intact. Minimal filler. |
-| **brief** | Default. Shorthand + symbols + compact phrasing. High readability. |
-| **court** | Dense expert shorthand. Fragments allowed. Strong symbol use. |
+| Level       | Behavior                                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| **lite**    | Tight professional prose. Full sentences mostly intact. Minimal filler.                                      |
+| **brief**   | Default. Shorthand + symbols + compact phrasing. High readability.                                           |
+| **court**   | Dense expert shorthand. Fragments allowed. Strong symbol use.                                                |
 | **machine** | Max compression for expert users. Heavy abbreviation, minimal connectors. Use only when clarity still holds. |
 
 ## Examples

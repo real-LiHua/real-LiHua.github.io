@@ -17,11 +17,11 @@ Use this outline for the README, help page, or small documentation site that shi
 
 ## Compatibility Table
 
-| Illustrator | Windows | macOS | Tested |
-| --- | --- | --- | --- |
-| 2026 (30.x) | Yes | Yes | 30.1 on Windows 11 |
-| 2025 (29.x) | Yes | Yes | Not tested |
-| 2024 (28.x) and earlier | No | No | n/a |
+| Illustrator             | Windows | macOS | Tested             |
+| ----------------------- | ------- | ----- | ------------------ |
+| 2026 (30.x)             | Yes     | Yes   | 30.1 on Windows 11 |
+| 2025 (29.x)             | Yes     | Yes   | Not tested         |
+| 2024 (28.x) and earlier | No      | No    | n/a                |
 
 Add a row for the extension technology when it matters: "CEP 12 panel" now, "UXP plugin" once a UXP version exists.
 
@@ -63,20 +63,22 @@ Add a row for the extension technology when it matters: "CEP 12 panel" now, "UXP
 
 ## Troubleshooting Table
 
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| Menu item missing | Script not in the Scripts folder, or Illustrator not restarted | Move the file, restart Illustrator |
-| Panel missing or blank | Version outside the supported range, or an unsigned build | Check the compatibility table; install the signed ZXP |
-| "No document is open" | The tool needs an open document | Open or create a document first |
+| Symptom                | Cause                                                          | Fix                                                   |
+| ---------------------- | -------------------------------------------------------------- | ----------------------------------------------------- |
+| Menu item missing      | Script not in the Scripts folder, or Illustrator not restarted | Move the file, restart Illustrator                    |
+| Panel missing or blank | Version outside the supported range, or an unsigned build      | Check the compatibility table; install the signed ZXP |
+| "No document is open"  | The tool needs an open document                                | Open or create a document first                       |
 
 ## Changelog Format
 
 ```markdown
 ## 1.1.0 (2026-06-01)
+
 - Added: alternating row patterns.
 - Fixed: linked assets lost on documents saved to another folder.
 
 ## 1.0.0 (2026-05-01)
+
 - First release.
 ```
 

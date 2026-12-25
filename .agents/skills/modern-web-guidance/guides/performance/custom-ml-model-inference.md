@@ -30,22 +30,24 @@ const LARGE_BUFFER_BYTES = 1024 * 1024 * 1024; // 1 GiB: set this to the largest
 
 // Returns null when the GPU path isn't available; use the fallback then.
 async function createGpuDevice({ f16 = false, largeBuffers = false } = {}) {
-  if (!('gpu' in navigator)) return null;
+  if (!("gpu" in navigator)) return null;
   try {
     const adapter = await navigator.gpu.requestAdapter(); // New adapter per device
     if (!adapter) return null;
     // Only request what's needed. The device enforces exactly the features and limits it
     // was created with, so exceeding a default limit fails on every device, not only on
     // users' devices with lower limits than the development machine.
-    const supportsF16 = f16 && adapter.features.has('shader-f16');
+    const supportsF16 = f16 && adapter.features.has("shader-f16");
     const requiredLimits = {};
     if (largeBuffers) {
       requiredLimits.maxBufferSize = Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxBufferSize);
-      requiredLimits.maxStorageBufferBindingSize =
-        Math.min(LARGE_BUFFER_BYTES, adapter.limits.maxStorageBufferBindingSize);
+      requiredLimits.maxStorageBufferBindingSize = Math.min(
+        LARGE_BUFFER_BYTES,
+        adapter.limits.maxStorageBufferBindingSize,
+      );
     }
     const device = await adapter.requestDevice({
-      requiredFeatures: supportsF16 ? ['shader-f16'] : [],
+      requiredFeatures: supportsF16 ? ["shader-f16"] : [],
       requiredLimits,
     });
     return { device, supportsF16 };
@@ -108,7 +110,7 @@ Upload static weights once, and per inference call only write the new input.
 function toGpuArray(float32Values, supportsF16) {
   if (!supportsF16) return float32Values;
   const length = float32Values.length + (float32Values.length % 2);
-  if (typeof Float16Array !== 'function') {
+  if (typeof Float16Array !== "function") {
     return toHalfBits(float32Values, length); // See "`Float16Array` fallback"
   }
   const half = new Float16Array(length);
@@ -132,7 +134,7 @@ This dense layer computes `output = ReLU(W · x + b)`. It reads `f16` or `f32` v
 
 ```js
 function createDenseLayerModule(device, supportsF16) {
-  const header = supportsF16 ? 'enable f16;\nalias wtype = f16;' : 'alias wtype = f32;';
+  const header = supportsF16 ? "enable f16;\nalias wtype = f16;" : "alias wtype = f32;";
   return device.createShaderModule({
     code: `
       ${header}
@@ -160,7 +162,10 @@ function createDenseLayerModule(device, supportsF16) {
 }
 
 // Uniform buffer: [inputSize, outputSize, padding, padding]
-const dimsBuffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+const dimsBuffer = device.createBuffer({
+  size: 16,
+  usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+});
 device.queue.writeBuffer(dimsBuffer, 0, new Uint32Array([inputSize, outputSize, 0, 0]));
 ```
 
@@ -176,9 +181,9 @@ Run weight loading and inference in a dedicated module Worker so input, scrollin
 
 ```js
 // main.js
-const worker = new Worker(new URL('./inference-worker.js', import.meta.url), { type: 'module' });
-worker.addEventListener('message', ({ data }) => renderResult(data.output));
-runButton.addEventListener('click', () => worker.postMessage({ type: 'infer', input }));
+const worker = new Worker(new URL("./inference-worker.js", import.meta.url), { type: "module" });
+worker.addEventListener("message", ({ data }) => renderResult(data.output));
+runButton.addEventListener("click", () => worker.postMessage({ type: "infer", input }));
 ```
 
 ```js
@@ -186,8 +191,8 @@ runButton.addEventListener('click', () => worker.postMessage({ type: 'infer', in
 let modelPromise = null; // Weights, plus the GPU resources or null for the CPU fallback
 let queue = Promise.resolve();
 
-self.addEventListener('message', ({ data }) => {
-  if (data.type !== 'infer') return;
+self.addEventListener("message", ({ data }) => {
+  if (data.type !== "infer") return;
   // Run one inference at a time: the staging buffer can't be mapped twice at once.
   queue = queue.then(() => infer(data.input));
 });
@@ -206,10 +211,10 @@ async function infer(input) {
       }
     }
     output ??= runOnCpu(model.weights, input); // denseLayerOnCpu() for each layer
-    self.postMessage({ type: 'result', output });
+    self.postMessage({ type: "result", output });
   } catch (err) {
     modelPromise = null; // Loading the weights failed: allow a retry
-    self.postMessage({ type: 'error', message: err.message });
+    self.postMessage({ type: "error", message: err.message });
   }
 }
 ```
@@ -232,8 +237,8 @@ GPU setup and execution can fail after detection succeeds. Most WebGPU calls don
 const maxBytes = Math.min(device.limits.maxBufferSize, device.limits.maxStorageBufferBindingSize);
 if (data.byteLength > maxBytes) return useFallback();
 
-device.pushErrorScope('out-of-memory');
-device.pushErrorScope('validation');
+device.pushErrorScope("out-of-memory");
+device.pushErrorScope("validation");
 const dataBuffer = device.createBuffer({
   size: data.byteLength,
   usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -244,18 +249,18 @@ if (validationError || oomError) return useFallback();
 device.queue.writeBuffer(dataBuffer, 0, data); // Write only to a buffer known to be valid
 
 // Each run: an invalid command buffer is dropped without an exception.
-device.pushErrorScope('validation');
+device.pushErrorScope("validation");
 device.queue.submit([encoder.finish()]);
 if (await device.popErrorScope()) return useFallback();
 
 // Errors outside any error scope, and device loss. One failure can trigger several of
 // these (a single invalid pass reports errors from both finish() and submit()), so react
 // only while this device is still the active one.
-device.addEventListener('uncapturederror', () => {
+device.addEventListener("uncapturederror", () => {
   if (gpu?.device === device) useFallback();
 });
 device.lost.then((info) => {
-  if (info.reason !== 'destroyed' && gpu?.device === device) useFallback();
+  if (info.reason !== "destroyed" && gpu?.device === device) useFallback();
 });
 ```
 

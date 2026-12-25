@@ -9,11 +9,11 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { extractFacts } from "../lean/run.ts";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const corpus = path.join(here, "lean-corpus");
-const entryTs = path.join(here, "../statechart.ts");
-const launcher = path.join(here, "../statechart");
-const read = (file: string) => fs.readFileSync(file, "utf8");
+const here = import.meta.dirname,
+ corpus = path.join(here, "lean-corpus"),
+ entryTs = path.join(here, "../statechart.ts"),
+ launcher = path.join(here, "../statechart"),
+ read = (file: string) => fs.readFileSync(file, "utf8");
 
 function runCli(input: {
   args: string[];
@@ -23,25 +23,25 @@ function runCli(input: {
 }) {
   const [file, ...prefix] = input.command ?? [process.execPath, entryTs];
   return spawnSync(file, [...prefix, ...input.args], {
-    encoding: "utf8",
     cwd: input.cwd,
+    encoding: "utf8",
     env: { ...process.env, ...input.env },
   });
 }
 
 for (const name of fs.readdirSync(corpus).sort()) {
   const dir = path.join(corpus, name);
-  if (!fs.statSync(dir).isDirectory()) continue;
+  if (!fs.statSync(dir).isDirectory()) {continue;}
 
   test(`lean corpus replay: ${name} matches golden report, charts, and exit code`, () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-lean-cli-"));
     try {
-      const out = path.join(tmp, "out");
-      const r = runCli({
+      const out = path.join(tmp, "out"),
+       r = runCli({
         args: [path.join(dir, `${name}.lean`), "main", "--out", out],
         env: { STATECHART_LEAN_REPLAY: dir },
-      });
-      const expectedExit = Number(read(path.join(dir, "expected.exit")).trim());
+      }),
+       expectedExit = Number(read(path.join(dir, "expected.exit")).trim());
       assert.equal(r.stderr, "");
       assert.equal(r.status, expectedExit);
       assert.equal(read(path.join(out, "report.md")), read(path.join(dir, "report.md")));
@@ -63,7 +63,7 @@ for (const name of fs.readdirSync(corpus).sort()) {
       }
       assert.ok(r.stdout.includes(`Wrote ${out}`));
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   });
 }
@@ -74,8 +74,8 @@ test("POSIX launcher dispatches .lean files and writes default <short-name>-proo
     const leanPath = path.join(tmp, "Clean.lean");
     fs.writeFileSync(leanPath, "");
     const r = runCli({
-      command: [launcher],
       args: [leanPath, "Clean.main"],
+      command: [launcher],
       env: { STATECHART_LEAN_REPLAY: path.join(corpus, "Clean") },
     });
     assert.equal(r.stderr, "");
@@ -95,7 +95,7 @@ test("POSIX launcher dispatches .lean files and writes default <short-name>-proo
     assert.equal(mismatch.status, 2);
     assert.match(mismatch.stderr, /do not match requested/);
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { force: true, recursive: true });
   }
 });
 
@@ -135,7 +135,7 @@ test("lean CLI rejects bad arguments, TLA-only flags, and unsupported lean-toolc
     assert.match(badPin.stderr, /Unsupported Lean toolchain v4\.32\.2/);
     assert.equal(fs.existsSync(path.join(tmp, "out")), false);
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { force: true, recursive: true });
   }
 });
 
@@ -144,9 +144,9 @@ test("lean CLI enforces --out safety for non-empty dir, existing file, broken li
   try {
     const leanPath = path.join(tmp, "Clean.lean");
     fs.writeFileSync(leanPath, "");
-    const replay = { STATECHART_LEAN_REPLAY: path.join(corpus, "Clean") };
+    const replay = { STATECHART_LEAN_REPLAY: path.join(corpus, "Clean") },
 
-    const nonEmpty = path.join(tmp, "nonempty");
+     nonEmpty = path.join(tmp, "nonempty");
     fs.mkdirSync(nonEmpty);
     fs.writeFileSync(path.join(nonEmpty, "keep.txt"), "safe");
     const rNonEmpty = runCli({ args: [leanPath, "main", "--out", nonEmpty], env: replay });
@@ -172,7 +172,7 @@ test("lean CLI enforces --out safety for non-empty dir, existing file, broken li
     assert.equal(rEmpty.status, 0);
     assert.ok(fs.existsSync(path.join(emptyDir, "lemmas.mmd")));
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { force: true, recursive: true });
   }
 });
 
@@ -185,23 +185,23 @@ for (const [sig, expectedCode] of [
     try {
       const leanPath = path.join(tmp, "Slow.lean");
       fs.writeFileSync(leanPath, "theorem t : True := trivial\n");
-      const marker = path.join(tmp, "started.pid");
-      const fakeExtractor = path.join(tmp, "slow-extract.mjs");
+      const marker = path.join(tmp, "started.pid"),
+       fakeExtractor = path.join(tmp, "slow-extract.mjs");
       fs.writeFileSync(
         fakeExtractor,
         `import fs from "node:fs";\nfs.writeFileSync(${JSON.stringify(marker)}, String(process.pid));\nsetInterval(() => {}, 1000);\n`,
       );
-      const out = path.join(tmp, "out");
-      const child = spawn(process.execPath, [entryTs, leanPath, "t", "--out", out], {
-        stdio: ["ignore", "pipe", "pipe"],
+      const out = path.join(tmp, "out"),
+       child = spawn(process.execPath, [entryTs, leanPath, "t", "--out", out], {
         env: { ...process.env, STATECHART_LEAN_EXTRACT_CMD: fakeExtractor },
-      });
+        stdio: ["ignore", "pipe", "pipe"],
+      }),
 
-      const stderrChunks: string[] = [];
+       stderrChunks: string[] = [];
       child.stderr.setEncoding("utf8");
       child.stderr.on("data", (chunk: string) => stderrChunks.push(chunk));
 
-      for (let i = 0; i < 100 && !fs.existsSync(marker); i++) await sleep(50);
+      for (let i = 0; i < 100 && !fs.existsSync(marker); i++) {await sleep(50);}
       assert.ok(fs.existsSync(marker), "extractor did not start in time");
       const childPid = Number(read(marker).trim());
 
@@ -221,7 +221,7 @@ for (const [sig, expectedCode] of [
       }
       assert.equal(alive, false, "extractor process survived signal cleanup");
     } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
+      fs.rmSync(tmp, { force: true, recursive: true });
     }
   });
 }
@@ -249,19 +249,19 @@ test("LEAN_SYSROOT rejects mismatched Lean versions before running Extract.lean"
     assert.match(r.stderr, /is Lean v4\.32\.2, but statechart requires v4\.34\.1/);
     assert.equal(fs.existsSync(path.join(tmp, "out")), false);
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { force: true, recursive: true });
   }
 });
 
 test("extractFacts AbortSignal kills spawned child process", async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-lean-abort-"));
-  const prevCmd = process.env.STATECHART_LEAN_EXTRACT_CMD;
-  const prevReplay = process.env.STATECHART_LEAN_REPLAY;
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-lean-abort-")),
+   prevCmd = process.env.STATECHART_LEAN_EXTRACT_CMD,
+   prevReplay = process.env.STATECHART_LEAN_REPLAY;
   try {
     const leanPath = path.join(tmp, "Slow.lean");
     fs.writeFileSync(leanPath, "theorem t : True := trivial\n");
-    const marker = path.join(tmp, "pid");
-    const fakeExtractor = path.join(tmp, "slow.mjs");
+    const marker = path.join(tmp, "pid"),
+     fakeExtractor = path.join(tmp, "slow.mjs");
     fs.writeFileSync(
       fakeExtractor,
       `import fs from "node:fs";\nfs.writeFileSync(${JSON.stringify(marker)}, String(process.pid));\nsetInterval(() => {}, 1000);\n`,
@@ -269,9 +269,9 @@ test("extractFacts AbortSignal kills spawned child process", async () => {
     process.env.STATECHART_LEAN_EXTRACT_CMD = fakeExtractor;
     delete process.env.STATECHART_LEAN_REPLAY;
 
-    const ac = new AbortController();
-    const pending = extractFacts({ file: leanPath, theorem: "t", signal: ac.signal });
-    for (let i = 0; i < 100 && !fs.existsSync(marker); i++) await sleep(50);
+    const ac = new AbortController(),
+     pending = extractFacts({ file: leanPath, signal: ac.signal, theorem: "t" });
+    for (let i = 0; i < 100 && !fs.existsSync(marker); i++) {await sleep(50);}
     assert.ok(fs.existsSync(marker), "child did not start");
     const pid = Number(read(marker).trim());
     ac.abort();
@@ -285,20 +285,20 @@ test("extractFacts AbortSignal kills spawned child process", async () => {
     }
     assert.equal(alive, false, "aborted child survived");
   } finally {
-    if (prevCmd === undefined) delete process.env.STATECHART_LEAN_EXTRACT_CMD;
-    else process.env.STATECHART_LEAN_EXTRACT_CMD = prevCmd;
-    if (prevReplay === undefined) delete process.env.STATECHART_LEAN_REPLAY;
-    else process.env.STATECHART_LEAN_REPLAY = prevReplay;
-    fs.rmSync(tmp, { recursive: true, force: true });
+    if (prevCmd === undefined) {delete process.env.STATECHART_LEAN_EXTRACT_CMD;}
+    else {process.env.STATECHART_LEAN_EXTRACT_CMD = prevCmd;}
+    if (prevReplay === undefined) {delete process.env.STATECHART_LEAN_REPLAY;}
+    else {process.env.STATECHART_LEAN_REPLAY = prevReplay;}
+    fs.rmSync(tmp, { force: true, recursive: true });
   }
 });
 
 test("lean CLI supports --tactics and --view and exits 2 when a view tries to hide sorry", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-lean-view-cli-"));
   try {
-    const cleanLean = path.join(corpus, "Clean", "Clean.lean");
-    const tacticsOut = path.join(tmp, "tactics");
-    const rTactics = runCli({
+    const cleanLean = path.join(corpus, "Clean", "Clean.lean"),
+     tacticsOut = path.join(tmp, "tactics"),
+     rTactics = runCli({
       args: [cleanLean, "main", "--tactics", "--out", tacticsOut],
       env: { STATECHART_LEAN_REPLAY: path.join(corpus, "Clean") },
     });
@@ -316,15 +316,15 @@ test("lean CLI supports --tactics and --view and exits 2 when a view tries to hi
         'export const caseLabel = (tag) => (tag === "zero" ? "Start at zero" : undefined);',
       ].join("\n"),
     );
-    const viewOut = path.join(tmp, "viewed");
-    const rView = runCli({
+    const viewOut = path.join(tmp, "viewed"),
+     rView = runCli({
       args: [cleanLean, "main", "--view", viewFile, "--out", viewOut],
       env: { STATECHART_LEAN_REPLAY: path.join(corpus, "Clean") },
     });
     assert.equal(rView.stderr, "");
     assert.equal(rView.status, 0);
-    const lemmasMmd = read(path.join(viewOut, "lemmas.mmd"));
-    const proofMmd = read(path.join(viewOut, "proof.mmd"));
+    const lemmasMmd = read(path.join(viewOut, "lemmas.mmd")),
+     proofMmd = read(path.join(viewOut, "proof.mmd"));
     assert.match(lemmasMmd, /title: "Doubling is always even"/);
     assert.match(lemmasMmd, /Core facts/);
     assert.match(lemmasMmd, /Plain main/);
@@ -338,8 +338,8 @@ test("lean CLI supports --tactics and --view and exits 2 when a view tries to hi
       badView,
       'export const lemma = (info) => (info.shortName === "bad_helper" ? null : undefined);\n',
     );
-    const badOut = path.join(tmp, "bad-out");
-    const rBad = runCli({
+    const badOut = path.join(tmp, "bad-out"),
+     rBad = runCli({
       args: [
         path.join(corpus, "WithSorry", "WithSorry.lean"),
         "main",
@@ -354,6 +354,6 @@ test("lean CLI supports --tactics and --view and exits 2 when a view tries to hi
     assert.match(rBad.stderr, /tried to hide .*bad_helper.*unproven gap \(sorry\)/);
     assert.equal(fs.existsSync(badOut), false);
   } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(tmp, { force: true, recursive: true });
   }
 });

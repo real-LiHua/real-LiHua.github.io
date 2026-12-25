@@ -14,7 +14,9 @@ const LOCATOR_PATTERNS = [
 
 export class MapValidationError extends Error {
   constructor(findings) {
-    super(`Evidence map is invalid (${findings.length} ${findings.length === 1 ? "finding" : "findings"}).`);
+    super(
+      `Evidence map is invalid (${findings.length} ${findings.length === 1 ? "finding" : "findings"}).`,
+    );
     this.name = "MapValidationError";
     this.findings = findings;
   }
@@ -54,10 +56,11 @@ function parseIsoDate(value) {
   const time = Date.UTC(year, month - 1, day);
   const date = new Date(time);
   if (
-    date.getUTCFullYear() !== year
-    || date.getUTCMonth() !== month - 1
-    || date.getUTCDate() !== day
-  ) return null;
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  )
+    return null;
   return time;
 }
 
@@ -81,17 +84,24 @@ function validUtcTimestamp(value) {
   if (!match) return false;
   const [, year, month, day, hour, minute, second] = match.map(Number);
   if (hour > 23 || minute > 59 || second > 59) return false;
-  return parseIsoDate(
-    `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
-  ) !== null;
+  return (
+    parseIsoDate(
+      `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    ) !== null
+  );
 }
 
 function boundedLocator(value) {
-  return typeof value === "string" && LOCATOR_PATTERNS.some((pattern) => pattern.test(value.trim()));
+  return (
+    typeof value === "string" && LOCATOR_PATTERNS.some((pattern) => pattern.test(value.trim()))
+  );
 }
 
 function sourceLocation(value) {
-  return typeof value === "string" && /^(?:https?:\/\/|file:\/\/|\.\.?[\\/]|[\\/]|[A-Za-z]:[\\/])/.test(value);
+  return (
+    typeof value === "string" &&
+    /^(?:https?:\/\/|file:\/\/|\.\.?[\\/]|[\\/]|[A-Za-z]:[\\/])/.test(value)
+  );
 }
 
 function substantiveExcerpt(value) {
@@ -126,7 +136,11 @@ export function inspectMapContract(map) {
   const updatedAt = parseIsoDate(map.updatedAt);
   if (typeof map.updatedAt === "string" && updatedAt === null) {
     findings.push(
-      finding("$.updatedAt", "map-date", "updatedAt must be a real calendar date in YYYY-MM-DD format."),
+      finding(
+        "$.updatedAt",
+        "map-date",
+        "updatedAt must be a real calendar date in YYYY-MM-DD format.",
+      ),
     );
   }
   if (!Array.isArray(map.nodes) || map.nodes.length === 0) {
@@ -192,7 +206,9 @@ export function inspectMapContract(map) {
     if (!source.id || typeof source.id !== "string") {
       findings.push(finding(`${base}.id`, "source-id", "Each source needs a string id."));
     } else if (sourceIds.has(source.id)) {
-      findings.push(finding(`${base}.id`, "duplicate-source", `Duplicate source id: ${source.id}.`));
+      findings.push(
+        finding(`${base}.id`, "duplicate-source", `Duplicate source id: ${source.id}.`),
+      );
     } else {
       sourceIds.add(source.id);
     }
@@ -206,11 +222,19 @@ export function inspectMapContract(map) {
     const sourceDate = parseIsoDate(source.date);
     if (typeof source.date === "string" && sourceDate === null) {
       findings.push(
-        finding(`${base}.date`, "source-date", "Source date must be a real calendar date in YYYY-MM-DD format."),
+        finding(
+          `${base}.date`,
+          "source-date",
+          "Source date must be a real calendar date in YYYY-MM-DD format.",
+        ),
       );
     } else if (sourceDate !== null && updatedAt !== null && sourceDate > updatedAt) {
       findings.push(
-        finding(`${base}.date`, "future-source-date", "Source date cannot be later than map.updatedAt."),
+        finding(
+          `${base}.date`,
+          "future-source-date",
+          "Source date cannot be later than map.updatedAt.",
+        ),
       );
     }
     const retrievedAt = retrievalDate(source.retrievedAt);
@@ -224,11 +248,19 @@ export function inspectMapContract(map) {
       );
     } else if (retrievedAt !== null && updatedAt !== null && retrievedAt > updatedAt) {
       findings.push(
-        finding(`${base}.retrievedAt`, "future-retrieval", "retrievedAt cannot be later than map.updatedAt."),
+        finding(
+          `${base}.retrievedAt`,
+          "future-retrieval",
+          "retrievedAt cannot be later than map.updatedAt.",
+        ),
       );
     } else if (retrievedAt !== null && sourceDate !== null && retrievedAt < sourceDate) {
       findings.push(
-        finding(`${base}.retrievedAt`, "retrieval-before-source", "retrievedAt cannot predate the source date."),
+        finding(
+          `${base}.retrievedAt`,
+          "retrieval-before-source",
+          "retrievedAt cannot predate the source date.",
+        ),
       );
     }
     if (typeof source.url === "string" && !sourceLocation(source.url)) {
@@ -268,10 +300,10 @@ export function inspectMapContract(map) {
       );
     }
     if (
-      typeof source.excerpt === "string"
-      && source.excerpt.trim().length >= 40
-      && source.excerpt.trim().length <= 500
-      && !substantiveExcerpt(source.excerpt)
+      typeof source.excerpt === "string" &&
+      source.excerpt.trim().length >= 40 &&
+      source.excerpt.trim().length <= 500 &&
+      !substantiveExcerpt(source.excerpt)
     ) {
       findings.push(
         finding(
@@ -291,7 +323,11 @@ export function inspectMapContract(map) {
       } else {
         if (verification.status !== "verified") {
           findings.push(
-            finding(`${verificationBase}.status`, "verification-status", "Verification status must be verified."),
+            finding(
+              `${verificationBase}.status`,
+              "verification-status",
+              "Verification status must be verified.",
+            ),
           );
         }
         if (verification.method !== "normalized-excerpt-match") {
@@ -416,13 +452,13 @@ export function inspectMapContract(map) {
         ),
       );
     }
-    if (
-      node.type === "evidence" &&
-      node.id &&
-      !edges.some((edge) => edge?.from === node.id)
-    ) {
+    if (node.type === "evidence" && node.id && !edges.some((edge) => edge?.from === node.id)) {
       findings.push(
-        finding(base, "unused-evidence", "Evidence must participate in at least one reasoning edge."),
+        finding(
+          base,
+          "unused-evidence",
+          "Evidence must participate in at least one reasoning edge.",
+        ),
       );
     }
   }
@@ -487,7 +523,11 @@ export function inspectMapContract(map) {
   for (const nodeId of cyclicNodes) {
     const index = nodes.findIndex((node) => node?.id === nodeId);
     findings.push(
-      finding(`$.nodes[${index}]`, "reasoning-cycle", `Node ${nodeId} participates in a reasoning cycle.`),
+      finding(
+        `$.nodes[${index}]`,
+        "reasoning-cycle",
+        `Node ${nodeId} participates in a reasoning cycle.`,
+      ),
     );
   }
 

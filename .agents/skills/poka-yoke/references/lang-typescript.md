@@ -3,7 +3,7 @@
 What the type system can and cannot enforce, and the constructs that get you to Control.
 
 **Prerequisite**: none of this is load-bearing without `strict: true` in tsconfig and
-`tsc --noEmit` as a *required* CI check. A branded type in a repo that doesn't typecheck in CI
+`tsc --noEmit` as a _required_ CI check. A branded type in a repo that doesn't typecheck in CI
 is a comment. Start there.
 
 Also enable `noUncheckedIndexedAccess` (array access returns `T | undefined`, which is the
@@ -76,10 +76,14 @@ function assertNever(x: never): never {
 }
 
 switch (result.status) {
-  case "loading": return spinner();
-  case "success": return view(result.data);
-  case "error":   return errorView(result.error);
-  default:        return assertNever(result);
+  case "loading":
+    return spinner();
+  case "success":
+    return view(result.data);
+  case "error":
+    return errorView(result.error);
+  default:
+    return assertNever(result);
 }
 ```
 
@@ -93,11 +97,17 @@ Encode required steps in the type so `.delete()` doesn't exist until they've run
 
 ```ts
 class QueryBuilder<HasFrom extends boolean = false, HasWhere extends boolean = false> {
-  from(t: string): QueryBuilder<true, HasWhere> { /* … */ }
-  where(c: Cond): QueryBuilder<HasFrom, true> { /* … */ }
+  from(t: string): QueryBuilder<true, HasWhere> {
+    /* … */
+  }
+  where(c: Cond): QueryBuilder<HasFrom, true> {
+    /* … */
+  }
 
   // Only callable once both have been set
-  delete(this: QueryBuilder<true, true>): string { /* … */ }
+  delete(this: QueryBuilder<true, true>): string {
+    /* … */
+  }
 }
 ```
 
@@ -108,7 +118,7 @@ This makes "delete without a where clause" a compile error rather than an incide
 
 ```ts
 // Optional key = suggestion. Required key = device.
-function charge(account: AccountId, amount: Money, idempotencyKey: IdempotencyKey): Promise<Charge>
+function charge(account: AccountId, amount: Money, idempotencyKey: IdempotencyKey): Promise<Charge>;
 ```
 
 Back it with a unique index on `(account_id, idempotency_key)` so the second attempt is
@@ -118,18 +128,18 @@ rejected by the database, not by application logic that might be skipped.
 
 Style rules are not mistake-proofing. These are, set every one to `error`:
 
-| Rule | Mistake prevented |
-|---|---|
-| `@typescript-eslint/no-floating-promises` | A write that is never awaited and silently lost |
-| `@typescript-eslint/no-misused-promises` | An async function passed where sync is expected |
-| `@typescript-eslint/switch-exhaustiveness-check` | New enum variant silently unhandled |
-| `@typescript-eslint/no-unnecessary-condition` | A check that is always true, usually a real bug |
-| `@typescript-eslint/no-explicit-any` | Type guarantees silently disabled |
-| `@typescript-eslint/no-unsafe-assignment` / `-return` / `-argument` | `any` leaking from untyped libraries |
-| `no-empty` (with `allowEmptyCatch: false`) | Empty catch blocks |
-| `eqeqeq` | `==` coercion surprises |
-| `require-atomic-updates` | Read-modify-write races across `await` |
-| `no-restricted-syntax` on `it.only` / `describe.only` | A focused test disabling the rest of the suite |
+| Rule                                                                | Mistake prevented                               |
+| ------------------------------------------------------------------- | ----------------------------------------------- |
+| `@typescript-eslint/no-floating-promises`                           | A write that is never awaited and silently lost |
+| `@typescript-eslint/no-misused-promises`                            | An async function passed where sync is expected |
+| `@typescript-eslint/switch-exhaustiveness-check`                    | New enum variant silently unhandled             |
+| `@typescript-eslint/no-unnecessary-condition`                       | A check that is always true, usually a real bug |
+| `@typescript-eslint/no-explicit-any`                                | Type guarantees silently disabled               |
+| `@typescript-eslint/no-unsafe-assignment` / `-return` / `-argument` | `any` leaking from untyped libraries            |
+| `no-empty` (with `allowEmptyCatch: false`)                          | Empty catch blocks                              |
+| `eqeqeq`                                                            | `==` coercion surprises                         |
+| `require-atomic-updates`                                            | Read-modify-write races across `await`          |
+| `no-restricted-syntax` on `it.only` / `describe.only`               | A focused test disabling the rest of the suite  |
 
 `no-empty` only sees the empty block: a catch holding a comment, or one that logs and carries
 on, swallows the error and passes the lint. Catching that shape is a review job.

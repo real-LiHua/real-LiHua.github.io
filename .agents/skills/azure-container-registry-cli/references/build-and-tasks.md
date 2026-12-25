@@ -1,6 +1,7 @@
 # Builds & ACR Tasks
 
 ## Table of Contents
+
 - [Quick Build (az acr build)](#quick-build-az-acr-build)
 - [Run a Command or Multi-Step Task Once (az acr run)](#run-a-command-or-multi-step-task-once-az-acr-run)
 - [ACR Tasks (az acr task)](#acr-tasks-az-acr-task)
@@ -37,6 +38,7 @@ az acr build --registry {registry} --image app:test --no-push .
 ```
 
 Notes:
+
 - The build context is uploaded; use a `.dockerignore` to keep it small.
 - Tag with a unique value per build (git SHA, run ID) — avoid relying on `latest`.
 

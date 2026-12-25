@@ -1,6 +1,6 @@
 ---
 name: planning-oracle-to-postgres-migration-integration-testing
-description: 'Creates an integration testing plan for .NET data access artifacts during Oracle-to-PostgreSQL database migrations. Analyzes a single project to identify repositories, DAOs, and service layers that interact with the database, then produces a structured testing plan. Use when planning integration test coverage for a migrated project, identifying which data access methods need tests, or preparing for Oracle-to-PostgreSQL migration validation.'
+description: "Creates an integration testing plan for .NET data access artifacts during Oracle-to-PostgreSQL database migrations. Analyzes a single project to identify repositories, DAOs, and service layers that interact with the database, then produces a structured testing plan. Use when planning integration test coverage for a migrated project, identifying which data access methods need tests, or preparing for Oracle-to-PostgreSQL migration validation."
 ---
 
 # Planning Integration Testing for Oracle-to-PostgreSQL Migration
@@ -27,6 +27,7 @@ Rank artifacts by migration risk. Prioritize methods that use Oracle-specific fe
 **Step 3: Write the testing plan**
 
 Write a markdown plan covering:
+
 - List of testable artifacts with method signatures
 - Recommended test cases per artifact
 - Seed data requirements
@@ -34,6 +35,7 @@ Write a markdown plan covering:
 - Coverage mapping that ensures every database touchpoint has at least one test case (or a justified set of cases for high-risk methods)
 
 When defining recommended test cases, explicitly include:
+
 - Text parameter behavior for both empty string and `NULL`/missing values.
 - Datetime/timezone assertions, including round-trip and comparison behavior.
 - Cases where destination columns use `timestamp without time zone` or `timestamp(0)`, with explicit timezone-application expectations.

@@ -1,6 +1,6 @@
 ---
 name: pr-address-feedback
-description: 'Walk through PR review comments one-by-one, deciding for each whether to act on the feedback or reply with reasoning, and build an approvable resolution plan before changing anything. Use when the user wants to address, respond to, or triage PR review feedback.'
+description: "Walk through PR review comments one-by-one, deciding for each whether to act on the feedback or reply with reasoning, and build an approvable resolution plan before changing anything. Use when the user wants to address, respond to, or triage PR review feedback."
 argument-hint: "[PR number or URL] (defaults to current branch's PR)"
 user-invocable: true
 ---
@@ -34,7 +34,7 @@ The PR may live on github.com or on another GitHub host (e.g. GitHub Enterprise 
 
 Write each item using exactly this template (fill every section; write "n/a" rather than dropping one):
 
-````markdown
+`````markdown
 ---
 ### Item N of M — @reviewer · [`path:line`](COMMENT_URL)
 Thread: [open on GitHub](COMMENT_URL) · status: open | outdated
@@ -47,22 +47,25 @@ Thread: [open on GitHub](COMMENT_URL) · status: open | outdated
 **Diff context** (from the review's `diffHunk`, trimmed to ~10 lines around the commented line)
 ```diff
 ...
-```
+
+````
 
 **Current code** — `path` Lstart–Lend (always include; this is what I'm deciding against)
 ```go
 214 | ...
-```
+````
 
 **Evidence / related context**
+
 - `other/file.go:123` — why it matters (with a short snippet if it helps)
 - Related comment: [@who on path:line](url) — how it interacts with this one
 
 **Assessment**: is the reviewer right? What's the trade-off?
 
 **Recommendation**: **Act** — exact files + short sketch of the change · or · **Reply** — draft reply in my voice, short and friendly:
+
 > draft reply text
-````
+`````
 
 Rules for the block:
 

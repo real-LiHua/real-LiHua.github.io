@@ -44,6 +44,7 @@ standard output.
   ```
 
   The script reads `acmeJob`, and should check `typeof acmeJob` first.
+
 - **Out:** write a result file the caller reads, for example JSON built with
   `json2.js` into `Folder.temp`. Write it under a temporary name and rename it
   when done, so the caller never reads half a file; check what `write` and
@@ -72,28 +73,28 @@ standard output.
 application folder on macOS. `aerender -help` prints the flags for the
 installed version. These are the flags version 26.0 prints:
 
-| Flag | Meaning |
-| --- | --- |
-| `-project <path>` | Project file or URI to open. Without it, the open project is used. |
-| `-teamproject <name>` | A team project to open. |
-| `-comp <name>` | Render this comp: its first queueable render queue item, or a new one. Without `-comp`, the whole render queue renders as is, and only `-project`, `-log`, `-v`, `-mem_usage` and `-close` apply. |
-| `-rqindex <index>` | Render this render queue item. |
-| `-RStemplate <name>` | Render settings template to apply. An unknown name is an error. |
-| `-renderSettings "<key: value; ...>"` | Override individual render settings, for example `"Resolution: Half; Quality: Draft"`. |
-| `-OMtemplate <name>` | Output module template to apply. An unknown name is an error. |
-| `-outputSettings "<key: value; ...>"` | Override individual output module settings, for example `"Crop: true; Crop Top: 4"`. |
-| `-output <path>` | Destination file or URI. Frame sequences use `[####]`. |
-| `-log <path>` | Log file. Defaults to standard output. |
-| `-s <frame>`, `-e <frame>` | First and last frame; the end frame is inclusive. |
-| `-i <increment>` | Render every Nth frame, repeating each. Defaults to 1. |
-| `-mem_usage <image_cache_percent> <max_mem_percent>` | Memory limits. |
-| `-mfr <ON\|OFF> <max_cpu_percent>` | Multi-Frame Rendering and a CPU cap. |
-| `-v <ERRORS\|ERRORS_AND_PROGRESS>` | Messages to report. Defaults to `ERRORS_AND_PROGRESS`. |
-| `-close <DO_NOT_SAVE_CHANGES\|SAVE_CHANGES\|DO_NOT_CLOSE>` | What to do with the project afterwards. Defaults to `DO_NOT_SAVE_CHANGES`. |
-| `-sound <ON\|OFF>` | Play a sound when done. |
-| `-reuse` | Ask an already running After Effects to render. Without it, `aerender` always starts a new instance and quits it when done. |
-| `-continueOnMissingFootage` | Render missing footage as colour bars instead of stopping. |
-| `-version` | Print the version and exit. |
+| Flag                                                       | Meaning                                                                                                                                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-project <path>`                                          | Project file or URI to open. Without it, the open project is used.                                                                                                                                |
+| `-teamproject <name>`                                      | A team project to open.                                                                                                                                                                           |
+| `-comp <name>`                                             | Render this comp: its first queueable render queue item, or a new one. Without `-comp`, the whole render queue renders as is, and only `-project`, `-log`, `-v`, `-mem_usage` and `-close` apply. |
+| `-rqindex <index>`                                         | Render this render queue item.                                                                                                                                                                    |
+| `-RStemplate <name>`                                       | Render settings template to apply. An unknown name is an error.                                                                                                                                   |
+| `-renderSettings "<key: value; ...>"`                      | Override individual render settings, for example `"Resolution: Half; Quality: Draft"`.                                                                                                            |
+| `-OMtemplate <name>`                                       | Output module template to apply. An unknown name is an error.                                                                                                                                     |
+| `-outputSettings "<key: value; ...>"`                      | Override individual output module settings, for example `"Crop: true; Crop Top: 4"`.                                                                                                              |
+| `-output <path>`                                           | Destination file or URI. Frame sequences use `[####]`.                                                                                                                                            |
+| `-log <path>`                                              | Log file. Defaults to standard output.                                                                                                                                                            |
+| `-s <frame>`, `-e <frame>`                                 | First and last frame; the end frame is inclusive.                                                                                                                                                 |
+| `-i <increment>`                                           | Render every Nth frame, repeating each. Defaults to 1.                                                                                                                                            |
+| `-mem_usage <image_cache_percent> <max_mem_percent>`       | Memory limits.                                                                                                                                                                                    |
+| `-mfr <ON\|OFF> <max_cpu_percent>`                         | Multi-Frame Rendering and a CPU cap.                                                                                                                                                              |
+| `-v <ERRORS\|ERRORS_AND_PROGRESS>`                         | Messages to report. Defaults to `ERRORS_AND_PROGRESS`.                                                                                                                                            |
+| `-close <DO_NOT_SAVE_CHANGES\|SAVE_CHANGES\|DO_NOT_CLOSE>` | What to do with the project afterwards. Defaults to `DO_NOT_SAVE_CHANGES`.                                                                                                                        |
+| `-sound <ON\|OFF>`                                         | Play a sound when done.                                                                                                                                                                           |
+| `-reuse`                                                   | Ask an already running After Effects to render. Without it, `aerender` always starts a new instance and quits it when done.                                                                       |
+| `-continueOnMissingFootage`                                | Render missing footage as colour bars instead of stopping.                                                                                                                                        |
+| `-version`                                                 | Print the version and exit.                                                                                                                                                                       |
 
 Examples, with placeholder paths:
 
@@ -112,7 +113,7 @@ From After Effects 14.0 and later, with Media Encoder 11.0 or later:
 
 ```jsx
 if (app.project.renderQueue.canQueueInAME) {
-    app.project.renderQueue.queueInAME(false);   /* true also starts the AME queue */
+  app.project.renderQueue.queueInAME(false); /* true also starts the AME queue */
 }
 ```
 

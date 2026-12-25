@@ -30,26 +30,26 @@ jdtls does not see Lombok-generated members (`@Getter`, builders) unless the Lom
 
 ## What `lsp` operations give for Java
 
-| Operation | Use |
-|---|---|
+| Operation                               | Use                                                   |
+| --------------------------------------- | ----------------------------------------------------- |
 | `goToDefinition` / `goToImplementation` | jump to a type, or to implementations of an interface |
-| `findReferences` | all usages, resolving overloads and imports |
-| `incomingCalls` / `outgoingCalls` | call hierarchy |
-| `hover` | type info and Javadoc |
-| `documentSymbol` / `workspaceSymbol` | outline of a file, or search types by name |
-| `rename` | semantic rename across files |
+| `findReferences`                        | all usages, resolving overloads and imports           |
+| `incomingCalls` / `outgoingCalls`       | call hierarchy                                        |
+| `hover`                                 | type info and Javadoc                                 |
+| `documentSymbol` / `workspaceSymbol`    | outline of a file, or search types by name            |
+| `rename`                                | semantic rename across files                          |
 
 Parameters are 1-based `line` and `character`, except `documentSymbol` (file only) and `workspaceSymbol` (query). Prefer `lsp` first for symbol questions; use grep for non-symbol text (properties, log messages).
 
 ## Troubleshooting
 
-| Symptom | Fix |
-|---|---|
-| `/lsp` shows no Java server | check `which jdtls` and config location; restart the session |
-| Unresolved imports everywhere | run the Maven/Gradle build once; delete `.jdtls-workspace` |
-| Server exits immediately | check the JDK version used by jdtls (`java -version`); confirm wrapper flags with `jdtls --help` |
-| Out-of-memory or slow | raise `-Xmx`; close other Java servers |
-| Wrong language-level errors | install the project's JDK and make sure the build file declares it |
+| Symptom                       | Fix                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------ |
+| `/lsp` shows no Java server   | check `which jdtls` and config location; restart the session                                     |
+| Unresolved imports everywhere | run the Maven/Gradle build once; delete `.jdtls-workspace`                                       |
+| Server exits immediately      | check the JDK version used by jdtls (`java -version`); confirm wrapper flags with `jdtls --help` |
+| Out-of-memory or slow         | raise `-Xmx`; close other Java servers                                                           |
+| Wrong language-level errors   | install the project's JDK and make sure the build file declares it                               |
 
 ## Provenance
 

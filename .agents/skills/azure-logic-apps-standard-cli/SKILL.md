@@ -1,7 +1,7 @@
 ---
 name: azure-logic-apps-standard-cli
-description: 'Create, inspect, validate, test, run, debug, package, and deploy Azure Logic Apps Standard projects using the Azure CLI logicapp extension. Use for Standard workflow authoring, optional workspaces, connector discovery, identity-based connections, local runtimes, native workflow tests, and approved cloud lifecycle operations. Not for Consumption-only workflow development.'
-compatibility: 'Requires Azure CLI 2.67.0 or newer with the logicapp extension; its Python runtime must be 3.10 or newer. Local hosting and native tests have additional task-specific dependencies. Installation, connector catalogs, and Azure operations can require network access and Azure permissions.'
+description: "Create, inspect, validate, test, run, debug, package, and deploy Azure Logic Apps Standard projects using the Azure CLI logicapp extension. Use for Standard workflow authoring, optional workspaces, connector discovery, identity-based connections, local runtimes, native workflow tests, and approved cloud lifecycle operations. Not for Consumption-only workflow development."
+compatibility: "Requires Azure CLI 2.67.0 or newer with the logicapp extension; its Python runtime must be 3.10 or newer. Local hosting and native tests have additional task-specific dependencies. Installation, connector catalogs, and Azure operations can require network access and Azure permissions."
 ---
 
 # Logic Apps Standard CLI
@@ -30,13 +30,13 @@ For combined tasks, read each required procedure before its phase. If a required
 file is missing or unreadable, report that operation as blocked. Do not invent
 syntax, bypass its prerequisites, or fetch an unreviewed substitute.
 
-| Requested operation | Required bundled procedure |
-|---|---|
-| Install/check dependencies; diagnose, start, or stop a host | [Local runtime](references/local-runtime.md) |
-| Discover connectors; create/change/test/delete connections; configure identity or ACLs | [Connections and identity](references/connections.md) |
-| Inspect/export/change live workflows; invoke/diagnose/cancel/replay runs | [Live workflows and runs](references/live-operations.md) |
-| Scaffold, plan, run, or inspect native workflow tests | [Workflow testing](references/testing.md) |
-| Package, deploy, or change deployment exclusions | [Packaging and deployment](references/packaging-deployment.md) |
+| Requested operation                                                                    | Required bundled procedure                                     |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Install/check dependencies; diagnose, start, or stop a host                            | [Local runtime](references/local-runtime.md)                   |
+| Discover connectors; create/change/test/delete connections; configure identity or ACLs | [Connections and identity](references/connections.md)          |
+| Inspect/export/change live workflows; invoke/diagnose/cancel/replay runs               | [Live workflows and runs](references/live-operations.md)       |
+| Scaffold, plan, run, or inspect native workflow tests                                  | [Workflow testing](references/testing.md)                      |
+| Package, deploy, or change deployment exclusions                                       | [Packaging and deployment](references/packaging-deployment.md) |
 
 Basic local scaffolding, workspace creation, and offline validation are specified here.
 Do not start a host, restore packages, invoke workflows, or mutate Azure merely because
@@ -98,18 +98,18 @@ the skill was activated. Select only the procedures needed for the requested tas
 
 ## Defaults and consequential choices
 
-| Decision | Rule |
-|---|---|
-| Workflow kind | Preserve existing kinds; new workflows default to Stateful |
-| Stateful vs Stateless | Stateful for durable history/long-running work; choose Stateless deliberately for suitable short-lived, low-latency work |
-| Initial scope | Local authoring, unless the request includes further operations |
-| Authentication | Managed identity, subject only to the exceptions above |
-| Identity type | Existing convention, otherwise system-assigned; user-assigned for explicit stable/shared/pre-provisioned identity requirements |
-| Project root/layout | Existing repository convention; otherwise the smallest suitable layout |
-| Workspace | Optional; reuse an existing workspace and ask only if intent is unresolved |
-| Context | Optional saved shortcut; never change active selection without authorization |
-| Automation | Explicit project path and runtime/cloud target coordinates |
-| Runtime lifetime | Stop task-owned hosts after checks unless explicitly asked to retain them |
+| Decision              | Rule                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Workflow kind         | Preserve existing kinds; new workflows default to Stateful                                                                     |
+| Stateful vs Stateless | Stateful for durable history/long-running work; choose Stateless deliberately for suitable short-lived, low-latency work       |
+| Initial scope         | Local authoring, unless the request includes further operations                                                                |
+| Authentication        | Managed identity, subject only to the exceptions above                                                                         |
+| Identity type         | Existing convention, otherwise system-assigned; user-assigned for explicit stable/shared/pre-provisioned identity requirements |
+| Project root/layout   | Existing repository convention; otherwise the smallest suitable layout                                                         |
+| Workspace             | Optional; reuse an existing workspace and ask only if intent is unresolved                                                     |
+| Context               | Optional saved shortcut; never change active selection without authorization                                                   |
+| Automation            | Explicit project path and runtime/cloud target coordinates                                                                     |
+| Runtime lifetime      | Stop task-owned hosts after checks unless explicitly asked to retain them                                                      |
 
 Infer paths and established choices from the request/repository. Ask only about missing,
 consequential decisions. Do not insist on three scaffold questions when answers are known.
@@ -144,14 +144,14 @@ continuations. `App`, `Orders`, and uppercase identifiers are illustrative names
 the inspected target, quote paths containing spaces, and use the host OS's path separator.
 PowerShell/native-wrapper quoting for expressions is specified in the connections procedure.
 
-| Operation | Target contract |
-|---|---|
-| Local file authoring/validation | Explicit `--path`; some commands also accept a local context |
-| Runtime API inspection/execution | `--local --port PORT`, or cloud `--resource-group GROUP --name APP` |
-| Runtime lifecycle | Local `runtime start/show/stop` flags; not cloud host management |
-| Runtime doctor | Local `--path` and optional `--port`, or local `--context`; no `--local` |
-| Managed connection creation | `--name CONNECTION` and `--logic-app-name APP`, not interchangeable |
-| Live workflow enable/disable | Deployed apps only |
+| Operation                        | Target contract                                                          |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| Local file authoring/validation  | Explicit `--path`; some commands also accept a local context             |
+| Runtime API inspection/execution | `--local --port PORT`, or cloud `--resource-group GROUP --name APP`      |
+| Runtime lifecycle                | Local `runtime start/show/stop` flags; not cloud host management         |
+| Runtime doctor                   | Local `--path` and optional `--port`, or local `--context`; no `--local` |
+| Managed connection creation      | `--name CONNECTION` and `--logic-app-name APP`, not interchangeable      |
+| Live workflow enable/disable     | Deployed apps only                                                       |
 
 For API-targeting commands, explicit `--port` requires `--local`. A named context owns its
 coordinates: do not mix it with explicit API target flags. Inspect command-specific help
@@ -210,9 +210,7 @@ Adapt this JSON to the selected layout; it is not a required filename or folder 
 
 ```json
 {
-  "folders": [
-    { "name": "Logic App", "path": "App" }
-  ]
+  "folders": [{ "name": "Logic App", "path": "App" }]
 }
 ```
 
@@ -275,17 +273,17 @@ asynchronous validation alone does not establish completion.
 
 Apply only gates relevant to the requested task; do not turn an inspection into a deployment.
 
-| Task | Required evidence |
-|---|---|
-| Scaffold/author | Requested files/kinds and behavior; affected validation; no unsolicited restructuring |
-| Connections/identity | Discovered shape, setting references, selected principal, verified grants or explicit blockers; no secrets exposed |
-| Full-project release | Strict full-project validation passes; required runtime validation completes |
-| Native tests | Reviewed meaningful assertions, actual executed counts/outcome, skipped counts and limitations |
-| Live execution/diagnosis | Actual supported run evidence, required outputs/effects, failed action/platform error where available |
-| Live mutation | Retained export/revision, guarded write result, separate observed runtime behavior |
-| Cancellation/replay | Requested/accepted/observed/unknown distinguished; no inferred new run IDs |
-| Package/deploy | Inspected archive/exclusions; authorized prerequisites; required post-deploy verification |
-| Runtime ownership | Task-owned processes stopped and verified, or explicitly retained with coordinates/ownership |
+| Task                     | Required evidence                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Scaffold/author          | Requested files/kinds and behavior; affected validation; no unsolicited restructuring                              |
+| Connections/identity     | Discovered shape, setting references, selected principal, verified grants or explicit blockers; no secrets exposed |
+| Full-project release     | Strict full-project validation passes; required runtime validation completes                                       |
+| Native tests             | Reviewed meaningful assertions, actual executed counts/outcome, skipped counts and limitations                     |
+| Live execution/diagnosis | Actual supported run evidence, required outputs/effects, failed action/platform error where available              |
+| Live mutation            | Retained export/revision, guarded write result, separate observed runtime behavior                                 |
+| Cancellation/replay      | Requested/accepted/observed/unknown distinguished; no inferred new run IDs                                         |
+| Package/deploy           | Inspected archive/exclusions; authorized prerequisites; required post-deploy verification                          |
+| Runtime ownership        | Task-owned processes stopped and verified, or explicitly retained with coordinates/ownership                       |
 
 State concrete missing permissions, dependencies, resources, unexecuted checks, retained
 resources, and uncertain effects. Do not call configured identity authorized, an accepted

@@ -17,10 +17,10 @@ generate(element, { variant: "auto", mode: "skeleton-texts", done: "Issue 07 rea
 
 ## The texts
 
-| Text | Where | What it shows |
-| --- | --- | --- |
+| Text          | Where                                          | What it shows                                                                                                                                                                                                                                   |
+| ------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Agent log** | Left of the element, else right, else under it | `AGENT.LOG // 12/31`, then one line per item as it starts: an id, `glyph "L"` with its size and path count, `image` with its size, dot count and sketch line count, or `line`, and a progress bar ending in `[  ok  ]`. The last 11 lines show. |
-| **Step line** | Under the element | One step at a time with a pulsing dot: the `steps` option, then `done`. |
+| **Step line** | Under the element                              | One step at a time with a pulsing dot: the `steps` option, then `done`.                                                                                                                                                                         |
 
 ## Placement
 

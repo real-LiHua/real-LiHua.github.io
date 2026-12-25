@@ -21,13 +21,13 @@ Record the copied file paths in the manifest
 
 What it provides:
 
-| Export | Purpose |
-|---|---|
-| `getModelContext()` | The ONLY place `document.modelContext` / deprecated `navigator.modelContext` is referenced — spec churn stays a one-file fix |
-| `isWebMCPAvailable()` | Feature detection — the app must work identically without WebMCP |
-| `createToolScope(key, tools, options?)` | Registers a tool set under one AbortController; returns a **callable dispose handle** carrying `ready: Promise<boolean>` (true = all registrations committed; false = no WebMCP / duplicate key / failure / disposed first — never rejects). Missing WebMCP remains a safe no-op, but development builds warn once with secure-origin/Chrome/flag diagnostics. Validates contracts BEFORE registering; forwards execution options unchanged and wraps every imperative `execute()` so bare `null`/`undefined` becomes a structured error; **rolls back the whole scope** on any registration failure, including sync-throwing legacy `registerTool` (reported via `options.onError`, default `console.error` — NOT called when disposed before settling). An already-active key returns a no-op handle — safe under React StrictMode |
-| `dispatchAndWait(event, detail?, timeoutMs?, callerSignal?)` | Bridges `execute()` to the app's own event/state flow. The dispatched detail carries `requestId` plus `signal` — an AbortSignal aborted on timeout or caller cancellation; pass it to `fetch()` and skip state commits once aborted. Resolves only after the component confirms with an explicit **boolean** `ok`; a completion with missing/non-boolean `ok` **fails closed** to an `"ERROR: ..."` string, as do timeouts and `ok: false` (self-correction convention — never rejects). For tools whose confirmation involves a network round-trip (mailers, slow APIs), pass an explicit `timeoutMs` (e.g. `20_000`) instead of relying on the 10 s default |
-| `singleFlight(fn, busyMessage?)` | Serializes a tool's `execute`: while one call is in flight, further calls resolve immediately to a busy `"ERROR: ..."` string instead of racing shared UI state |
+| Export                                                       | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getModelContext()`                                          | The ONLY place `document.modelContext` / deprecated `navigator.modelContext` is referenced — spec churn stays a one-file fix                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `isWebMCPAvailable()`                                        | Feature detection — the app must work identically without WebMCP                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `createToolScope(key, tools, options?)`                      | Registers a tool set under one AbortController; returns a **callable dispose handle** carrying `ready: Promise<boolean>` (true = all registrations committed; false = no WebMCP / duplicate key / failure / disposed first — never rejects). Missing WebMCP remains a safe no-op, but development builds warn once with secure-origin/Chrome/flag diagnostics. Validates contracts BEFORE registering; forwards execution options unchanged and wraps every imperative `execute()` so bare `null`/`undefined` becomes a structured error; **rolls back the whole scope** on any registration failure, including sync-throwing legacy `registerTool` (reported via `options.onError`, default `console.error` — NOT called when disposed before settling). An already-active key returns a no-op handle — safe under React StrictMode |
+| `dispatchAndWait(event, detail?, timeoutMs?, callerSignal?)` | Bridges `execute()` to the app's own event/state flow. The dispatched detail carries `requestId` plus `signal` — an AbortSignal aborted on timeout or caller cancellation; pass it to `fetch()` and skip state commits once aborted. Resolves only after the component confirms with an explicit **boolean** `ok`; a completion with missing/non-boolean `ok` **fails closed** to an `"ERROR: ..."` string, as do timeouts and `ok: false` (self-correction convention — never rejects). For tools whose confirmation involves a network round-trip (mailers, slow APIs), pass an explicit `timeoutMs` (e.g. `20_000`) instead of relying on the 10 s default                                                                                                                                                                        |
+| `singleFlight(fn, busyMessage?)`                             | Serializes a tool's `execute`: while one call is in flight, further calls resolve immediately to a busy `"ERROR: ..."` string instead of racing shared UI state                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Validation note: budget checks auto-enable when the bundler substitutes
 `process.env.NODE_ENV` (Vite/webpack automatic; esbuild via `--define`) and it
@@ -56,7 +56,7 @@ but installed Chrome 150 does not prove that behavior. See [compatibility](nativ
 with `detail: { ok: boolean, message?: string, error?: string }`. `ok` must be an
 explicit boolean — anything else fails closed to an ERROR result. Fire it **after
 the async work has truly finished** — awaited fetch, committed state, rendered
-result — never right after *starting* the action. Agents plan from what is on
+result — never right after _starting_ the action. Agents plan from what is on
 screen; a completion fired early produces false greens.
 
 Hardened component bridge (React example — adapt per framework). Five clauses:
@@ -69,39 +69,43 @@ const pending = useRef<{ requestId: string; count: number } | null>(null);
 const [results, setResults] = useState<Ticket[] | null>(null);
 
 useEffect(() => {
-  if (!isWebMCPAvailable()) return;                       // (2) attach only when WebMCP exists
+  if (!isWebMCPAvailable()) return; // (2) attach only when WebMCP exists
   let inFlight = false;
   const onSearch = async (e: Event) => {
     const { query, requestId, signal } = (e as CustomEvent).detail;
     const fail = (error: string) =>
-      window.dispatchEvent(new CustomEvent(`tool-completion-${requestId}`, {
-        detail: { ok: false, error },
-      }));
-    if (inFlight) return fail('A search is already running.'); // (3) single-flight
+      window.dispatchEvent(
+        new CustomEvent(`tool-completion-${requestId}`, {
+          detail: { ok: false, error },
+        }),
+      );
+    if (inFlight) return fail("A search is already running."); // (3) single-flight
     inFlight = true;
     try {
-      const found = await runSearch(query, { signal });   // (4) the runtime aborts this signal on timeout or caller cancellation
-      if (signal?.aborted) return;                        // (4) cancelled/timed out — runtime already answered; no late commits
+      const found = await runSearch(query, { signal }); // (4) the runtime aborts this signal on timeout or caller cancellation
+      if (signal?.aborted) return; // (4) cancelled/timed out — runtime already answered; no late commits
       pending.current = { requestId, count: found.length };
-      setResults(found);                                  // commit → the effect below confirms
+      setResults(found); // commit → the effect below confirms
     } catch (err) {
       if (signal?.aborted) return;
-      fail(err instanceof Error ? err.message : 'Search failed.');
+      fail(err instanceof Error ? err.message : "Search failed.");
     } finally {
       inFlight = false;
     }
   };
-  window.addEventListener('webmcp:search_tickets', onSearch);
-  return () => window.removeEventListener('webmcp:search_tickets', onSearch); // (5) unmount detaches
+  window.addEventListener("webmcp:search_tickets", onSearch);
+  return () => window.removeEventListener("webmcp:search_tickets", onSearch); // (5) unmount detaches
 }, []);
 
 useEffect(() => {
-  if (!pending.current || results === null) return;       // (1) confirm AFTER the commit rendered
+  if (!pending.current || results === null) return; // (1) confirm AFTER the commit rendered
   const { requestId, count } = pending.current;
   pending.current = null;
-  window.dispatchEvent(new CustomEvent(`tool-completion-${requestId}`, {
-    detail: { ok: true, message: `Search finished — ${count} results are now visible.` },
-  }));
+  window.dispatchEvent(
+    new CustomEvent(`tool-completion-${requestId}`, {
+      detail: { ok: true, message: `Search finished — ${count} results are now visible.` },
+    }),
+  );
 }, [results]);
 ```
 
@@ -116,19 +120,21 @@ then dispatch inline.
 
 ```tsx
 // bootstrap (app-wide tools, static registration — the default):
-import { createToolScope } from './webmcp/webmcpify';
-import { appTools } from './webmcp/tools';
-createToolScope('app', appTools);
+import { createToolScope } from "./webmcp/webmcpify";
+import { appTools } from "./webmcp/tools";
+createToolScope("app", appTools);
 
 // per-view tools (only when genuinely view-bound):
-useEffect(() => createToolScope('tickets-view', ticketViewTools), []);
+useEffect(() => createToolScope("tickets-view", ticketViewTools), []);
 // the handle IS the dispose fn → React runs it on unmount. StrictMode's
 // double-mount is safe: the second call no-ops, an unmount before registration
 // settles rolls back silently (ready → false, no onError).
 
 // when you need to know registration committed:
-const handle = createToolScope('app', appTools);
-handle.ready.then((ok) => { if (!ok) console.warn('WebMCP tools not active'); });
+const handle = createToolScope("app", appTools);
+handle.ready.then((ok) => {
+  if (!ok) console.warn("WebMCP tools not active");
+});
 ```
 
 Role-scoped SaaS registration — dispose and re-create on auth changes:
@@ -137,9 +143,12 @@ Role-scoped SaaS registration — dispose and re-create on auth changes:
 let dispose: (() => void) | undefined;
 export function syncToolsForUser(user: User | null) {
   dispose?.();
-  const tools = [...publicTools, ...(user ? memberTools : []),
-                 ...(user?.role === 'admin' ? adminTools : [])];
-  dispose = createToolScope('auth-scoped', tools);
+  const tools = [
+    ...publicTools,
+    ...(user ? memberTools : []),
+    ...(user?.role === "admin" ? adminTools : []),
+  ];
+  dispose = createToolScope("auth-scoped", tools);
 }
 // call on login, logout, role change, tenant switch
 ```

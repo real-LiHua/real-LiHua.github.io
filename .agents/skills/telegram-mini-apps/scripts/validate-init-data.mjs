@@ -18,32 +18,31 @@
  * browser, and always enforce an `auth_date` max age.
  */
 
-import { createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { createHmac, createPublicKey, timingSafeEqual, verify } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 /** Telegram's Ed25519 public key for the production environment. */
 export const PRODUCTION_PUBLIC_KEY =
-  'e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d';
+  "e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d";
 
 /** Telegram's Ed25519 public key for the test environment. */
-export const TEST_PUBLIC_KEY =
-  '40055058a4ee38156a06562e52eece92a771bcd8346a8c4615cb7376eddf72ec';
+export const TEST_PUBLIC_KEY = "40055058a4ee38156a06562e52eece92a771bcd8346a8c4615cb7376eddf72ec";
 
-const DEFAULT_MAX_AGE_SECONDS = 86_400;
-const MAX_FUTURE_SKEW_SECONDS = 300;
-const HEX_64 = /^[0-9a-f]{64}$/i;
-const BASE64URL = /^[A-Za-z0-9_-]+$/;
-const UNIX_SECONDS = /^\d{1,12}$/;
+const BASE64URL = /^[A-Za-z0-9_-]+$/,
+ DEFAULT_MAX_AGE_SECONDS = 86_400,
+ HEX_64 = /^[0-9a-f]{64}$/i,
+ MAX_FUTURE_SKEW_SECONDS = 300,
+ UNIX_SECONDS = /^\d{1,12}$/;
 
 export class InitDataError extends Error {
   /**
-   * @param {string} code machine-readable reason
-   * @param {string} message human-readable reason (never contains the payload)
+   * @param {string} code - machine-readable reason
+   * @param {string} message - human-readable reason (never contains the payload)
    */
   constructor(code, message) {
     super(message);
-    this.name = 'InitDataError';
+    this.name = "InitDataError";
     this.code = code;
   }
 }
@@ -59,17 +58,17 @@ export class InitDataError extends Error {
  * @returns {URLSearchParams}
  */
 function parseParams(initData) {
-  if (typeof initData !== 'string' || initData.length === 0) {
-    throw new InitDataError('MISSING_INIT_DATA', 'initData is empty');
+  if (typeof initData !== "string" || initData.length === 0) {
+    throw new InitDataError("MISSING_INIT_DATA", "initData is empty");
   }
 
-  const params = new URLSearchParams(initData);
-  const seen = new Set();
+  const params = new URLSearchParams(initData),
+   seen = new Set();
 
   for (const key of params.keys()) {
     if (seen.has(key)) {
       throw new InitDataError(
-        'DUPLICATE_KEY',
+        "DUPLICATE_KEY",
         `initData contains the field "${key}" more than once`,
       );
     }
@@ -85,31 +84,25 @@ function parseParams(initData) {
  * @returns {number} auth_date in Unix seconds
  */
 function readAuthDate(params, { maxAgeSeconds, now }) {
-  const raw = params.get('auth_date');
+  const raw = params.get("auth_date");
   if (!raw) {
-    throw new InitDataError('MISSING_AUTH_DATE', 'auth_date is missing');
+    throw new InitDataError("MISSING_AUTH_DATE", "auth_date is missing");
   }
   if (!UNIX_SECONDS.test(raw)) {
     throw new InitDataError(
-      'INVALID_AUTH_DATE',
-      'auth_date must be Unix seconds, not a date string',
+      "INVALID_AUTH_DATE",
+      "auth_date must be Unix seconds, not a date string",
     );
   }
 
-  const authDate = Number(raw);
-  const age = now - authDate;
+  const authDate = Number(raw),
+   age = now - authDate;
 
   if (maxAgeSeconds > 0 && age > maxAgeSeconds) {
-    throw new InitDataError(
-      'EXPIRED',
-      `initData is ${age}s old (max ${maxAgeSeconds}s)`,
-    );
+    throw new InitDataError("EXPIRED", `initData is ${age}s old (max ${maxAgeSeconds}s)`);
   }
   if (-age > MAX_FUTURE_SKEW_SECONDS) {
-    throw new InitDataError(
-      'AUTH_DATE_IN_FUTURE',
-      `auth_date is ${-age}s in the future`,
-    );
+    throw new InitDataError("AUTH_DATE_IN_FUTURE", `auth_date is ${-age}s in the future`);
   }
 
   return authDate;
@@ -123,29 +116,28 @@ function buildResult(params, authDate) {
   /** @type {Record<string, unknown>} */
   const result = {
     authDate,
-    user: undefined,
-    startParam: params.get('start_param') ?? undefined,
-    chatType: params.get('chat_type') ?? undefined,
-    chatInstance: params.get('chat_instance') ?? undefined,
-    queryId: params.get('query_id') ?? undefined,
-    chatJoinRequestQueryId:
-      params.get('chat_join_request_query_id') ?? undefined,
+    chatInstance: params.get("chat_instance") ?? undefined,
+    chatJoinRequestQueryId: params.get("chat_join_request_query_id") ?? undefined,
+    chatType: params.get("chat_type") ?? undefined,
     params,
-  };
+    queryId: params.get("query_id") ?? undefined,
+    startParam: params.get("start_param") ?? undefined,
+    user: undefined,
+  },
 
-  const rawUser = params.get('user');
+   rawUser = params.get("user");
   if (rawUser) {
     let user;
     try {
       user = JSON.parse(rawUser);
     } catch {
-      throw new InitDataError('MALFORMED_USER', 'user is not valid JSON');
+      throw new InitDataError("MALFORMED_USER", "user is not valid JSON");
     }
-    if (!user || typeof user !== 'object' || Array.isArray(user)) {
-      throw new InitDataError('MALFORMED_USER', 'user is not a JSON object');
+    if (!user || typeof user !== "object" || Array.isArray(user)) {
+      throw new InitDataError("MALFORMED_USER", "user is not a JSON object");
     }
     if (!Number.isInteger(user.id)) {
-      throw new InitDataError('MALFORMED_USER', 'user.id is not an integer');
+      throw new InitDataError("MALFORMED_USER", "user.id is not an integer");
     }
     result.user = user;
   }
@@ -161,11 +153,11 @@ function buildResult(params, authDate) {
 function dataCheckString(params, exclude) {
   const pairs = [];
   for (const [key, value] of params) {
-    if (exclude.has(key)) continue;
+    if (exclude.has(key)) {continue;}
     pairs.push(`${key}=${value}`);
   }
   pairs.sort();
-  return pairs.join('\n');
+  return pairs.join("\n");
 }
 
 /* -------------------------------------------------------------------------- */
@@ -178,45 +170,37 @@ function dataCheckString(params, exclude) {
  * Excludes only `hash` from the signed string. If `signature` is present it is
  * part of the HMAC input (it is excluded only from the Ed25519 check).
  *
- * @param {string} initData raw `Telegram.WebApp.initData`
- * @param {string} botToken bot token (server-side only)
+ * @param {string} initData - raw `Telegram.WebApp.initData`
+ * @param {string} botToken - bot token (server-side only)
  * @param {{ maxAgeSeconds?: number, now?: number }} [options]
  */
 export function validateInitData(initData, botToken, options = {}) {
-  const {
-    maxAgeSeconds = DEFAULT_MAX_AGE_SECONDS,
-    now = Math.floor(Date.now() / 1000),
-  } = options;
+  const { maxAgeSeconds = DEFAULT_MAX_AGE_SECONDS, now = Math.floor(Date.now() / 1000) } = options;
 
-  if (typeof botToken !== 'string' || botToken.length === 0) {
-    throw new InitDataError('MISSING_BOT_TOKEN', 'bot token is required');
+  if (typeof botToken !== "string" || botToken.length === 0) {
+    throw new InitDataError("MISSING_BOT_TOKEN", "bot token is required");
   }
 
-  const params = parseParams(initData);
-  const hash = params.get('hash');
+  const params = parseParams(initData),
+   hash = params.get("hash");
 
   if (!hash) {
-    throw new InitDataError('MISSING_HASH', 'hash is missing');
+    throw new InitDataError("MISSING_HASH", "hash is missing");
   }
   if (!HEX_64.test(hash)) {
-    throw new InitDataError('INVALID_HASH', 'hash is not 64 hex characters');
+    throw new InitDataError("INVALID_HASH", "hash is not 64 hex characters");
   }
 
-  const authDate = readAuthDate(params, { maxAgeSeconds, now });
-  const checkString = dataCheckString(params, new Set(['hash']));
+  const authDate = readAuthDate(params, { maxAgeSeconds, now }),
+   checkString = dataCheckString(params, new Set(["hash"])),
 
-  const secret = createHmac('sha256', 'WebAppData').update(botToken).digest();
-  const expected = createHmac('sha256', secret)
-    .update(checkString, 'utf8')
-    .digest();
-  const received = Buffer.from(hash, 'hex');
+   secret = createHmac("sha256", "WebAppData").update(botToken).digest(),
+   expected = createHmac("sha256", secret).update(checkString, "utf8").digest(),
+   received = Buffer.from(hash, "hex");
 
-  if (
-    received.length !== expected.length ||
-    !timingSafeEqual(received, expected)
-  ) {
+  if (received.length !== expected.length || !timingSafeEqual(received, expected)) {
     throw new InitDataError(
-      'INVALID_HASH',
+      "INVALID_HASH",
       'hash does not match; check the bot token and that only "hash" was excluded',
     );
   }
@@ -244,49 +228,43 @@ export function validateInitDataThirdParty(initData, botId, options = {}) {
   } = options;
 
   if (botId === undefined || botId === null || String(botId).length === 0) {
-    throw new InitDataError('MISSING_BOT_ID', 'bot_id is required');
+    throw new InitDataError("MISSING_BOT_ID", "bot_id is required");
   }
 
-  const params = parseParams(initData);
-  const signature = params.get('signature');
+  const params = parseParams(initData),
+   signature = params.get("signature");
 
   if (!signature) {
-    throw new InitDataError('MISSING_SIGNATURE', 'signature is missing');
+    throw new InitDataError("MISSING_SIGNATURE", "signature is missing");
   }
   if (!BASE64URL.test(signature)) {
-    throw new InitDataError(
-      'INVALID_SIGNATURE',
-      'signature is not base64url',
-    );
+    throw new InitDataError("INVALID_SIGNATURE", "signature is not base64url");
   }
 
-  const authDate = readAuthDate(params, { maxAgeSeconds, now });
-  const checkString = dataCheckString(
-    params,
-    new Set(['hash', 'signature']),
-  );
-  const signed = `${botId}:WebAppData\n${checkString}`;
+  const authDate = readAuthDate(params, { maxAgeSeconds, now }),
+   checkString = dataCheckString(params, new Set(["hash", "signature"])),
+   signed = `${botId}:WebAppData\n${checkString}`,
 
-  const rawKey = Buffer.from(
+   rawKey = Buffer.from(
     publicKeyHex ?? (test ? TEST_PUBLIC_KEY : PRODUCTION_PUBLIC_KEY),
-    'hex',
-  );
-  const publicKey = createPublicKey({
-    key: { kty: 'OKP', crv: 'Ed25519', x: rawKey.toString('base64url') },
-    format: 'jwk',
-  });
+    "hex",
+  ),
+   publicKey = createPublicKey({
+    format: "jwk",
+    key: { crv: "Ed25519", kty: "OKP", x: rawKey.toString("base64url") },
+  }),
 
-  const valid = verify(
+   valid = verify(
     null,
-    Buffer.from(signed, 'utf8'),
+    Buffer.from(signed, "utf8"),
     publicKey,
-    Buffer.from(signature, 'base64url'),
+    Buffer.from(signature, "base64url"),
   );
 
   if (!valid) {
     throw new InitDataError(
-      'INVALID_SIGNATURE',
-      'signature does not match; check bot_id and the environment',
+      "INVALID_SIGNATURE",
+      "signature does not match; check bot_id and the environment",
     );
   }
 
@@ -327,28 +305,28 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
 
-    if (arg === '-h' || arg === '--help') {
+    if (arg === "-h" || arg === "--help") {
       args.help = true;
       continue;
     }
-    if (arg.startsWith('--no-')) {
+    if (arg.startsWith("--no-")) {
       args[arg.slice(5)] = false;
       continue;
     }
-    if (!arg.startsWith('--')) {
-      throw new InitDataError('USAGE', `unexpected argument: ${arg}`);
+    if (!arg.startsWith("--")) {
+      throw new InitDataError("USAGE", `unexpected argument: ${arg}`);
     }
 
-    const key = arg.slice(2);
-    const booleanFlags = new Set(['third-party', 'test', 'json']);
+    const key = arg.slice(2),
+     booleanFlags = new Set(["third-party", "test", "json"]);
     if (booleanFlags.has(key)) {
       args[key] = true;
       continue;
     }
 
     const value = argv[i + 1];
-    if (value === undefined || value.startsWith('--')) {
-      throw new InitDataError('USAGE', `--${key} requires a value`);
+    if (value === undefined || value.startsWith("--")) {
+      throw new InitDataError("USAGE", `--${key} requires a value`);
     }
     i += 1;
     args[key] = value;
@@ -358,37 +336,28 @@ function parseArgs(argv) {
 }
 
 function readInput(args) {
-  if (args['init-data'] !== undefined) {
+  if (args["init-data"] !== undefined) {
     if (args.file !== undefined) {
-      throw new InitDataError(
-        'USAGE',
-        'use either --init-data or --file, not both',
-      );
+      throw new InitDataError("USAGE", "use either --init-data or --file, not both");
     }
-    return String(args['init-data']);
+    return String(args["init-data"]);
   }
 
-  const path = args.file ?? (process.stdin.isTTY ? undefined : '-');
+  const path = args.file ?? (process.stdin.isTTY ? undefined : "-");
   if (path === undefined) {
-    throw new InitDataError(
-      'USAGE',
-      'provide --init-data, --file, or pipe initData on stdin',
-    );
+    throw new InitDataError("USAGE", "provide --init-data, --file, or pipe initData on stdin");
   }
 
-  const raw =
-    path === '-'
-      ? readFileSync(0, 'utf8')
-      : readFileSync(String(path), 'utf8');
+  const raw = path === "-" ? readFileSync(0, "utf8") : readFileSync(String(path), "utf8");
 
   // A trailing newline is common when copying from logs or a file.
-  return raw.replace(/\s+$/, '');
+  return raw.replace(/\s+$/, "");
 }
 
 function describeUser(user) {
-  if (!user) return 'user=<none>';
-  const name = [user.first_name, user.last_name].filter(Boolean).join(' ');
-  const handle = user.username ? ` @${user.username}` : '';
+  if (!user) {return "user=<none>";}
+  const name = [user.first_name, user.last_name].filter(Boolean).join(" "),
+   handle = user.username ? ` @${user.username}` : "";
   return `user=${user.id}${name ? ` (${name}${handle})` : handle}`;
 }
 
@@ -397,7 +366,7 @@ function main() {
   try {
     args = parseArgs(process.argv.slice(2));
   } catch (error) {
-    return fail(error, { json: process.argv.includes('--json') });
+    return fail(error, { json: process.argv.includes("--json") });
   }
 
   if (args.help) {
@@ -405,51 +374,47 @@ function main() {
     return 0;
   }
 
-  const json = args.json === true;
-  const thirdParty = args['third-party'] === true;
+  const json = args.json === true,
+   thirdParty = args["third-party"] === true;
 
   try {
-    const initData = readInput(args);
-    const maxAgeSeconds =
-      args['max-age'] === undefined
-        ? DEFAULT_MAX_AGE_SECONDS
-        : Number(args['max-age']);
-    const now =
-      args.now === undefined ? Math.floor(Date.now() / 1000) : Number(args.now);
+    const initData = readInput(args),
+     maxAgeSeconds =
+      args["max-age"] === undefined ? DEFAULT_MAX_AGE_SECONDS : Number(args["max-age"]),
+     now = args.now === undefined ? Math.floor(Date.now() / 1000) : Number(args.now);
 
     if (!Number.isFinite(maxAgeSeconds) || maxAgeSeconds < 0) {
-      throw new InitDataError('USAGE', '--max-age must be a number >= 0');
+      throw new InitDataError("USAGE", "--max-age must be a number >= 0");
     }
     if (!Number.isFinite(now) || now <= 0) {
-      throw new InitDataError('USAGE', '--now must be Unix seconds');
+      throw new InitDataError("USAGE", "--now must be Unix seconds");
     }
 
-    const options = { maxAgeSeconds, now };
-    const result = thirdParty
-      ? validateInitDataThirdParty(initData, args['bot-id'], {
+    const options = { maxAgeSeconds, now },
+     result = thirdParty
+      ? validateInitDataThirdParty(initData, args["bot-id"], {
           ...options,
           test: args.test === true,
         })
-      : validateInitData(initData, args.token, options);
+      : validateInitData(initData, args.token, options),
 
-    const ageSeconds = Math.max(0, now - result.authDate);
-    const user = result.user ?? null;
+     ageSeconds = Math.max(0, now - result.authDate),
+     user = result.user ?? null;
 
     if (json) {
       process.stdout.write(
         `${JSON.stringify(
           {
-            ok: true,
-            mode: thirdParty ? 'ed25519' : 'hmac',
-            authDate: result.authDate,
             ageSeconds,
-            user,
-            startParam: result.startParam ?? null,
-            chatType: result.chatType ?? null,
+            authDate: result.authDate,
             chatInstance: result.chatInstance ?? null,
+            chatJoinRequestQueryId: result.chatJoinRequestQueryId ?? null,
+            chatType: result.chatType ?? null,
+            mode: thirdParty ? "ed25519" : "hmac",
+            ok: true,
             queryId: result.queryId ?? null,
-            chatJoinRequestQueryId:
-              result.chatJoinRequestQueryId ?? null,
+            startParam: result.startParam ?? null,
+            user,
           },
           null,
           2,
@@ -467,26 +432,23 @@ function main() {
 }
 
 function fail(error, { json }) {
-  const isInitDataError = error instanceof InitDataError;
-  const code = isInitDataError ? error.code : 'INTERNAL';
-  const message = error instanceof Error ? error.message : String(error);
+  const isInitDataError = error instanceof InitDataError,
+   code = isInitDataError ? error.code : "INTERNAL",
+   message = error instanceof Error ? error.message : String(error);
 
   if (json) {
-    process.stdout.write(
-      `${JSON.stringify({ ok: false, code, error: message }, null, 2)}\n`,
-    );
-  } else if (code === 'USAGE') {
+    process.stdout.write(`${JSON.stringify({ code, error: message, ok: false }, null, 2)}\n`);
+  } else if (code === "USAGE") {
     process.stderr.write(`error: ${message}\n\n${USAGE}`);
   } else {
     process.stderr.write(`INVALID  ${code}: ${message}\n`);
   }
 
-  return code === 'USAGE' ? 2 : 1;
+  return code === "USAGE" ? 2 : 1;
 }
 
 const invokedDirectly =
-  process.argv[1] !== undefined &&
-  import.meta.url === pathToFileURL(process.argv[1]).href;
+  process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (invokedDirectly) {
   process.exitCode = main();

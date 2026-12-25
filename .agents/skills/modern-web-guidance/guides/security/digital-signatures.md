@@ -8,22 +8,18 @@ ML-DSA (Module-Lattice-Based Digital Signature Algorithm, standardized in NIST F
 
 Use **`'ML-DSA-65'`** by default for general-purpose signing. Choose `'ML-DSA-44'` when you need smaller public keys and signatures over bandwidth-constrained channels and 128-bit security is sufficient, or `'ML-DSA-87'` when a security policy requires NIST Category 5 (CNSA 2.0) compliance.
 
-| Algorithm name | Security level & use case | Public key (`'raw-public'`) | Signature size |
-|---|---|---|---|
-| `'ML-DSA-44'` | NIST Category 2 (~128-bit security); smallest keys and signatures | 1312 bytes | 2420 bytes |
-| **`'ML-DSA-65'`** | **NIST Category 3 (~192-bit security); recommended default** | 1952 bytes | 3309 bytes |
-| `'ML-DSA-87'` | NIST Category 5 (~256-bit security); highest security margin | 2592 bytes | 4627 bytes |
+| Algorithm name    | Security level & use case                                         | Public key (`'raw-public'`) | Signature size |
+| ----------------- | ----------------------------------------------------------------- | --------------------------- | -------------- |
+| `'ML-DSA-44'`     | NIST Category 2 (~128-bit security); smallest keys and signatures | 1312 bytes                  | 2420 bytes     |
+| **`'ML-DSA-65'`** | **NIST Category 3 (~192-bit security); recommended default**      | 1952 bytes                  | 3309 bytes     |
+| `'ML-DSA-87'`     | NIST Category 5 (~256-bit security); highest security margin      | 2592 bytes                  | 4627 bytes     |
 
 - Pass `'ML-DSA-44'`, `'ML-DSA-65'`, or `'ML-DSA-87'` as the algorithm name (pre-standardization names such as `'Dilithium'` or `'CRYSTALS-Dilithium'` throw `NotSupportedError`). WebCrypto does not define composite hybrid signature algorithms (use `SubtleCrypto.supports()` to check availability for other draft algorithms such as SLH-DSA / FIPS 205). For general web applications, deploy standalone ML-DSA directly rather than blocking on composite hybrid signatures unless a regional regulatory profile (such as BSI or ANSSI) requires dual-signing.
 - ML-DSA takes no `hash` parameter (unlike `'ECDSA'`, which requires a `hash` parameter, such as `{ name: 'ECDSA', hash: 'SHA-384' }` for `'P-384'`, on `sign()` and `verify()`).
 - Pass `['sign', 'verify']` when generating a key pair with `generateKey()`:
 
 ```javascript
-const signerKeyPair = await crypto.subtle.generateKey(
-  'ML-DSA-65',
-  false,
-  ['sign', 'verify'],
-);
+const signerKeyPair = await crypto.subtle.generateKey("ML-DSA-65", false, ["sign", "verify"]);
 ```
 
 ## 2. Export and import keys
@@ -38,28 +34,22 @@ Always export the verification public key with `'raw-public'` so the public key 
 
 ```javascript
 // Export the public key bytes on the signer
-const publicKeyBytes = await crypto.subtle.exportKey(
-  'raw-public',
-  signerKeyPair.publicKey,
-);
+const publicKeyBytes = await crypto.subtle.exportKey("raw-public", signerKeyPair.publicKey);
 
 // Import the public key bytes on the verifier (usage must be ['verify'] only)
 const verifierPublicKey = await crypto.subtle.importKey(
-  'raw-public',
+  "raw-public",
   publicKeyBytes,
-  'ML-DSA-65',
+  "ML-DSA-65",
   true,
-  ['verify'],
+  ["verify"],
 );
 ```
 
 If you only hold a private signing `CryptoKey` (even with `extractable: false`) and need its corresponding public `CryptoKey`, call `crypto.subtle.getPublicKey()` with `['verify']`:
 
 ```javascript
-const publicKey = await crypto.subtle.getPublicKey(
-  signerKeyPair.privateKey,
-  ['verify'],
-);
+const publicKey = await crypto.subtle.getPublicKey(signerKeyPair.privateKey, ["verify"]);
 ```
 
 ## 3. Sign and verify payloads
@@ -72,13 +62,13 @@ const payloadBytes = new TextEncoder().encode(
 );
 
 const signatureBuffer = await crypto.subtle.sign(
-  'ML-DSA-65',
+  "ML-DSA-65",
   signerKeyPair.privateKey,
   payloadBytes,
 );
 
 const isValid = await crypto.subtle.verify(
-  'ML-DSA-65',
+  "ML-DSA-65",
   verifierPublicKey,
   signatureBuffer,
   payloadBytes,
@@ -92,11 +82,11 @@ To prevent a signature created for one purpose from being replayed in another pa
 Instead of a bare algorithm name string, pass a `ContextParams` dictionary (`{ name, context }`) to `sign()` and `verify()`, where `context` is a `BufferSource` (`Uint8Array` or `ArrayBuffer`):
 
 ```javascript
-const contextBytes = new TextEncoder().encode('release-manifest-v1');
+const contextBytes = new TextEncoder().encode("release-manifest-v1");
 
 const signatureBuffer = await crypto.subtle.sign(
   {
-    name: 'ML-DSA-65',
+    name: "ML-DSA-65",
     context: contextBytes,
   },
   signerKeyPair.privateKey,
@@ -105,7 +95,7 @@ const signatureBuffer = await crypto.subtle.sign(
 
 const isValid = await crypto.subtle.verify(
   {
-    name: 'ML-DSA-65',
+    name: "ML-DSA-65",
     context: contextBytes,
   },
   verifierPublicKey,
@@ -127,13 +117,20 @@ Never infer the signature algorithm from public-key byte length, and never trust
 
   ```javascript
   // Allowlisted suites; add policy-specific suites (e.g. ML-DSA-87 for CNSA 2.0) here.
-  export const SIGNATURE_SUITES = new Map([['ml-dsa-65', { mlDsa: 'ML-DSA-65', fmt: 'raw-public' }]]);
+  export const SIGNATURE_SUITES = new Map([
+    ["ml-dsa-65", { mlDsa: "ML-DSA-65", fmt: "raw-public" }],
+  ]);
 
   export function resolvePinnedKey(trustedKeys, protectedHeaderBytes) {
     let header;
-    try { header = JSON.parse(new TextDecoder().decode(protectedHeaderBytes)); } catch { return null; }
+    try {
+      header = JSON.parse(new TextDecoder().decode(protectedHeaderBytes));
+    } catch {
+      return null;
+    }
     const trusted = header?.version === 1 ? trustedKeys.get(header.keyId) : undefined;
-    const cfg = trusted && trusted.suite === header.suite ? SIGNATURE_SUITES.get(trusted.suite) : undefined;
+    const cfg =
+      trusted && trusted.suite === header.suite ? SIGNATURE_SUITES.get(trusted.suite) : undefined;
     return cfg ? { header, trusted, cfg } : null;
   }
   ```
@@ -174,12 +171,12 @@ If your Baseline target does not yet support `SubtleCrypto.supports()` or ML-DSA
 
 ```javascript
 // Register the interim classical stopgap (non-PQ) alongside ML-DSA from Section 3:
-const ECDSA_P384 = { name: 'ECDSA', namedCurve: 'P-384' };
-SIGNATURE_SUITES.set('ecdsa-p384-sha384', { hash: 'SHA-384', fmt: 'raw' });
+const ECDSA_P384 = { name: "ECDSA", namedCurve: "P-384" };
+SIGNATURE_SUITES.set("ecdsa-p384-sha384", { hash: "SHA-384", fmt: "raw" });
 
 function frameFallbackInput(signingInput, contextBytes) {
   if (contextBytes.byteLength > 255) {
-    throw new DOMException('Context must not exceed 255 bytes', 'OperationError');
+    throw new DOMException("Context must not exceed 255 bytes", "OperationError");
   }
   const framed = new Uint8Array(1 + contextBytes.byteLength + signingInput.byteLength);
   framed[0] = contextBytes.byteLength;
@@ -189,27 +186,38 @@ function frameFallbackInput(signingInput, contextBytes) {
 }
 
 export function supportsPostQuantumSignatures() {
-  return typeof globalThis.SubtleCrypto?.supports === 'function' && SubtleCrypto.supports('sign', 'ML-DSA-65');
+  return (
+    typeof globalThis.SubtleCrypto?.supports === "function" &&
+    SubtleCrypto.supports("sign", "ML-DSA-65")
+  );
 }
 
-export async function generateSigningKeyPair(keyId = 'signer-1') {
-  const suite = supportsPostQuantumSignatures() ? 'ml-dsa-65' : 'ecdsa-p384-sha384';
+export async function generateSigningKeyPair(keyId = "signer-1") {
+  const suite = supportsPostQuantumSignatures() ? "ml-dsa-65" : "ecdsa-p384-sha384";
   const { mlDsa, fmt } = SIGNATURE_SUITES.get(suite);
-  const keyPair = await crypto.subtle.generateKey(mlDsa ?? ECDSA_P384, false, ['sign', 'verify']);
+  const keyPair = await crypto.subtle.generateKey(mlDsa ?? ECDSA_P384, false, ["sign", "verify"]);
   const publicKeyBytes = new Uint8Array(await crypto.subtle.exportKey(fmt, keyPair.publicKey));
   return { version: 1, suite, keyId, keyFormat: fmt, keyPair, publicKeyBytes };
 }
 
 export async function signPayload(signerRecord, payloadBytes, contextBytes = new Uint8Array(0)) {
   const cfg = SIGNATURE_SUITES.get(signerRecord.suite);
-  if (!cfg) throw new DOMException(`Unsupported suite: ${signerRecord.suite}`, 'NotSupportedError');
-  const header = { version: signerRecord.version ?? 1, suite: signerRecord.suite, keyId: signerRecord.keyId };
+  if (!cfg) throw new DOMException(`Unsupported suite: ${signerRecord.suite}`, "NotSupportedError");
+  const header = {
+    version: signerRecord.version ?? 1,
+    suite: signerRecord.suite,
+    keyId: signerRecord.keyId,
+  };
   const protectedHeaderBytes = new TextEncoder().encode(JSON.stringify(header));
   const signingInput = encodeSigningInput(protectedHeaderBytes, payloadBytes);
   const sig = cfg.mlDsa
-    ? await crypto.subtle.sign({ name: cfg.mlDsa, context: contextBytes }, signerRecord.keyPair.privateKey, signingInput)
+    ? await crypto.subtle.sign(
+        { name: cfg.mlDsa, context: contextBytes },
+        signerRecord.keyPair.privateKey,
+        signingInput,
+      )
     : await crypto.subtle.sign(
-        { name: 'ECDSA', hash: cfg.hash },
+        { name: "ECDSA", hash: cfg.hash },
         signerRecord.keyPair.privateKey,
         frameFallbackInput(signingInput, contextBytes),
       );
@@ -218,23 +226,33 @@ export async function signPayload(signerRecord, payloadBytes, contextBytes = new
 
 export async function verifyPayload(
   trustedKeys, // Map<keyId, { suite, publicKeyBytes | publicKey }>
-  envelope,    // { protectedHeaderBytes, signatureBytes }
+  envelope, // { protectedHeaderBytes, signatureBytes }
   payloadBytes,
   contextBytes = new Uint8Array(0),
 ) {
   const { protectedHeaderBytes, signatureBytes } = envelope ?? {};
-  const pinned = protectedHeaderBytes && signatureBytes ? resolvePinnedKey(trustedKeys, protectedHeaderBytes) : null;
+  const pinned =
+    protectedHeaderBytes && signatureBytes
+      ? resolvePinnedKey(trustedKeys, protectedHeaderBytes)
+      : null;
   if (!pinned) return false;
 
   const { trusted, cfg } = pinned;
   const signingInput = encodeSigningInput(protectedHeaderBytes, payloadBytes);
-  const publicKey = trusted.publicKey ?? await crypto.subtle.importKey(
-    cfg.fmt, trusted.publicKeyBytes, cfg.mlDsa ?? ECDSA_P384, true, ['verify'],
-  );
+  const publicKey =
+    trusted.publicKey ??
+    (await crypto.subtle.importKey(cfg.fmt, trusted.publicKeyBytes, cfg.mlDsa ?? ECDSA_P384, true, [
+      "verify",
+    ]));
   return cfg.mlDsa
-    ? crypto.subtle.verify({ name: cfg.mlDsa, context: contextBytes }, publicKey, signatureBytes, signingInput)
+    ? crypto.subtle.verify(
+        { name: cfg.mlDsa, context: contextBytes },
+        publicKey,
+        signatureBytes,
+        signingInput,
+      )
     : crypto.subtle.verify(
-        { name: 'ECDSA', hash: cfg.hash },
+        { name: "ECDSA", hash: cfg.hash },
         publicKey,
         signatureBytes,
         frameFallbackInput(signingInput, contextBytes),

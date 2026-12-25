@@ -8,11 +8,11 @@ OS scripts and the MCP patterns shown below can end in ExtendScript running insi
 
 Illustrator registers the COM class `Illustrator.Application` (version-specific `Illustrator.Application.<major>`). Its scripting methods, from the type library Illustrator installs:
 
-| Method | Parameters |
-| --- | --- |
-| `DoJavaScriptFile` | `JavaScriptFile`, optional `Arguments` (array), optional `ExecutionMode` |
-| `DoJavaScript` | `JavaScriptCode` (a string of ExtendScript), optional `Arguments`, optional `ExecutionMode` |
-| `DoScript` | `Action`, `From` (action set), optional `Dialogs`: plays a recorded action |
+| Method             | Parameters                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------- |
+| `DoJavaScriptFile` | `JavaScriptFile`, optional `Arguments` (array), optional `ExecutionMode`                    |
+| `DoJavaScript`     | `JavaScriptCode` (a string of ExtendScript), optional `Arguments`, optional `ExecutionMode` |
+| `DoScript`         | `Action`, `From` (action set), optional `Dialogs`: plays a recorded action                  |
 
 `ExecutionMode` values: 1 `aiNeverShowDebugger`, 2 `aiDebuggerOnError`, 3 `aiBeforeRunning`. Use 1 for unattended runs. The call returns when the script finishes, with the value of the script's last expression as a string.
 
@@ -72,18 +72,22 @@ ExtendScript has no JSON parser, and a `key=value` file needs none, so nothing i
 
 ```javascript
 (function () {
-  var paramsFile = new File(Folder.temp + '/acme-export-params.txt');
-  var resultFile = new File(Folder.temp + '/acme-export-result.json');
+  var paramsFile = new File(Folder.temp + "/acme-export-params.txt");
+  var resultFile = new File(Folder.temp + "/acme-export-result.json");
 
   // key=value lines; values stay plain text, so nothing in the file is evaluated.
   function readParams(file) {
     var params = {};
-    file.encoding = 'UTF-8';
-    if (!file.open('r')) { return null; }
+    file.encoding = "UTF-8";
+    if (!file.open("r")) {
+      return null;
+    }
     while (!file.eof) {
-      var line = file.readln().replace(/\r$/, '');
-      var at = line.indexOf('=');
-      if (at > 0) { params[line.substring(0, at)] = line.substring(at + 1); }
+      var line = file.readln().replace(/\r$/, "");
+      var at = line.indexOf("=");
+      if (at > 0) {
+        params[line.substring(0, at)] = line.substring(at + 1);
+      }
     }
     file.close();
     return params;
@@ -92,39 +96,54 @@ ExtendScript has no JSON parser, and a `key=value` file needs none, so nothing i
   // JSON string literal: escapes backslash, quote, and every control character,
   // so multi-line error messages still parse.
   function quote(value) {
-    return '"' + String(value).replace(/[\\"\u0000-\u001f]/g, function (ch) {
-      if (ch === '\\' || ch === '"') { return '\\' + ch; }
-      return '\\u' + ('000' + ch.charCodeAt(0).toString(16)).slice(-4);
-    }) + '"';
+    return (
+      '"' +
+      String(value).replace(/[\\"\u0000-\u001f]/g, function (ch) {
+        if (ch === "\\" || ch === '"') {
+          return "\\" + ch;
+        }
+        return "\\u" + ("000" + ch.charCodeAt(0).toString(16)).slice(-4);
+      }) +
+      '"'
+    );
   }
 
   function writeResult(ok, message) {
-    resultFile.encoding = 'UTF-8';
-    resultFile.open('w');
-    resultFile.write('{"ok":' + (ok ? 'true' : 'false') + ',"message":' + quote(message) + '}');
+    resultFile.encoding = "UTF-8";
+    resultFile.open("w");
+    resultFile.write('{"ok":' + (ok ? "true" : "false") + ',"message":' + quote(message) + "}");
     resultFile.close();
   }
 
   var previous = app.userInteractionLevel;
   app.userInteractionLevel = UserInteractionLevel.DONTDISPLAYALERTS;
   try {
-    if (!paramsFile.exists) { writeResult(false, 'Parameter file not found.'); return; }
-    var params = readParams(paramsFile);
-    if (!params) { writeResult(false, 'Cannot read the parameter file.'); return; }
-    var scale = Number(params.scale);
-    if (!params.outputFolder || !isFinite(scale) || scale <= 0) {
-      writeResult(false, 'Parameters need outputFolder and a positive scale.');
+    if (!paramsFile.exists) {
+      writeResult(false, "Parameter file not found.");
       return;
     }
-    if (!app.documents.length) { writeResult(false, 'No document is open.'); return; }
+    var params = readParams(paramsFile);
+    if (!params) {
+      writeResult(false, "Cannot read the parameter file.");
+      return;
+    }
+    var scale = Number(params.scale);
+    if (!params.outputFolder || !isFinite(scale) || scale <= 0) {
+      writeResult(false, "Parameters need outputFolder and a positive scale.");
+      return;
+    }
+    if (!app.documents.length) {
+      writeResult(false, "No document is open.");
+      return;
+    }
     // Export work goes here (see the adobe-illustrator-scripting skill).
-    writeResult(true, 'Exported at ' + scale + '% to ' + params.outputFolder);
+    writeResult(true, "Exported at " + scale + "% to " + params.outputFolder);
   } catch (e) {
-    writeResult(false, 'Line ' + e.line + ': ' + e.message);
+    writeResult(false, "Line " + e.line + ": " + e.message);
   } finally {
     app.userInteractionLevel = previous;
   }
-}());
+})();
 ```
 
 Batch caller (Windows):
@@ -195,13 +214,13 @@ AI tool  <->  MCP server (stdio)  <->  COM / AppleScript  <->  Illustrator (Exte
 
 Keep the tool set small and specific:
 
-| Tool | Input | Output |
-| --- | --- | --- |
-| `document_info` | none | Open documents, active document, artboards, color mode, units |
-| `list_layers` | document index | Layer names, visibility, lock state, item counts |
-| `run_script` | script name from an allowlisted folder, JSON parameters | The script's JSON result |
-| `export_artboard_png` | artboard index, scale | Path to the PNG (or the image itself) so the model can see the result |
-| `save_copy_as` | output path inside the output folder, format | Saved path |
+| Tool                  | Input                                                   | Output                                                                |
+| --------------------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `document_info`       | none                                                    | Open documents, active document, artboards, color mode, units         |
+| `list_layers`         | document index                                          | Layer names, visibility, lock state, item counts                      |
+| `run_script`          | script name from an allowlisted folder, JSON parameters | The script's JSON result                                              |
+| `export_artboard_png` | artboard index, scale                                   | Path to the PNG (or the image itself) so the model can see the result |
+| `save_copy_as`        | output path inside the output folder, format            | Saved path                                                            |
 
 - Prefer named scripts from an allowlisted folder over a tool that evaluates arbitrary code. If an arbitrary-code tool exists at all, keep it off by default and require confirmation per call.
 - Return PNG previews after visual changes, so the agent can check its work.

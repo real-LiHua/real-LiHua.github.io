@@ -8,8 +8,8 @@ Use this snippet to identify the LCP element and get raw timing data from the Pe
 
 ```javascript
 async () => {
-  return await new Promise(resolve => {
-    new PerformanceObserver(list => {
+  return await new Promise((resolve) => {
+    new PerformanceObserver((list) => {
       const entries = list.getEntries();
       const last = entries[entries.length - 1];
       resolve({
@@ -22,7 +22,7 @@ async () => {
         loadTime: last.loadTime,
         size: last.size,
       });
-    }).observe({type: 'largest-contentful-paint', buffered: true});
+    }).observe({ type: "largest-contentful-paint", buffered: true });
   });
 };
 ```
@@ -34,7 +34,7 @@ Use this snippet to check for common DOM-based LCP issues (lazy loading, priorit
 ```javascript
 () => {
   const issues = [];
-  const intersectsViewport = rect =>
+  const intersectsViewport = (rect) =>
     rect.width > 0 &&
     rect.height > 0 &&
     rect.right > 0 &&
@@ -43,11 +43,11 @@ Use this snippet to check for common DOM-based LCP issues (lazy loading, priorit
     rect.top < window.innerHeight;
 
   // Check for lazy-loaded images in viewport
-  document.querySelectorAll('img[loading="lazy"]').forEach(img => {
+  document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
     const rect = img.getBoundingClientRect();
     if (intersectsViewport(rect)) {
       issues.push({
-        issue: 'lazy-loaded image in viewport',
+        issue: "lazy-loaded image in viewport",
         element: img.outerHTML.substring(0, 200),
         fix: 'Remove loading="lazy" from this image — it is in the initial viewport and may be the LCP element',
       });
@@ -55,11 +55,11 @@ Use this snippet to check for common DOM-based LCP issues (lazy loading, priorit
   });
 
   // Check for LCP-candidate images missing fetchpriority
-  document.querySelectorAll('img:not([fetchpriority])').forEach(img => {
+  document.querySelectorAll("img:not([fetchpriority])").forEach((img) => {
     const rect = img.getBoundingClientRect();
     if (intersectsViewport(rect) && rect.width * rect.height > 50000) {
       issues.push({
-        issue: 'large viewport image without fetchpriority',
+        issue: "large viewport image without fetchpriority",
         element: img.outerHTML.substring(0, 200),
         fix: 'Add fetchpriority="high" to this image — it is large and visible in the initial viewport',
       });
@@ -68,19 +68,17 @@ Use this snippet to check for common DOM-based LCP issues (lazy loading, priorit
 
   // Check for render-blocking scripts in head
   document
-    .querySelectorAll(
-      'head script:not([async]):not([defer]):not([type="module"])',
-    )
-    .forEach(script => {
+    .querySelectorAll('head script:not([async]):not([defer]):not([type="module"])')
+    .forEach((script) => {
       if (script.src) {
         issues.push({
-          issue: 'render-blocking script in head',
+          issue: "render-blocking script in head",
           element: script.outerHTML.substring(0, 200),
-          fix: 'Add async or defer attribute, or move to end of body',
+          fix: "Add async or defer attribute, or move to end of body",
         });
       }
     });
 
-  return {issueCount: issues.length, issues};
+  return { issueCount: issues.length, issues };
 };
 ```

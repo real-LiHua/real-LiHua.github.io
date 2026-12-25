@@ -19,10 +19,7 @@ import puppeteer from "puppeteer-core";
 // --- Build HTML that uses the official draw.io viewer for rendering ---
 function buildViewerHtml(rawFileContent) {
   // Escape for embedding in a JS template literal
-  const escaped = rawFileContent
-    .replace(/\\/g, "\\\\")
-    .replace(/`/g, "\\`")
-    .replace(/\$/g, "\\$");
+  const escaped = rawFileContent.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$/g, "\\$");
 
   // The official draw.io viewer (viewer-static.min.js) contains the full mxGraph
   // rendering engine — it handles orthogonal edge routing, all shape types,
@@ -161,7 +158,9 @@ function findDrawioCliPath() {
   if (envPath) {
     try {
       if (statSync(envPath).isFile()) return envPath;
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   const candidates = [
@@ -175,7 +174,9 @@ function findDrawioCliPath() {
   for (const p of candidates) {
     try {
       if (statSync(p).isFile()) return p;
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   const locator = process.platform === "win32" ? "where" : "which";
@@ -184,7 +185,10 @@ function findDrawioCliPath() {
   for (const name of names) {
     const probe = spawnSync(locator, [name], { encoding: "utf-8" });
     if (probe.status === 0 && probe.stdout) {
-      const first = probe.stdout.split(/\r?\n/).map(line => line.trim()).find(Boolean);
+      const first = probe.stdout
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .find(Boolean);
       if (first) return first;
     }
   }
@@ -212,10 +216,10 @@ async function main() {
   if (args[0] === "--dir") {
     const dir = resolve(args[1] || ".");
     files = readdirSync(dir)
-      .filter(f => f.endsWith(".drawio"))
-      .map(f => ({
+      .filter((f) => f.endsWith(".drawio"))
+      .map((f) => ({
         input: join(dir, f),
-        output: join(dir, f.replace(/\.drawio$/, ".drawio.png"))
+        output: join(dir, f.replace(/\.drawio$/, ".drawio.png")),
       }));
   } else if (args[0]) {
     const input = resolve(args[0]);
@@ -224,7 +228,9 @@ async function main() {
   } else {
     console.error("Usage: node drawio-to-png.mjs <input.drawio> [output.png]");
     console.error("       node drawio-to-png.mjs --dir <directory>");
-    console.error("       node drawio-to-png.mjs --renderer=cli|auto|custom <input.drawio> [output.png]");
+    console.error(
+      "       node drawio-to-png.mjs --renderer=cli|auto|custom <input.drawio> [output.png]",
+    );
     process.exit(1);
   }
 
@@ -249,7 +255,9 @@ async function main() {
         let kb = "?";
         try {
           kb = (statSync(output).size / 1024).toFixed(0);
-        } catch { /* ignore size read errors */ }
+        } catch {
+          /* ignore size read errors */
+        }
         console.log(`  -> ${basename(output)} (${kb} KB)`);
       } catch (err) {
         console.error(`  Error rendering ${basename(input)}: ${err.message}`);
@@ -278,8 +286,13 @@ async function main() {
   let execPath;
   for (const p of browserPaths) {
     try {
-      if (statSync(p).isFile()) { execPath = p; break; }
-    } catch { /* not found */ }
+      if (statSync(p).isFile()) {
+        execPath = p;
+        break;
+      }
+    } catch {
+      /* not found */
+    }
   }
 
   if (!execPath) {
@@ -328,7 +341,7 @@ async function main() {
       }
 
       // Take element screenshot of just the diagram div for exact bounds
-      const containerHandle = await page.$('.mxgraph');
+      const containerHandle = await page.$(".mxgraph");
       let pngBuffer;
 
       if (containerHandle) {
@@ -337,7 +350,7 @@ async function main() {
         // Fallback: full-page screenshot
         const dims = await page.evaluate(() => ({
           w: Math.ceil(window.__renderWidth),
-          h: Math.ceil(window.__renderHeight)
+          h: Math.ceil(window.__renderHeight),
         }));
         pngBuffer = await page.screenshot({
           type: "png",
@@ -358,4 +371,7 @@ async function main() {
   console.log("Done.");
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

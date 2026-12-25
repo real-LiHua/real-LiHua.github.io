@@ -1,5 +1,6 @@
+import React, { useEffect, useState, type JSX } from "react";
 import Giscus from "@giscus/react";
-import { useEffect, useState } from "react";
+
 import { giscusConfig } from "../lib/comments-config";
 
 type GiscusTheme = "light" | "dark";
@@ -7,25 +8,27 @@ type GiscusTheme = "light" | "dark";
 const readTheme = (): GiscusTheme =>
   document.documentElement.classList.contains("dark") ? "dark" : "light";
 
-export default function GiscusComments() {
+export default function GiscusComments(): JSX.Element {
   const [theme, setTheme] = useState<GiscusTheme>("light");
 
   useEffect(() => {
-    const sync = () => setTheme(readTheme());
+    const sync = (): void => {
+      setTheme(readTheme());
+    };
     sync();
 
     const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(document.documentElement, { attributeFilter: ["class"], attributes: true });
 
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onMedia = () => {
-      if (!localStorage.getItem("reader-theme")) {
-        sync();
-      }
-    };
+    const media = window.matchMedia("(prefers-color-scheme: dark)"),
+      onMedia = (): void => {
+        if (localStorage.getItem("reader-theme") === null) {
+          sync();
+        }
+      };
     media.addEventListener("change", onMedia);
 
-    return () => {
+    return (): void => {
       observer.disconnect();
       media.removeEventListener("change", onMedia);
     };

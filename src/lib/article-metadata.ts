@@ -21,15 +21,20 @@ export const buildArticleMetadata = (
   input: ArticleMetadataInput,
   options: ArticleMetadataOptions = {},
 ): ArticleMetadata => {
-  const author = options.author?.trim();
-  const section = input.series?.title.trim();
-  const tags = input.tags.map((tag) => tag.name.trim()).filter((name) => name.length > 0);
+  const author = options.author?.trim(),
+    section = input.series?.title.trim(),
+    tags = input.tags.map((tag) => tag.name.trim()).filter((name) => name.length > 0);
 
-  return {
-    publishedTime: input.publishedAt,
+  const metadata: ArticleMetadata = {
     modifiedTime: input.updatedAt ?? input.publishedAt,
-    ...(author ? { author } : {}),
-    ...(section ? { section } : {}),
+    publishedTime: input.publishedAt,
     tags,
   };
+  if (author !== undefined && author !== "") {
+    metadata.author = author;
+  }
+  if (section !== undefined && section !== "") {
+    metadata.section = section;
+  }
+  return metadata;
 };

@@ -8,20 +8,30 @@ test("reader controls expose decorative Nerd Font icons with accessible names", 
   await page.goto("/posts/first-reading/");
 
   const navigation = page.getByRole("navigation", { name: "主导航" });
-  for (const name of ["首页", "文章", "标签", "浏览文章系列", "订阅 RSS"]) {
-    const link = navigation.getByRole("link", { name, exact: true });
-    await expect(link.locator(icon)).toHaveCount(1);
-    await expect(link.locator(icon)).toHaveAttribute("aria-hidden", "true");
-  }
-  for (const name of ["搜索", "切换到深色模式"]) {
-    const button = navigation.getByRole("button", { name });
-    await expect(button.locator(icon).first()).toHaveAttribute("aria-hidden", "true");
-  }
+  await Promise.all(
+    ["首页", "文章", "标签", "浏览文章系列", "订阅 RSS"].map(async (name) => {
+      const link = navigation.getByRole("link", { exact: true, name });
+
+      return Promise.all([
+        expect(link.locator(icon)).toHaveCount(1),
+        expect(link.locator(icon)).toHaveAttribute("aria-hidden", "true"),
+      ]);
+    }),
+  );
+  await Promise.all(
+    ["搜索", "切换到深色模式"].map(async (name) => {
+      const button = navigation.getByRole("button", { name });
+
+      return expect(button.locator(icon).first()).toHaveAttribute("aria-hidden", "true");
+    }),
+  );
 
   const searchButton = navigation.getByRole("button", { name: "搜索" });
   await searchButton.click();
   const dialog = page.getByRole("dialog", { name: "站内查找" });
+
   await expect(dialog.getByRole("button", { name: "搜索" }).locator(icon)).toHaveCount(1);
+
   await page.keyboard.press("Escape");
 
   await expect(page.getByRole("button", { name: "关闭文章目录" }).locator(icon)).toHaveCount(1);
@@ -35,8 +45,10 @@ test("reader controls expose decorative Nerd Font icons with accessible names", 
 
 test("secondary links use icons without losing their names", async ({ page }) => {
   await page.goto("/tags/reading/");
+
   await expect(page.getByRole("link", { name: "文章索引" }).locator(icon)).toHaveCount(1);
 
   await page.goto("/this-page-does-not-exist/");
+
   await expect(page.getByRole("link", { name: "返回首页" }).locator(icon)).toHaveCount(1);
 });

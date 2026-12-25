@@ -1,6 +1,6 @@
 ---
 name: codebase-memory-mcp
-description: 'Use for code structure, symbol/caller/dependency tracing, impact analysis, or Codebase Memory questions. Skip simple value lookups, exact literals, small supplied files and unrelated memory.'
+description: "Use for code structure, symbol/caller/dependency tracing, impact analysis, or Codebase Memory questions. Skip simple value lookups, exact literals, small supplied files and unrelated memory."
 ---
 
 # Codebase Memory MCP — 0.12.1

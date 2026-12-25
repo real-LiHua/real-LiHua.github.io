@@ -1,6 +1,6 @@
-import assert from "node:assert/strict";
+import { describe, expect, it } from "vite-plus/test";
+
 import { readFileSync } from "node:fs";
-import { describe, it } from "node:test";
 
 const ALLOWED_TYPE_SIZES = new Set([
   "clamp(2rem, 6vw, 3rem)",
@@ -13,12 +13,13 @@ const ALLOWED_TYPE_SIZES = new Set([
 
 describe("reader CSS type scale", () => {
   it("uses only the seven recorded type sizes", () => {
-    const css = readFileSync(new URL("../../src/styles/global.css", import.meta.url), "utf8");
-    const sizes = [...css.matchAll(/font-size:\s*(?<size>[^;]+);/gu)].map((match) =>
-      match.groups!.size!.trim(),
-    );
-    const adHocSizes = [...new Set(sizes)].filter((size) => !ALLOWED_TYPE_SIZES.has(size));
+    expect.hasAssertions();
 
-    assert.deepEqual(adHocSizes, []);
-  });
+    const css = readFileSync(new URL("../../src/styles/global.css", import.meta.url), "utf8"),
+      sizes = [...css.matchAll(/font-size:\s*(?<size>[^;]+);/gu)].map((match) =>
+        match.groups!.size.trim(),
+      );
+
+    expect([...new Set(sizes)].filter((size) => !ALLOWED_TYPE_SIZES.has(size))).toStrictEqual([]);
+  }, 10_000);
 });

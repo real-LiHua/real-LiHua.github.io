@@ -10,37 +10,37 @@ new usually warn and no-op in the SDK, so a “missing” button is often a vers
 Source: <https://core.telegram.org/bots/webapps#recent-changes> (current through Bot API
 10.1, June 11, 2026).
 
-| Bot API | Date | What it added |
-|---|---|---|
-| 6.0 | Apr 2022 | Menu button can launch a Mini App (`setChatMenuButton`). |
-| 6.1 | Jun 2022 | `version`, `headerColor`, `backgroundColor`, `BackButton`, `HapticFeedback`; `isVersionAtLeast`, `setHeaderColor`, `setBackgroundColor`, `openLink`, `openTelegramLink`, `openInvoice`; `secondary_bg_color`; `MainButton.offClick`; `chat`, `can_send_after`; back/settings/invoice events; attachment menu in groups/channels. |
-| 6.2 | Aug 2022 | Closing confirmation, `showPopup`, `showAlert`, `showConfirm`, `is_premium`, `popupClosed`. |
-| 6.4 | Dec 2022 | `platform`, `openLink` options, QR scanner, clipboard read, `qrTextReceived`, `clipboardTextReceived`. |
-| 6.7 | Apr 2023 | Inline-query-result and direct-link launches; `switchInlineQuery`. |
-| 6.9 | Sep 2023 | `CloudStorage`; `requestWriteAccess`, `requestContact`; `added_to_attachment_menu`, `allows_write_to_pm`; permission events; arbitrary header colors. |
-| 7.0 | Dec 2023 | `SettingsButton`; header/accent/section/subtitle/destructive theme fields; `openTelegramLink` no longer closes the app. |
-| 7.2 | Mar 2024 | `BiometricManager`. |
-| 7.6 | Jul 2024 | `section_separator_color`; direct-link apps open full height by default. |
-| 7.7 | Jul 2024 | Vertical swipe control (`isVerticalSwipesEnabled`, enable/disable); `scanQrPopupClosed`. |
-| 7.8 | Jul 2024 | Main Mini App; `shareToStory`. |
-| 7.10 | Sep 2024 | `SecondaryButton`, `secondaryButtonClicked`; `MainButton` renamed to `BottomButton`; `bottomBarColor`, `setBottomBarColor`, `bottom_bar_bg_color`. |
-| 8.0 | Nov 2024 | Fullscreen (`requestFullscreen`/`exitFullscreen`, `isFullscreen`), safe areas (`safeAreaInset`, `contentSafeAreaInset`), `isActive`, home-screen shortcuts, emoji status, `shareMessage`, `downloadFile`, `LocationManager`, accelerometer/orientation/gyroscope, orientation lock, `photo_url` for all apps, third-party Ed25519 validation, expanded iOS debugging. |
-| 9.0 | Apr 2025 | `DeviceStorage` (5 MB) and `SecureStorage` (10 items). |
-| 9.1 | Jul 2025 | `hideKeyboard`. |
-| 9.5 | Mar 2026 | `iconCustomEmojiId` on `BottomButton`. |
-| 9.6 | Apr 2026 | `requestChat` (uses a `PreparedKeyboardButton`). |
-| 10.1 | Jun 2026 | `chat_join_request_query_id`; join-request Mini Apps (`sendChatJoinRequestWebApp`, `answerChatJoinRequestQuery`). |
+| Bot API | Date     | What it added                                                                                                                                                                                                                                                                                                                                                         |
+| ------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6.0     | Apr 2022 | Menu button can launch a Mini App (`setChatMenuButton`).                                                                                                                                                                                                                                                                                                              |
+| 6.1     | Jun 2022 | `version`, `headerColor`, `backgroundColor`, `BackButton`, `HapticFeedback`; `isVersionAtLeast`, `setHeaderColor`, `setBackgroundColor`, `openLink`, `openTelegramLink`, `openInvoice`; `secondary_bg_color`; `MainButton.offClick`; `chat`, `can_send_after`; back/settings/invoice events; attachment menu in groups/channels.                                      |
+| 6.2     | Aug 2022 | Closing confirmation, `showPopup`, `showAlert`, `showConfirm`, `is_premium`, `popupClosed`.                                                                                                                                                                                                                                                                           |
+| 6.4     | Dec 2022 | `platform`, `openLink` options, QR scanner, clipboard read, `qrTextReceived`, `clipboardTextReceived`.                                                                                                                                                                                                                                                                |
+| 6.7     | Apr 2023 | Inline-query-result and direct-link launches; `switchInlineQuery`.                                                                                                                                                                                                                                                                                                    |
+| 6.9     | Sep 2023 | `CloudStorage`; `requestWriteAccess`, `requestContact`; `added_to_attachment_menu`, `allows_write_to_pm`; permission events; arbitrary header colors.                                                                                                                                                                                                                 |
+| 7.0     | Dec 2023 | `SettingsButton`; header/accent/section/subtitle/destructive theme fields; `openTelegramLink` no longer closes the app.                                                                                                                                                                                                                                               |
+| 7.2     | Mar 2024 | `BiometricManager`.                                                                                                                                                                                                                                                                                                                                                   |
+| 7.6     | Jul 2024 | `section_separator_color`; direct-link apps open full height by default.                                                                                                                                                                                                                                                                                              |
+| 7.7     | Jul 2024 | Vertical swipe control (`isVerticalSwipesEnabled`, enable/disable); `scanQrPopupClosed`.                                                                                                                                                                                                                                                                              |
+| 7.8     | Jul 2024 | Main Mini App; `shareToStory`.                                                                                                                                                                                                                                                                                                                                        |
+| 7.10    | Sep 2024 | `SecondaryButton`, `secondaryButtonClicked`; `MainButton` renamed to `BottomButton`; `bottomBarColor`, `setBottomBarColor`, `bottom_bar_bg_color`.                                                                                                                                                                                                                    |
+| 8.0     | Nov 2024 | Fullscreen (`requestFullscreen`/`exitFullscreen`, `isFullscreen`), safe areas (`safeAreaInset`, `contentSafeAreaInset`), `isActive`, home-screen shortcuts, emoji status, `shareMessage`, `downloadFile`, `LocationManager`, accelerometer/orientation/gyroscope, orientation lock, `photo_url` for all apps, third-party Ed25519 validation, expanded iOS debugging. |
+| 9.0     | Apr 2025 | `DeviceStorage` (5 MB) and `SecureStorage` (10 items).                                                                                                                                                                                                                                                                                                                |
+| 9.1     | Jul 2025 | `hideKeyboard`.                                                                                                                                                                                                                                                                                                                                                       |
+| 9.5     | Mar 2026 | `iconCustomEmojiId` on `BottomButton`.                                                                                                                                                                                                                                                                                                                                |
+| 9.6     | Apr 2026 | `requestChat` (uses a `PreparedKeyboardButton`).                                                                                                                                                                                                                                                                                                                      |
+| 10.1    | Jun 2026 | `chat_join_request_query_id`; join-request Mini Apps (`sendChatJoinRequestWebApp`, `answerChatJoinRequestQuery`).                                                                                                                                                                                                                                                     |
 
 ## Feature gates in code
 
 ```ts
 const tg = Telegram.WebApp;
 
-if (tg.isVersionAtLeast('7.10')) {
-  tg.SecondaryButton.setParams({ text: 'Cancel', position: 'left' }).show();
+if (tg.isVersionAtLeast("7.10")) {
+  tg.SecondaryButton.setParams({ text: "Cancel", position: "left" }).show();
 }
 
-if (tg.isVersionAtLeast('8.0')) {
+if (tg.isVersionAtLeast("8.0")) {
   tg.requestFullscreen();
 } else {
   tg.expand();

@@ -2,9 +2,9 @@
 name: poka-yoke
 description: 'Mistake-proof code so misuse cannot be expressed, rather than warning against it. Use when designing an interface, schema, or state machine and the user wants it hard to get wrong ("make invalid states unrepresentable", "so callers cannot screw it up", "type-safe API", "pit of success"); when auditing existing code for footguns ("what could bite us here", "what is easy to misuse", "poka-yoke this repo", "review this diff for ways to get it wrong"); or when a bug has recurred and the fix must close the class rather than the case ("make sure this never happens again", "this is the third time"). Especially for money, auth, permissions, deletion, migrations, and pipelines where failure is silent. Classifies every finding by what happens when the mistake occurs and how the device notices, which is what keeps it from collapsing into generic code review.'
 license: MIT
-compatibility: 'Cross-platform. The bundled scanner needs Python 3.9+ and no third-party packages. Everything else is language-agnostic guidance; worked examples are TypeScript, Python, Go, Rust and SQL.'
+compatibility: "Cross-platform. The bundled scanner needs Python 3.9+ and no third-party packages. Everything else is language-agnostic guidance; worked examples are TypeScript, Python, Go, Rust and SQL."
 metadata:
-  version: '1.0'
+  version: "1.0"
   source: https://github.com/rainmanjam/poka-yoke
 ---
 
@@ -13,8 +13,7 @@ metadata:
 **People will always make mistakes. That is not the problem worth solving. The problem is
 letting a mistake become a defect.**
 
-Shigeo Shingo, a Japanese industrial engineer, worked this out on a switch assembly line in
-1961. Workers kept forgetting a spring. The fix was not a reminder: the job was split so the
+Shigeo Shingo, a Japanese industrial engineer, worked this out on a switch assembly line in 1961. Workers kept forgetting a spring. The fix was not a reminder: the job was split so the
 worker first laid both springs in a dish, then fitted them from the dish. A spring left over
 was the error announcing itself, before the unit could move on.
 
@@ -33,7 +32,7 @@ fails the build does not.
 ## What this changes about the output
 
 Given a design, models will readily list what to fix. They rarely state what the fix makes
-*impossible*, and that is the difference between advice you agree with and a constraint you
+_impossible_, and that is the difference between advice you agree with and a constraint you
 can rely on. That habit is most of what this skill is for.
 
 The other half is refusing to accept a non-device as a fix. "Add validation", "be careful with
@@ -45,19 +44,19 @@ and naming that device is the work.
 Rank every finding on this ladder, and say which rung the current code sits on and which rung
 your fix reaches.
 
-| Rung | Name | Meaning |
-|---|---|---|
-| 1 | **Control** | The wrong action cannot be performed. Type error, database constraint, missing permission. |
-| 2 | **Warning** | It is possible, but announces itself as it happens. A linter, a runtime assertion, a confirmation you cannot skip. |
-| 3 | **Detection** | It happens, and you find out afterwards. Tests, logging, monitoring, code review. |
-| 0 | **rung zero** | Telling people to be careful. Docs, comments, "please remember to". |
+| Rung | Name          | Meaning                                                                                                            |
+| ---- | ------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1    | **Control**   | The wrong action cannot be performed. Type error, database constraint, missing permission.                         |
+| 2    | **Warning**   | It is possible, but announces itself as it happens. A linter, a runtime assertion, a confirmation you cannot skip. |
+| 3    | **Detection** | It happens, and you find out afterwards. Tests, logging, monitoring, code review.                                  |
+| 0    | **rung zero** | Telling people to be careful. Docs, comments, "please remember to".                                                |
 
 Detection is not failure; sometimes it is all that is available. But a plan that stops at
 Detection should say so, rather than presenting it as prevention.
 
 ## Axis 2: how the device notices
 
-Shingo's three inspection lenses. They are a checklist for *finding* hazards, not decoration:
+Shingo's three inspection lenses. They are a checklist for _finding_ hazards, not decoration:
 
 - **Contact** — can the wrong thing physically fit? Two adjacent parameters of the same type can be swapped silently. A `string` that should be one of four values. Money as a float.
 - **Fixed-value** — is the set complete? A switch with no exhaustiveness check. A config where a missing key silently means "off". An enum handled in three of five places.
@@ -194,7 +193,7 @@ agent feature 33% to 83%, building a form 29% to 64%.
 Stated honestly, because the limits matter: every run was the first turn of a fresh session, so
 this measures the ceiling rather than what survives a long working session. The comparison was
 against no methodology at all, not against a different one, so it does not establish that
-*this* method is what produced the gain. And the method costs something measurable: responses
+_this_ method is what produced the gain. And the method costs something measurable: responses
 became somewhat worse at spotting the specific defect already on the page while becoming better
 at changing the shape that allowed it. If you want the bug in front of you found, use a
 reviewer. If you want that class of bug to stop being expressible, use this.

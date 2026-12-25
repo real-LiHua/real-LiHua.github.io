@@ -27,20 +27,21 @@ Inside a workflow run, the `approve-deploy-v1` (or a later `approve-deploy-r<n>[
    - `azd ai agent monitor <agent> --session-id <id>`, with the ID from the invoke's `Session:` line, to read its logs.
 
    Retry 424 `session_not_ready` or 502 warm-up responses with backoff for up to 5 minutes.
+
 5. Rerun the E2E suite against the deployed frontend at the concurrency recorded in `docs/verify.md`, plus every check it defers to Deploy.
 
 ## 3. Common failures
 
-| Symptom | Fix |
-| --- | --- |
-| `QuotaExceeded`, `InsufficientQuota` | Rerun the placement check in another approved region, or lower capacity |
-| `Conflict` (name taken), soft-deleted account | Add a suffix to the environment, or purge with approval |
-| `ImagePullBackOff` | Check ACR push, AcrPull for the app identity and `AZURE_CONTAINER_REGISTRY_ENDPOINT` |
-| `InvalidTemplate`, `InvalidResourceName` | Run `az bicep build`; check AVM versions and name limits |
-| `AuthorizationFailed` | Run the RBAC preflight and hand the owner the grant block |
-| `Hosted agents can only be called through the agent endpoint` | Call `{project}/agents/{agent}/endpoint/protocols/openai` with the `https://ai.azure.com/.default` scope |
-| Agent dependency resolution fails | Pin sub-packages and their transitive imports |
-| Hook fails with missing `AZURE_TENANT_ID` or an `AGENT_*` variable | Export it from `azd env get-values` in the hook; order hooks after deploy |
+| Symptom                                                            | Fix                                                                                                      |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `QuotaExceeded`, `InsufficientQuota`                               | Rerun the placement check in another approved region, or lower capacity                                  |
+| `Conflict` (name taken), soft-deleted account                      | Add a suffix to the environment, or purge with approval                                                  |
+| `ImagePullBackOff`                                                 | Check ACR push, AcrPull for the app identity and `AZURE_CONTAINER_REGISTRY_ENDPOINT`                     |
+| `InvalidTemplate`, `InvalidResourceName`                           | Run `az bicep build`; check AVM versions and name limits                                                 |
+| `AuthorizationFailed`                                              | Run the RBAC preflight and hand the owner the grant block                                                |
+| `Hosted agents can only be called through the agent endpoint`      | Call `{project}/agents/{agent}/endpoint/protocols/openai` with the `https://ai.azure.com/.default` scope |
+| Agent dependency resolution fails                                  | Pin sub-packages and their transitive imports                                                            |
+| Hook fails with missing `AZURE_TENANT_ID` or an `AGENT_*` variable | Export it from `azd env get-values` in the hook; order hooks after deploy                                |
 
 ## 4. Record
 

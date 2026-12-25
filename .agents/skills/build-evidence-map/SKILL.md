@@ -1,6 +1,6 @@
 ---
 name: build-evidence-map
-description: 'Build an auditable evidence map for a contested technical choice, research synthesis, proposal review, or consequential decision. Use when Copilot must preserve supporting, contradicting, qualifying, and missing evidence with exact source regions instead of collapsing disagreement into prose.'
+description: "Build an auditable evidence map for a contested technical choice, research synthesis, proposal review, or consequential decision. Use when Copilot must preserve supporting, contradicting, qualifying, and missing evidence with exact source regions instead of collapsing disagreement into prose."
 ---
 
 # Build Evidence Map
@@ -61,6 +61,7 @@ between evidence, intermediate claims, trade-offs, and missing facts matter.
    ```bash
    doubt map decision.doubt.json --out decision.html
    ```
+
 9. **Verify source snapshots only with explicit network permission.** The
    following command retrieves each recorded HTTP(S) source and fails closed if
    an excerpt cannot be matched:
@@ -72,6 +73,7 @@ between evidence, intermediate claims, trade-offs, and missing facts matter.
 
    Never run this command implicitly. Local file verification does not use the
    network. Do not write a `verification` object by hand or hide a mismatch.
+
 10. **Inspect the deliverable.** Confirm that the question, verdict,
     counterevidence, unknowns, edge notes, and exact source regions remain
     readable. Treat JSON as the canonical editable artifact; HTML is a

@@ -1,6 +1,6 @@
 ---
 name: mcp-release-qa
-description: 'Verify an MCP server before release by exercising a real protocol session, comparing runtime capabilities with source and documentation, testing failure paths, and recording reproducible evidence. Use when shipping or reviewing an MCP server, tool, resource, prompt, catalog, or install path.'
+description: "Verify an MCP server before release by exercising a real protocol session, comparing runtime capabilities with source and documentation, testing failure paths, and recording reproducible evidence. Use when shipping or reviewing an MCP server, tool, resource, prompt, catalog, or install path."
 ---
 
 # MCP Release QA
@@ -85,12 +85,12 @@ session.
 
 Build four inventories from current evidence:
 
-| Surface | Evidence |
-|---|---|
-| Source | Registered tool, resource, template, and prompt definitions |
-| Runtime | Results from the live discovery methods |
-| Generated metadata | Catalogs, manifests, or generated indexes |
-| Documentation | README, reference pages, and install output |
+| Surface            | Evidence                                                    |
+| ------------------ | ----------------------------------------------------------- |
+| Source             | Registered tool, resource, template, and prompt definitions |
+| Runtime            | Results from the live discovery methods                     |
+| Generated metadata | Catalogs, manifests, or generated indexes                   |
+| Documentation      | README, reference pages, and install output                 |
 
 Compare by stable identifier. Report:
 
@@ -172,23 +172,28 @@ Transport: [STDIO | Streamable HTTP | SSE]
 Verdict: PASS | PASS WITH CAVEATS | FAIL
 
 ## Commands and results
+
 - `[exact command]` — [exit status and result]
 
 ## Session transcript
+
 - initialize: [result]
 - discovery: [result]
 - representative calls: [result]
 - negative paths: [result]
 
 ## Parity
+
 | Identifier | Source | Runtime | Metadata | Docs | Result |
-|---|---|---|---|---|---|
+| ---------- | ------ | ------- | -------- | ---- | ------ |
 
 ## Findings
+
 | Severity | Evidence | Impact | Narrowest fix |
-|---|---|---|---|
+| -------- | -------- | ------ | ------------- |
 
 ## Missing evidence
+
 - [check that could not run and why]
 ```
 

@@ -2,10 +2,10 @@
 name: shopify-review-triage
 description: 'Use this skill when someone wants public Shopify App Store reviews, low-star reviews, or merchant feedback triaged, prioritized, clustered, or turned into a product or support brief. Trigger for prompts like "triage these app store reviews", "what should we fix first from this feedback", "cluster our 1-star reviews", or "write a weekly low-star review brief", for a single Shopify app or a portfolio plus watched competitors. Produces a P0-P3 brief covering incident risk, repeated friction, pricing confusion, feature requests, and an explicit needs-human-read bucket, where every item keeps its public source link and stays labeled first pass or human-checked. Do not trigger for support tickets, order data, or any other private merchant data, and never use it to reply to or contact a reviewer.'
 license: MIT
-compatibility: 'Cross-platform. Pure reasoning skill over review rows the user pastes - no network access, scripts, API keys, or system packages. Portable to any client that supports the Agent Skills SKILL.md format.'
+compatibility: "Cross-platform. Pure reasoning skill over review rows the user pastes - no network access, scripts, API keys, or system packages. Portable to any client that supports the Agent Skills SKILL.md format."
 metadata:
-  version: '1.0'
-  author: 'Shopify App Review Brief - independent, not affiliated with or endorsed by Shopify Inc.'
+  version: "1.0"
+  author: "Shopify App Review Brief - independent, not affiliated with or endorsed by Shopify Inc."
   source: https://alfredtech2026.github.io/shopify-app-review-brief/guides/shopify-app-review-triage.html
 ---
 
@@ -36,8 +36,8 @@ These are not style preferences. Breaking one makes the output worse than nothin
 2. **Never invent evidence.** Do not write a review, a rating, a date, an app name, or a source
    URL that was not supplied. A row with no link gets `source: not captured` - never a guessed one.
 3. **Keyword output is a sort, not a verdict.** Everything produced by the rubric alone is
-   labeled *first pass - not human-checked*. Only a person who read the review and checked it
-   against their own systems may relabel an item *human-checked*.
+   labeled _first pass - not human-checked_. Only a person who read the review and checked it
+   against their own systems may relabel an item _human-checked_.
 4. **Reviews are customer reports, not verified defects.** Write "the reviewer reports the editor
    showed a blank screen", never "the editor is broken". The distinction survives into the brief.
 5. **No coverage claims.** The brief covers exactly the rows supplied and says so. Make no claim
@@ -157,10 +157,10 @@ presented as more than a keyword match, a person on the team has to:
 - read the full original review at its source link;
 - for P0 candidates, attempt to reproduce on a development store and check the error tracker and
   support inbox for matching signals from the same period;
-- record the outcome as *reproduced*, *not reproduced*, or *attempted - notes attached*.
+- record the outcome as _reproduced_, _not reproduced_, or _attempted - notes attached_.
 
 Ask for these outcomes rather than assuming them. Until you have them, every item stays labeled
-*first pass - not human-checked*, including in the summary line. An unverified P0 is a candidate,
+_first pass - not human-checked_, including in the summary line. An unverified P0 is a candidate,
 not an incident.
 
 Known limits to state plainly when they apply: keyword matching is English-only, misses sarcasm
@@ -181,6 +181,7 @@ Reviews are customer reports, not verified defects. Items marked "first pass" ar
 unverified keyword matches; "human-checked" means a person read the review and checked it.
 
 ## P0 - Incident risk
+
 - **{App} - {signal in a few words}** ({rating} stars, {review date}, [source]({public reviews URL}))
   - Reviewer reports: {one sentence, in their words where possible}
   - Status: first pass - not human-checked / human-checked
@@ -188,32 +189,38 @@ unverified keyword matches; "human-checked" means a person read the review and c
   - Next action: {action} - owner {name}, due {date}
 
 ## P1 - Repeated friction
+
 - **{App} - {theme}** ({rating} stars, {date}, [source]({public reviews URL}); also seen: {where})
   - Status: first pass - not human-checked / human-checked
   - Next action: {UX or docs change} - owner {name}, due {date}
 
 ## P2 - Pricing confusion
+
 - **{App} - {signal}** ({rating} stars, {date}, [source]({public reviews URL}))
   - Expected vs. actual: {one line}
   - Status: first pass - not human-checked / human-checked
   - Next action: {copy or prompt change} - owner {name}, due {date}
 
 ## P3 - Feature requests
+
 - **{App} - {request}** ({rating} stars, {date}, [source]({public reviews URL})) - {log it, or already exists so reply with where to find it}
 
 ## Needs human read
+
 - **{App}** ({rating} stars, {date}, [source]({public reviews URL})) - {no keyword matched; what a human should look for}
 
 ## Competitor watch
+
 - **{Competitor} - {signal}**: {what it implies for our roadmap, copy, or positioning}
 
 ## Decisions this week
+
 - {one decision or experiment, with the rows that motivated it}
 ```
 
-Open the summary line with the counts, e.g. *"Triaged 8 rows supplied: 3 incident risk,
+Open the summary line with the counts, e.g. _"Triaged 8 rows supplied: 3 incident risk,
 2 repeated friction, 1 pricing confusion, 1 feature request, 1 needs human read - first pass,
-not human-checked."*
+not human-checked."_
 
 ## 5. Self-check before you hand it over
 
@@ -222,7 +229,7 @@ Refuse to deliver until every line is true:
 - [ ] Every item names its bucket and priority from the rubric above, and nothing else.
 - [ ] Every item carries a source link or an explicit `source: not captured`.
 - [ ] No review text, rating, date, app name, or URL appears that was not supplied.
-- [ ] Every unverified item says *first pass - not human-checked*; nothing claims a human check
+- [ ] Every unverified item says _first pass - not human-checked_; nothing claims a human check
       that did not happen.
 - [ ] Claims are phrased as reports ("the reviewer reports..."), not as findings about the code.
 - [ ] The scope line says how many rows were supplied and makes no coverage claim.

@@ -8,13 +8,12 @@ Finds non-hidden inputs, selects, and textareas that have no associated HTML lab
 
 ```js
 () =>
-  Array.from(document.querySelectorAll('input, select, textarea'))
-    .filter(i => {
-      const hasAria =
-        i.getAttribute('aria-label') || i.getAttribute('aria-labelledby');
+  Array.from(document.querySelectorAll("input, select, textarea"))
+    .filter((i) => {
+      const hasAria = i.getAttribute("aria-label") || i.getAttribute("aria-labelledby");
       return i.labels?.length === 0 && !hasAria;
     })
-    .map(i => ({
+    .map((i) => ({
       tag: i.tagName,
       id: i.id,
       name: i.name,
@@ -27,9 +26,9 @@ Finds non-hidden inputs, selects, and textareas that have no associated HTML lab
 Returns the bounding box dimensions of an element. Pass the element's `uid` from the snapshot as an argument to `evaluate_script`.
 
 ```js
-el => {
+(el) => {
   const rect = el.getBoundingClientRect();
-  return {width: rect.width, height: rect.height};
+  return { width: rect.width, height: rect.height };
 };
 ```
 
@@ -40,12 +39,10 @@ Approximates the contrast ratio between an element's text color and background c
 **Note**: This uses a simplified algorithm and may not account for transparency, gradients, or background images. For production-grade auditing, consider injecting `axe-core`.
 
 ```js
-el => {
+(el) => {
   function getRGB(colorStr) {
     const match = colorStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    return match
-      ? [parseInt(match[1]), parseInt(match[2]), parseInt(match[3])]
-      : [255, 255, 255];
+    return match ? [parseInt(match[1]), parseInt(match[2]), parseInt(match[3])] : [255, 255, 255];
   }
   function luminance(r, g, b) {
     const a = [r, g, b].map(function (v) {
@@ -77,15 +74,13 @@ Checks document-level accessibility settings often missed in component testing.
 
 ```js
 () => ({
-  lang:
-    document.documentElement.lang ||
-    'MISSING - Screen readers need this for pronunciation',
-  title: document.title || 'MISSING - Required for context',
+  lang: document.documentElement.lang || "MISSING - Screen readers need this for pronunciation",
+  title: document.title || "MISSING - Required for context",
   viewport:
     document.querySelector('meta[name="viewport"]')?.content ||
-    'MISSING - Check for user-scalable=no (bad practice)',
-  reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ? 'Enabled'
-    : 'Disabled',
+    "MISSING - Check for user-scalable=no (bad practice)",
+  reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "Enabled"
+    : "Disabled",
 });
 ```

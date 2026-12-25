@@ -7,12 +7,12 @@ renders these inside its own chrome, so they already respect theme, safe areas, 
 
 Header back button, hidden by default.
 
-| Member | Notes |
-|---|---|
-| `isVisible` | Boolean, read-only state. |
-| `show()` / `hide()` | Toggle visibility. |
-| `onClick(cb)` | Alias for `onEvent('backButtonClicked', cb)`. |
-| `offClick(cb)` | Remove the exact handler. |
+| Member              | Notes                                         |
+| ------------------- | --------------------------------------------- |
+| `isVisible`         | Boolean, read-only state.                     |
+| `show()` / `hide()` | Toggle visibility.                            |
+| `onClick(cb)`       | Alias for `onEvent('backButtonClicked', cb)`. |
+| `offClick(cb)`      | Remove the exact handler.                     |
 
 All methods return the object and can be chained.
 
@@ -31,28 +31,28 @@ prevents a dead-end tap. On desktop/web, the header may also show a close button
 
 `WebApp.MainButton` and `WebApp.SecondaryButton` share one implementation.
 
-| Field | Notes |
-|---|---|
-| `type` | Read-only: `main` or `secondary`. |
-| `iconCustomEmojiId` | 9.5+ — custom emoji before the text. |
-| `text` | Default `Continue` (main) / `Cancel` (secondary). |
-| `color` | Default `themeParams.button_color` (main) / `themeParams.bottom_bar_bg_color` (secondary). |
-| `textColor` | Default `themeParams.button_text_color` (main) / `themeParams.button_color` (secondary). |
-| `isVisible` | Hidden by default. |
-| `isActive` | Enabled by default. |
-| `hasShineEffect` | 7.10+ — animated shine. |
-| `position` | Secondary only: `left` (default), `right`, `top`, `bottom`; applies when both are visible. |
-| `isProgressVisible` | Read-only. |
+| Field               | Notes                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| `type`              | Read-only: `main` or `secondary`.                                                          |
+| `iconCustomEmojiId` | 9.5+ — custom emoji before the text.                                                       |
+| `text`              | Default `Continue` (main) / `Cancel` (secondary).                                          |
+| `color`             | Default `themeParams.button_color` (main) / `themeParams.bottom_bar_bg_color` (secondary). |
+| `textColor`         | Default `themeParams.button_text_color` (main) / `themeParams.button_color` (secondary).   |
+| `isVisible`         | Hidden by default.                                                                         |
+| `isActive`          | Enabled by default.                                                                        |
+| `hasShineEffect`    | 7.10+ — animated shine.                                                                    |
+| `position`          | Secondary only: `left` (default), `right`, `top`, `bottom`; applies when both are visible. |
+| `isProgressVisible` | Read-only.                                                                                 |
 
-| Method | Notes |
-|---|---|
-| `setText(text)` | Update label. |
-| `onClick(cb)` / `offClick(cb)` | Alias for `mainButtonClicked` / `secondaryButtonClicked`. |
-| `show()` / `hide()` | Toggle visibility. |
-| `enable()` / `disable()` | Toggle interactivity. |
-| `showProgress(leaveActive?)` | Loading spinner; disables the button unless `leaveActive=true`. |
-| `hideProgress()` | Removes spinner; does **not** re-enable a disabled button. |
-| `setParams(params)` | Bulk update; all methods chain. |
+| Method                         | Notes                                                           |
+| ------------------------------ | --------------------------------------------------------------- |
+| `setText(text)`                | Update label.                                                   |
+| `onClick(cb)` / `offClick(cb)` | Alias for `mainButtonClicked` / `secondaryButtonClicked`.       |
+| `show()` / `hide()`            | Toggle visibility.                                              |
+| `enable()` / `disable()`       | Toggle interactivity.                                           |
+| `showProgress(leaveActive?)`   | Loading spinner; disables the button unless `leaveActive=true`. |
+| `hideProgress()`               | Removes spinner; does **not** re-enable a disabled button.      |
+| `setParams(params)`            | Bulk update; all methods chain.                                 |
 
 `setParams` keys: `icon_custom_emoji_id`, `text`, `color`, `text_color`,
 `has_shine_effect`, `position`, `is_active`, `is_visible`.
@@ -60,14 +60,14 @@ prevents a dead-end tap. On desktop/web, the header may also show a close button
 ```ts
 const { MainButton, SecondaryButton, HapticFeedback } = Telegram.WebApp;
 
-MainButton.setParams({ text: 'Pay', has_shine_effect: true }).show();
-SecondaryButton.setParams({ text: 'Cancel', position: 'left' }).show();
+MainButton.setParams({ text: "Pay", has_shine_effect: true }).show();
+SecondaryButton.setParams({ text: "Cancel", position: "left" }).show();
 
 MainButton.onClick(async () => {
   MainButton.showProgress();
   try {
     await pay();
-    HapticFeedback.notificationOccurred('success');
+    HapticFeedback.notificationOccurred("success");
   } finally {
     MainButton.hideProgress().enable();
   }
@@ -87,10 +87,10 @@ Gotchas:
 
 Context-menu “Settings” item, hidden by default; requires BotFather configuration.
 
-| Member | Notes |
-|---|---|
-| `isVisible` | Boolean. |
-| `show()` / `hide()` | 7.0+. |
+| Member                         | Notes                              |
+| ------------------------------ | ---------------------------------- |
+| `isVisible`                    | Boolean.                           |
+| `show()` / `hide()`            | 7.0+.                              |
 | `onClick(cb)` / `offClick(cb)` | Alias for `settingsButtonClicked`. |
 
 You SHOULD use it for account, notifications, or app preferences; it keeps settings out of
@@ -98,11 +98,11 @@ the main navigation.
 
 ## HapticFeedback
 
-| Method | Values |
-|---|---|
-| `impactOccurred(style)` | `light`, `medium`, `heavy`, `rigid`, `soft` |
-| `notificationOccurred(type)` | `error`, `success`, `warning` |
-| `selectionChanged()` | No argument; only on selection change, not confirmation |
+| Method                       | Values                                                  |
+| ---------------------------- | ------------------------------------------------------- |
+| `impactOccurred(style)`      | `light`, `medium`, `heavy`, `rigid`, `soft`             |
+| `notificationOccurred(type)` | `error`, `success`, `warning`                           |
+| `selectionChanged()`         | No argument; only on selection change, not confirmation |
 
 Haptics are best-effort: some devices/platforms ignore them. You MUST NOT make haptics the
 only feedback for an action.
@@ -111,32 +111,32 @@ only feedback for an action.
 
 ### PopupParams
 
-| Field | Type | Notes |
-|---|---|---|
-| `title` | String | Optional, ≤ 64 chars. |
-| `message` | String | Required, 1–256 chars. |
+| Field     | Type          | Notes                                             |
+| --------- | ------------- | ------------------------------------------------- |
+| `title`   | String        | Optional, ≤ 64 chars.                             |
+| `message` | String        | Required, 1–256 chars.                            |
 | `buttons` | PopupButton[] | Optional, 1–3; defaults to `[{ type: 'close' }]`. |
 
 ### PopupButton
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | String | Optional, ≤ 64; returned on press. |
+| Field  | Type   | Notes                                              |
+| ------ | ------ | -------------------------------------------------- |
+| `id`   | String | Optional, ≤ 64; returned on press.                 |
 | `type` | String | `default`, `ok`, `close`, `cancel`, `destructive`. |
-| `text` | String | Required for `default`/`destructive`, ≤ 64. |
+| `text` | String | Required for `default`/`destructive`, ≤ 64.        |
 
 ```ts
 Telegram.WebApp.showPopup(
   {
-    title: 'Delete project?',
-    message: 'This cannot be undone.',
+    title: "Delete project?",
+    message: "This cannot be undone.",
     buttons: [
-      { id: 'cancel', type: 'cancel' },
-      { id: 'delete', type: 'destructive', text: 'Delete' },
+      { id: "cancel", type: "cancel" },
+      { id: "delete", type: "destructive", text: "Delete" },
     ],
   },
   (buttonId) => {
-    if (buttonId === 'delete') remove();
+    if (buttonId === "delete") remove();
   },
 );
 ```
@@ -149,12 +149,12 @@ over `window.confirm`: the latter is inconsistent in WebViews and blocks the pag
 
 ### ScanQrPopupParams
 
-| Field | Type | Notes |
-|---|---|---|
+| Field  | Type   | Notes                                   |
+| ------ | ------ | --------------------------------------- |
 | `text` | String | Optional caption under “Scan QR”, ≤ 64. |
 
 ```ts
-Telegram.WebApp.showScanQrPopup({ text: 'Scan a product code' }, (data) => {
+Telegram.WebApp.showScanQrPopup({ text: "Scan a product code" }, (data) => {
   if (!isValid(data)) return false; // keep scanning
   useCode(data);
   return true; // close the scanner
@@ -168,22 +168,22 @@ the user dismisses the scanner; you MUST NOT assume the callback ran.
 
 ### StoryShareParams
 
-| Field | Type | Notes |
-|---|---|---|
-| `text` | String | 0–200 chars; 0–2048 for Premium. |
-| `widget_link` | StoryWidgetLink | Link widget; Premium only. |
+| Field         | Type            | Notes                            |
+| ------------- | --------------- | -------------------------------- |
+| `text`        | String          | 0–200 chars; 0–2048 for Premium. |
+| `widget_link` | StoryWidgetLink | Link widget; Premium only.       |
 
 ### StoryWidgetLink
 
-| Field | Type | Notes |
-|---|---|---|
-| `url` | String | Required. |
+| Field  | Type   | Notes           |
+| ------ | ------ | --------------- |
+| `url`  | String | Required.       |
 | `name` | String | Optional, ≤ 48. |
 
 ```ts
-Telegram.WebApp.shareToStory('https://cdn.example.com/story.jpg', {
-  text: 'My result',
-  widget_link: { url: 'https://t.me/examplebot/app', name: 'Open app' },
+Telegram.WebApp.shareToStory("https://cdn.example.com/story.jpg", {
+  text: "My result",
+  widget_link: { url: "https://t.me/examplebot/app", name: "Open app" },
 });
 ```
 
@@ -194,12 +194,12 @@ and there is no completion callback.
 
 ### EmojiStatusParams
 
-| Field | Type | Notes |
-|---|---|---|
+| Field      | Type    | Notes                        |
+| ---------- | ------- | ---------------------------- |
 | `duration` | Integer | Seconds; omit for permanent. |
 
 ```ts
-Telegram.WebApp.setEmojiStatus('5368324170671202286', { duration: 3600 }, (ok) => {
+Telegram.WebApp.setEmojiStatus("5368324170671202286", { duration: 3600 }, (ok) => {
   if (!ok) return;
   // Persist the choice for the bot to re-apply via setUserEmojiStatus.
 });
@@ -213,9 +213,9 @@ permission.
 
 ### DownloadFileParams
 
-| Field | Type | Notes |
-|---|---|---|
-| `url` | String | HTTPS URL. |
+| Field       | Type   | Notes               |
+| ----------- | ------ | ------------------- |
+| `url`       | String | HTTPS URL.          |
 | `file_name` | String | Suggested filename. |
 
 Server response SHOULD include `Content-Disposition: attachment; filename="..."` and
@@ -224,8 +224,10 @@ web.
 
 ```ts
 Telegram.WebApp.downloadFile(
-  { url: 'https://cdn.example.com/report.pdf', file_name: 'report.pdf' },
-  (accepted) => { if (accepted) toast('Download started'); },
+  { url: "https://cdn.example.com/report.pdf", file_name: "report.pdf" },
+  (accepted) => {
+    if (accepted) toast("Download started");
+  },
 );
 ```
 

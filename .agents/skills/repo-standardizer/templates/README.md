@@ -39,12 +39,12 @@ cd REPO
 
 ## 📖 Documentation
 
-| Topic | Where |
-|---|---|
-| API reference | `docs/api.md` |
-| Architecture | `docs/architecture.md` |
-| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| Security | [SECURITY.md](SECURITY.md) |
+| Topic         | Where                              |
+| ------------- | ---------------------------------- |
+| API reference | `docs/api.md`                      |
+| Architecture  | `docs/architecture.md`             |
+| Contributing  | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Security      | [SECURITY.md](SECURITY.md)         |
 
 ## 🧪 Testing
 

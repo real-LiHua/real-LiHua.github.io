@@ -10,13 +10,13 @@ Build a compact map: `requirement/scenario → capability → input and source �
 
 Allocate responsibility by meaning:
 
-| Mechanism | Assign to it |
-|---|---|
-| Model | Interpretation and synthesis with defined grounds, boundaries, and quality criteria |
-| Skill / domain instruction | Repeatable method, examples, decision criteria, and source handling |
-| Tool | A concrete read, computation, or external action with a contract |
-| Runtime / ordinary code | Permissions, schemas, calculations, states, limits, and mandatory checks |
-| Human | Decisions and evaluation requiring their authority or domain judgment |
+| Mechanism                  | Assign to it                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------- |
+| Model                      | Interpretation and synthesis with defined grounds, boundaries, and quality criteria |
+| Skill / domain instruction | Repeatable method, examples, decision criteria, and source handling                 |
+| Tool                       | A concrete read, computation, or external action with a contract                    |
+| Runtime / ordinary code    | Permissions, schemas, calculations, states, limits, and mandatory checks            |
+| Human                      | Decisions and evaluation requiring their authority or domain judgment               |
 
 A capability may use several mechanisms. A skill is not a subagent, workflow stage, or API method. A reusable method, its own context, or an independent lifecycle can justify a separate skill. A simple one-off transformation needs only an instruction and example within one design; a capability map does not require a skill catalog.
 
@@ -24,16 +24,16 @@ A capability may use several mechanisms. A skill is not a subagent, workflow sta
 
 Populate these fields with task-specific details for each needed skill. Put shared rules in one place and link to them. Method complexity determines depth, not file count.
 
-| Field | Content |
-|---|---|
-| Purpose and selection | Need addressed; triggers and inapplicable cases; who selects the procedure |
-| Input and context | Required data, authoritative sources, versions, access, freshness; behavior on absence or conflict |
-| Method | Domain steps, selection criteria, and alternatives; grounds for conclusions and uncertainty boundaries |
-| Output | Artifact fields and their meaning, consumer; one brief populated example |
-| Tools and control | Required operations; programmatic checks versus human judgment; link to shared authority contract |
-| Errors and stopping | Failure, insufficient data, permitted rework, and user outcome; link to shared budget |
-| Validation | Ordinary, negative, or difficult example; usefulness criteria and unacceptable result |
-| Ownership and changes | Method owner, version, update/rollback rules; user/tenant scope where applicable |
+| Field                 | Content                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| Purpose and selection | Need addressed; triggers and inapplicable cases; who selects the procedure                             |
+| Input and context     | Required data, authoritative sources, versions, access, freshness; behavior on absence or conflict     |
+| Method                | Domain steps, selection criteria, and alternatives; grounds for conclusions and uncertainty boundaries |
+| Output                | Artifact fields and their meaning, consumer; one brief populated example                               |
+| Tools and control     | Required operations; programmatic checks versus human judgment; link to shared authority contract      |
+| Errors and stopping   | Failure, insufficient data, permitted rework, and user outcome; link to shared budget                  |
+| Validation            | Ordinary, negative, or difficult example; usefulness criteria and unacceptable result                  |
+| Ownership and changes | Method owner, version, update/rollback rules; user/tenant scope where applicable                       |
 
 Replace “analyze it and do it well” with an operational method. Propose unknown domain rules with grounds and status, or identify a specific gap and owner; do not invent corporate policy. The architecture contains a proposed procedure, not a promise to “write a skill later.”
 

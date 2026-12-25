@@ -5,13 +5,17 @@ test("shared search dialog returns results without leaving the current page", as
   await page.getByRole("button", { name: "搜索" }).click();
 
   const dialog = page.getByRole("dialog", { name: "站内查找" });
+
   await expect(dialog).toBeVisible();
-  const dialogBox = await dialog.boundingBox();
-  const viewport = page.viewportSize();
+
+  const dialogBox = await dialog.boundingBox(),
+    viewport = page.viewportSize();
+
   expect(dialogBox).not.toBeNull();
   expect(viewport).not.toBeNull();
   expect(dialogBox!.x + dialogBox!.width / 2).toBeCloseTo(viewport!.width / 2, 0);
   expect(dialogBox!.y + dialogBox!.height / 2).toBeCloseTo(viewport!.height / 2, 0);
+
   await dialog.getByRole("searchbox", { name: "搜索文章" }).fill("舒适的行宽");
   await dialog.getByRole("button", { name: "搜索" }).click();
 
@@ -26,12 +30,14 @@ test("search dialog closes with Escape and restores focus to its opener", async 
   await page.goto("/posts/first-reading/");
   const opener = page.getByRole("button", { name: "搜索" });
   await opener.click();
+
   await expect(page.getByRole("dialog", { name: "站内查找" })).toBeVisible();
+
   await page.keyboard.press("Escape");
 
   await expect(page.getByRole("dialog", { name: "站内查找" })).toBeHidden();
   await expect(opener).toBeFocused();
-  await expect(page.getByRole("button", { name: "关闭", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { exact: true, name: "关闭" })).toHaveCount(0);
 });
 
 test("search dialog closes with a backdrop click and restores focus to its opener", async ({
@@ -42,10 +48,12 @@ test("search dialog closes with a backdrop click and restores focus to its opene
   await opener.click();
 
   const dialog = page.getByRole("dialog", { name: "站内查找" });
+
   await expect(dialog).toHaveAttribute("closedby", "any");
   await expect(dialog.getByRole("searchbox", { name: "搜索文章" })).toBeFocused();
 
   await page.mouse.click(4, 4);
+
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
 });
@@ -55,10 +63,12 @@ test("search dialog contains scrolling instead of chaining to the page", async (
   await page.getByRole("button", { name: "搜索" }).click();
 
   const dialog = page.getByRole("dialog", { name: "站内查找" });
+
   await expect(dialog).toBeVisible();
+
   const styles = await dialog.evaluate((element) => ({
-    dialog: getComputedStyle(element).overscrollBehavior,
     backdrop: getComputedStyle(element, "::backdrop").overscrollBehavior,
+    dialog: getComputedStyle(element).overscrollBehavior,
   }));
 
   expect(styles.dialog).toBe("contain");
@@ -100,7 +110,7 @@ test("search communicates when there are no matching articles", async ({ page })
 });
 
 test("search reports when the generated index is unavailable", async ({ page }) => {
-  await page.route("**/search-index.json", (route) => route.abort());
+  await page.route("**/search-index.json", async (route) => route.abort());
   await page.goto("/search/?q=舒适的行宽");
 
   await expect(page.locator("main [data-search-status]")).toHaveText(
@@ -108,5 +118,3 @@ test("search reports when the generated index is unavailable", async ({ page }) 
   );
   await expect(page.getByRole("listitem")).toHaveCount(0);
 });
-
-

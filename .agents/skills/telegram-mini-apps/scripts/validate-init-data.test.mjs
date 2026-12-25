@@ -7,20 +7,20 @@
  * credentials are involved.
  */
 
-import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { createHmac, generateKeyPairSync, sign } from 'node:crypto';
-import { test } from 'node:test';
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHmac, generateKeyPairSync, sign } from "node:crypto";
+import { test } from "node:test";
 
 import {
   InitDataError,
   validateInitData,
   validateInitDataThirdParty,
-} from './validate-init-data.mjs';
+} from "./validate-init-data.mjs";
 
-const BOT_TOKEN = '123456:test-token-not-real';
-const BOT_ID = 123456;
-const NOW = 1_760_000_000;
+const BOT_ID = 123_456,
+ BOT_TOKEN = "123456:test-token-not-real",
+ NOW = 1_760_000_000;
 
 /**
  * Build a signed initData string.
@@ -32,28 +32,28 @@ function makeInitData(fields, { token = BOT_TOKEN, signature } = {}) {
   for (const [key, value] of Object.entries(fields)) {
     params.set(key, String(value));
   }
-  if (signature) params.set('signature', signature);
+  if (signature) {params.set("signature", signature);}
 
   // `signature` is part of the HMAC input; only `hash` is excluded.
-  const pairs = [...params].map(([k, v]) => `${k}=${v}`).sort();
-  const secret = createHmac('sha256', 'WebAppData').update(token).digest();
-  const hash = createHmac('sha256', secret).update(pairs.join('\n')).digest('hex');
+  const pairs = [...params].map(([k, v]) => `${k}=${v}`).sort(),
+   secret = createHmac("sha256", "WebAppData").update(token).digest(),
+   hash = createHmac("sha256", secret).update(pairs.join("\n")).digest("hex");
 
-  params.set('hash', hash);
+  params.set("hash", hash);
   return params.toString();
 }
 
 function baseFields(overrides = {}) {
   return {
-    query_id: 'AAHdF6IQAAAAAN0Xoha',
-    user: JSON.stringify({
-      id: 42,
-      first_name: 'Ada',
-      last_name: 'Lovelace',
-      username: 'ada',
-      language_code: 'en',
-    }),
     auth_date: NOW - 30,
+    query_id: "AAHdF6IQAAAAAN0Xoha",
+    user: JSON.stringify({
+      first_name: "Ada",
+      id: 42,
+      language_code: "en",
+      last_name: "Lovelace",
+      username: "ada",
+    }),
     ...overrides,
   };
 }
@@ -70,108 +70,99 @@ function expectCode(fn, code) {
 /* HMAC                                                                       */
 /* -------------------------------------------------------------------------- */
 
-test('valid initData returns the parsed user and auth_date', () => {
-  const initData = makeInitData(baseFields());
-  const result = validateInitData(initData, BOT_TOKEN, { now: NOW });
+test("valid initData returns the parsed user and auth_date", () => {
+  const initData = makeInitData(baseFields()),
+   result = validateInitData(initData, BOT_TOKEN, { now: NOW });
 
   assert.equal(result.authDate, NOW - 30);
   assert.equal(result.user.id, 42);
-  assert.equal(result.user.username, 'ada');
-  assert.equal(result.queryId, 'AAHdF6IQAAAAAN0Xoha');
+  assert.equal(result.user.username, "ada");
+  assert.equal(result.queryId, "AAHdF6IQAAAAAN0Xoha");
 });
 
-test('rejects a different bot token', () => {
+test("rejects a different bot token", () => {
   const initData = makeInitData(baseFields());
-  expectCode(
-    () => validateInitData(initData, '654321:other', { now: NOW }),
-    'INVALID_HASH',
-  );
+  expectCode(() => validateInitData(initData, "654321:other", { now: NOW }), "INVALID_HASH");
 });
 
-test('rejects tampered fields', () => {
-  const initData = makeInitData(baseFields());
-  const tampered = initData.replace('Ada', 'Mallory');
-  expectCode(() => validateInitData(tampered, BOT_TOKEN, { now: NOW }), 'INVALID_HASH');
+test("rejects tampered fields", () => {
+  const initData = makeInitData(baseFields()),
+   tampered = initData.replace("Ada", "Mallory");
+  expectCode(() => validateInitData(tampered, BOT_TOKEN, { now: NOW }), "INVALID_HASH");
 });
 
-test('includes signature in the HMAC input when present', () => {
+test("includes signature in the HMAC input when present", () => {
   // A realistic payload that carries both hash and signature.
-  const fields = baseFields({ signature: 'c2lnbmF0dXJl' });
-  const initData = makeInitData(fields);
+  const fields = baseFields({ signature: "c2lnbmF0dXJl" }),
+   initData = makeInitData(fields);
 
-  assert.equal(
-    validateInitData(initData, BOT_TOKEN, { now: NOW }).user.id,
-    42,
-  );
+  assert.equal(validateInitData(initData, BOT_TOKEN, { now: NOW }).user.id, 42);
 
   // Swapping the signature after signing must invalidate the HMAC too.
-  const swapped = initData.replace('signature=c2lnbmF0dXJl', 'signature=b3RoZXI');
-  expectCode(() => validateInitData(swapped, BOT_TOKEN, { now: NOW }), 'INVALID_HASH');
+  const swapped = initData.replace("signature=c2lnbmF0dXJl", "signature=b3RoZXI");
+  expectCode(() => validateInitData(swapped, BOT_TOKEN, { now: NOW }), "INVALID_HASH");
 });
 
-test('rejects stale auth_date', () => {
+test("rejects stale auth_date", () => {
   const initData = makeInitData(baseFields({ auth_date: NOW - 90_000 }));
   expectCode(
-    () => validateInitData(initData, BOT_TOKEN, { now: NOW, maxAgeSeconds: 86_400 }),
-    'EXPIRED',
+    () => validateInitData(initData, BOT_TOKEN, { maxAgeSeconds: 86_400, now: NOW }),
+    "EXPIRED",
   );
 });
 
-test('maxAgeSeconds: 0 disables the freshness check', () => {
+test("maxAgeSeconds: 0 disables the freshness check", () => {
   const initData = makeInitData(baseFields({ auth_date: NOW - 90_000 }));
   assert.equal(
-    validateInitData(initData, BOT_TOKEN, { now: NOW, maxAgeSeconds: 0 }).authDate,
+    validateInitData(initData, BOT_TOKEN, { maxAgeSeconds: 0, now: NOW }).authDate,
     NOW - 90_000,
   );
 });
 
-test('rejects auth_date far in the future but allows small clock skew', () => {
-  const future = makeInitData(baseFields({ auth_date: NOW + 3_600 }));
-  expectCode(() => validateInitData(future, BOT_TOKEN, { now: NOW }), 'AUTH_DATE_IN_FUTURE');
+test("rejects auth_date far in the future but allows small clock skew", () => {
+  const future = makeInitData(baseFields({ auth_date: NOW + 3600 }));
+  expectCode(() => validateInitData(future, BOT_TOKEN, { now: NOW }), "AUTH_DATE_IN_FUTURE");
 
   const skewed = makeInitData(baseFields({ auth_date: NOW + 60 }));
-  assert.equal(
-    validateInitData(skewed, BOT_TOKEN, { now: NOW }).authDate,
-    NOW + 60,
-  );
+  assert.equal(validateInitData(skewed, BOT_TOKEN, { now: NOW }).authDate, NOW + 60);
 });
 
-test('rejects missing or malformed hash and auth_date', () => {
-  expectCode(() => validateInitData('', BOT_TOKEN, { now: NOW }), 'MISSING_INIT_DATA');
-  expectCode(() => validateInitData('user=%7B%7D', BOT_TOKEN, { now: NOW }), 'MISSING_HASH');
+test("rejects missing or malformed hash and auth_date", () => {
+  expectCode(() => validateInitData("", BOT_TOKEN, { now: NOW }), "MISSING_INIT_DATA");
+  expectCode(() => validateInitData("user=%7B%7D", BOT_TOKEN, { now: NOW }), "MISSING_HASH");
   expectCode(
-    () => validateInitData('hash=abc&auth_date=1', BOT_TOKEN, { now: NOW }),
-    'INVALID_HASH',
+    () => validateInitData("hash=abc&auth_date=1", BOT_TOKEN, { now: NOW }),
+    "INVALID_HASH",
   );
 
   const noAuthDate = makeInitData({ user: '{"id":1}' });
-  expectCode(() => validateInitData(noAuthDate, BOT_TOKEN, { now: NOW }), 'MISSING_AUTH_DATE');
+  expectCode(() => validateInitData(noAuthDate, BOT_TOKEN, { now: NOW }), "MISSING_AUTH_DATE");
 
-  const badAuthDate = makeInitData(baseFields({ auth_date: '2026-06-11' }));
-  expectCode(() => validateInitData(badAuthDate, BOT_TOKEN, { now: NOW }), 'INVALID_AUTH_DATE');
+  const badAuthDate = makeInitData(baseFields({ auth_date: "2026-06-11" }));
+  expectCode(() => validateInitData(badAuthDate, BOT_TOKEN, { now: NOW }), "INVALID_AUTH_DATE");
 });
 
-test('rejects duplicate keys', () => {
-  const initData = makeInitData(baseFields());
-  const duplicated = `${initData}&user=%7B%22id%22%3A99%7D`;
-  expectCode(() => validateInitData(duplicated, BOT_TOKEN, { now: NOW }), 'DUPLICATE_KEY');
+test("rejects duplicate keys", () => {
+  const initData = makeInitData(baseFields()),
+   duplicated = `${initData}&user=%7B%22id%22%3A99%7D`;
+  expectCode(() => validateInitData(duplicated, BOT_TOKEN, { now: NOW }), "DUPLICATE_KEY");
 });
 
-test('rejects malformed user JSON', () => {
-  const initData = makeInitData(baseFields({ user: 'not-json' }));
-  expectCode(() => validateInitData(initData, BOT_TOKEN, { now: NOW }), 'MALFORMED_USER');
+test("rejects malformed user JSON", () => {
+  const initData = makeInitData(baseFields({ user: "not-json" }));
+  expectCode(() => validateInitData(initData, BOT_TOKEN, { now: NOW }), "MALFORMED_USER");
 
   const noId = makeInitData(baseFields({ user: '{"first_name":"Ada"}' }));
-  expectCode(() => validateInitData(noId, BOT_TOKEN, { now: NOW }), 'MALFORMED_USER');
+  expectCode(() => validateInitData(noId, BOT_TOKEN, { now: NOW }), "MALFORMED_USER");
 });
 
-test('handles percent-encoded and non-ASCII values', () => {
-  const user = JSON.stringify({ id: 7, first_name: '李华', language_code: 'zh' });
-  const initData = makeInitData(baseFields({ user, start_param: 'a b+c' }));
-  const result = validateInitData(initData, BOT_TOKEN, { now: NOW });
+test("handles percent-encoded and non-ASCII values", () => {
+  const user = JSON.stringify({ first_name: "李华", id: 7, language_code: "zh" }),
+   initData = makeInitData(baseFields({ start_param: "a b+c", user })),
+   result = validateInitData(initData, BOT_TOKEN, { now: NOW });
 
-  assert.equal(result.user.first_name, '李华');
-  assert.equal(result.startParam, 'a b+c');
+  assert.equal(result.user.first_name, "李华");
+  assert.equal(result.startParam, "a b+c");
 });
 
 /* -------------------------------------------------------------------------- */
@@ -179,30 +170,28 @@ test('handles percent-encoded and non-ASCII values', () => {
 /* -------------------------------------------------------------------------- */
 
 function makeEd25519Fixture(botId = BOT_ID) {
-  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
-  const publicKeyHex = publicKey
-    .export({ format: 'der', type: 'spki' })
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519"),
+   publicKeyHex = publicKey
+    .export({ format: "der", type: "spki" })
     .subarray(-32)
-    .toString('hex');
+    .toString("hex"),
 
-  const fields = baseFields();
-  const pairs = Object.entries(fields)
+   fields = baseFields(),
+   pairs = Object.entries(fields)
     .map(([k, v]) => `${k}=${v}`)
-    .sort();
-  const signed = `${botId}:WebAppData\n${pairs.join('\n')}`;
-  const signature = sign(null, Buffer.from(signed, 'utf8'), privateKey).toString(
-    'base64url',
-  );
-  const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(fields)) params.set(k, String(v));
-  params.set('signature', signature);
+    .sort(),
+   signed = `${botId}:WebAppData\n${pairs.join("\n")}`,
+   signature = sign(null, Buffer.from(signed, "utf8"), privateKey).toString("base64url"),
+   params = new URLSearchParams();
+  for (const [k, v] of Object.entries(fields)) {params.set(k, String(v));}
+  params.set("signature", signature);
 
   return { initData: params.toString(), publicKeyHex };
 }
 
-test('third-party validation accepts a valid signature', () => {
-  const { initData, publicKeyHex } = makeEd25519Fixture();
-  const result = validateInitDataThirdParty(initData, BOT_ID, {
+test("third-party validation accepts a valid signature", () => {
+  const { initData, publicKeyHex } = makeEd25519Fixture(),
+   result = validateInitDataThirdParty(initData, BOT_ID, {
     now: NOW,
     publicKeyHex,
   });
@@ -210,16 +199,15 @@ test('third-party validation accepts a valid signature', () => {
   assert.equal(result.user.id, 42);
 });
 
-test('third-party validation rejects the wrong bot id', () => {
+test("third-party validation rejects the wrong bot id", () => {
   const { initData, publicKeyHex } = makeEd25519Fixture();
   expectCode(
-    () =>
-      validateInitDataThirdParty(initData, 999999, { now: NOW, publicKeyHex }),
-    'INVALID_SIGNATURE',
+    () => validateInitDataThirdParty(initData, 999_999, { now: NOW, publicKeyHex }),
+    "INVALID_SIGNATURE",
   );
 });
 
-test('third-party validation rejects a missing or malformed signature', () => {
+test("third-party validation rejects a missing or malformed signature", () => {
   const { publicKeyHex } = makeEd25519Fixture();
   expectCode(
     () =>
@@ -227,24 +215,23 @@ test('third-party validation rejects a missing or malformed signature', () => {
         now: NOW,
         publicKeyHex,
       }),
-    'MISSING_SIGNATURE',
+    "MISSING_SIGNATURE",
   );
 
   expectCode(
     () =>
-      validateInitDataThirdParty(
-        makeInitData(baseFields({ signature: 'not base64!' })),
-        BOT_ID,
-        { now: NOW, publicKeyHex },
-      ),
-    'INVALID_SIGNATURE',
+      validateInitDataThirdParty(makeInitData(baseFields({ signature: "not base64!" })), BOT_ID, {
+        now: NOW,
+        publicKeyHex,
+      }),
+    "INVALID_SIGNATURE",
   );
 });
 
-test('third-party validation excludes hash and signature from the check string', () => {
-  const { initData, publicKeyHex } = makeEd25519Fixture();
+test("third-party validation excludes hash and signature from the check string", () => {
+  const { initData, publicKeyHex } = makeEd25519Fixture(),
   // Adding a valid `hash` must not change the Ed25519 result.
-  const withHash = `${initData}&hash=${'0'.repeat(64)}`;
+   withHash = `${initData}&hash=${"0".repeat(64)}`;
 
   assert.equal(
     validateInitDataThirdParty(withHash, BOT_ID, { now: NOW, publicKeyHex }).user.id,
@@ -256,53 +243,53 @@ test('third-party validation excludes hash and signature from the check string',
 /* CLI                                                                        */
 /* -------------------------------------------------------------------------- */
 
-test('CLI prints JSON and exits 0 for valid initData', () => {
-  const initData = makeInitData(baseFields());
-  const output = execFileSync(
+test("CLI prints JSON and exits 0 for valid initData", () => {
+  const initData = makeInitData(baseFields()),
+   output = execFileSync(
     process.execPath,
     [
-      'scripts/validate-init-data.mjs',
-      '--token',
+      "scripts/validate-init-data.mjs",
+      "--token",
       BOT_TOKEN,
-      '--init-data',
+      "--init-data",
       initData,
-      '--now',
+      "--now",
       String(NOW),
-      '--json',
+      "--json",
     ],
-    { encoding: 'utf8' },
-  );
+    { encoding: "utf8" },
+  ),
 
-  const parsed = JSON.parse(output);
+   parsed = JSON.parse(output);
   assert.equal(parsed.ok, true);
-  assert.equal(parsed.mode, 'hmac');
+  assert.equal(parsed.mode, "hmac");
   assert.equal(parsed.user.id, 42);
   assert.equal(parsed.ageSeconds, 30);
-  assert.ok(!output.includes(BOT_TOKEN), 'must not echo the bot token');
+  assert.ok(!output.includes(BOT_TOKEN), "must not echo the bot token");
 });
 
-test('CLI exits 1 for invalid initData', () => {
+test("CLI exits 1 for invalid initData", () => {
   assert.throws(
     () =>
       execFileSync(
         process.execPath,
         [
-          'scripts/validate-init-data.mjs',
-          '--token',
-          'wrong-token',
-          '--init-data',
+          "scripts/validate-init-data.mjs",
+          "--token",
+          "wrong-token",
+          "--init-data",
           makeInitData(baseFields()),
-          '--now',
+          "--now",
           String(NOW),
-          '--json',
+          "--json",
         ],
-        { encoding: 'utf8' },
+        { encoding: "utf8" },
       ),
     (error) => {
       assert.equal(error.status, 1);
       const parsed = JSON.parse(error.stdout);
       assert.equal(parsed.ok, false);
-      assert.equal(parsed.code, 'INVALID_HASH');
+      assert.equal(parsed.code, "INVALID_HASH");
       return true;
     },
   );

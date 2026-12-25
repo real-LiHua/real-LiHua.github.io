@@ -9,4 +9,6 @@ interface Props {
 const { name, class: className } = Astro.props;
 ---
 
-<span class:list={["nf-icon", className]} aria-hidden="true">{iconGlyphs[name]}</span>
+<span class:list={["nf-icon", className]} aria-hidden="true">
+  {iconGlyphs[name]}
+</span>

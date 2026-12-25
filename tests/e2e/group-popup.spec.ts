@@ -1,139 +1,200 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 interface PopupMockOptions {
   version: string;
   user?: Record<string, unknown>;
   initData?: string;
   colorScheme?: "light" | "dark";
-  /** Install window.Telegram only after window.load, like the real SDK. */
   delayed?: boolean;
-  /** Result returned by Serverless.call("getGroupNickname"). */
-  membership?: { inGroup: boolean; nickname?: string; status?: string; error?: string };
-  /** Error returned by Serverless.call("getGroupNickname"). */
+  membership?: {
+    inGroup: boolean;
+    nickname?: string;
+    status?: string;
+    error?: string;
+  };
   membershipError?: { message: string; type?: string };
 }
-
-const launchInitData = (user: Record<string, unknown>) =>
+type TelegramCalls = string[];
+const launchInitData = (user: Record<string, unknown>): string =>
   new URLSearchParams({
-    user: JSON.stringify(user),
     auth_date: "1700000000",
     hash: "abc",
+    user: JSON.stringify(user),
   }).toString();
-
-// Minimal Telegram WebApp mock for the popup test page: the head bootstrap
-// consumes the fragment (palette), and the page consumes initDataUnsafe +
-// Serverless.call + showPopup. The local SDK request is aborted so tests never
-// depend on the asset.
-// Note: the initScript callback is serialized and runs in the browser, so
-// everything it references must be defined inside it (no module-scope helpers).
-const mockTelegramPopup = async (
-  page: Page,
-  {
+const install = (): void => undefined;
+interface BuildWebAppParams {
+  version: string;
+  tgUser: Record<string, unknown> | undefined;
+  tgInitData: string;
+  effectiveColorScheme: string;
+  membershipResult: PopupMockOptions["membership"];
+  membershipErr: PopupMockOptions["membershipError"] | null;
+  calls: TelegramCalls;
+}
+const buildServerlessCall = (
+  membershipResult: PopupMockOptions["membership"],
+  membershipErr: PopupMockOptions["membershipError"] | null,
+  calls: TelegramCalls,
+): Record<string, unknown> => ({
+  call: async (
+    name: string,
+    _input: Record<string, unknown>,
+    callback: (err: unknown, result?: unknown) => void,
+  ): Promise<void> => {
+    calls.push(`serverless:${name}`);
+    if (membershipErr) {
+      callback(membershipErr);
+      return;
+    }
+    callback(null, membershipResult);
+  },
+});
+const buildWebApp = ({
+  calls,
+  effectiveColorScheme,
+  membershipErr,
+  membershipResult,
+  tgInitData,
+  tgUser,
+  version,
+}: BuildWebAppParams): Record<string, unknown> => ({
+  Serverless: buildServerlessCall(membershipResult, membershipErr, calls),
+  colorScheme: effectiveColorScheme,
+  expand: (): void => {
+    calls.push("expand");
+  },
+  initData: tgInitData,
+  initDataUnsafe: { user: tgUser },
+  isExpanded: false,
+  isVersionAtLeast: (required: string): boolean =>
+    Number(version.split(".")[0]) * 100 + Number(version.split(".")[1] ?? 0) >=
+    Number(required.split(".")[0]) * 100 + Number(required.split(".")[1] ?? 0),
+  onEvent: (): void => undefined,
+  platform: "ios",
+  ready: (): void => {
+    calls.push("ready");
+  },
+  setBackgroundColor: (): void => undefined,
+  setBottomBarColor: (): void => undefined,
+  setHeaderColor: (): void => undefined,
+  showPopup: (params: { title?: string; message: string }): void => {
+    calls.push(`showPopup:${params.message}`);
+  },
+  version,
+});
+interface InstallTelegramMockParams {
+  window: Window & typeof globalThis;
+  version: string;
+  tgUser: Record<string, unknown> | undefined;
+  tgInitData: string;
+  effectiveColorScheme: string;
+  installOnLoad: boolean;
+  membershipResult: PopupMockOptions["membership"];
+  membershipErr: PopupMockOptions["membershipError"] | null;
+}
+const installTelegramMock = ({
+  window: win,
+  version,
+  tgUser,
+  tgInitData,
+  effectiveColorScheme,
+  installOnLoad,
+  membershipResult,
+  membershipErr,
+}: InstallTelegramMockParams): void => {
+  const calls: TelegramCalls = [];
+  const webApp = buildWebApp({
+    calls,
+    effectiveColorScheme,
+    membershipErr,
+    membershipResult,
+    tgInitData,
+    tgUser,
     version,
-    user,
-    initData = launchInitData(user ?? {}),
-    colorScheme = "dark",
-    delayed = false,
-    membership = { inGroup: true, nickname: "Ada Lovelace", status: "member" },
-    membershipError,
-  }: PopupMockOptions,
-) => {
-  await page.route("**/telegram-web-app.js*", (route) => route.abort());
-  await page.addInitScript(
-    ({
-      version: tgVersion,
-      tgUser,
-      tgInitData,
-      effectiveColorScheme,
-      installOnLoad,
-      membershipResult,
-      membershipErr,
-    }) => {
-      const install = () => {
-        const calls: string[] = [];
-        const webApp = {
-          platform: "ios",
-          version: tgVersion,
-          initData: tgInitData,
-          initDataUnsafe: { user: tgUser },
-          colorScheme: effectiveColorScheme,
-          isExpanded: false,
-          ready: () => calls.push("ready"),
-          expand: () => calls.push("expand"),
-          setHeaderColor: () => {},
-          setBackgroundColor: () => {},
-          setBottomBarColor: () => {},
-          // Compare packed major/minor as numbers (8.0 >= 6.2, 6.0 < 6.2).
-          isVersionAtLeast: (required: string) =>
-            Number(tgVersion.split(".")[0]) * 100 + Number(tgVersion.split(".")[1] ?? 0) >=
-            Number(required.split(".")[0]) * 100 + Number(required.split(".")[1] ?? 0),
-          showPopup: (params: { title?: string; message: string }) => {
-            calls.push(`showPopup:${params.message}`);
-          },
-          onEvent: () => {},
-          Serverless: {
-            call: (
-              name: string,
-              _input: Record<string, unknown>,
-              callback: (err: unknown, result?: unknown) => void,
-            ) => {
-              calls.push(`serverless:${name}`);
-              if (membershipErr) {
-                callback(membershipErr);
-                return;
-              }
-              callback(null, membershipResult);
-            },
-          },
-        };
-        Object.defineProperty(window, "Telegram", { value: { WebApp: webApp } });
-        Object.defineProperty(window, "__tgCalls", { value: calls });
-      };
-      if (installOnLoad) {
-        window.addEventListener("load", () => {
-          window.setTimeout(install, 50);
-        });
-      } else {
-        install();
-      }
-    },
-    {
-      version,
-      tgUser: user,
-      tgInitData: initData,
-      effectiveColorScheme: colorScheme,
-      installOnLoad: delayed,
-      membershipResult: membership,
-      membershipErr: membershipError ?? null,
-    },
-  );
-
-  const fragment = new URLSearchParams({
-    tgWebAppData: initData,
-    tgWebAppVersion: version,
-    tgWebAppPlatform: "ios",
-    tgWebAppColorScheme: colorScheme,
-    tgWebAppThemeParams: JSON.stringify({ bg_color: "#17212b", text_color: "#f5f5f5" }),
   });
+  Object.defineProperty(win, "Telegram", { value: { WebApp: webApp } });
+  Object.defineProperty(win, "__tgCalls", { value: calls });
+  if (installOnLoad) {
+    win.addEventListener("load", () => {
+      win.setTimeout(install, 50);
+    });
+  } else {
+    install();
+  }
+};
+interface InitScriptArgs {
+  effectiveColorScheme: string;
+  installOnLoad: boolean;
+  membershipErr: PopupMockOptions["membershipError"] | null;
+  membershipResult: PopupMockOptions["membership"];
+  tgInitData: string;
+  tgUser: Record<string, unknown> | undefined;
+  version: string;
+}
+const runInstallTelegramMock = (args: InitScriptArgs): void => {
+  installTelegramMock({ window, ...args });
+};
+const buildInitScriptArgs = (options: PopupMockOptions, initData: string): InitScriptArgs => ({
+  effectiveColorScheme: options.colorScheme ?? "dark",
+  installOnLoad: options.delayed ?? false,
+  membershipErr: options.membershipError ?? null,
+  membershipResult: options.membership ?? {
+    inGroup: true,
+    nickname: "Ada Lovelace",
+    status: "member",
+  },
+  tgInitData: initData,
+  tgUser: options.user,
+  version: options.version,
+});
+const buildFragment = ({
+  colorScheme,
+  initData,
+  version,
+}: {
+  version: string;
+  colorScheme: string;
+  initData: string;
+}): URLSearchParams =>
+  new URLSearchParams({
+    tgWebAppColorScheme: colorScheme,
+    tgWebAppData: initData,
+    tgWebAppPlatform: "ios",
+    tgWebAppThemeParams: JSON.stringify({
+      bg_color: "#17212b",
+      text_color: "#f5f5f5",
+    }),
+    tgWebAppVersion: version,
+  });
+const mockTelegramPopup = async (page: Page, options: PopupMockOptions): Promise<void> => {
+  const { version, user, initData = launchInitData(user ?? {}), colorScheme = "dark" } = options;
+  await page.route("**/telegram-web-app.js*", async (route) => {
+    await route.abort();
+  });
+  await page.addInitScript(runInstallTelegramMock, buildInitScriptArgs(options, initData));
+  const fragment = buildFragment({ colorScheme, initData, version });
   await page.goto(`/lab/group-popup/#${fragment}`);
 };
-
-const callsOf = (page: Page) =>
-  page.evaluate(() => (window as never as { __tgCalls: string[] }).__tgCalls ?? []);
+const callsOf = async (page: Page): Promise<TelegramCalls> =>
+  page.evaluate(() => {
+    const win = window as { __tgCalls?: TelegramCalls };
+    return win.__tgCalls ?? [];
+  });
 
 test("inside Telegram, a confirmed group member gets the native popup with the resolved nickname", async ({
   page,
 }) => {
   await mockTelegramPopup(page, {
-    version: "8.0",
-    user: { id: 4242, first_name: "Ada", last_name: "Lovelace" },
     membership: { inGroup: true, nickname: "Ada Lovelace", status: "member" },
+    user: { first_name: "Ada", id: 4242, last_name: "Lovelace" },
+    version: "8.0",
   });
-
   await expect
-    .poll(() => callsOf(page), { timeout: 5000 })
+    .poll(async () => callsOf(page), { timeout: 5000 })
     .toContain("serverless:getGroupNickname");
-  await expect.poll(() => callsOf(page), { timeout: 5000 }).toContain("showPopup:Ada Lovelace");
+  await expect
+    .poll(async () => callsOf(page), { timeout: 5000 })
+    .toContain("showPopup:Ada Lovelace");
   await expect(page.locator("[data-nickname-dialog]")).not.toBeVisible();
   await expect(page.locator("[data-status-env]")).toContainText("Telegram");
   await expect(page.locator("[data-status-membership]")).toContainText("是群");
@@ -142,25 +203,25 @@ test("inside Telegram, a confirmed group member gets the native popup with the r
 
 test("the membership check runs after the SDK loads late", async ({ page }) => {
   await mockTelegramPopup(page, {
-    version: "8.0",
-    user: { id: 4242, first_name: "Ada", last_name: "Lovelace" },
     delayed: true,
     membership: { inGroup: true, nickname: "Ada Lovelace", status: "member" },
+    user: { first_name: "Ada", id: 4242, last_name: "Lovelace" },
+    version: "8.0",
   });
-
-  await expect.poll(() => callsOf(page), { timeout: 5000 }).toContain("showPopup:Ada Lovelace");
+  await expect
+    .poll(async () => callsOf(page), { timeout: 5000 })
+    .toContain("showPopup:Ada Lovelace");
   await expect(page.locator("[data-status-nickname]")).toContainText("Ada Lovelace");
 });
 
 test("a non-member does not get a popup", async ({ page }) => {
   await mockTelegramPopup(page, {
-    version: "8.0",
-    user: { id: 9, first_name: "Mallory" },
     membership: { inGroup: false, nickname: "Mallory", status: "left" },
+    user: { first_name: "Mallory", id: 9 },
+    version: "8.0",
   });
-
   await expect
-    .poll(() => callsOf(page), { timeout: 5000 })
+    .poll(async () => callsOf(page), { timeout: 5000 })
     .toContain("serverless:getGroupNickname");
   await expect(page.locator("[data-status-membership]")).toContainText("不是群");
   await expect(page.locator("[data-status-path]")).toContainText("未弹窗");
@@ -173,22 +234,18 @@ test("markup in the nickname is delivered to showPopup verbatim for group member
 }) => {
   const payload = "<img src=x onerror=window.__pwned=1>";
   await mockTelegramPopup(page, {
-    version: "8.0",
-    user: { id: 1, first_name: payload },
     membership: { inGroup: true, nickname: payload, status: "member" },
+    user: { first_name: payload, id: 1 },
+    version: "8.0",
   });
-
-  await expect.poll(() => callsOf(page), { timeout: 5000 }).toContain(`showPopup:${payload}`);
-  expect(
-    await page.evaluate(() => (window as never as { __pwned?: boolean }).__pwned),
-  ).toBeUndefined();
+  await expect.poll(async () => callsOf(page), { timeout: 5000 }).toContain(`showPopup:${payload}`);
+  expect(await page.evaluate(() => (window as { __pwned?: boolean }).__pwned)).toBeUndefined();
 });
 
 test("in a plain browser no popup is shown and the page explains the limitation", async ({
   page,
 }) => {
   await page.goto("/lab/group-popup/");
-
   const dialog = page.locator("[data-nickname-dialog]");
   await expect(dialog).not.toBeVisible();
   await expect(page.locator("[data-status-env]")).toContainText("浏览器");
@@ -201,19 +258,15 @@ test("inside an older client a confirmed member gets the in-page dialog fallback
 }) => {
   const payload = "<svg onload=window.__pwned=1>";
   await mockTelegramPopup(page, {
-    version: "6.0",
-    user: { id: 7, first_name: payload, last_name: "Bond" },
     membership: { inGroup: true, nickname: `${payload} Bond`, status: "member" },
+    user: { first_name: payload, id: 7, last_name: "Bond" },
+    version: "6.0",
   });
-
   const dialog = page.locator("[data-nickname-dialog]");
   await expect(dialog).toBeVisible();
-  // textContent keeps the markup literal: no injected elements, no handler runs.
   await expect(dialog.locator("[data-nickname]")).toHaveText(`${payload} Bond`);
   expect(await dialog.locator("svg").count()).toBe(0);
-  expect(
-    await page.evaluate(() => (window as never as { __pwned?: boolean }).__pwned),
-  ).toBeUndefined();
+  expect(await page.evaluate(() => (window as { __pwned?: boolean }).__pwned)).toBeUndefined();
   expect(await callsOf(page)).not.toContainEqual(expect.stringMatching(/^showPopup:/u));
   await expect(page.locator("[data-status-path]")).toContainText("对话框");
 });

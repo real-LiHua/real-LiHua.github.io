@@ -44,15 +44,15 @@ too big; merge trivial ones.
 
 Walk each area's UI code and list **user actions**, not functions:
 
-| UI pattern | Candidate tool | `mutating` | `readOnlyHint` | `consequentialHint` |
-|---|---|---|---|---|
-| Search/filter form or input | `search_<noun>` | false | true | false |
-| Data list/detail currently rendered | `list_<noun>` / `get_<noun>` | false | true | false |
-| Create/edit form with submit → API call | `create_<noun>` / `update_<noun>` | "server" | — | classify by effect |
-| Button triggering a server state change | `<verb>_<noun>` | "server" | — | classify by effect |
-| Preference/theme/localStorage toggle | `<verb>_<noun>` | "client" | — | false |
-| Multi-step flow (wizard, checkout) | `start_<noun>_flow` (initiation) | false* | **never** | false* |
-| Contact/booking form (static sites) | declarative form annotation | "server" | — | true |
+| UI pattern                              | Candidate tool                    | `mutating` | `readOnlyHint` | `consequentialHint` |
+| --------------------------------------- | --------------------------------- | ---------- | -------------- | ------------------- |
+| Search/filter form or input             | `search_<noun>`                   | false      | true           | false               |
+| Data list/detail currently rendered     | `list_<noun>` / `get_<noun>`      | false      | true           | false               |
+| Create/edit form with submit → API call | `create_<noun>` / `update_<noun>` | "server"   | —              | classify by effect  |
+| Button triggering a server state change | `<verb>_<noun>`                   | "server"   | —              | classify by effect  |
+| Preference/theme/localStorage toggle    | `<verb>_<noun>`                   | "client"   | —              | false               |
+| Multi-step flow (wizard, checkout)      | `start_<noun>_flow` (initiation)  | false*     | **never**      | false*              |
+| Contact/booking form (static sites)     | declarative form annotation       | "server"   | —              | true                |
 
 *Initiation tools only navigate/open the flow — the human completes it. They are
 classified non-mutating (no data changes) **but must NOT carry `readOnlyHint`**:
@@ -133,7 +133,7 @@ Agents degrade when many similar tools compete. Enforce while drafting:
 ## Choosing `kind`
 
 - `declarative` — any standard `<form>` whose fields map 1:1 to the action's
-  inputs: plain HTML, SSG-emitted, server-rendered, *and* framework-rendered forms
+  inputs: plain HTML, SSG-emitted, server-rendered, _and_ framework-rendered forms
   (uncontrolled inputs), including fetch-submitted forms (they bridge results via
   `respondWith` — see `integrate.md`).
 - `imperative` — non-form actions (buttons, drag/drop, selections), actions whose

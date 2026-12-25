@@ -6,16 +6,19 @@ File: `Mutual.lean` · Module: `Mutual` · Lean: `v4.34.1`
 Lemmas: 3 drawn of 3 · Proof blocks: 1 drawn of 1.
 
 ## Axioms
+
 - `Quot.sound` (standard)
 - `propext` (standard)
 
 ## Goals
+
 - **root** (clean, assigned, proof)
   `n : Nat`
   `⊢ n ≥ 0 ∧ n ≥ 0`
   Tactics: `exact ⟨even_ge n, odd_ge n⟩`
 
 ## Lemmas
+
 - `Mutual.main` (theorem, Mutual:20) — Combines both mutual theorems.
   `∀ (n : Nat), n ≥ 0 ∧ n ≥ 0`
 - `Mutual.even_ge` (theorem, Mutual:5) — Every even step is reflexive.

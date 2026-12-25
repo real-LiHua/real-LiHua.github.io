@@ -19,25 +19,34 @@ Default path: `~/.copilot/activity-log.jsonl` (override with `ACTIVITY_LOG_PATH`
 ## Line schema
 
 ```json
-{"ts":"2026-12-02T10:45:00+01:00","area":"git","type":"git.push","repo":"owner/repo","pr":123,"branch":"fix-retry","sha":"abc1234","summary":"Fix retry loop backoff"}
+{
+  "ts": "2026-12-02T10:45:00+01:00",
+  "area": "git",
+  "type": "git.push",
+  "repo": "owner/repo",
+  "pr": 123,
+  "branch": "fix-retry",
+  "sha": "abc1234",
+  "summary": "Fix retry loop backoff"
+}
 ```
 
-| Field | Required | Value |
-|---|---|---|
-| `ts` | yes | ISO 8601 local timestamp with timezone offset (e.g. `2026-12-02T10:45:00+01:00`) |
-| `area` | yes | `git`, `pr`, `ci`, or `work` |
-| `type` | yes | `git.commit`, `git.push`, `pr.create`, `pr.check`, `ci.run`, `work.decision`, `work.finding`, or `work.milestone` |
-| `summary` | yes | One short sentence describing what was done, decided, or found |
-| `repo` | optional | Repository in `owner/repo` format |
-| `pr` | optional | Pull request number (integer) |
-| `branch` | optional | Git branch name |
-| `sha` | optional | Short commit SHA |
-| `status` | optional | For `pr.check`: `needs_me`, `waiting`, `ready`, `merged`, `closed`, or `unknown` |
-| `title` | optional | Pull request or work item title |
-| `url` | optional | Related pull request, workflow run, or document URL |
-| `workflow` | optional | CI workflow name or file |
-| `topic` | optional | Short slug grouping related work (e.g. `auth-migration`, `checkout-latency`) |
-| `tags` | optional | Array of short lowercase tags (e.g. `["ci","flaky"]`) |
+| Field      | Required | Value                                                                                                             |
+| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ts`       | yes      | ISO 8601 local timestamp with timezone offset (e.g. `2026-12-02T10:45:00+01:00`)                                  |
+| `area`     | yes      | `git`, `pr`, `ci`, or `work`                                                                                      |
+| `type`     | yes      | `git.commit`, `git.push`, `pr.create`, `pr.check`, `ci.run`, `work.decision`, `work.finding`, or `work.milestone` |
+| `summary`  | yes      | One short sentence describing what was done, decided, or found                                                    |
+| `repo`     | optional | Repository in `owner/repo` format                                                                                 |
+| `pr`       | optional | Pull request number (integer)                                                                                     |
+| `branch`   | optional | Git branch name                                                                                                   |
+| `sha`      | optional | Short commit SHA                                                                                                  |
+| `status`   | optional | For `pr.check`: `needs_me`, `waiting`, `ready`, `merged`, `closed`, or `unknown`                                  |
+| `title`    | optional | Pull request or work item title                                                                                   |
+| `url`      | optional | Related pull request, workflow run, or document URL                                                               |
+| `workflow` | optional | CI workflow name or file                                                                                          |
+| `topic`    | optional | Short slug grouping related work (e.g. `auth-migration`, `checkout-latency`)                                      |
+| `tags`     | optional | Array of short lowercase tags (e.g. `["ci","flaky"]`)                                                             |
 
 Omit unknown optional fields — never write `null`.
 

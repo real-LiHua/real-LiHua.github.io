@@ -43,16 +43,16 @@ POSIX platforms block application rather than fall back to mode-only replacement
 
 ## Required configuration alignment
 
-| Configuration | Change |
-|---|---|
-| `TargetFramework` | `net8`/`net8.0` to `net10.0`; library identity/layout unchanged |
-| Workflows SDK | Upgrade to `1.4.1`; review newer targets before adopting |
-| Worker SDK | At least reviewed `2.0.7`; preserve already newer stable versions |
-| `CopyLocalLockFileAssemblies` | `true` |
-| Publish on build | Preserve existing hook; block insertion when custom publication hooks need side-effect review |
-| Host `Values.LOGIC_APPS_CUSTOMCODE_DOTNETVERSION` | Exactly `net10.0` |
-| Host `Values.FUNCTIONS_INPROC_NET8_ENABLED` | Keep `1`; still required for the host, and a helper prerequisite |
-| Functions editor deploy path | Replace only a `net8`/`net8.0` path component |
+| Configuration                                     | Change                                                                                        |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `TargetFramework`                                 | `net8`/`net8.0` to `net10.0`; library identity/layout unchanged                               |
+| Workflows SDK                                     | Upgrade to `1.4.1`; review newer targets before adopting                                      |
+| Worker SDK                                        | At least reviewed `2.0.7`; preserve already newer stable versions                             |
+| `CopyLocalLockFileAssemblies`                     | `true`                                                                                        |
+| Publish on build                                  | Preserve existing hook; block insertion when custom publication hooks need side-effect review |
+| Host `Values.LOGIC_APPS_CUSTOMCODE_DOTNETVERSION` | Exactly `net10.0`                                                                             |
+| Host `Values.FUNCTIONS_INPROC_NET8_ENABLED`       | Keep `1`; still required for the host, and a helper prerequisite                              |
+| Functions editor deploy path                      | Replace only a `net8`/`net8.0` path component                                                 |
 
 Versions here are a selected migration baseline, not an independently established universal minimum.
 Workflows SDK 1.4.1 replaces the buggy 1.4.0 release. Verify availability from the approved
@@ -144,6 +144,7 @@ by this skill. Preserve `-nodeReuse:false` and managed Node/.NET PATH convention
 
    Resolve genuine package/API failures; do not suppress warnings, exclude functions or
    rewrite C# without separately authorized source changes.
+
 4. Test a clean build in a safe disposable copy. SDK cleanup removes `lib\custom`; do
    not clean another active host's output. If the SDK scan directory is missing, review
    and apply `--ensure-output-directory`, then repeat the failed build. Do not use this

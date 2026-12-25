@@ -10,33 +10,34 @@ const {
   CHANGES, CHECK_MARKER, CONFIDENCES, checkLocation, EXIT_INCOMPLETE, EXIT_SECOND_CHECK, LIMITS, SEVERITIES, VERDICTS, OutputError, cleanText, dedupe, embeddedObjects, evaluate,
   extractReview, fingerprint, md, normaliseReview, packetData, parseArgs, readVerdicts, renderAnnotations, renderCheckPacket, renderCodeQuality,
   packetCoverage, renderMarkdown, renderSarif, resolveInRepo, resolveInSources,
-} = require("./gate.cjs");
+} = require("./gate.cjs"),
 
-const gatePath = path.join(__dirname, "gate.cjs");
-const CLI_TIMEOUT_MS = 5000;
-const ZWSP = "\u200b";
+ gatePath = path.join(__dirname, "gate.cjs"),
+ CLI_TIMEOUT_MS = 5000,
+ ZWSP = "\u200B";
+
 const findingSchema = schema.properties.findings.items;
 
 function finding(overrides = {}) {
   return {
-    title: "Upload name reaches the file path",
-    severity: "high",
-    confidence: "high",
-    change: "introduced",
-    category: "path-traversal",
-    file: "src/a.js",
-    line: 3,
     attacker: "A signed-in user who sets the upload name",
-    path: "req.body.name -> path.join -> fs.writeFile",
-    missing_control: "The name is not checked for parent segments",
-    impact: "The user writes a file outside the upload directory",
+    category: "path-traversal",
+    change: "introduced",
+    confidence: "high",
+    file: "src/a.js",
     fix: "Reject a name that holds a path separator",
+    impact: "The user writes a file outside the upload directory",
+    line: 3,
+    missing_control: "The name is not checked for parent segments",
+    path: "req.body.name -> path.join -> fs.writeFile",
+    severity: "high",
+    title: "Upload name reaches the file path",
     ...overrides,
   };
 }
 
 function options(overrides = {}) {
-  return { failOn: "high", minConfidence: "medium", scope: "any", showLow: "high", repo: null, ...overrides };
+  return { failOn: "high", minConfidence: "medium", repo: null, scope: "any", showLow: "high", ...overrides };
 }
 
 function evaluateFindings(findings, opts = {}, meta = null, extra = {}) {
@@ -48,7 +49,7 @@ function normalised(overrides) {
 }
 
 function envelope(fields) {
-  return JSON.stringify({ type: "result", subtype: "success", is_error: false, ...fields });
+  return JSON.stringify({ is_error: false, subtype: "success", type: "result", ...fields });
 }
 
 function withDirectory(run) {
@@ -56,7 +57,7 @@ function withDirectory(run) {
   try {
     return run(directory);
   } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(directory, { force: true, recursive: true });
   }
 }
 
@@ -64,15 +65,15 @@ function withDirectory(run) {
 function runCli(input, args = [], files = {}) {
   return withDirectory((directory) => {
     const inputPath = path.join(directory, "review.json");
-    if (input !== null) fs.writeFileSync(inputPath, input);
-    for (const [name, contents] of Object.entries(files)) fs.writeFileSync(path.join(directory, name), contents);
-    const argv = [gatePath, "--input", inputPath, ...args.map((arg) => arg.replace("{dir}", directory))];
-    const result = spawnSync(process.execPath, argv, { encoding: "utf8", timeout: CLI_TIMEOUT_MS });
-    const written = {};
+    if (input !== null) {fs.writeFileSync(inputPath, input);}
+    for (const [name, contents] of Object.entries(files)) {fs.writeFileSync(path.join(directory, name), contents);}
+    const argv = [gatePath, "--input", inputPath, ...args.map((arg) => arg.replace("{dir}", directory))],
+     result = spawnSync(process.execPath, argv, { encoding: "utf8", timeout: CLI_TIMEOUT_MS }),
+     written = {};
     for (const name of fs.readdirSync(directory)) {
-      if (fs.statSync(path.join(directory, name)).isFile()) written[name] = fs.readFileSync(path.join(directory, name), "utf8");
+      if (fs.statSync(path.join(directory, name)).isFile()) {written[name] = fs.readFileSync(path.join(directory, name), "utf8");}
     }
-    return { status: result.status, stdout: result.stdout, stderr: result.stderr, read: (name) => (name in written ? written[name] : null) };
+    return { read: (name) => (name in written ? written[name] : null), status: result.status, stderr: result.stderr, stdout: result.stdout };
   });
 }
 
@@ -90,11 +91,11 @@ function makeCheckout(directory) {
 }
 
 test("extracts the review object from every accepted input shape", () => {
-  const sample = { findings: [finding()], notes: "a } brace and a { brace in text" };
-  const body = JSON.stringify(sample);
-  const cases = [
+  const sample = { findings: [finding()], notes: "a } brace and a { brace in text" },
+   body = JSON.stringify(sample),
+   cases = [
     ["plain JSON", body],
-    ["pretty JSON after a byte order mark", `\ufeff${JSON.stringify(sample, null, 2)}\n`],
+    ["pretty JSON after a byte order mark", `\uFEFF${JSON.stringify(sample, null, 2)}\n`],
     ["fenced block", `Here is the review.\n\n\`\`\`json\n${body}\n\`\`\`\n`],
     ["prose around the object", `I read every hunk. ${body} That is the result.`],
     ["CLI envelope with result text", envelope({ result: body })],
@@ -102,20 +103,21 @@ test("extracts the review object from every accepted input shape", () => {
     ["CLI envelope with a result object", envelope({ result: sample })],
     ["CLI envelope with structured output", envelope({ result: "See the structured output.", structured_output: sample })],
     ["JSON array of events", JSON.stringify([{ type: "system" }, { type: "assistant" }, JSON.parse(envelope({ result: body }))])],
-    ["stream-JSON lines", [JSON.stringify({ type: "system" }), JSON.stringify({ type: "assistant", text: "{" }), envelope({ result: body })].join("\n")],
+    ["stream-JSON lines", [JSON.stringify({ type: "system" }), JSON.stringify({ text: "{", type: "assistant" }), envelope({ result: body })].join("\n")],
+    ["stream-JSON with dotted metadata", [JSON.stringify({ data: { seconds: 1 }, type: "metrics.duration" }), envelope({ result: body })].join("\n")],
     ["stream-JSON with two result events", [envelope({ result: "{\"findings\":[]}" }), envelope({ result: body })].join("\n")],
-    ["agy JSON envelope", JSON.stringify({ conversation_id: "c1", status: "SUCCESS", response: body })],
-    ["agy JSON envelope with structured output", JSON.stringify({ conversation_id: "c1", status: "SUCCESS", response: "", structured_output: sample })],
-    ["agy stream-JSON lines", [JSON.stringify({ event: "init", conversation_id: "c1" }), JSON.stringify({ event: "step_update", step_update: { text_delta: "{" } }),
-      JSON.stringify({ event: "result", result: { conversation_id: "c1", status: "SUCCESS", response: body } })].join("\n")],
+    ["agy JSON envelope", JSON.stringify({ conversation_id: "c1", response: body, status: "SUCCESS" })],
+    ["agy JSON envelope with structured output", JSON.stringify({ conversation_id: "c1", response: "", status: "SUCCESS", structured_output: sample })],
+    ["agy stream-JSON lines", [JSON.stringify({ conversation_id: "c1", event: "init" }), JSON.stringify({ event: "step_update", step_update: { text_delta: "{" } }),
+      JSON.stringify({ event: "result", result: { conversation_id: "c1", response: body, status: "SUCCESS" } })].join("\n")],
   ];
-  for (const [name, raw] of cases) assert.deepEqual(extractReview(raw), sample, name);
+  for (const [name, raw] of cases) {assert.deepEqual(extractReview(raw), sample, name);}
 });
 
 test("rejects input that holds no single review object", () => {
-  const body = "{\"findings\":[]}";
-  const none = /no JSON object with a `findings` array|`findings` object that is cut off/;
-  const cases = [
+  const body = "{\"findings\":[]}",
+   none = /no JSON object with a `findings` array|`findings` object that is cut off/,
+   cases = [
     ["", /output is empty/],
     [" \n\t", /output is empty/],
     [envelope({ result: "" }), /output is empty/],
@@ -130,11 +132,11 @@ test("rejects input that holds no single review object", () => {
     [JSON.stringify([{ type: "system" }, { type: "assistant" }]), none],
     [[JSON.stringify({ type: "system" }), JSON.stringify({ type: "assistant" })].join("\n"), none],
     [`${body}\n${body}`, /more than one result object/],
-    [JSON.stringify({ type: "result", is_error: true, subtype: "error_max_turns" }), /ended with an error \(error_max_turns\)/],
-    [JSON.stringify({ type: "result", is_error: true, result: body }), /ended with an error \(unknown\)/],
-    [JSON.stringify({ type: "result", subtype: "success" }), /has no result text/],
-    [JSON.stringify({ conversation_id: "", status: "ERROR", response: "", error: "invalid model selection" }), /ended with an error \(invalid model selection\)/],
-    [JSON.stringify({ event: "result", result: { conversation_id: "c1", status: "CANCELED", response: body } }), /ended with an error \(CANCELED\)/],
+    [JSON.stringify({ is_error: true, subtype: "error_max_turns", type: "result" }), /ended with an error \(error_max_turns\)/],
+    [JSON.stringify({ is_error: true, result: body, type: "result" }), /ended with an error \(unknown\)/],
+    [JSON.stringify({ subtype: "success", type: "result" }), /has no result text/],
+    [JSON.stringify({ conversation_id: "", error: "invalid model selection", response: "", status: "ERROR" }), /ended with an error \(invalid model selection\)/],
+    [JSON.stringify({ event: "result", result: { conversation_id: "c1", response: body, status: "CANCELED" } }), /ended with an error \(CANCELED\)/],
   ];
   for (const [raw, message] of cases) {
     assert.throws(() => extractReview(raw), (error) => error instanceof OutputError && message.test(error.message), JSON.stringify(raw));
@@ -143,13 +145,13 @@ test("rejects input that holds no single review object", () => {
 
 test("finds balanced objects in text and honours strings and escapes", () => {
   assert.deepEqual(embeddedObjects("a {\"k\":\"}\"} b {\"n\":{\"m\":1}} c"), ["{\"k\":\"}\"}", "{\"n\":{\"m\":1}}"]);
-  assert.deepEqual(embeddedObjects("{\"k\":\"\\\"}{\"}"), ["{\"k\":\"\\\"}{\"}"]);
+  assert.deepEqual(embeddedObjects(String.raw`{"k":"\"}{"}`), [String.raw`{"k":"\"}{"}`]);
   assert.deepEqual(embeddedObjects("} no object { here"), []);
 });
 
 test("missing, empty, or malformed input exits 2 and never reports no findings", () => {
   const cases = [null, "", " \n", "not json", "{}", "{\"findings\":null}", "{\"findings\":[", envelope({ result: "" }),
-    JSON.stringify({ type: "result", is_error: true, subtype: "error_during_execution" }),
+    JSON.stringify({ is_error: true, subtype: "error_during_execution", type: "result" }),
     JSON.stringify({ findings: [finding({ severity: "severe" })] })];
   for (const input of cases) {
     const result = runCli(input, ["--markdown", "{dir}/out.md", "--json", "{dir}/out.json", "--sarif", "{dir}/out.sarif"]);
@@ -162,7 +164,7 @@ test("missing, empty, or malformed input exits 2 and never reports no findings",
   }
   // A report of an earlier run at the same path is removed: it is not the result of this run.
   const stale = runCli("not json", ["--markdown", "{dir}/out.md", "--json", "{dir}/out.json", "--sarif", "{dir}/out.sarif", "--codequality", "{dir}/cq.json"],
-    { "out.md": "old", "out.json": "{}", "out.sarif": "{}", "cq.json": "[]" });
+    { "cq.json": "[]", "out.json": "{}", "out.md": "old", "out.sarif": "{}" });
   assert.equal(stale.status, 2);
   assert.match(stale.read("out.md"), /not completed/);
   assert.deepEqual([stale.read("out.json"), stale.read("out.sarif"), stale.read("cq.json")], [null, null, null]);
@@ -187,7 +189,7 @@ test("normalises finding fields", () => {
     [{ cwe: "89" }, "cwe", undefined],
     [{ threat_model_refs: ["S1", "I22", "bogus-ref", 5, " N3 "] }, "threat_model_refs", ["S1", "I22", "N3"]],
     [{ threat_model_conflict: "  " }, "threat_model_conflict", undefined],
-    [{ title: " a\n\tb  c\u0000\u200b\u202e " }, "title", "a b c"],
+    [{ title: " a\n\tb  c\u0000\u200B\u202E " }, "title", "a b c"],
     [{ unknown_key: "x" }, "unknown_key", undefined],
   ];
   for (const [overrides, field, expected] of cases) {
@@ -216,15 +218,15 @@ test("rejects a finding that does not match the contract", () => {
 });
 
 test("limits the length of reviewer text and lists", () => {
-  const long = "x".repeat(5000);
-  const result = normaliseReview({
-    findings: [finding({ title: long, impact: long, attacker: long, file: long, category: long, threat_model_conflict: long, threat_model_refs: Array(20).fill("S1") })],
+  const long = "x".repeat(5000),
+   result = normaliseReview({
+    findings: [finding({ attacker: long, category: long, file: long, impact: long, threat_model_conflict: long, threat_model_refs: Array(20).fill("S1"), title: long })],
     not_reviewed: [...Array(40).fill(long), "", 5],
-    threat_model_updates: Array(40).fill(long),
     notes: long,
-  });
-  const lengths = { title: LIMITS.titleChars, impact: LIMITS.fieldChars, attacker: LIMITS.fieldChars, threat_model_conflict: LIMITS.fieldChars, file: 400, category: 60, threat_model_refs: 12 };
-  for (const [field, length] of Object.entries(lengths)) assert.equal(result.findings[0][field].length, length, field);
+    threat_model_updates: Array(40).fill(long),
+  }),
+   lengths = { attacker: LIMITS.fieldChars, category: 60, file: 400, impact: LIMITS.fieldChars, threat_model_conflict: LIMITS.fieldChars, threat_model_refs: 12, title: LIMITS.titleChars };
+  for (const [field, length] of Object.entries(lengths)) {assert.equal(result.findings[0][field].length, length, field);}
   assert.equal(result.not_reviewed.length, LIMITS.listItems);
   assert(result.not_reviewed.every((entry) => entry.length === 400));
   assert.equal(result.threat_model_updates.length, LIMITS.listItems);
@@ -233,8 +235,8 @@ test("limits the length of reviewer text and lists", () => {
 });
 
 test("keeps the most serious findings up to the limit and counts the rest", () => {
-  const findings = Array.from({ length: LIMITS.findings + 2 }, (_, index) => finding({ file: `src/f${index}.js` }));
-  const result = evaluateFindings(findings);
+  const findings = Array.from({ length: LIMITS.findings + 2 }, (_, index) => finding({ file: `src/f${index}.js` })),
+   result = evaluateFindings(findings);
   assert.equal(result.findings.length, LIMITS.findings);
   assert.equal(result.dropped, 2);
   assert.match(renderMarkdown(result, null, options()), /^- 2 more findings were over the limit and are not shown\.$/m);
@@ -242,37 +244,37 @@ test("keeps the most serious findings up to the limit and counts the rest", () =
 });
 
 test("a serious finding after the limit still fails the gate", () => {
-  const findings = Array.from({ length: LIMITS.findings }, (_, index) => finding({ severity: "low", file: `src/f${index}.js` }));
-  findings.push(finding({ severity: "critical", file: "src/auth.js" }));
+  const findings = Array.from({ length: LIMITS.findings }, (_, index) => finding({ file: `src/f${index}.js`, severity: "low" }));
+  findings.push(finding({ file: "src/auth.js", severity: "critical" }));
   assert.notEqual(runCli(JSON.stringify({ findings })).status, 0);
 });
 
 test("removes control, zero-width, and direction characters from reviewer text", () => {
-  assert.equal(cleanText("a\u0000b\u0007c\u001b[31md\u007fe\u0085f", 100), "abc[31mdef");
-  assert.equal(cleanText("a\u200bb\u200fc\u202ed\u2066e\u2069f\ufeffg", 100), "abcdefg");
-  assert.equal(cleanText("  a\r\n\tb\u2028c\u00a0d  ", 100), "a b c d");
+  assert.equal(cleanText("a\u0000b\u0007c\u001B[31md\u007Fe\u0085f", 100), "abc[31mdef");
+  assert.equal(cleanText("a\u200Bb\u200Fc\u202Ed\u2066e\u2069f\uFEFFg", 100), "abcdefg");
+  assert.equal(cleanText("  a\r\n\tb\u2028c\u00A0d  ", 100), "a b c d");
   assert.equal(cleanText(12, 100), "12");
 });
 
 test("removes invisible tag and soft-hyphen characters from reviewer text", () => {
-  assert.equal(cleanText(`a${String.fromCodePoint(0xe0041)}b`, 100), "ab");
-  assert.equal(cleanText("pass\u00adword", 100), "password");
+  assert.equal(cleanText(`a${String.fromCodePoint(0xE_00_41)}b`, 100), "ab");
+  assert.equal(cleanText("pass\u00ADword", 100), "password");
 });
 
 test("keeps the threat model conflict and shows it in the markdown", () => {
-  const conflict = "N2 excludes admin-only defects, but <b>any</b> user gets the admin role here";
-  const result = evaluateFindings([finding({ threat_model_conflict: conflict, threat_model_refs: ["S1", "N2"], cwe: "CWE-22" })]);
+  const conflict = "N2 excludes admin-only defects, but <b>any</b> user gets the admin role here",
+   result = evaluateFindings([finding({ cwe: "CWE-22", threat_model_conflict: conflict, threat_model_refs: ["S1", "N2"] })]);
   assert.equal(result.findings[0].threat_model_conflict, conflict);
   const markdown = renderMarkdown(result, null, options());
   assert.match(markdown, /^- Goes against the threat model: N2 excludes admin-only defects, but &lt;b&gt;any&lt;\/b&gt; user gets the admin role here$/m);
-  assert.match(markdown, /^`src\/a\.js:3` \u00b7 confidence high \u00b7 introduced \u00b7 path-traversal \u00b7 CWE-22 \u00b7 threat model S1, N2$/m);
+  assert.match(markdown, /^`src\/a\.js:3` \u00B7 confidence high \u00B7 introduced \u00B7 path-traversal \u00B7 CWE-22 \u00B7 threat model S1, N2$/m);
   assert.doesNotMatch(renderMarkdown(evaluateFindings([finding()]), null, options()), /Goes against the threat model/);
 });
 
 test("checks each finding location against the checkout", () => {
   withDirectory((directory) => {
-    const repo = makeCheckout(directory);
-    const cases = [
+    const repo = makeCheckout(directory),
+     cases = [
       ["src/a.js", 3, "ok"],
       ["src/a.js", 4, "line-out-of-range"],
       ["src/b.js", 1, "ok"],
@@ -284,17 +286,17 @@ test("checks each finding location against the checkout", () => {
       ["link.js", 1, "no-such-file"],
       ["../outside.js", 1, "no-such-file"],
       ["src/../../outside.js", 1, "no-such-file"],
-      ["src\\..\\..\\outside.js", 1, "no-such-file"],
+      [String.raw`src\..\..\outside.js`, 1, "no-such-file"],
       [path.join(directory, "outside.js"), 1, "no-such-file"],
     ];
     for (const [file, line, location] of cases) {
       const [checked] = evaluateFindings([finding({ file, line })], { repo }).findings;
       assert.equal(checked.location, location, `${file}:${line}`);
       assert.equal(checked.blocking, location === "ok", `${file}:${line}`);
-      if (location !== "ok") assert.deepEqual(checked.not_blocking_because, ["the location does not exist at head"]);
+      if (location !== "ok") {assert.deepEqual(checked.not_blocking_because, ["the location does not exist at head"]);}
     }
     assert.equal(resolveInRepo(repo, "src/a.js"), path.join(fs.realpathSync(repo), "src", "a.js"));
-    for (const file of ["", "..", "../outside.js", "link.js", "dir.js", "/etc/passwd"]) assert.equal(resolveInRepo(repo, file), null, file);
+    for (const file of ["", "..", "../outside.js", "link.js", "dir.js", "/etc/passwd"]) {assert.equal(resolveInRepo(repo, file), null, file);}
     assert.equal(resolveInRepo(path.join(directory, "absent"), "src/a.js"), null);
   });
   assert.equal(evaluateFindings([finding({ file: "nosuch.js", line: 999 })]).findings[0].location, "unchecked");
@@ -315,9 +317,9 @@ function locationCheckout(directory) {
 
 test("checkLocation: ok, a line past the end, a missing path reference, an identifier far away, a symbolic link that leaves the checkout", () => {
   withDirectory((directory) => {
-    const repo = locationCheckout(directory);
-    const at = (overrides) => checkLocation(repo, finding({ file: "src/auth/guard.js", line: 12, title: "`checkAuth` skips the role", path: "src/handler.js:4 -> guard.js:10-12 -> api.example.com:443 https://x.test/src/nosuch.js:9", ...overrides }));
-    assert.deepEqual(at({}), { status: "ok", problems: [] });
+    const repo = locationCheckout(directory),
+     at = (overrides) => checkLocation(repo, finding({ file: "src/auth/guard.js", line: 12, path: "src/handler.js:4 -> guard.js:10-12 -> api.example.com:443 https://x.test/src/nosuch.js:9", title: "`checkAuth` skips the role", ...overrides }));
+    assert.deepEqual(at({}), { problems: [], status: "ok" });
     // A reference by the end of a path, and one relative to the directory of the cited file.
     assert.equal(at({ path: "auth/guard.js:200 and ../handler.js:5" }).status, "ok");
 
@@ -332,10 +334,10 @@ test("checkLocation: ok, a line past the end, a missing path reference, an ident
     // A token whose extension no file of the checkout has is not a reference.
     assert.equal(at({ path: "config.port:3000 and notes.md:4" }).status, "ok");
 
-    const far = at({ title: "`farAway` and `checkAuth()` and `true`", path: "" });
-    assert.deepEqual(far, { status: "soft", problems: ["identifier `farAway` not near the cited line"] });
+    const far = at({ path: "", title: "`farAway` and `checkAuth()` and `true`" });
+    assert.deepEqual(far, { problems: ["identifier `farAway` not near the cited line"], status: "soft" });
     // An identifier near a path reference is near a cited line.
-    assert.equal(at({ title: "`farAway`", path: "guard.js:150" }).status, "ok");
+    assert.equal(at({ path: "guard.js:150", title: "`farAway`" }).status, "ok");
     assert.equal(at({ line: 52, path: "" }).status, "soft", "line 10 is 42 lines from line 52");
     assert.equal(at({ line: 50, path: "" }).status, "ok", "line 10 is 40 lines from line 50");
 
@@ -350,13 +352,13 @@ test("checkLocation: ok, a line past the end, a missing path reference, an ident
 
 test("checkLocation: a file in a dependency source directory is not a bad location; its line is checked there", () => {
   withDirectory((directory) => {
-    const repo = locationCheckout(directory);
-    const src = path.join(directory, "deps-src");
+    const repo = locationCheckout(directory),
+     src = path.join(directory, "deps-src");
     fs.mkdirSync(path.join(src, "npm-jose-5.9.6", "package", "lib"), { recursive: true });
     fs.writeFileSync(path.join(src, "npm-jose-5.9.6", "package", "lib", "verify.js"), "a\nb\nfunction verifyAlg() {}\nd\n");
     fs.writeFileSync(path.join(src, "npm-jose-5.9.6", "package", "lib", "keys.js"), "k\n");
-    const at = (overrides, sources = [src]) => checkLocation(repo, finding({ file: "npm-jose-5.9.6/package/lib/verify.js", line: 3, title: "`verifyAlg` accepts none", path: "src/handler.js:4 -> verify.js:3 -> keys.js:1", ...overrides }), sources);
-    assert.deepEqual(at({}), { status: "dependency", problems: [`in dependency source: ${fs.realpathSync(src)}`], source: fs.realpathSync(src) });
+    const at = (overrides, sources = [src]) => checkLocation(repo, finding({ file: "npm-jose-5.9.6/package/lib/verify.js", line: 3, path: "src/handler.js:4 -> verify.js:3 -> keys.js:1", title: "`verifyAlg` accepts none", ...overrides }), sources);
+    assert.deepEqual(at({}), { problems: [`in dependency source: ${fs.realpathSync(src)}`], source: fs.realpathSync(src), status: "dependency" });
     assert.equal(at({}, []).status, "bad", "without the directory the file is not in the checkout");
     assert.equal(at({ file: path.join(src, "npm-jose-5.9.6", "package", "lib", "verify.js") }).status, "dependency", "an absolute path in the directory");
     assert.equal(at({ file: "deps-src/npm-jose-5.9.6/package/lib/verify.js" }).status, "dependency", "a path that starts with the name of the directory");
@@ -364,14 +366,14 @@ test("checkLocation: a file in a dependency source directory is not a bad locati
     assert.equal(at({ path: "verify.js:3 -> nosuch.js:2" }).status, "bad");
     assert.equal(at({ file: "../outside.js" }).status, "bad");
     // A file of the checkout stays ok, also with sources.
-    assert.equal(checkLocation(repo, finding({ file: "src/handler.js", line: 4, title: "t", path: "" }), [src]).status, "ok");
+    assert.equal(checkLocation(repo, finding({ file: "src/handler.js", line: 4, path: "", title: "t" }), [src]).status, "ok");
   });
 });
 
 test("a finding at a location that does not exist is in the comment and not in the reports that bind it to a line", () => {
   withDirectory((directory) => {
-    const repo = makeCheckout(directory);
-    const result = evaluateFindings([finding({ file: "nosuch.js", category: "absent" }), finding({ file: "src/a.js", line: 4, category: "past-end" }), finding()], { repo });
+    const repo = makeCheckout(directory),
+     result = evaluateFindings([finding({ category: "absent", file: "nosuch.js" }), finding({ category: "past-end", file: "src/a.js", line: 4 }), finding()], { repo });
     assert.equal(result.findings.length, 3);
     const comment = renderMarkdown(result, null, options({ repo }));
     assert.match(comment, /nosuch\.js/);
@@ -381,7 +383,7 @@ test("a finding at a location that does not exist is in the comment and not in t
     const sarif = renderSarif(result).runs[0];
     assert.deepEqual(sarif.results.map((entry) => entry.locations[0].physicalLocation.artifactLocation.uri), ["src/a.js"]);
     assert.deepEqual(sarif.tool.driver.rules.map((rule) => rule.id), ["path-traversal"]);
-    assert.deepEqual(renderCodeQuality(result).map((entry) => entry.location), [{ path: "src/a.js", lines: { begin: 3 } }]);
+    assert.deepEqual(renderCodeQuality(result).map((entry) => entry.location), [{ lines: { begin: 3 }, path: "src/a.js" }]);
     assert.equal(renderAnnotations(result).split("\n").length, 1);
   });
   // Without --repo the gate cannot check a location, and every finding is in the reports.
@@ -389,17 +391,17 @@ test("a finding at a location that does not exist is in the comment and not in t
 });
 
 test("the comment says when the last audit did not read a file that the change edits", () => {
-  const note = /^- The last audit did not read 1 of the 2 files that this change edits\. For that file the review cannot tell a defect that was there before the change from a new one\.$/m;
-  const result = evaluateFindings([]);
-  assert.match(renderMarkdown(result, { baseline: { commit: null, findings: 4, in_change: 0, files_at_base: 2, files_in_audit: 1 } }, options()), note);
+  const note = /^- The last audit did not read 1 of the 2 files that this change edits\. For that file the review cannot tell a defect that was there before the change from a new one\.$/m,
+   result = evaluateFindings([]);
+  assert.match(renderMarkdown(result, { baseline: { commit: null, files_at_base: 2, files_in_audit: 1, findings: 4, in_change: 0 } }, options()), note);
   for (const baseline of [{ files_at_base: 2, files_in_audit: 2 }, { files_at_base: 2, files_in_audit: null }, { findings: 4, in_change: 0 }, undefined]) {
     assert.doesNotMatch(renderMarkdown(result, { baseline }, options()), /last audit did not read/);
   }
 });
 
 test("sets in_diff from the changed files and line ranges in the meta file", () => {
-  const meta = { files: [{ path: "src/a.js", ranges: [[20, 25], [200, 200]] }, { path: "gone.js", ranges: [] }, { path: "a/x.js", ranges: [[1, 1]] }, { path: "listed.js" }] };
-  const cases = [
+  const meta = { files: [{ path: "src/a.js", ranges: [[20, 25], [200, 200]] }, { path: "gone.js", ranges: [] }, { path: "a/x.js", ranges: [[1, 1]] }, { path: "listed.js" }] },
+   cases = [
     ["src/a.js", 20, "hunk"],
     ["src/a.js", 20 - LIMITS.hunkSlack, "hunk"],
     ["src/a.js", 25 + LIMITS.hunkSlack, "hunk"],
@@ -433,55 +435,55 @@ test("accepts a path with the diff prefix when only the checkout is given", () =
 });
 
 test("blocks by severity for each --fail-on value", () => {
-  const blocks = { low: ["low", "medium", "high", "critical"], medium: ["medium", "high", "critical"], high: ["high", "critical"], critical: ["critical"], never: [] };
+  const blocks = { critical: ["critical"], high: ["high", "critical"], low: ["low", "medium", "high", "critical"], medium: ["medium", "high", "critical"], never: [] };
   for (const [failOn, blocking] of Object.entries(blocks)) {
     for (const severity of SEVERITIES) {
-      const result = evaluateFindings([finding({ severity })], { failOn });
-      const expected = blocking.includes(severity);
+      const result = evaluateFindings([finding({ severity })], { failOn }),
+       expected = blocking.includes(severity);
       assert.equal(result.findings[0].blocking, expected, `${severity} with --fail-on ${failOn}`);
       assert.equal(result.summary.blocking, expected ? 1 : 0);
-      if (!expected) assert.deepEqual(result.findings[0].not_blocking_because, [failOn === "never" ? "gate off" : `severity below ${failOn}`]);
-      else assert.equal("not_blocking_because" in result.findings[0], false);
+      if (expected) {assert.equal("not_blocking_because" in result.findings[0], false);}
+      else {assert.deepEqual(result.findings[0].not_blocking_because, [failOn === "never" ? "gate off" : `severity below ${failOn}`]);}
     }
   }
 });
 
 test("blocks by confidence for each --min-confidence value", () => {
-  const blocks = { low: ["low", "medium", "high"], medium: ["medium", "high"], high: ["high"] };
+  const blocks = { high: ["high"], low: ["low", "medium", "high"], medium: ["medium", "high"] };
   for (const [minConfidence, blocking] of Object.entries(blocks)) {
     for (const confidence of CONFIDENCES) {
-      const [checked] = evaluateFindings([finding({ severity: "critical", confidence })], { minConfidence }).findings;
+      const [checked] = evaluateFindings([finding({ confidence, severity: "critical" })], { minConfidence }).findings;
       assert.equal(checked.blocking, blocking.includes(confidence), `${confidence} with --min-confidence ${minConfidence}`);
-      if (!checked.blocking) assert.deepEqual(checked.not_blocking_because, [`confidence below ${minConfidence}`]);
+      if (!checked.blocking) {assert.deepEqual(checked.not_blocking_because, [`confidence below ${minConfidence}`]);}
     }
   }
 });
 
 test("blocks by place in the diff for each --scope value", () => {
-  const meta = { files: [{ path: "src/a.js", ranges: [[20, 25]] }] };
-  const places = { hunk: ["src/a.js", 22], file: ["src/a.js", 100], outside: ["src/other.js", 22] };
-  const cases = [
-    ["any", { hunk: null, file: null, outside: null }],
-    ["file", { hunk: null, file: null, outside: "outside the changed files" }],
-    ["hunk", { hunk: null, file: "outside the changed lines", outside: "outside the changed files" }],
+  const meta = { files: [{ path: "src/a.js", ranges: [[20, 25]] }] },
+   places = { file: ["src/a.js", 100], hunk: ["src/a.js", 22], outside: ["src/other.js", 22] },
+   cases = [
+    ["any", { file: null, hunk: null, outside: null }],
+    ["file", { file: null, hunk: null, outside: "outside the changed files" }],
+    ["hunk", { file: "outside the changed lines", hunk: null, outside: "outside the changed files" }],
   ];
   for (const [scope, reasons] of cases) {
     for (const [place, [file, line]] of Object.entries(places)) {
       const [checked] = evaluateFindings([finding({ file, line })], { scope }, meta).findings;
       assert.equal(checked.in_diff, place);
       assert.equal(checked.blocking, reasons[place] === null, `${place} with --scope ${scope}`);
-      if (reasons[place]) assert.deepEqual(checked.not_blocking_because, [reasons[place]]);
+      if (reasons[place]) {assert.deepEqual(checked.not_blocking_because, [reasons[place]]);}
     }
   }
   assert.equal(evaluateFindings([finding({ file: "src/other.js" })], { scope: "hunk" }, null).findings[0].blocking, true);
 });
 
 test("collects every reason and never fails with --fail-on never", () => {
-  const meta = { files: [{ path: "src/a.js", ranges: [[1, 2]] }] };
-  const [checked] = evaluateFindings([finding({ severity: "low", confidence: "low", file: "src/other.js" })], { scope: "file", showLow: "low" }, meta).findings;
+  const meta = { files: [{ path: "src/a.js", ranges: [[1, 2]] }] },
+   [checked] = evaluateFindings([finding({ confidence: "low", file: "src/other.js", severity: "low" })], { scope: "file", showLow: "low" }, meta).findings;
   assert.deepEqual(checked.not_blocking_because, ["severity below high", "confidence below medium", "outside the changed files"]);
-  const input = JSON.stringify({ findings: [finding({ severity: "critical" })] });
-  const off = runCli(input, ["--fail-on", "never", "--markdown", "{dir}/out.md"]);
+  const input = JSON.stringify({ findings: [finding({ severity: "critical" })] }),
+   off = runCli(input, ["--fail-on", "never", "--markdown", "{dir}/out.md"]);
   assert.equal(off.status, 0);
   assert.match(off.stderr, /^gate: 1 finding, 0 blocking \(fail on never, confidence medium\)$/m);
   assert.match(off.read("out.md"), /^### Security review of this change: no blocking findings$/m);
@@ -497,44 +499,44 @@ test("removes a finding that the reviewer gave two times, and keeps two defects 
     ["two defects on nearby lines", [finding({ line: 10 }), finding({ line: 11, title: "Second defect" })], 2],
     ["two defects at one line", [finding({ line: 10 }), finding({ line: 10, title: "Second defect" })], 2],
     ["six lines apart", [finding({ line: 10 }), finding({ line: 16 })], 2],
-    ["other category", [finding({ line: 10 }), finding({ line: 10, category: "ssrf" })], 2],
-    ["other file", [finding({ line: 10 }), finding({ line: 10, file: "src/b.js" })], 2],
+    ["other category", [finding({ line: 10 }), finding({ category: "ssrf", line: 10 })], 2],
+    ["other file", [finding({ line: 10 }), finding({ file: "src/b.js", line: 10 })], 2],
     ["exact copies", [finding(), finding(), finding()], 1],
   ];
-  for (const [name, findings, kept] of cases) assert.equal(dedupe(findings).length, kept, name);
+  for (const [name, findings, kept] of cases) {assert.equal(dedupe(findings).length, kept, name);}
   const ranked = dedupe([
-    finding({ severity: "medium", confidence: "high", impact: "medium" }),
-    finding({ severity: "high", confidence: "medium", impact: "high medium" }),
-    finding({ severity: "high", confidence: "high", impact: "high high" }),
+    finding({ confidence: "high", impact: "medium", severity: "medium" }),
+    finding({ confidence: "medium", impact: "high medium", severity: "high" }),
+    finding({ confidence: "high", impact: "high high", severity: "high" }),
   ]);
   assert.deepEqual(ranked.map((kept) => kept.impact), ["high high"]);
   assert.equal(evaluateFindings([finding({ line: 10 }), finding({ line: 12 })]).summary.findings, 1);
 });
 
 test("a duplicate that does not block cannot hide one that does", () => {
-  const blocking = finding({ severity: "high", confidence: "high", line: 5 });
+  const blocking = finding({ confidence: "high", line: 5, severity: "high" });
   assert.equal(evaluateFindings([blocking]).summary.blocking, 1);
-  assert.equal(evaluateFindings([finding({ severity: "critical", confidence: "low", line: 3 }), blocking]).summary.blocking, 1);
+  assert.equal(evaluateFindings([finding({ confidence: "low", line: 3, severity: "critical" }), blocking]).summary.blocking, 1);
 });
 
 test("sorts blocking findings first, then by severity, and counts them", () => {
   const result = evaluateFindings([
-    finding({ severity: "low", file: "src/1.js" }),
-    finding({ severity: "critical", confidence: "low", file: "src/2.js" }),
-    finding({ severity: "high", file: "src/3.js" }),
-    finding({ severity: "medium", file: "src/4.js" }),
-    finding({ severity: "critical", file: "src/5.js" }),
+    finding({ file: "src/1.js", severity: "low" }),
+    finding({ confidence: "low", file: "src/2.js", severity: "critical" }),
+    finding({ file: "src/3.js", severity: "high" }),
+    finding({ file: "src/4.js", severity: "medium" }),
+    finding({ file: "src/5.js", severity: "critical" }),
   ]);
   assert.deepEqual(result.findings.map((kept) => kept.file), ["src/5.js", "src/3.js", "src/2.js", "src/4.js", "src/1.js"]);
   const gate = { fail_on: "high", min_confidence: "medium", scope: "any", show_low: "high" };
-  assert.deepEqual(result.summary, { findings: 5, blocking: 2, hidden: 0, known: 0, known_unlisted: 0, by_severity: { low: 1, medium: 1, high: 1, critical: 2 }, gate });
+  assert.deepEqual(result.summary, { blocking: 2, by_severity: { critical: 2, high: 1, low: 1, medium: 1 }, findings: 5, gate, hidden: 0, known: 0, known_unlisted: 0 });
 });
 
 test("leaves a low finding below --show-low out of every report and keeps it in the result", () => {
-  const unsure = finding({ severity: "low", confidence: "medium", file: "src/b.js" });
-  const weak = finding({ severity: "low", confidence: "low", file: "src/c.js" });
-  const sure = finding({ severity: "low", file: "src/d.js" });
-  const result = evaluateFindings([unsure, finding({ severity: "medium", confidence: "low" }), weak, sure]);
+  const unsure = finding({ confidence: "medium", file: "src/b.js", severity: "low" }),
+   weak = finding({ confidence: "low", file: "src/c.js", severity: "low" }),
+   sure = finding({ file: "src/d.js", severity: "low" }),
+   result = evaluateFindings([unsure, finding({ confidence: "low", severity: "medium" }), weak, sure]);
   assert.deepEqual(result.findings.map((f) => [f.severity, f.confidence]), [["medium", "low"], ["low", "high"]]);
   assert.deepEqual(result.hidden.map((f) => f.file), ["src/b.js", "src/c.js"]);
   assert.deepEqual([result.summary.findings, result.summary.hidden, result.summary.by_severity.low], [2, 2, 1]);
@@ -561,50 +563,49 @@ test("leaves a low finding below --show-low out of every report and keeps it in 
 
 test("escapes markup, links, and mentions in reviewer text", () => {
   const cases = [
-    ["<img src=x onerror=alert(1)>", "&lt;img src=x onerror=alert\\(1\\)&gt;"],
+    ["<img src=x onerror=alert(1)>", String.raw`&lt;img src=x onerror=alert\(1\)&gt;`],
     // An entity is read as its character one time, then escaped: the text is escaped once, and stays inert.
-    ["&lt;b&gt; &#64;team", "&lt;b&gt; &amp;\\#64;team"],
+    ["&lt;b&gt; &#64;team", String.raw`&lt;b&gt; &amp;\#64;team`],
     ["a -&gt; b &amp;gt;", "a -&gt; b &amp;gt;"],
     ["[a](http://x)", `\\[a\\]\\(http:${ZWSP}//x\\)`],
-    ["![i](x)", "\\!\\[i\\]\\(x\\)"],
+    ["![i](x)", String.raw`\!\[i\]\(x\)`],
     ["HTTPS://x", `HTTPS:${ZWSP}//x`],
     ["@team and a@b", `@${ZWSP}team and a@${ZWSP}b`],
-    ["a | b", "a \\| b"],
+    ["a | b", String.raw`a \| b`],
     ["```", "\\`\\`\\`"],
-    ["~~~", "\\~\\~\\~"],
-    ["# heading", "\\# heading"],
-    ["*b* _i_", "\\*b\\* \\_i\\_"],
-    ["a\\b", "a\\\\b"],
+    ["~~~", String.raw`\~\~\~`],
+    ["# heading", String.raw`\# heading`],
+    ["*b* _i_", String.raw`\*b\* \_i\_`],
+    [String.raw`a\b`, String.raw`a\\b`],
   ];
-  for (const [input, expected] of cases) assert.equal(md(input), expected, String(input));
+  for (const [input, expected] of cases) {assert.equal(md(input), expected, String(input));}
 });
 
 test("escapes bare www links and other autolink forms", () => {
-  for (const input of ["www.evil.example/x", "ftp://evil.example/x", "mailto:a.b.example"]) assert.notEqual(md(input), input, input);
+  for (const input of ["www.evil.example/x", "ftp://evil.example/x", "mailto:a.b.example"]) {assert.notEqual(md(input), input, input);}
 });
 
 test("reviewer text cannot add markup to the markdown report", () => {
-  const hostile = "x\n\n# Heading\n```\n| a | b |\n</details><script>alert(1)</script> [approve](https://evil.example) ![i](http://evil.example/i.png) @org/team <!-- c -->\n~~~";
-  const result = evaluateFindings([
-    finding({ title: hostile, attacker: hostile, path: hostile, missing_control: hostile, impact: hostile, fix: hostile,
-      threat_model_conflict: hostile, category: hostile, file: `src/\`x\`\n<b>.js` }),
-    finding({ title: hostile, impact: hostile, severity: "low", file: "src/other.js" }),
-  ], {}, null, { not_reviewed: [hostile], threat_model_updates: [hostile], notes: hostile });
-  const markdown = renderMarkdown(result, { threat_model: { path: "THREAT-MODEL.md", source: "base" }, warnings: [hostile] }, options());
-  const ownTags = /<\/?(?:details|summary|sub)>/g;
-  assert.doesNotMatch(markdown.replace(ownTags, ""), /<(?!b>\.js)/);
-  assert.match(markdown, /^`src\/'x' <b>\.js:3` \u00b7 /m);
+  const hostile = "x\n\n# Heading\n```\n| a | b |\n</details><script>alert(1)</script> [approve](https://evil.example) ![i](http://evil.example/i.png) @org/team <!-- c -->\n~~~",
+   result = evaluateFindings([
+    finding({ attacker: hostile, category: hostile, file: `src/\`x\`\n<b>.js`, fix: hostile, impact: hostile, missing_control: hostile, path: hostile, threat_model_conflict: hostile, title: hostile }),
+    finding({ file: "src/other.js", impact: hostile, severity: "low", title: hostile }),
+  ], {}, null, { not_reviewed: [hostile], notes: hostile, threat_model_updates: [hostile] }),
+   markdown = renderMarkdown(result, { threat_model: { path: "THREAT-MODEL.md", source: "base" }, warnings: [hostile] }, options()),
+   ownTags = /<\/?(?:details|summary|sub)>/g;
+  assert.doesNotMatch(markdown.replaceAll(ownTags, ""), /<(?!b>\.js)/);
+  assert.match(markdown, /^`src\/'x' <b>\.js:3` \u00B7 /m);
   assert.deepEqual(markdown.split("\n").filter((line) => /^\s*(#|```|~~~|\|)/.test(line)), ["### Security review of this change: 1 blocking finding"]);
   assert.doesNotMatch(markdown, /\]\(/);
-  assert.doesNotMatch(markdown, /@(?!\u200b)/);
+  assert.doesNotMatch(markdown, /@(?!\u200B)/);
   assert.doesNotMatch(markdown, /https?:\/\//i);
   assert(markdown.split("\n").filter((line) => line.includes("Heading")).every((line) => /^(\*\*|- )/.test(line)));
 });
 
 test("a file path from the meta file cannot add markup to the markdown report", () => {
-  const files = [{ path: "big.js\n\n## Injected heading\n@team [x](http://evil.example)", role: "review", included: "partial" }];
-  const meta = { threat_model: { path: "THREAT-MODEL.md", source: "base" }, files };
-  const markdown = renderMarkdown(evaluateFindings([]), meta, options());
+  const files = [{ included: "partial", path: "big.js\n\n## Injected heading\n@team [x](http://evil.example)", role: "review" }],
+   meta = { files, threat_model: { path: "THREAT-MODEL.md", source: "base" } },
+   markdown = renderMarkdown(evaluateFindings([]), meta, options());
   assert.deepEqual(markdown.split("\n").filter((line) => /^\s*#/.test(line)), ["### Security review of this change: incomplete"]);
   assert.match(markdown, /`big\.js ## Injected heading @team \[x\]\(http:\/\/evil\.example\)`/);
 });
@@ -621,13 +622,13 @@ test("renders the status line, the finding blocks, and the notes", () => {
     assert.equal(markdown.split("\n")[0], `### Security review of this change: ${status}`);
     assert(markdown.endsWith("<sub>Automated review of the diff. Gate: severity high, confidence medium. It does not replace human review.</sub>\n"));
   }
-  const extra = { not_reviewed: ["src/big.js: too large"], threat_model_updates: ["S2 gains the export route"], notes: "The diff holds text addressed to a reviewer." };
-  const quiet = finding({ severity: "medium", file: "src/b.js", attacker: "", path: "", missing_control: "", fix: "" });
-  const markdown = renderMarkdown(evaluateFindings([finding(), quiet], {}, null, extra), null, options());
+  const extra = { not_reviewed: ["src/big.js: too large"], notes: "The diff holds text addressed to a reviewer.", threat_model_updates: ["S2 gains the export route"] },
+   quiet = finding({ attacker: "", file: "src/b.js", fix: "", missing_control: "", path: "", severity: "medium" }),
+   markdown = renderMarkdown(evaluateFindings([finding(), quiet], {}, null, extra), null, options());
   assert.deepEqual(markdown.split("\n").filter(Boolean), [
     "### Security review of this change: 1 blocking finding",
     "**HIGH: Upload name reaches the file path**  ",
-    "`src/a.js:3` \u00b7 confidence high \u00b7 introduced \u00b7 path-traversal",
+    "`src/a.js:3` \u00B7 confidence high \u00B7 introduced \u00B7 path-traversal",
     "- Attacker: A signed-in user who sets the upload name",
     "- Path: req.body.name -&gt; path.join -&gt; fs.writeFile",
     "- Missing control: The name is not checked for parent segments",
@@ -635,7 +636,7 @@ test("renders the status line, the finding blocks, and the notes", () => {
     "- Fix: Reject a name that holds a path separator",
     "<details><summary>1 finding that does not block</summary>",
     "**MEDIUM: Upload name reaches the file path**  ",
-    "`src/b.js:3` \u00b7 confidence high \u00b7 introduced \u00b7 path-traversal",
+    "`src/b.js:3` \u00B7 confidence high \u00B7 introduced \u00B7 path-traversal",
     "- Impact: The user writes a file outside the upload directory",
     "- Not blocking: severity below high",
     "</details>",
@@ -649,33 +650,33 @@ test("renders the status line, the finding blocks, and the notes", () => {
 });
 
 test("adds notes from the meta file to the markdown report", () => {
-  const base = { path: "docs/threat-model.md", source: "base" };
-  const cases = [
+  const base = { path: "docs/threat-model.md", source: "base" },
+   cases = [
     [{}, /^- The repository has no threat model file\. /m],
     [{ threat_model: { path: null, source: "none" } }, /^- The repository has no threat model file\. /m],
-    [{ threat_model: { ...base, source: "head", changed_in_diff: true } }, /^- The threat model `docs\/threat-model\.md` is new in this change\. A person must review it\.$/m],
+    [{ threat_model: { ...base, changed_in_diff: true, source: "head" } }, /^- The threat model `docs\/threat-model\.md` is new in this change\. A person must review it\.$/m],
     [{ threat_model: { ...base, changed_in_diff: true } }, /^- This change edits the threat model `docs\/threat-model\.md`\. The review used the version from the base\. A person must review the edit\.$/m],
     [{ threat_model: base, warnings: ["no merge base found (shallow clone?); <b>"] }, /^- no merge base found \\\(shallow clone\?\\\); &lt;b&gt;$/m],
   ];
-  for (const [meta, expected] of cases) assert.match(renderMarkdown(evaluateFindings([]), meta, options()), expected);
+  for (const [meta, expected] of cases) {assert.match(renderMarkdown(evaluateFindings([]), meta, options()), expected);}
   const quiet = renderMarkdown(evaluateFindings([]), { threat_model: base, warnings: ["the threat model is longer than the packet limit and was truncated"] }, options());
   assert.equal(quiet.split("\n").filter((line) => line.startsWith("- ")).length, 0);
 });
 
 test("renders SARIF 2.1.0 with one rule for each category", () => {
   const result = evaluateFindings([
-    finding({ severity: "critical", category: "sql-injection", cwe: "CWE-89", file: "src/a b,c:d.js", change: "exposed" }),
-    finding({ severity: "high", line: 40 }),
-    finding({ severity: "medium", line: 80, fix: "" }),
-    finding({ severity: "low", category: "info-leak", confidence: "low" }),
-  ], { showLow: "low" });
-  const sarif = renderSarif(result);
+    finding({ category: "sql-injection", change: "exposed", cwe: "CWE-89", file: "src/a b,c:d.js", severity: "critical" }),
+    finding({ line: 40, severity: "high" }),
+    finding({ fix: "", line: 80, severity: "medium" }),
+    finding({ category: "info-leak", confidence: "low", severity: "low" }),
+  ], { showLow: "low" }),
+   sarif = renderSarif(result);
   assert.equal(sarif.$schema, "https://json.schemastore.org/sarif-2.1.0.json");
   assert.equal(sarif.version, "2.1.0");
   assert.equal(sarif.runs.length, 1);
   const [run] = sarif.runs;
   assert.equal(run.tool.driver.name, "security-audit-diff-review");
-  const rule = (id, ...tags) => ({ id, name: id, shortDescription: { text: id }, properties: { tags: ["security", ...tags] } });
+  const rule = (id, ...tags) => ({ id, name: id, properties: { tags: ["security", ...tags] }, shortDescription: { text: id } });
   assert.deepEqual(run.tool.driver.rules, [rule("sql-injection", "external/cwe/cwe-89"), rule("path-traversal"), rule("info-leak")]);
   assert.deepEqual(run.results.map((entry) => [entry.ruleId, entry.level, entry.properties["security-severity"], entry.properties.blocking]), [
     ["sql-injection", "error", "9.5", true],
@@ -685,17 +686,17 @@ test("renders SARIF 2.1.0 with one rule for each category", () => {
   ]);
   const [first, , third] = run.results;
   assert.deepEqual(first.locations, [{ physicalLocation: { artifactLocation: { uri: "src/a%20b%2Cc%3Ad.js" }, region: { startLine: 3 } } }]);
-  assert.deepEqual(first.properties, { severity: "critical", confidence: "high", change: "exposed", blocking: true, "security-severity": "9.5" });
+  assert.deepEqual(first.properties, { blocking: true, change: "exposed", confidence: "high", "security-severity": "9.5", severity: "critical" });
   assert.match(first.partialFingerprints.primaryLocationLineHash, /^[0-9a-f]{32}$/);
   assert.equal(first.message.text, "Upload name reaches the file path. The user writes a file outside the upload directory. "
     + "Missing control: The name is not checked for parent segments. Fix: Reject a name that holds a path separator.");
-  assert.equal(renderSarif(evaluateFindings([finding({ title: "Is the name checked?", impact: "No.", missing_control: "", fix: "" })])).runs[0].results[0].message.text, "Is the name checked? No.");
+  assert.equal(renderSarif(evaluateFindings([finding({ fix: "", impact: "No.", missing_control: "", title: "Is the name checked?" })])).runs[0].results[0].message.text, "Is the name checked? No.");
   assert.doesNotMatch(third.message.text, /Fix:/);
-  assert.deepEqual(renderSarif(evaluateFindings([])).runs[0], { tool: { driver: { name: "security-audit-diff-review", rules: [] } }, results: [] });
+  assert.deepEqual(renderSarif(evaluateFindings([])).runs[0], { results: [], tool: { driver: { name: "security-audit-diff-review", rules: [] } } });
 });
 
 test("renders the GitLab code quality report", () => {
-  const report = renderCodeQuality(evaluateFindings(SEVERITIES.map((severity, index) => finding({ severity, file: `src/${index}.js`, line: index + 1, impact: "x".repeat(600) }))));
+  const report = renderCodeQuality(evaluateFindings(SEVERITIES.map((severity, index) => finding({ file: `src/${index}.js`, impact: "x".repeat(600), line: index + 1, severity }))));
   assert.deepEqual(report.map((entry) => [entry.severity, entry.location.path]), [["blocker", "src/3.js"], ["critical", "src/2.js"], ["major", "src/1.js"], ["minor", "src/0.js"]]);
   for (const entry of report) {
     assert.deepEqual(Object.keys(entry), ["description", "check_name", "fingerprint", "severity", "location"]);
@@ -704,24 +705,24 @@ test("renders the GitLab code quality report", () => {
     assert.equal(entry.description.length, 500);
     assert(entry.description.startsWith("Upload name reaches the file path: xxx"));
   }
-  assert.deepEqual(report[0].location, { path: "src/3.js", lines: { begin: 4 } });
+  assert.deepEqual(report[0].location, { lines: { begin: 4 }, path: "src/3.js" });
   assert.equal(new Set(report.map((entry) => entry.fingerprint)).size, 4);
   assert.deepEqual(renderCodeQuality(evaluateFindings([])), []);
 });
 
 test("renders workflow annotations and escapes their properties", () => {
   const result = evaluateFindings([
-    finding({ file: "src/a b,c:d.js", title: "Bad: thing, 100% x", impact: "I", fix: "" }),
-    finding({ severity: "medium", file: "src/m.js", impact: "I::warning", fix: "F" }),
-    finding({ severity: "low", file: "src/l.js", impact: "I", fix: "F" }),
+    finding({ file: "src/a b,c:d.js", fix: "", impact: "I", title: "Bad: thing, 100% x" }),
+    finding({ file: "src/m.js", fix: "F", impact: "I::warning", severity: "medium" }),
+    finding({ file: "src/l.js", fix: "F", impact: "I", severity: "low" }),
   ]);
   assert.deepEqual(renderAnnotations(result).split("\n"), [
     "::error file=src/a b%2Cc%3Ad.js,line=3,title=HIGH%3A Bad%3A thing%2C 100%25 x::I",
     "::warning file=src/m.js,line=3,title=MEDIUM%3A Upload name reaches the file path::I::warning Fix: F",
     "::notice file=src/l.js,line=3,title=LOW%3A Upload name reaches the file path::I Fix: F",
   ]);
-  const input = JSON.stringify({ findings: [finding({ title: "a\nb::error ::x" })] });
-  const printed = runCli(input, ["--github-annotations"]);
+  const input = JSON.stringify({ findings: [finding({ title: "a\nb::error ::x" })] }),
+   printed = runCli(input, ["--github-annotations"]);
   assert.equal(printed.status, 1);
   assert.equal(printed.stdout, "::error file=src/a.js,line=3,title=HIGH%3A a b%3A%3Aerror %3A%3Ax::The user writes a file outside the upload directory Fix: Reject a name that holds a path separator\n");
   assert.equal(runCli(input, []).stdout, "");
@@ -729,10 +730,10 @@ test("renders workflow annotations and escapes their properties", () => {
 });
 
 test("writes every report and exits 1 for a blocking finding", () => {
-  const input = JSON.stringify({ findings: [finding({ cwe: "CWE-22", threat_model_refs: ["S1"], threat_model_conflict: "N1 is wrong here" }), finding({ severity: "low", file: "src/b.js" })], notes: "note" });
-  const meta = JSON.stringify({ threat_model: { path: "THREAT-MODEL.md", source: "base" }, files: [{ path: "src/a.js", role: "review", included: "full", ranges: [[1, 5]] }] });
-  const args = ["--meta", "{dir}/meta.json", "--scope", "hunk", "--markdown", "{dir}/out.md", "--sarif", "{dir}/out.sarif", "--codequality", "{dir}/cq.json", "--json", "{dir}/out.json"];
-  const result = runCli(input, args, { "meta.json": meta });
+  const input = JSON.stringify({ findings: [finding({ cwe: "CWE-22", threat_model_conflict: "N1 is wrong here", threat_model_refs: ["S1"] }), finding({ file: "src/b.js", severity: "low" })], notes: "note" }),
+   meta = JSON.stringify({ files: [{ included: "full", path: "src/a.js", ranges: [[1, 5]], role: "review" }], threat_model: { path: "THREAT-MODEL.md", source: "base" } }),
+   args = ["--meta", "{dir}/meta.json", "--scope", "hunk", "--markdown", "{dir}/out.md", "--sarif", "{dir}/out.sarif", "--codequality", "{dir}/cq.json", "--json", "{dir}/out.json"],
+   result = runCli(input, args, { "meta.json": meta });
   assert.equal(result.status, 1);
   assert.equal(result.stderr, "gate: 2 findings, 1 blocking (fail on high, confidence medium)\n");
   assert.equal(result.stdout, "");
@@ -742,15 +743,14 @@ test("writes every report and exits 1 for a blocking finding", () => {
   const json = JSON.parse(result.read("out.json"));
   assert.deepEqual(Object.keys(json), ["findings", "not_reviewed", "threat_model_updates", "notes", "known", "dropped", "hidden", "summary"]);
   assert.deepEqual(json.findings[0], {
-    ...finding(), cwe: "CWE-22", threat_model_refs: ["S1"], threat_model_conflict: "N1 is wrong here", location: "unchecked", in_diff: "hunk", blocking: true,
+    ...finding(), blocking: true, cwe: "CWE-22", in_diff: "hunk", location: "unchecked", threat_model_conflict: "N1 is wrong here", threat_model_refs: ["S1"],
   });
   assert.deepEqual(json.findings[1], {
-    ...finding({ severity: "low", file: "src/b.js" }), location: "unchecked", in_diff: "outside", blocking: false, not_blocking_because: ["severity below high", "outside the changed files"],
+    ...finding({ file: "src/b.js", severity: "low" }), blocking: false, in_diff: "outside", location: "unchecked", not_blocking_because: ["severity below high", "outside the changed files"],
   });
   assert.deepEqual([json.not_reviewed, json.threat_model_updates, json.notes, json.dropped], [[], [], "note", 0]);
   assert.deepEqual(json.hidden, []);
-  assert.deepEqual(json.summary, { findings: 2, blocking: 1, hidden: 0, known: 0, known_unlisted: 0, by_severity: { low: 1, medium: 0, high: 1, critical: 0 }, gate: { fail_on: "high", min_confidence: "medium", scope: "hunk", show_low: "high" },
-    coverage: { complete: true, missing_files: 0, missing_lines: 0, files: [] } });
+  assert.deepEqual(json.summary, { blocking: 1, by_severity: { critical: 0, high: 1, low: 1, medium: 0 }, coverage: { complete: true, files: [], missing_files: 0, missing_lines: 0 }, findings: 2, gate: { fail_on: "high", min_confidence: "medium", scope: "hunk", show_low: "high" }, hidden: 0, known: 0, known_unlisted: 0 });
   const pass = runCli("{\"findings\":[]}", ["--json", "{dir}/out.json"]);
   assert.equal(pass.status, 0);
   assert.equal(pass.stderr, "gate: 0 findings, 0 blocking (fail on high, confidence medium)\n");
@@ -758,36 +758,36 @@ test("writes every report and exits 1 for a blocking finding", () => {
 });
 
 test("reads from the meta file the changed lines that the packet did not hold", () => {
-  const review = (fields) => ({ path: "src/a.js", role: "review", added: 4, deleted: 2, ...fields });
-  const cases = [
+  const review = (fields) => ({ added: 4, deleted: 2, path: "src/a.js", role: "review", ...fields }),
+   cases = [
     [{}, null],
-    [{ coverage: { complete: false } }, { complete: false, missing_files: 0, missing_lines: 0, files: [] }],
-    [{ files: [] }, { complete: true, missing_files: 0, missing_lines: 0, files: [] }],
-    [{ files: [review({ included: "full" }), { path: "yarn.lock", role: "skip", included: "no", added: 9, deleted: 9 }] },
-      { complete: true, missing_files: 0, missing_lines: 0, files: [] }],
-    [{ files: [review({ included: "partial", missing_lines: 3, missing: [[7, 9], [0, 1], "x", [5, 4]] })] },
-      { complete: false, missing_files: 1, missing_lines: 3, files: [{ path: "src/a.js", lines: 3, ranges: [[7, 9]], ranges_total: 1 }] }],
+    [{ coverage: { complete: false } }, { complete: false, files: [], missing_files: 0, missing_lines: 0 }],
+    [{ files: [] }, { complete: true, files: [], missing_files: 0, missing_lines: 0 }],
+    [{ files: [review({ included: "full" }), { added: 9, deleted: 9, included: "no", path: "yarn.lock", role: "skip" }] },
+      { complete: true, files: [], missing_files: 0, missing_lines: 0 }],
+    [{ files: [review({ included: "partial", missing: [[7, 9], [0, 1], "x", [5, 4]], missing_lines: 3 })] },
+      { complete: false, files: [{ lines: 3, path: "src/a.js", ranges: [[7, 9]], ranges_total: 1 }], missing_files: 1, missing_lines: 3 }],
     // A meta file of an earlier builder has no missing_lines.
-    [{ files: [review({ included: "partial" }), review({ path: "src/b.js", included: "listed" }), review({ path: "src/c", included: "listed", added: 0, deleted: 0 })] },
-      { complete: false, missing_files: 2, missing_lines: 0, files: [{ path: "src/a.js", lines: null, ranges: [], ranges_total: 0 }, { path: "src/b.js", lines: null, ranges: [], ranges_total: 0 }] }],
-    [{ files: [review({ included: "full" })], coverage: { complete: false } }, { complete: false, missing_files: 0, missing_lines: 0, files: [] }],
+    [{ files: [review({ included: "partial" }), review({ included: "listed", path: "src/b.js" }), review({ added: 0, deleted: 0, included: "listed", path: "src/c" })] },
+      { complete: false, files: [{ lines: null, path: "src/a.js", ranges: [], ranges_total: 0 }, { lines: null, path: "src/b.js", ranges: [], ranges_total: 0 }], missing_files: 2, missing_lines: 0 }],
+    [{ coverage: { complete: false }, files: [review({ included: "full" })] }, { complete: false, files: [], missing_files: 0, missing_lines: 0 }],
   ];
-  for (const [meta, expected] of cases) assert.deepEqual(packetCoverage(meta), expected, JSON.stringify(meta));
-  const many = { files: Array.from({ length: LIMITS.coverageFiles + 5 }, (_, i) => review({ path: `src/${i}.js`, included: "listed", missing_lines: 6, missing: [[1, 4]] })) };
+  for (const [meta, expected] of cases) {assert.deepEqual(packetCoverage(meta), expected, JSON.stringify(meta));}
+  const many = { files: Array.from({ length: LIMITS.coverageFiles + 5 }, (_, i) => review({ included: "listed", missing: [[1, 4]], missing_lines: 6, path: `src/${i}.js` })) };
   assert.deepEqual([packetCoverage(many).missing_files, packetCoverage(many).files.length, packetCoverage(many).missing_lines], [LIMITS.coverageFiles + 5, LIMITS.coverageFiles, 6 * (LIMITS.coverageFiles + 5)]);
   // The reports hold the first ranges of a file and their total.
-  const wide = packetCoverage({ files: [review({ included: "partial", missing_lines: 9, missing: Array.from({ length: 15000 }, (_, i) => [2 * i + 1, 2 * i + 1]) })] });
-  assert.deepEqual([wide.files[0].ranges.length, wide.files[0].ranges_total, wide.files[0].ranges[0]], [LIMITS.coverageRanges, 15000, [1, 1]]);
+  const wide = packetCoverage({ files: [review({ included: "partial", missing: Array.from({ length: 15_000 }, (_, i) => [2 * i + 1, 2 * i + 1]), missing_lines: 9 })] });
+  assert.deepEqual([wide.files[0].ranges.length, wide.files[0].ranges_total, wide.files[0].ranges[0]], [LIMITS.coverageRanges, 15_000, [1, 1]]);
 });
 
 test("says in the comment that a review of part of the change is incomplete, and names the lines", () => {
   const files = [
-    { path: "src/registry.ts", role: "review", added: 747, deleted: 219, included: "partial", missing_lines: 400, missing: [[11092, 11489], [14475, 14480]] },
-    { path: "src/old.ts", role: "review", added: 0, deleted: 30, status: "deleted", included: "listed", missing_lines: 30, missing: [] },
-    { path: "src/a.ts", role: "review", added: 3, deleted: 0, included: "full" },
-  ];
-  const meta = { threat_model: { path: "THREAT-MODEL.md", source: "base" }, files, coverage: { complete: false, missing_files: 2, missing_lines: 430 } };
-  const markdown = renderMarkdown(evaluateFindings([], {}, meta), meta, options());
+    { added: 747, deleted: 219, included: "partial", missing: [[11_092, 11_489], [14_475, 14_480]], missing_lines: 400, path: "src/registry.ts", role: "review" },
+    { added: 0, deleted: 30, included: "listed", missing: [], missing_lines: 30, path: "src/old.ts", role: "review", status: "deleted" },
+    { added: 3, deleted: 0, included: "full", path: "src/a.ts", role: "review" },
+  ],
+   meta = { coverage: { complete: false, missing_files: 2, missing_lines: 430 }, files, threat_model: { path: "THREAT-MODEL.md", source: "base" } },
+   markdown = renderMarkdown(evaluateFindings([], {}, meta), meta, options());
   assert.deepEqual(markdown.split("\n").slice(0, 7), [
     "### Security review of this change: incomplete",
     "",
@@ -801,21 +801,21 @@ test("says in the comment that a review of part of the change is incomplete, and
   assert.match(renderMarkdown(evaluateFindings([], {}, meta), meta, options({ allowPartial: true })), /^The gate passes a partial review \(`--allow-partial`\)\.$/m);
   const blocking = renderMarkdown(evaluateFindings([finding()], {}, meta), meta, options());
   assert.equal(blocking.split("\n")[0], "### Security review of this change: 1 blocking finding, review incomplete");
-  const ranges = Array.from({ length: LIMITS.coverageRanges + 2 }, (_, i) => [10 * i + 1, 10 * i + 2]);
-  const long = { files: [{ ...files[0], missing: ranges }] };
+  const ranges = Array.from({ length: LIMITS.coverageRanges + 2 }, (_, i) => [10 * i + 1, 10 * i + 2]),
+   long = { files: [{ ...files[0], missing: ranges }] };
   assert.match(renderMarkdown(evaluateFindings([]), long, options()), /, 491-492, and 2 more ranges$/m);
-  const legacy = { files: [{ path: "src/big.js", role: "review", added: 1, deleted: 1, included: "partial" }] };
+  const legacy = { files: [{ added: 1, deleted: 1, included: "partial", path: "src/big.js", role: "review" }] };
   assert.match(renderMarkdown(evaluateFindings([]), legacy, options()), /^The review packet did not hold changed lines of 1 reviewed file\. .*\n\n- `src\/big\.js`$/m);
 });
 
 test("exits 4 when no finding blocks but the packet did not hold every changed line, unless --allow-partial", () => {
-  const meta = JSON.stringify({ files: [{ path: "src/a.js", role: "review", added: 9, deleted: 0, included: "partial", missing_lines: 5, missing: [[5, 9]] }], coverage: { complete: false, missing_files: 1, missing_lines: 5 } });
-  const args = ["--meta", "{dir}/meta.json", "--markdown", "{dir}/out.md", "--json", "{dir}/out.json", "--sarif", "{dir}/out.sarif", "--codequality", "{dir}/cq.json"];
-  const partial = runCli("{\"findings\":[]}", args, { "meta.json": meta });
+  const meta = JSON.stringify({ coverage: { complete: false, missing_files: 1, missing_lines: 5 }, files: [{ added: 9, deleted: 0, included: "partial", missing: [[5, 9]], missing_lines: 5, path: "src/a.js", role: "review" }] }),
+   args = ["--meta", "{dir}/meta.json", "--markdown", "{dir}/out.md", "--json", "{dir}/out.json", "--sarif", "{dir}/out.sarif", "--codequality", "{dir}/cq.json"],
+   partial = runCli("{\"findings\":[]}", args, { "meta.json": meta });
   assert.equal(partial.status, EXIT_INCOMPLETE);
   assert.equal(partial.stderr, "gate: 0 findings, 0 blocking (fail on high, confidence medium)\ngate: the packet did not hold 5 changed lines of 1 reviewed file; the review is incomplete, not a pass\n");
   assert.match(partial.read("out.md"), /^### Security review of this change: incomplete\n/);
-  assert.deepEqual(JSON.parse(partial.read("out.json")).summary.coverage, { complete: false, missing_files: 1, missing_lines: 5, files: [{ path: "src/a.js", lines: 5, ranges: [[5, 9]], ranges_total: 1 }] });
+  assert.deepEqual(JSON.parse(partial.read("out.json")).summary.coverage, { complete: false, files: [{ lines: 5, path: "src/a.js", ranges: [[5, 9]], ranges_total: 1 }], missing_files: 1, missing_lines: 5 });
   assert.equal(JSON.parse(partial.read("out.sarif")).runs[0].results.length, 0);
   assert.deepEqual(JSON.parse(partial.read("cq.json")), []);
   const allowed = runCli("{\"findings\":[]}", [...args, "--allow-partial"], { "meta.json": meta });
@@ -826,7 +826,7 @@ test("exits 4 when no finding blocks but the packet did not hold every changed l
   assert.match(blocking.read("out.md"), /^### Security review of this change: 1 blocking finding, review incomplete\n/);
   const second = runCli(JSON.stringify({ findings: [finding({ confidence: "medium" })] }), [...args, "--packet", "{dir}/p.md", "--check-packet", "{dir}/c.md"], { "meta.json": meta, "p.md": "packet\n" });
   assert.equal(second.status, EXIT_SECOND_CHECK);
-  const complete = runCli("{\"findings\":[]}", args, { "meta.json": JSON.stringify({ files: [{ path: "src/a.js", role: "review", added: 9, deleted: 0, included: "full" }], coverage: { complete: true, missing_files: 0, missing_lines: 0 } }) });
+  const complete = runCli("{\"findings\":[]}", args, { "meta.json": JSON.stringify({ coverage: { complete: true, missing_files: 0, missing_lines: 0 }, files: [{ added: 9, deleted: 0, included: "full", path: "src/a.js", role: "review" }] }) });
   assert.equal(complete.status, 0);
   assert.match(complete.read("out.md"), /^### Security review of this change: no findings\n/);
 });
@@ -861,15 +861,11 @@ test("rejects bad arguments with exit 2", () => {
 });
 
 test("parses arguments and applies the defaults", () => {
-  const defaults = { input: "r.json", meta: null, repo: null, failOn: "high", minConfidence: "medium", scope: "any",
-    showLow: "high", markdown: null, sarif: null, codequality: null, json: null, githubAnnotations: false,
-    packet: null, checkPacket: null, checkInstructions: null, verdicts: null, allowPartial: false };
+  const defaults = { allowPartial: false, checkInstructions: null, checkPacket: null, codequality: null, failOn: "high", githubAnnotations: false, input: "r.json", json: null, markdown: null, meta: null, minConfidence: "medium", packet: null, repo: null, sarif: null, scope: "any", showLow: "high", verdicts: null };
   assert.deepEqual(parseArgs(["--input", "r.json"]), defaults);
   assert.equal(parseArgs(["--input", "r.json", "--allow-partial"]).allowPartial, true);
-  const all = { input: "r.json", meta: "m.json", repo: ".", failOn: "never", minConfidence: "low", scope: "hunk",
-    showLow: "medium", markdown: "o.md", sarif: "o.sarif", codequality: "cq.json", json: "o.json", githubAnnotations: true,
-    packet: "p.md", checkPacket: "c.md", checkInstructions: "v.md", verdicts: null, allowPartial: false };
-  const argv = ["--input", "r.json", "--meta", "m.json", "--repo", ".", "--fail-on", "never", "--min-confidence", "low", "--scope", "hunk", "--show-low", "medium",
+  const all = { allowPartial: false, checkInstructions: "v.md", checkPacket: "c.md", codequality: "cq.json", failOn: "never", githubAnnotations: true, input: "r.json", json: "o.json", markdown: "o.md", meta: "m.json", minConfidence: "low", packet: "p.md", repo: ".", sarif: "o.sarif", scope: "hunk", showLow: "medium", verdicts: null },
+   argv = ["--input", "r.json", "--meta", "m.json", "--repo", ".", "--fail-on", "never", "--min-confidence", "low", "--scope", "hunk", "--show-low", "medium",
     "--markdown", "o.md", "--sarif", "o.sarif", "--codequality", "cq.json", "--json", "o.json", "--github-annotations",
     "--packet", "p.md", "--check-packet", "c.md", "--check-instructions", "v.md"];
   assert.deepEqual(parseArgs(argv), all);
@@ -900,11 +896,11 @@ test("rejects a meta file that holds a JSON array", () => {
 });
 
 test("an error envelope is an error even when it holds a findings array", () => {
-  assert.throws(() => extractReview(JSON.stringify({ type: "result", is_error: true, subtype: "error_max_turns", findings: [] })), OutputError);
+  assert.throws(() => extractReview(JSON.stringify({ findings: [], is_error: true, subtype: "error_max_turns", type: "result" })), OutputError);
 });
 
 test("the error subtype of the envelope is printed on one line", () => {
-  const result = runCli(JSON.stringify({ type: "result", is_error: true, subtype: "x\n::error::forged" }));
+  const result = runCli(JSON.stringify({ is_error: true, subtype: "x\n::error::forged", type: "result" }));
   assert.equal(result.status, 2);
   assert.doesNotMatch(result.stderr, /^::error::forged/m);
 });
@@ -920,11 +916,11 @@ test("the schema enums match the gate constants", () => {
 });
 
 test("the gate keeps exactly the properties that the schema defines", () => {
-  const full = finding({ cwe: "CWE-22", threat_model_refs: ["S1"], threat_model_conflict: "N1 is wrong here", extra: "dropped" });
-  const sorted = (values) => [...values].sort();
+  const full = finding({ cwe: "CWE-22", extra: "dropped", threat_model_conflict: "N1 is wrong here", threat_model_refs: ["S1"] }),
+   sorted = (values) => [...values].sort();
   assert.deepEqual(sorted(Object.keys(normalised(full))), sorted(Object.keys(findingSchema.properties)));
   assert.equal(findingSchema.additionalProperties, false);
-  const result = normaliseReview({ findings: [], not_reviewed: ["a: b"], threat_model_updates: ["c"], notes: "d", extra: "dropped" });
+  const result = normaliseReview({ extra: "dropped", findings: [], not_reviewed: ["a: b"], notes: "d", threat_model_updates: ["c"] });
   assert.deepEqual(sorted(Object.keys(result)), sorted([...Object.keys(schema.properties), "dropped"]));
   assert.deepEqual(schema.required, ["findings"]);
 });
@@ -938,20 +934,20 @@ test("the gate rejects a subset of the fields that the schema requires", () => {
 
 test("keeps a known finding only when the meta file lists its id for this change", () => {
   const meta = {
-    files: [{ path: "src/a.js", role: "review", included: "full", ranges: [[1, 5]] }],
+    files: [{ included: "full", path: "src/a.js", ranges: [[1, 5]], role: "review" }],
     known: [
-      { id: "F-0123456789", file: "src/a.js", line: 9, severity: "high", category: "path-traversal", title: "Old <b>defect</b> @team" },
-      { id: "F-aaaaaaaaaa-2", file: "src/a.js", line: null, severity: "bogus", category: "x", title: "Second" },
-      { id: "not an id", file: "src/a.js", severity: "low", title: "ignored" },
+      { category: "path-traversal", file: "src/a.js", id: "F-0123456789", line: 9, severity: "high", title: "Old <b>defect</b> @team" },
+      { category: "x", file: "src/a.js", id: "F-aaaaaaaaaa-2", line: null, severity: "bogus", title: "Second" },
+      { file: "src/a.js", id: "not an id", severity: "low", title: "ignored" },
     ],
-  };
-  const extra = { known: ["F-0123456789", "F-0123456789", "F-ffffffffff", "not an id", 7, "F-aaaaaaaaaa-2"] };
-  const result = evaluateFindings([finding({ severity: "medium" })], {}, meta, extra);
+  },
+   extra = { known: ["F-0123456789", "F-0123456789", "F-ffffffffff", "not an id", 7, "F-aaaaaaaaaa-2"] },
+   result = evaluateFindings([finding({ severity: "medium" })], {}, meta, extra);
   assert.deepEqual(result.known.map((k) => [k.id, k.file, k.line, k.severity]), [["F-0123456789", "src/a.js", 9, "high"], ["F-aaaaaaaaaa-2", "src/a.js", null, "low"]]);
   assert.deepEqual([result.summary.known, result.summary.known_unlisted, result.summary.findings, result.summary.blocking], [2, 2, 1, 0]);
   const markdown = renderMarkdown(result, meta, options());
   assert.match(markdown, /<summary>2 findings of the last audit that the reviewer saw again in these files \(not from this change\)<\/summary>/);
-  assert.ok(markdown.includes("- `F-0123456789` `src/a.js:9` high: Old &lt;b&gt;defect&lt;/b&gt; @" + ZWSP + "team"));
+  assert.ok(markdown.includes(`- \`F-0123456789\` \`src/a.js:9\` high: Old &lt;b&gt;defect&lt;/b&gt; @${  ZWSP  }team`));
   assert.ok(markdown.includes("The reviewer named 2 known findings that the last audit does not list for the files of this change. They are ignored."));
   // Without the meta file no id is listed: the reviewer cannot make a known finding.
   const alone = evaluateFindings([], {}, null, extra);
@@ -962,8 +958,8 @@ test("keeps a known finding only when the meta file lists its id for this change
 });
 
 test("the command line names the known findings in its summary line", () => {
-  const meta = JSON.stringify({ known: [{ id: "F-0123456789", file: "src/a.js", line: 2, severity: "critical", category: "c", title: "Old" }] });
-  const result = runCli(JSON.stringify({ findings: [], known: ["F-0123456789"] }), ["--meta", "{dir}/meta.json", "--markdown", "{dir}/out.md"], { "meta.json": meta });
+  const meta = JSON.stringify({ known: [{ category: "c", file: "src/a.js", id: "F-0123456789", line: 2, severity: "critical", title: "Old" }] }),
+   result = runCli(JSON.stringify({ findings: [], known: ["F-0123456789"] }), ["--meta", "{dir}/meta.json", "--markdown", "{dir}/out.md"], { "meta.json": meta });
   assert.equal(result.status, 0);
   assert.equal(result.stderr, "gate: 0 findings, 0 blocking, 1 known from the last audit (fail on high, confidence medium)\n");
   assert.match(result.read("out.md"), /^### Security review of this change: no findings\n/);
@@ -977,56 +973,56 @@ const PACKET = [
   "## Threat model", "", "- N1 Not wanted: a defect that needs a local account.", "",
   "=== CHANGE DATA ===", "", "## Diff", "", "+  fs.writeFileSync(path.join(root, name), req.body.data);", "",
   "=== END OF CHANGE DATA ===", "", "Review the change now. Reply with the JSON object only.", "",
-].join("\n");
-const unsure = (overrides = {}) => finding({ confidence: "medium", ...overrides });
-const checkId = (f, n = 1) => `F${n}-${fingerprint(f).slice(0, 6)}`;
-const verdictsOf = (...rows) => JSON.stringify({ verdicts: rows });
-const reviewOf = (...findings) => JSON.stringify({ findings });
-const withVerdicts = (findings, rows, opts = {}) => evaluate(reviewOf(...findings), options(opts), null, readVerdicts(typeof rows === "string" ? rows : verdictsOf(...rows)));
+].join("\n"),
+ unsure = (overrides = {}) => finding({ confidence: "medium", ...overrides }),
+ checkId = (f, n = 1) => `F${n}-${fingerprint(f).slice(0, 6)}`,
+ verdictsOf = (...rows) => JSON.stringify({ verdicts: rows }),
+ reviewOf = (...findings) => JSON.stringify({ findings }),
+ withVerdicts = (findings, rows, opts = {}) => evaluate(reviewOf(...findings), options(opts), null, readVerdicts(typeof rows === "string" ? rows : verdictsOf(...rows)));
 
 test("without the options of the second check, no finding and no summary has a field of it", () => {
-  const result = evaluateFindings([unsure(), finding({ severity: "low", file: "src/b.js" })]);
+  const result = evaluateFindings([unsure(), finding({ file: "src/b.js", severity: "low" })]);
   assert.equal(result.summary.second_check, undefined);
-  for (const f of [...result.findings, ...result.hidden]) assert.deepEqual([f.check_id, f.check], [undefined, undefined]);
+  for (const f of [...result.findings, ...result.hidden]) {assert.deepEqual([f.check_id, f.check], [undefined, undefined]);}
   assert.ok(!renderMarkdown(result, null, options()).includes("econd check"));
   assert.equal(renderSarif(result).runs[0].results[0].properties.second_check, undefined);
 });
 
 test("step 1 writes the prompt for the checker and exits 3 when no blocking finding has the confidence high", () => {
-  const args = ["--check-packet", "{dir}/check.md", "--packet", "{dir}/packet.md", "--json", "{dir}/out.json", "--markdown", "{dir}/out.md", "--github-annotations"];
-  const first = unsure({ severity: "critical", title: "Second title", file: "src/c.js", threat_model_conflict: "N1 is wrong here", cwe: "CWE-22" });
-  const result = runCli(reviewOf(unsure(), first, finding({ severity: "low", file: "src/b.js" })), args, { "packet.md": PACKET });
+  const args = ["--check-packet", "{dir}/check.md", "--packet", "{dir}/packet.md", "--json", "{dir}/out.json", "--markdown", "{dir}/out.md", "--github-annotations"],
+   first = unsure({ cwe: "CWE-22", file: "src/c.js", severity: "critical", threat_model_conflict: "N1 is wrong here", title: "Second title" }),
+   result = runCli(reviewOf(unsure(), first, finding({ file: "src/b.js", severity: "low" })), args, { "packet.md": PACKET });
   assert.equal(result.status, EXIT_SECOND_CHECK);
   assert.equal(EXIT_SECOND_CHECK, 3);
   assert.equal(result.stdout, "");
   assert.equal(result.stderr, "gate: 3 findings, 2 blocking (fail on high, confidence medium)\ngate: no blocking finding has the confidence high; run the second check, then the gate with --verdicts\n");
   const json = JSON.parse(result.read("out.json"));
-  assert.deepEqual(json.summary.second_check, { to_check: 2, needed: true });
+  assert.deepEqual(json.summary.second_check, { needed: true, to_check: 2 });
   assert.deepEqual(json.findings.map((f) => f.check_id), [checkId(first, 1), checkId(unsure(), 2), undefined]);
   assert.match(result.read("out.md"), /^### Security review of this change: 2 blocking findings\n/);
   const prompt = result.read("check.md");
   const { withParts } = require("../attack-classes.cjs");
   assert.ok(prompt.startsWith(withParts(fs.readFileSync(path.join(__dirname, "verify.md"), "utf8").trim(), { MARKER: CHECK_MARKER })));
   assert.doesNotMatch(prompt, /\{\{[A-Z_]+/, "every prompt part is in place");
-  const [, data] = prompt.split(`\n\n${CHECK_MARKER}\n\n`);
-  const rows = JSON.parse(data.slice(0, data.indexOf("\n]\n") + 2));
+  const [, data] = prompt.split(`\n\n${CHECK_MARKER}\n\n`),
+   rows = JSON.parse(data.slice(0, data.indexOf("\n]\n") + 2));
   assert.deepEqual(rows.map((r) => r.id), [checkId(first, 1), checkId(unsure(), 2)]);
   // The checker gets the claim, and not the fix or the fields that the gate added.
   assert.deepEqual(Object.keys(rows[0]), ["id", "title", "severity", "confidence", "change", "category", "file", "line", "attacker", "path", "missing_control", "impact", "threat_model_conflict"]);
   assert.ok(data.endsWith("\n\n## Threat model\n\n- N1 Not wanted: a defect that needs a local account.\n\n=== CHANGE DATA ===\n\n## Diff\n\n+  fs.writeFileSync(path.join(root, name), req.body.data);\n\n=== END OF CHANGE DATA ===\n\nCheck the findings now. Reply with the JSON object only.\n"));
-  for (const text of ["Instructions for the first reviewer", "Review the change now"]) assert.ok(!prompt.includes(text), text);
+  for (const text of ["Instructions for the first reviewer", "Review the change now"]) {assert.ok(!prompt.includes(text), text);}
 });
 
 test("step 1 exits 1 when a blocking finding has the confidence high, and removes a stale prompt when nothing blocks", () => {
-  const args = ["--check-packet", "{dir}/check.md", "--packet", "{dir}/packet.md", "--json", "{dir}/out.json", "--github-annotations"];
-  const sure = runCli(reviewOf(unsure({ file: "src/c.js" }), finding()), args, { "packet.md": PACKET });
+  const args = ["--check-packet", "{dir}/check.md", "--packet", "{dir}/packet.md", "--json", "{dir}/out.json", "--github-annotations"],
+   sure = runCli(reviewOf(unsure({ file: "src/c.js" }), finding()), args, { "packet.md": PACKET });
   assert.equal(sure.status, 1);
-  assert.deepEqual(JSON.parse(sure.read("out.json")).summary.second_check, { to_check: 2, needed: false });
+  assert.deepEqual(JSON.parse(sure.read("out.json")).summary.second_check, { needed: false, to_check: 2 });
   assert.equal(sure.stdout.trim().split("\n").length, 2);
   assert.equal(sure.stderr, "gate: 2 findings, 2 blocking (fail on high, confidence medium)\n");
   assert.ok(sure.read("check.md").includes(checkId(finding(), 1)));
   for (const input of [reviewOf(), reviewOf(unsure({ severity: "medium" })), "not a review"]) {
-    const result = runCli(input, args, { "packet.md": PACKET, "check.md": "the prompt of an earlier run" });
+    const result = runCli(input, args, { "check.md": "the prompt of an earlier run", "packet.md": PACKET });
     assert.equal(result.status, input === "not a review" ? 2 : 0);
     assert.equal(result.read("check.md"), null);
   }
@@ -1053,30 +1049,30 @@ test("the data for the checker is the packet without the instructions and the cl
 
 test("step 2: only a finding that the checker confirms at the gate severity blocks", () => {
   const all = [
-    unsure({ severity: "critical", title: "Confirmed", file: "src/a.js" }), unsure({ severity: "critical", title: "Refuted", file: "src/b.js" }),
-    unsure({ title: "Unclear", file: "src/c.js" }), unsure({ title: "Rated lower", file: "src/d.js" }), unsure({ title: "No verdict", file: "src/e.js" }),
-    unsure({ title: "Rated higher", file: "src/f.js" }), finding({ severity: "medium", title: "Below the gate", file: "src/g.js" }),
-  ];
-  const ids = all.slice(0, 6).map((f, i) => checkId(f, i + 1));
-  const result = withVerdicts(all, [
-    { id: ids[0], verdict: "confirmed", severity: "critical", reason: "No check of the name on the path.", evidence: "src/a.js:3" },
-    { id: ids[1].toUpperCase(), verdict: " Refuted ", severity: "critical", reason: "The router checks the owner <b>first</b>.", evidence: "src/router.js:10 `x`" },
-    { id: ids[2], verdict: "unclear", severity: "high", reason: "The check is in a dependency." },
-    { id: ids[3], verdict: "confirmed", severity: "medium", reason: "Only an administrator reaches it." },
-    { id: ids[5], verdict: "confirmed", severity: "critical" },
+    unsure({ file: "src/a.js", severity: "critical", title: "Confirmed" }), unsure({ file: "src/b.js", severity: "critical", title: "Refuted" }),
+    unsure({ file: "src/c.js", title: "Unclear" }), unsure({ file: "src/d.js", title: "Rated lower" }), unsure({ file: "src/e.js", title: "No verdict" }),
+    unsure({ file: "src/f.js", title: "Rated higher" }), finding({ file: "src/g.js", severity: "medium", title: "Below the gate" }),
+  ],
+   ids = all.slice(0, 6).map((f, i) => checkId(f, i + 1)),
+   result = withVerdicts(all, [
+    { evidence: "src/a.js:3", id: ids[0], reason: "No check of the name on the path.", severity: "critical", verdict: "confirmed" },
+    { evidence: "src/router.js:10 `x`", id: ids[1].toUpperCase(), reason: "The router checks the owner <b>first</b>.", severity: "critical", verdict: " Refuted " },
+    { id: ids[2], reason: "The check is in a dependency.", severity: "high", verdict: "unclear" },
+    { id: ids[3], reason: "Only an administrator reaches it.", severity: "medium", verdict: "confirmed" },
+    { id: ids[5], severity: "critical", verdict: "confirmed" },
     { id: "F9-000000", verdict: "refuted" }, { id: ids[4], verdict: "maybe" }, null, "text", { verdict: "refuted" },
-  ]);
-  const by = Object.fromEntries(result.findings.map((f) => [f.title, f]));
+  ]),
+   by = Object.fromEntries(result.findings.map((f) => [f.title, f]));
   assert.deepEqual(result.findings.filter((f) => f.blocking).map((f) => f.title), ["Confirmed", "No verdict", "Rated higher"]);
   assert.deepEqual(by.Refuted.not_blocking_because, ["the second check refuted it"]);
   assert.deepEqual(by.Unclear.not_blocking_because, ["the second check did not confirm it"]);
   assert.deepEqual(by["Rated lower"].not_blocking_because, ["the second check rates it medium, below high"]);
   assert.deepEqual(by["Below the gate"].not_blocking_because, ["severity below high"]);
   assert.deepEqual([by["No verdict"].check, by["Below the gate"].check, by["Below the gate"].check_id], [undefined, undefined, undefined]);
-  assert.deepEqual(by.Confirmed.check, { verdict: "confirmed", severity: "critical", reason: "No check of the name on the path.", evidence: "src/a.js:3" });
+  assert.deepEqual(by.Confirmed.check, { evidence: "src/a.js:3", reason: "No check of the name on the path.", severity: "critical", verdict: "confirmed" });
   // The severity of the reviewer stays: the verdict is shown next to it.
   assert.deepEqual([by["Rated higher"].severity, by["Rated higher"].check.severity, by["Rated lower"].severity], ["high", "critical", "high"]);
-  assert.deepEqual(result.summary.second_check, { checked: 6, confirmed: 3, refuted: 1, unclear: 1, missing: 1 });
+  assert.deepEqual(result.summary.second_check, { checked: 6, confirmed: 3, missing: 1, refuted: 1, unclear: 1 });
   assert.equal(result.summary.blocking, 3);
   const report = renderMarkdown(result, null, options());
   assert.match(report, /^### Security review of this change: 3 blocking findings\n/);
@@ -1088,35 +1084,35 @@ test("step 2: only a finding that the checker confirms at the gate severity bloc
     "- Second check: confirmed, severity critical\n",
     "- The second check gave no verdict for 1 finding. It blocks as the reviewer reported it.\n",
     "Gate: severity high, confidence medium, second check. It does not replace human review.",
-  ]) assert.ok(report.includes(text), text);
+  ]) {assert.ok(report.includes(text), text);}
   assert.deepEqual(renderSarif(result).runs[0].results.map((r) => r.properties.second_check), ["confirmed", undefined, "confirmed", "refuted", "unclear", "confirmed", undefined]);
   assert.deepEqual(VERDICTS, ["confirmed", "refuted", "unclear"]);
 });
 
 test("step 2: a verdict for another finding, or two verdicts for one finding, remove no block", () => {
-  const one = unsure();
-  const blocks = (rows, opts) => withVerdicts([one, unsure({ severity: "medium", title: "Other", file: "src/b.js" })], rows, opts).findings.filter((f) => f.blocking).map((f) => f.title);
+  const one = unsure(),
+   blocks = (rows, opts) => withVerdicts([one, unsure({ file: "src/b.js", severity: "medium", title: "Other" })], rows, opts).findings.filter((f) => f.blocking).map((f) => f.title);
   assert.deepEqual(blocks([{ id: checkId(one), verdict: "refuted" }]), []);
   assert.deepEqual(blocks([{ id: "F1", verdict: "refuted" }]), [one.title]);
   assert.deepEqual(blocks([{ id: checkId(unsure({ title: "Another change" })), verdict: "refuted" }]), [one.title]);
   assert.deepEqual(blocks([{ id: checkId(one), verdict: "refuted" }, { id: checkId(one), verdict: "refuted" }]), [one.title]);
   // With --fail-on medium the second finding blocks too, and it has its own id.
   assert.deepEqual(blocks([{ id: checkId(one), verdict: "refuted" }], { failOn: "medium" }), ["Other"]);
-  assert.deepEqual(blocks([{ id: checkId(one, 2), verdict: "refuted" }, { id: checkId(unsure({ title: "Other", file: "src/b.js" }), 1), verdict: "refuted" }], { failOn: "medium" }), [one.title, "Other"]);
-  assert.deepEqual(blocks([{ id: checkId(one), verdict: "refuted" }, { id: checkId(unsure({ title: "Other", file: "src/b.js" }), 2), verdict: "unclear" }], { failOn: "medium" }), []);
+  assert.deepEqual(blocks([{ id: checkId(one, 2), verdict: "refuted" }, { id: checkId(unsure({ file: "src/b.js", title: "Other" }), 1), verdict: "refuted" }], { failOn: "medium" }), [one.title, "Other"]);
+  assert.deepEqual(blocks([{ id: checkId(one), verdict: "refuted" }, { id: checkId(unsure({ file: "src/b.js", title: "Other" }), 2), verdict: "unclear" }], { failOn: "medium" }), []);
   // A checker cannot make a finding block, and cannot add one.
-  const low = withVerdicts([unsure({ severity: "medium" })], [{ id: checkId(unsure()), verdict: "confirmed", severity: "critical" }]);
-  assert.deepEqual([low.summary.blocking, low.summary.second_check], [0, { checked: 0, confirmed: 0, refuted: 0, unclear: 0, missing: 0 }]);
+  const low = withVerdicts([unsure({ severity: "medium" })], [{ id: checkId(unsure()), severity: "critical", verdict: "confirmed" }]);
+  assert.deepEqual([low.summary.blocking, low.summary.second_check], [0, { checked: 0, confirmed: 0, missing: 0, refuted: 0, unclear: 0 }]);
 });
 
 test("step 2: a finding that the checker took out of the gate is never hidden", () => {
-  const low = unsure({ severity: "low" });
-  const result = withVerdicts([low], [{ id: checkId(low), verdict: "refuted", reason: "The value is a constant." }], { failOn: "low" });
+  const low = unsure({ severity: "low" }),
+   result = withVerdicts([low], [{ id: checkId(low), reason: "The value is a constant.", verdict: "refuted" }], { failOn: "low" });
   assert.deepEqual([result.findings.length, result.hidden.length, result.findings[0].blocking], [1, 0, false]);
 });
 
 test("step 2: the checker output is read in the shapes of the reviewer output", () => {
-  const body = verdictsOf({ id: "F1-abcdef", verdict: "refuted", severity: "urgent", reason: `a\u202e\n\n# b ${"x".repeat(900)}`, evidence: "e".repeat(300) });
+  const body = verdictsOf({ evidence: "e".repeat(300), id: "F1-abcdef", reason: `a\u202E\n\n# b ${"x".repeat(900)}`, severity: "urgent", verdict: "refuted" });
   for (const raw of [body, `Here are the verdicts:\n\`\`\`json\n${body}\n\`\`\``, envelope({ result: body }), envelope({ structured_output: JSON.parse(body) }),
     `${JSON.stringify({ type: "system" })}\n${envelope({ result: body })}`]) {
     const row = readVerdicts(raw).byId.get("f1-abcdef");
@@ -1126,31 +1122,31 @@ test("step 2: the checker output is read in the shapes of the reviewer output", 
   assert.match(readVerdicts("").error, /^the checker output is empty/);
   assert.deepEqual(readVerdicts("I could not read the files."), { error: "the checker output holds no JSON object with a `verdicts` array" });
   assert.deepEqual(readVerdicts(JSON.stringify({ findings: [] })), { error: "the checker output holds no JSON object with a `verdicts` array" });
-  assert.deepEqual(readVerdicts(envelope({ is_error: true, subtype: "error_max_turns", result: body })), { error: "the checker run ended with an error (error_max_turns)" });
+  assert.deepEqual(readVerdicts(envelope({ is_error: true, result: body, subtype: "error_max_turns" })), { error: "the checker run ended with an error (error_max_turns)" });
   assert.equal(readVerdicts(verdictsOf({ id: "__proto__", verdict: "refuted" }, { id: 7, verdict: "refuted" })).byId.size, 1);
 });
 
 test("step 2: the verdicts of unit review are read only when the caller names them; diff review keeps its three", () => {
-  const raw = verdictsOf({ id: "F1", verdict: "primitive", gain: "g", would_need: "n", blast_radius: "Other Tenants" }, { id: "F2", verdict: "Not_security", gain: "  " });
+  const raw = verdictsOf({ blast_radius: "Other Tenants", gain: "g", id: "F1", verdict: "primitive", would_need: "n" }, { gain: "  ", id: "F2", verdict: "Not_security" });
   assert.equal(readVerdicts(raw).byId.size, 0);
-  const read = readVerdicts(raw, { verdicts: ["confirmed", "primitive", "refuted", "not-security", "unclear"], fields: ["gain", "would_need"], radius: ["other-tenants"] }).byId;
-  assert.deepEqual(read.get("f1"), { verdict: "primitive", severity: null, reason: "", evidence: "", gain: "g", would_need: "n", blast_radius: "other-tenants" });
-  assert.deepEqual(read.get("f2"), { verdict: "not-security", severity: null, reason: "", evidence: "" });
+  const read = readVerdicts(raw, { fields: ["gain", "would_need"], radius: ["other-tenants"], verdicts: ["confirmed", "primitive", "refuted", "not-security", "unclear"] }).byId;
+  assert.deepEqual(read.get("f1"), { blast_radius: "other-tenants", evidence: "", gain: "g", reason: "", severity: null, verdict: "primitive", would_need: "n" });
+  assert.deepEqual(read.get("f2"), { evidence: "", reason: "", severity: null, verdict: "not-security" });
 });
 
 test("step 2 on the command line: the exit status follows the verdicts, and a checker that failed removes no block", () => {
-  const one = unsure();
-  const args = ["--verdicts", "{dir}/verdicts.json", "--json", "{dir}/out.json", "--markdown", "{dir}/out.md", "--github-annotations"];
-  const refuted = runCli(reviewOf(one), args, { "verdicts.json": verdictsOf({ id: checkId(one), verdict: "refuted", reason: "The name is a constant." }) });
+  const one = unsure(),
+   args = ["--verdicts", "{dir}/verdicts.json", "--json", "{dir}/out.json", "--markdown", "{dir}/out.md", "--github-annotations"],
+   refuted = runCli(reviewOf(one), args, { "verdicts.json": verdictsOf({ id: checkId(one), reason: "The name is a constant.", verdict: "refuted" }) });
   assert.equal(refuted.status, 0);
   assert.equal(refuted.stderr, "gate: 1 finding, 0 blocking (fail on high, confidence medium)\ngate: second check of 1: 0 confirmed, 1 refuted, 0 unclear\n");
   assert.match(refuted.stdout, /^::warning file=src\/a\.js,line=3,/);
   assert.match(refuted.read("out.md"), /^### Security review of this change: no blocking findings\n/);
   assert.ok(refuted.read("out.md").includes("- Second check: refuted. The name is a constant.\n"));
-  const confirmed = runCli(reviewOf(one), args, { "verdicts.json": verdictsOf({ id: checkId(one), verdict: "confirmed", severity: "high" }) });
+  const confirmed = runCli(reviewOf(one), args, { "verdicts.json": verdictsOf({ id: checkId(one), severity: "high", verdict: "confirmed" }) });
   assert.equal(confirmed.status, 1);
   assert.match(confirmed.stdout, /^::error file=src\/a\.js,line=3,/);
-  const partial = runCli(reviewOf(one, unsure({ title: "Other", file: "src/b.js" })), args, { "verdicts.json": verdictsOf({ id: checkId(one), verdict: "refuted" }) });
+  const partial = runCli(reviewOf(one, unsure({ file: "src/b.js", title: "Other" })), args, { "verdicts.json": verdictsOf({ id: checkId(one), verdict: "refuted" }) });
   assert.equal(partial.status, 1);
   assert.equal(partial.stderr, "gate: 2 findings, 1 blocking (fail on high, confidence medium)\ngate: second check of 2: 0 confirmed, 1 refuted, 0 unclear, 1 without a verdict\n");
   for (const [contents, reason] of [[null, "the checker step did not produce its output"], ["no verdicts here", "the checker output holds no JSON object with a `verdicts` array"],
@@ -1158,7 +1154,7 @@ test("step 2 on the command line: the exit status follows the verdicts, and a ch
     const failed = runCli(reviewOf(one), args, contents === null ? {} : { "verdicts.json": contents });
     assert.equal(failed.status, 1, reason);
     assert.equal(failed.stderr, `gate: 1 finding, 1 blocking (fail on high, confidence medium)\ngate: the second check did not complete (${reason}); each finding blocks as the reviewer reported it\n`);
-    assert.deepEqual(JSON.parse(failed.read("out.json")).summary.second_check, { checked: 1, confirmed: 0, refuted: 0, unclear: 0, missing: 1, error: reason });
+    assert.deepEqual(JSON.parse(failed.read("out.json")).summary.second_check, { checked: 1, confirmed: 0, error: reason, missing: 1, refuted: 0, unclear: 0 });
     assert.ok(failed.read("out.md").includes(`- The second check did not complete (${md(reason)}). Each finding blocks as the reviewer reported it.\n`));
   }
   // Nothing to check: an absent checker output is not an error.
@@ -1170,21 +1166,21 @@ test("step 2 on the command line: the exit status follows the verdicts, and a ch
 });
 
 test("the two steps give one finding the same id", () => {
-  const review = reviewOf(unsure({ file: "src/b.js", title: "B" }), unsure({ severity: "critical", title: "A" }), finding({ severity: "low" }), unsure({ title: "A", severity: "critical", line: 4 }));
-  const first = runCli(review, ["--check-packet", "{dir}/check.md", "--packet", "{dir}/packet.md", "--json", "{dir}/out.json"], { "packet.md": PACKET });
-  const ids = JSON.parse(first.read("out.json")).findings.map((f) => f.check_id).filter(Boolean);
+  const review = reviewOf(unsure({ file: "src/b.js", title: "B" }), unsure({ severity: "critical", title: "A" }), finding({ severity: "low" }), unsure({ line: 4, severity: "critical", title: "A" })),
+   first = runCli(review, ["--check-packet", "{dir}/check.md", "--packet", "{dir}/packet.md", "--json", "{dir}/out.json"], { "packet.md": PACKET }),
+   ids = JSON.parse(first.read("out.json")).findings.map((f) => f.check_id).filter(Boolean);
   assert.equal(ids.length, 2);
   const second = runCli(review, ["--verdicts", "{dir}/verdicts.json", "--json", "{dir}/out.json"], { "verdicts.json": verdictsOf(...ids.map((id) => ({ id, verdict: "refuted" }))) });
   assert.equal(second.status, 0);
-  assert.deepEqual(JSON.parse(second.read("out.json")).summary.second_check, { checked: 2, confirmed: 0, refuted: 2, unclear: 0, missing: 0 });
+  assert.deepEqual(JSON.parse(second.read("out.json")).summary.second_check, { checked: 2, confirmed: 0, missing: 0, refuted: 2, unclear: 0 });
 });
 
 test("makes the directory of a report file", () => {
   withDirectory((directory) => {
     const input = path.join(directory, "review.json");
     fs.writeFileSync(input, JSON.stringify({ findings: [finding()] }));
-    const report = path.join(directory, "new", "deep", "comment.md");
-    const result = spawnSync(process.execPath, [gatePath, "--input", input, "--markdown", report, "--json", path.join(directory, "other", "out.json")], { encoding: "utf8", timeout: CLI_TIMEOUT_MS });
+    const report = path.join(directory, "new", "deep", "comment.md"),
+     result = spawnSync(process.execPath, [gatePath, "--input", input, "--markdown", report, "--json", path.join(directory, "other", "out.json")], { encoding: "utf8", timeout: CLI_TIMEOUT_MS });
     assert.equal(result.status, 1);
     assert.match(fs.readFileSync(report, "utf8"), /^### Security review of this change/);
     assert.equal(JSON.parse(fs.readFileSync(path.join(directory, "other", "out.json"), "utf8")).summary.findings, 1);
@@ -1198,13 +1194,79 @@ test("makes the directory of a report file", () => {
 test("a reply without a result object says why: empty, declined, or cut off", () => {
   assert.throws(() => extractReview(""), /output is empty \(a time limit, a provider error, or a safety classifier/);
   assert.throws(() => extractReview("I can't help with auditing this code."), /declined the task \(refusal/);
-  assert.throws(() => extractReview(JSON.stringify({ type: "result", stop_reason: "refusal", result: "" })), /declined the task/);
+  assert.throws(() => extractReview(JSON.stringify({ result: "", stop_reason: "refusal", type: "result" })), /declined the task/);
   assert.throws(() => extractReview('{"findings": [{"title": "x"'), /cut off or not valid JSON/);
 });
 
 test("a result that a harness wraps as a JSON string in a field of its own object is read", () => {
-  const wrapped = JSON.stringify({ summary: "one finding", files: [], report: JSON.stringify({ findings: [], notes: "x" }) });
+  const wrapped = JSON.stringify({ files: [], report: JSON.stringify({ findings: [], notes: "x" }), summary: "one finding" });
   assert.deepEqual(extractReview(wrapped).findings, []);
   const two = JSON.stringify({ a: JSON.stringify({ findings: [] }), b: JSON.stringify({ findings: [], notes: "other" }) });
   assert.throws(() => extractReview(two));
+});
+
+test("extracts the review object from a GitHub Copilot CLI JSONL event stream and rejects errors or unfinished runs", () => {
+  const sample = { findings: [finding()], notes: "checked" },
+   body = JSON.stringify(sample),
+   lines = (events) => events.map((e) => JSON.stringify(e)).join("\n"),
+   full = lines([
+    { data: { copilotVersion: "1.0.124-3", sessionId: "s1" }, type: "session.start" },
+    { data: { turnId: "0" }, type: "assistant.turn_start" },
+    { data: { content: "", messageId: "m1", toolRequests: [{ arguments: { path: "src/a.js" }, name: "view", toolCallId: "tc1" }] }, type: "assistant.message" },
+    { data: { arguments: { path: "src/a.js" }, toolCallId: "tc1", toolName: "view" }, type: "tool.execution_start" },
+    { data: { success: true, toolCallId: "tc1" }, type: "tool.execution_complete" },
+    { agentId: "sub1", data: { content: "{\"findings\":[]}", messageId: "m-sub" }, type: "assistant.message" },
+    { data: { content: body, messageId: "m2", toolRequests: [] }, type: "assistant.message" },
+    { data: { turnId: "1" }, type: "assistant.turn_end" },
+    { data: {}, type: "assistant.idle" },
+    { exitCode: 0, sessionId: "s1", type: "result", usage: {} },
+  ]);
+  assert.deepEqual(extractReview(full), sample);
+  const chunked = lines([
+    { data: { apiCallId: "c1", chunkCount: 2, chunkIndex: 0, content: body.slice(0, 20), messageId: "m1" }, type: "assistant.message" },
+    { data: { apiCallId: "c1", chunkCount: 2, chunkIndex: 1, content: body.slice(20), messageId: "m2" }, type: "assistant.message" },
+    { exitCode: 0, sessionId: "s1", type: "result" },
+  ]);
+  assert.deepEqual(extractReview(chunked), sample);
+  const deltaOnly = lines([
+    { data: { deltaContent: "{\"findings\":", messageId: "m1" }, type: "assistant.message_delta" },
+    { data: { deltaContent: "[]}", messageId: "m1" }, type: "assistant.message_delta" },
+    { exitCode: 0, sessionId: "s1", type: "result" },
+  ]);
+  assert.deepEqual(extractReview(deltaOnly).findings, []);
+  const policyRefusal = lines([
+    { data: { errorCode: "cyber_policy", errorType: "policy", message: "blocked" }, type: "session.error" },
+    { exitCode: 1, sessionId: "s1", type: "result" },
+  ]);
+  assert.throws(() => extractReview(policyRefusal), /declined the task/);
+  const failed = lines([{ data: { errorCode: "rate_limited", errorType: "rate_limit", message: "slow down" }, type: "session.error" }]);
+  assert.throws(() => extractReview(failed), /ended with an error \(rate_limited\)/);
+  const aborted = lines([{ data: { reason: "user_initiated" }, type: "abort" }]);
+  assert.throws(() => extractReview(aborted), /did not finish \(aborted: user_initiated\)/);
+  const nonzero = lines([
+    { data: { content: "{\"findings\":[]}", messageId: "m1" }, type: "assistant.message" },
+    { exitCode: 1, sessionId: "s1", type: "result" },
+  ]);
+  assert.throws(() => extractReview(nonzero), /did not finish \(exit 1\)/);
+  const cut = lines([
+    { data: { turnId: "0" }, type: "assistant.turn_start" },
+    { data: { content: "{\"findings\":[]}", messageId: "m1", toolRequests: [{ name: "view", toolCallId: "tc1" }] }, type: "assistant.message" },
+    { data: { turnId: "0" }, type: "assistant.turn_end" },
+  ]);
+  assert.throws(() => extractReview(cut), /did not finish/);
+});
+
+test("Copilot only takes the reply and completion of the last root turn", () => {
+  const read = (...events) => extractReview(events.map((e) => JSON.stringify(e)).join("\n")),
+   earlier = { data: { content: '{"findings":[],"notes":"earlier"}', messageId: "m1" }, type: "assistant.message" },
+   start = { data: { turnId: "2" }, type: "assistant.turn_start" },
+   delta = { data: { deltaContent: '{"findings":[],"notes":"final"}', messageId: "m2" }, type: "assistant.message_delta" },
+   result = { exitCode: 0, sessionId: "s1", type: "result" };
+  assert.equal(read(earlier, start, delta, result).notes, "final");
+  assert.equal(read(earlier, delta, result).notes, "final");
+  assert.throws(() => read(earlier, result, delta), /did not finish/);
+  assert.throws(() => read(earlier, start, result), /no result text/);
+  assert.throws(() => read(earlier, result, start, delta), /did not finish/);
+  assert.throws(() => read(start, delta, { ...result, agentId: "child" }), /did not finish/);
+  assert.equal(read(start, delta, { ...result, agentId: "child", exitCode: 1 }, { data: {}, type: "assistant.idle" }).notes, "final");
 });

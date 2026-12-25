@@ -94,7 +94,11 @@ const SESSION_TTL = 60 * 60 * 24; // 24 hours
 
 export async function createSession(userId: string, data: Record<string, unknown>) {
   const sessionId = crypto.randomUUID();
-  await redis.set(`session:${sessionId}`, { userId, ...data, createdAt: Date.now() }, { ex: SESSION_TTL });
+  await redis.set(
+    `session:${sessionId}`,
+    { userId, ...data, createdAt: Date.now() },
+    { ex: SESSION_TTL },
+  );
   return sessionId;
 }
 

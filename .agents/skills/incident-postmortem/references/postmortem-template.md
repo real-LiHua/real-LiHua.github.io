@@ -5,13 +5,13 @@ Copy this structure for the final document. Replace every bracketed placeholder 
 ```markdown
 # Post-Mortem: [Incident Title]
 
-| | |
-|---|---|
-| **Date** | YYYY-MM-DD |
-| **Authors** | @name, @name |
-| **Status** | Draft / In review / Final |
-| **Severity** | P[1-4] |
-| **Incident commander** | @name |
+|                        |                           |
+| ---------------------- | ------------------------- |
+| **Date**               | YYYY-MM-DD                |
+| **Authors**            | @name, @name              |
+| **Status**             | Draft / In review / Final |
+| **Severity**           | P[1-4]                    |
+| **Incident commander** | @name                     |
 
 ## Summary
 
@@ -19,15 +19,15 @@ Copy this structure for the final document. Replace every bracketed placeholder 
 
 ## Impact
 
-| Dimension | Value |
-|-----------|-------|
-| Affected services | [list] |
-| User-facing impact | [errors / degraded / full outage] |
-| Users affected | [number or %] |
-| Peak error rate | [X% vs Y% baseline] |
-| Data loss | [none / scope] |
-| SLO / SLA | [error budget consumed, breach yes/no] |
-| Business impact | [if known] |
+| Dimension          | Value                                  |
+| ------------------ | -------------------------------------- |
+| Affected services  | [list]                                 |
+| User-facing impact | [errors / degraded / full outage]      |
+| Users affected     | [number or %]                          |
+| Peak error rate    | [X% vs Y% baseline]                    |
+| Data loss          | [none / scope]                         |
+| SLO / SLA          | [error budget consumed, breach yes/no] |
+| Business impact    | [if known]                             |
 
 ## Root Causes
 
@@ -58,8 +58,8 @@ Copy this structure for the final document. Replace every bracketed placeholder 
 
 [Indented tree, see fishbone-example.md. Mark each cause confirmed / suspected / ruled out.]
 
-| Category | Cause | Status | Evidence |
-|----------|-------|--------|----------|
+| Category   | Cause   | Status                            | Evidence       |
+| ---------- | ------- | --------------------------------- | -------------- |
 | [category] | [cause] | Confirmed / Suspected / Ruled out | [link or note] |
 
 ### 5 Whys
@@ -82,9 +82,9 @@ Copy this structure for the final document. Replace every bracketed placeholder 
 
 ## Action Items
 
-| # | Action | Type (Detect / Mitigate / Prevent) | Owner | Tracking | Due | Priority |
-|---|--------|------------------------------------|-------|----------|-----|----------|
-| 1 | [Specific deliverable] | Prevent | @person | PROJ-123 or TBD | YYYY-MM-DD | High |
+| #   | Action                 | Type (Detect / Mitigate / Prevent) | Owner   | Tracking        | Due        | Priority |
+| --- | ---------------------- | ---------------------------------- | ------- | --------------- | ---------- | -------- |
+| 1   | [Specific deliverable] | Prevent                            | @person | PROJ-123 or TBD | YYYY-MM-DD | High     |
 
 ## Lessons Learned
 
@@ -104,16 +104,16 @@ Copy this structure for the final document. Replace every bracketed placeholder 
 
 All times UTC.
 
-| Time | Event | Source |
-|------|-------|--------|
-| HH:MM | [First symptom] | [link] |
-| HH:MM | [Trigger] | [link] |
-| HH:MM | [Alert fired / noticed] | [link] |
+| Time  | Event                              | Source |
+| ----- | ---------------------------------- | ------ |
+| HH:MM | [First symptom]                    | [link] |
+| HH:MM | [Trigger]                          | [link] |
+| HH:MM | [Alert fired / noticed]            | [link] |
 | HH:MM | [On-call paged, incident declared] | [link] |
-| HH:MM | [Root cause identified] | [link] |
-| HH:MM | [Mitigation applied] | [link] |
-| HH:MM | [Full resolution confirmed] | [link] |
-| HH:MM | [Customer communication sent] | [link] |
+| HH:MM | [Root cause identified]            | [link] |
+| HH:MM | [Mitigation applied]               | [link] |
+| HH:MM | [Full resolution confirmed]        | [link] |
+| HH:MM | [Customer communication sent]      | [link] |
 
 ## Supporting Information
 

@@ -96,20 +96,20 @@ import { addSpanNote } from "@arizeai/phoenix-client/spans";
 await addSpanNote({
   spanNote: {
     spanId: "abc123",
-    note: "wrong timezone - said 3pm EST but user is PST"
-  }
+    note: "wrong timezone - said 3pm EST but user is PST",
+  },
 });
 ```
 
 ## What to Note
 
-| Type | Examples |
-| ---- | -------- |
-| Factual errors | Wrong dates, prices, made-up features |
-| Missing info | Didn't answer question, omitted details |
-| Tone issues | Too casual/formal for context |
-| Tool issues | Wrong tool, wrong parameters |
-| Retrieval | Wrong docs, missing relevant docs |
+| Type           | Examples                                |
+| -------------- | --------------------------------------- |
+| Factual errors | Wrong dates, prices, made-up features   |
+| Missing info   | Didn't answer question, omitted details |
+| Tone issues    | Too casual/formal for context           |
+| Tool issues    | Wrong tool, wrong parameters            |
+| Retrieval      | Wrong docs, missing relevant docs       |
 
 ## Good Notes
 

@@ -71,18 +71,18 @@ In the `beforematch` event handler, you MUST synchronize related ARIA states suc
 ```
 
 ```javascript
-const revealBtn = document.getElementById('reveal-btn');
-const hiddenPanel = document.getElementById('hidden-panel');
+const revealBtn = document.getElementById("reveal-btn");
+const hiddenPanel = document.getElementById("hidden-panel");
 
-revealBtn.addEventListener('click', () => {
-  hiddenPanel.removeAttribute('hidden');
-  revealBtn.setAttribute('aria-expanded', 'true');
-  revealBtn.setAttribute('aria-disabled', 'true');
+revealBtn.addEventListener("click", () => {
+  hiddenPanel.removeAttribute("hidden");
+  revealBtn.setAttribute("aria-expanded", "true");
+  revealBtn.setAttribute("aria-disabled", "true");
 });
 
-hiddenPanel.addEventListener('beforematch', () => {
-  revealBtn.setAttribute('aria-expanded', 'true');
-  revealBtn.setAttribute('aria-disabled', 'true');
+hiddenPanel.addEventListener("beforematch", () => {
+  revealBtn.setAttribute("aria-expanded", "true");
+  revealBtn.setAttribute("aria-disabled", "true");
 });
 ```
 
@@ -117,10 +117,10 @@ Unsupported in: Safari.
 For standard UI elements like accordions or "Read more" sections, use JavaScript to feature-detect and show all content if the feature is unsupported.
 
 ```javascript
-if (!('onbeforematch' in HTMLElement.prototype)) {
+if (!("onbeforematch" in HTMLElement.prototype)) {
   // Expand all hidden content for unsupported browsers
   document.querySelectorAll('[hidden="until-found"]').forEach((el) => {
-    el.removeAttribute('hidden');
+    el.removeAttribute("hidden");
     // MANDATORY: also update any aria references to this element.
   });
 }

@@ -1,6 +1,7 @@
 # Example: Deep Investigation of a Specific Issue
 
 ## User Request
+
 ```
 Investigate #1842.
 ```
@@ -68,3 +69,4 @@ Reasons:
 - Previous fix attempt suggests complexity
 - Need to understand parser internals
 - Edge cases may be tricky
+```

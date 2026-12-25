@@ -23,23 +23,23 @@ When choosing among available posts:
 
 Read for how things are said, not what they say. Note a pattern only when it shows up in most samples. Something that happens once is not a habit.
 
-| Dimension | What to look for |
-| --- | --- |
-| Person and address | "I", "we", or neither; whether the reader is addressed as "you" |
-| Formality | Contractions, slang, jargon left unexplained |
-| Rhythm | Typical sentence length, fragments, rhetorical questions |
-| Paragraphs | One or two sentences, or dense blocks |
-| Openings | Personal story, problem statement, question, straight to code, TL;DR |
-| Headings | Sentence or title case; labels, questions, or instructions; how deep they go |
-| Code presentation | How code is introduced, whether it is explained before or after, inline comments, block size, whether output is shown |
-| Explanation depth | Assumes expertise or explains basics; links out or explains inline |
-| Humor and asides | Jokes, parentheticals, footnotes, references |
-| Lists and prose | Bullet-heavy or narrative |
-| Closings | Summary, next steps, a question to readers, a sign-off line, or none |
-| Titles | Literal task names or playful ones |
-| Length | Typical word count for a walkthrough |
-| Mechanics | US or UK spelling, Oxford comma, dash and hyphen habits, emoji, exclamation marks |
-| Never | Things absent from every sample, such as emoji, the word "simply", or headings below H3 |
+| Dimension          | What to look for                                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Person and address | "I", "we", or neither; whether the reader is addressed as "you"                                                       |
+| Formality          | Contractions, slang, jargon left unexplained                                                                          |
+| Rhythm             | Typical sentence length, fragments, rhetorical questions                                                              |
+| Paragraphs         | One or two sentences, or dense blocks                                                                                 |
+| Openings           | Personal story, problem statement, question, straight to code, TL;DR                                                  |
+| Headings           | Sentence or title case; labels, questions, or instructions; how deep they go                                          |
+| Code presentation  | How code is introduced, whether it is explained before or after, inline comments, block size, whether output is shown |
+| Explanation depth  | Assumes expertise or explains basics; links out or explains inline                                                    |
+| Humor and asides   | Jokes, parentheticals, footnotes, references                                                                          |
+| Lists and prose    | Bullet-heavy or narrative                                                                                             |
+| Closings           | Summary, next steps, a question to readers, a sign-off line, or none                                                  |
+| Titles             | Literal task names or playful ones                                                                                    |
+| Length             | Typical word count for a walkthrough                                                                                  |
+| Mechanics          | US or UK spelling, Oxford comma, dash and hyphen habits, emoji, exclamation marks                                     |
+| Never              | Things absent from every sample, such as emoji, the word "simply", or headings below H3                               |
 
 ## Summarizing the profile
 

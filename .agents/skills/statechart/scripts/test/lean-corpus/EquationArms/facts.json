@@ -10,10 +10,7 @@
     "endLine": 7,
     "endColumn": 9
   },
-  "axioms": [
-    "propext",
-    "Quot.sound"
-  ],
+  "axioms": ["propext", "Quot.sound"],
   "decls": [
     {
       "name": "EquationArms.main",
@@ -24,9 +21,7 @@
       "module": "EquationArms",
       "line": 3,
       "statement": "∀ (n : Nat), n + 0 = n",
-      "group": [
-        "EquationArms.main"
-      ],
+      "group": ["EquationArms.main"],
       "uses": [
         "Eq",
         "Nat",
@@ -48,9 +43,7 @@
       "isUserDef": false,
       "module": "EquationArms",
       "statement": "",
-      "group": [
-        "EquationArms.main._f"
-      ],
+      "group": ["EquationArms.main._f"],
       "uses": [
         "Eq",
         "Nat",
@@ -80,9 +73,7 @@
       "isUserDef": false,
       "module": "EquationArms",
       "statement": "",
-      "group": [
-        "EquationArms.main._proof_1"
-      ],
+      "group": ["EquationArms.main._proof_1"],
       "uses": [
         "Bool",
         "Eq",
@@ -155,9 +146,7 @@
       "isUserDef": false,
       "module": "EquationArms",
       "statement": "",
-      "group": [
-        "EquationArms.main.match_1"
-      ],
+      "group": ["EquationArms.main.match_1"],
       "uses": [
         "Nat",
         "Unit",
@@ -217,9 +206,7 @@
       "name": "Int.sub_nonneg_of_le",
       "kind": "theorem",
       "home": "Init.Data.Int.Order",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Nat.lt_or_gt_of_ne",
@@ -237,34 +224,25 @@
       "name": "Lean.Omega.tidy_sat",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.Constraint.addInequality_sat",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Constraint.isImpossible",
       "kind": "def",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Constraint.not_sat'_of_isImpossible",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Int.add_congr",
@@ -276,9 +254,7 @@
       "name": "Lean.Omega.Int.ofNat_lt_of_lt",
       "kind": "theorem",
       "home": "Init.Omega.Int",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Int.sub_congr",
@@ -290,28 +266,19 @@
       "name": "Lean.Omega.LinearCombo.add_eval",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.LinearCombo.coordinate_eval_0",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.LinearCombo.sub_eval",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     }
   ],
   "script": {
@@ -336,19 +303,14 @@
       },
       {
         "id": 1,
-        "hyps": [
-          0
-        ],
+        "hyps": [0],
         "target": "k + 1 + 0 = k + 1",
         "final": "assigned",
         "closedBy": "proof"
       },
       {
         "id": 2,
-        "hyps": [
-          0,
-          1
-        ],
+        "hyps": [0, 1],
         "target": "k + 1 + 0 = k + 1",
         "final": "assigned",
         "closedBy": "proof"
@@ -387,9 +349,7 @@
           "endLine": 6,
           "endColumn": 21
         },
-        "names": [
-          "EquationArms.main"
-        ]
+        "names": ["EquationArms.main"]
       },
       {
         "id": 2,
@@ -401,71 +361,35 @@
           "endLine": 7,
           "endColumn": 9
         },
-        "names": [
-          "Decidable.byContradiction",
-          "EquationArms.main._proof_1"
-        ]
+        "names": ["Decidable.byContradiction", "EquationArms.main._proof_1"]
       }
     ],
     "events": [
       {
         "step": 0,
-        "before": [
-          0
-        ],
+        "before": [0],
         "after": [],
-        "assigned": [
-          0
-        ],
+        "assigned": [0],
         "declared": [],
-        "reach": [
-          [
-            0,
-            []
-          ]
-        ],
+        "reach": [[0, []]],
         "children": []
       },
       {
         "step": 1,
-        "before": [
-          1
-        ],
-        "after": [
-          2
-        ],
-        "assigned": [
-          1
-        ],
-        "declared": [
-          2
-        ],
-        "reach": [
-          [
-            1,
-            [
-              2
-            ]
-          ]
-        ],
+        "before": [1],
+        "after": [2],
+        "assigned": [1],
+        "declared": [2],
+        "reach": [[1, [2]]],
         "children": []
       },
       {
         "step": 2,
-        "before": [
-          2
-        ],
+        "before": [2],
         "after": [],
-        "assigned": [
-          2
-        ],
+        "assigned": [2],
         "declared": [],
-        "reach": [
-          [
-            2,
-            []
-          ]
-        ],
+        "reach": [[2, []]],
         "children": []
       }
     ],

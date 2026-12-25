@@ -24,7 +24,6 @@ Follow these rules and patterns strictly when creating or modifying CLI commands
         └── <Group><Verb>Command.cs  # Leaf command with its handler
 ```
 
-
 ---
 
 ## RULE 1 — Prefer a Project-Specific Command Base Class
@@ -146,6 +145,7 @@ A command may define both an action and subcommands when the direct invocation h
 ## RULE 5 — Registration
 
 - **Top-level commands** → register in `RootCommand.cs`:
+
   ```csharp
   this.Subcommands.Add(new MyGroupCommand());
   ```
@@ -177,6 +177,7 @@ The logic of each command should be in one or more **service classes** that impl
 The command receives interfaces through **dependency injection (DI)**, not concrete implementations.
 The command handler should not contain business logic.
 The command handler should be thin, responsible only for:
+
 1. Parsing input
 2. Validating configuration
 3. Calling the service method
@@ -205,16 +206,16 @@ public static IMyService GetMyService(this ServiceProvider provider)
 
 ## RULE 9 — Naming Conventions
 
-| Element | Convention | Example |
-|---------|-----------|---------|
-| CLI command name | lowercase kebab-case | `agent create`, `set show` |
-| Command class | PascalCase + `Command` suffix | `AgentCreateCommand` |
-| Option field | `_camelCaseOption` (private readonly) | `_projectNameOption` |
-| Option long name | `--kebab-case` | `--project-name` |
-| Option short alias | `-x` (1-2 chars) | `-p`, `-id`, `-md` |
-| Argument field | `_camelCaseArgument` | `_fileArgument` |
-| Namespace | `MyProject.Commands.<Group>` | `MyProject.Commands.Agent` |
-| Folder | `Commands/<Group>/` | `Commands/Agent/` |
+| Element            | Convention                            | Example                    |
+| ------------------ | ------------------------------------- | -------------------------- |
+| CLI command name   | lowercase kebab-case                  | `agent create`, `set show` |
+| Command class      | PascalCase + `Command` suffix         | `AgentCreateCommand`       |
+| Option field       | `_camelCaseOption` (private readonly) | `_projectNameOption`       |
+| Option long name   | `--kebab-case`                        | `--project-name`           |
+| Option short alias | `-x` (1-2 chars)                      | `-p`, `-id`, `-md`         |
+| Argument field     | `_camelCaseArgument`                  | `_fileArgument`            |
+| Namespace          | `MyProject.Commands.<Group>`          | `MyProject.Commands.Agent` |
+| Folder             | `Commands/<Group>/`                   | `Commands/Agent/`          |
 
 ---
 

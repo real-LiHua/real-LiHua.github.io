@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Start, inspect, or archive worktree sessions on a shared OpenClaw Gateway as the
-# operator's own identity (Cloudflare Access token via an isolated CLI profile).
 set -euo pipefail
 
 CONFIG_FILE="${OPENCLAW_HANDOFF_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/openclaw/team-handoff.env}"
@@ -93,7 +91,6 @@ PY
 }
 
 gateway_call() {
-  # gateway_call <via> <method> <params-json>
   local via="$1" method="$2" params="$3"
   case "$via" in
     profile)
@@ -116,7 +113,6 @@ gateway_call() {
 }
 
 pretty_url() {
-  # pretty_url <agent> <label> <sessionKey>
   python3 - "$1" "$2" "$3" "$URL" <<'PY'
 import re, sys
 agent, label, key, base = sys.argv[1:5]
@@ -127,9 +123,17 @@ PY
 }
 
 cmd="${1:-}"; shift || true
+case "$cmd" in -h|--help) usage; exit 0 ;; esac
 via=profile; label=""; name=""; base="origin/main"; message_file=""; agent="$AGENT_DEFAULT"; project="$PROJECT_DEFAULT"; dry=0
 positional=()
 while [ $# -gt 0 ]; do
+  case "$1" in
+    --via|--label|--name|--base|--message-file|--agent|--project)
+      if [[ ! "${2:-}" =~ [^[:space:]] || "$2" == --* || "$2" == -h ]]; then
+        echo "$1 requires a nonblank value" >&2
+        exit 2
+      fi ;;
+  esac
   case "$1" in
     --via) via="$2"; shift 2 ;;
     --label) label="$2"; shift 2 ;;
@@ -140,7 +144,9 @@ while [ $# -gt 0 ]; do
     --project) project="$2"; shift 2 ;;
     --dry-run) dry=1; shift ;;
     -h|--help) usage; exit 0 ;;
-    *) positional+=("$1"); shift ;;
+    --*) echo "unknown option: $1" >&2; exit 2 ;;
+    *) [[ "$1" =~ [^[:space:]] ]] || { echo "blank session key or ID" >&2; exit 2; }
+       positional+=("$1"); shift ;;
   esac
 done
 

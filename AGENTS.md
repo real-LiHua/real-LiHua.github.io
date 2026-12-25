@@ -4,7 +4,7 @@
 
 > The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY" in this document and `CONTRIBUTING.md` are to be interpreted as described in BCP 14 (RFC 2119 / RFC 8174), when, and only when, they appear in all capitals.
 
-- **SHOULD** / **SHOULD NOT.** Deviate only with a stated reason that names what must be weighed (RFC 2119 §3–4).
+- **SHOULD** / **SHOULD NOT.** Deviation requires a stated reason that names what must be weighed (RFC 2119 §3–4).
 - Plain declarative prose is equally normative; imperatives appear only where needed to limit harmful behavior (RFC 2119 §6).
 - Rules carry stable IDs (e.g. `CORE-2`) as stable references for review and violation reports.
 
@@ -19,7 +19,7 @@
 
 ## Assumption and uncertainty
 
-- **UNC-1 State or ask.** State assumptions before proceeding. If a choice is genuinely open, list the reasonable options and let the user decide; if you are uncertain about a fact or requirement, stop and ask.
+- **UNC-1 State or ask.** Assumptions MUST be stated before proceeding. If a choice is genuinely open, the reasonable options MUST be listed for the user to decide; if a fact or requirement is uncertain, stop and ask.
 
 ## Tools and communication
 
@@ -46,6 +46,14 @@
 - **DOC-1 Keep docs concise.** All docs and Spec artifacts, including this file, MUST stay concise.
 - **DOC-2 The record.** Durable agent-behavior rules MUST be recorded here or in the relevant Spec; durable contributor conventions MUST be recorded in `CONTRIBUTING.md` or in the relevant Spec. Neither may live only in agent memory. A proposal to change this file or `CONTRIBUTING.md` MUST name the source, quote the text to add or change, and list any rule it conflicts with; the user decides.
 
+## Vite+ toolchain
+
+- **VP-1 CLI.** `vp <name>` runs a built-in; `vpr <name>` (or `vp run <name>`) runs a `package.json` script or `vite.config.ts` task. Built-ins are not overwritten; when a script/task exists, use `vpr <name>`.
+- **VP-2 Scripts/runtime.** Run TS/JS files with `vpx <file>` (`vpx --watch <file>` for watch). Do not add `tsx`/`ts-node` for script running. Use `vp node <file>` for plain Node.js.
+- **VP-3 Config.** In `vite.config.ts`, import `defineConfig` from `vite-plus`. Import test APIs from `vite-plus/test`, not `vitest`.
+- **VP-4 Checks.** After pulling remote changes, run `vp install`. Run `vp check` and the smallest relevant `vpr <script>` checks (per `SAFE-1`). For setup/runtime/package-manager issues, run `vp env doctor` and include its output.
+- **VP-5 Docs.** Vite+ docs: local `node_modules/vite-plus/docs`, online https://viteplus.dev/guide/.
+
 ## Reference map
 
 - Changing UI, copy, or layout: read `PRODUCT.md` and `DESIGN.md`.
@@ -57,3 +65,4 @@
 
 - **PRE-1** In case of conflict between rules, surface the conflict to the user rather than silently dropping either. Direct user instructions take precedence over this file only where compliance would not violate SAFE-2 or SAFE-3.
 - **PRE-2 Conflicting sources.** When sources disagree on a fact, settle it in this order: this file and the repo's Specs → current security advisories, for security matters only → official upstream documentation → RFCs → mature community practice. Sources of the same rank that still conflict MUST be escalated to the user.
+- **PRE-3 AGENTS scope.** When instructions conflict, the repository-root `AGENTS.md` MUST take precedence over any `AGENTS.md` in a subdirectory.

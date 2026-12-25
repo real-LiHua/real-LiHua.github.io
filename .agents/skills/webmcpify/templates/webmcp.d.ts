@@ -43,20 +43,19 @@ interface ModelContextToolAnnotations {
   consequentialHint?: boolean;
 }
 
-type ModelContextToolResult =
-  | string
-  | number
-  | boolean
-  | Record<string, unknown>
-  | unknown[];
+type ModelContextToolResult = string | number | boolean | Record<string, unknown> | unknown[];
 
 /** Current CG callback options. Legacy Chrome 150 may omit the options argument. */
 interface ToolExecuteCallbackOptions {
   signal: AbortSignal;
 }
 
-interface ToolActivatedEvent extends Event { readonly toolName: string; }
-interface ToolCancelEvent extends Event { readonly toolName: string; }
+interface ToolActivatedEvent extends Event {
+  readonly toolName: string;
+}
+interface ToolCancelEvent extends Event {
+  readonly toolName: string;
+}
 interface ModelContextEventMap {
   toolchange: Event;
   toolactivated: ToolActivatedEvent;
@@ -67,17 +66,25 @@ interface ModelContext extends EventTarget {
   ontoolactivated: ((this: ModelContext, ev: ToolActivatedEvent) => unknown) | null;
   ontoolcancel: ((this: ModelContext, ev: ToolCancelEvent) => unknown) | null;
   addEventListener<K extends keyof ModelContextEventMap>(
-    type: K, listener: (this: ModelContext, ev: ModelContextEventMap[K]) => unknown,
+    type: K,
+    listener: (this: ModelContext, ev: ModelContextEventMap[K]) => unknown,
     options?: boolean | AddEventListenerOptions,
   ): void;
-  addEventListener(type: string, listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | AddEventListenerOptions): void;
+  addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
   removeEventListener<K extends keyof ModelContextEventMap>(
-    type: K, listener: (this: ModelContext, ev: ModelContextEventMap[K]) => unknown,
+    type: K,
+    listener: (this: ModelContext, ev: ModelContextEventMap[K]) => unknown,
     options?: boolean | EventListenerOptions,
   ): void;
-  removeEventListener(type: string, listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | EventListenerOptions): void;
+  removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | EventListenerOptions,
+  ): void;
   registerTool(
     tool: ModelContextTool,
     options?: { signal?: AbortSignal; exposedTo?: string[] },
@@ -118,7 +125,10 @@ interface ModelContextTool {
    * signals only control availability. Return JSON-safe results, never bare absence.
    * Native executeTool serializes this callback result (checked 2026-10-05).
    */
-  execute(input: Record<string, unknown>, options?: ToolExecuteCallbackOptions): Promise<ModelContextToolResult>;
+  execute(
+    input: Record<string, unknown>,
+    options?: ToolExecuteCallbackOptions,
+  ): Promise<ModelContextToolResult>;
   annotations?: ModelContextToolAnnotations;
 }
 

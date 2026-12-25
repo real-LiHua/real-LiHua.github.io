@@ -1,6 +1,6 @@
 ---
 name: workshop-create
-description: 'Create a new workshop or use an existing directory as one. Handles two paths: (A) use an existing local directory the operator points at, or (B) create a new private GitHub repo in the signed-in account. Never creates a repo inside another repo.'
+description: "Create a new workshop or use an existing directory as one. Handles two paths: (A) use an existing local directory the operator points at, or (B) create a new private GitHub repo in the signed-in account. Never creates a repo inside another repo."
 ---
 
 # Create a Workshop
@@ -81,6 +81,7 @@ git -C <parent-dir> rev-parse --is-inside-work-tree
 
 If that returns `true`, the parent is already a git repo. Do NOT create
 another repo inside it. Either:
+
 - Use Path A (just scaffold, no git)
 - Or clone to a different location that isn't inside a repo
 
@@ -121,6 +122,7 @@ working, not failing.
 ## After creation
 
 Tell the operator:
+
 - Where the workshop lives (full path)
 - That they can now open desks in it with `desk-open` — in `desks/`, or
   in a top-level `<group>-desks/` folder if they want to group desks

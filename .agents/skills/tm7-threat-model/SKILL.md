@@ -1,6 +1,6 @@
 ---
 name: tm7-threat-model
-description: 'Creates valid Microsoft Threat Modeling Tool (.tm7) files compatible with the Microsoft Threat Modeling Tool v7.3+. Use this skill whenever asked to create, generate, or modify a .tm7 threat model file, or when performing STRIDE threat modeling that should output a .tm7 file that opens cleanly in the Microsoft Threat Modeling Tool.'
+description: "Creates valid Microsoft Threat Modeling Tool (.tm7) files compatible with the Microsoft Threat Modeling Tool v7.3+. Use this skill whenever asked to create, generate, or modify a .tm7 threat model file, or when performing STRIDE threat modeling that should output a .tm7 file that opens cleanly in the Microsoft Threat Modeling Tool."
 ---
 
 # Microsoft Threat Modeling Tool (.tm7) Generator
@@ -49,6 +49,7 @@ The file MUST start with this exact root element — **no `<?xml?>` declaration*
 ```
 
 **NEVER use:**
+
 - `<?xml version="1.0" encoding="utf-8"?>` — causes deserialization failure.
 - `xmlns:xsi` / `xmlns:xsd` — these are standard XML namespaces, not DataContract namespaces.
 - Invented elements such as `<SecurityGaps>` or `<Mitigations>` — they do not exist in the
@@ -62,14 +63,14 @@ The file MUST start with this exact root element — **no `<?xml?>` declaration*
 
 ## Required namespace prefixes
 
-| Prefix | URI | Used for |
-|--------|-----|----------|
-| (default) | `http://schemas.datacontract.org/2004/07/ThreatModeling.Model` | Root `ThreatModel` |
-| `xmlns:i` | `http://www.w3.org/2001/XMLSchema-instance` | Type attributes |
-| `xmlns:z` | `http://schemas.microsoft.com/2003/10/Serialization/` | Reference ids (`z:Id`) |
-| `xmlns:a` | `http://schemas.microsoft.com/2003/10/Serialization/Arrays` | Arrays / collections |
-| `xmlns:b` | `http://schemas.datacontract.org/2004/07/ThreatModeling.KnowledgeBase` | Stencil properties |
-| `xmlns:c` | `http://www.w3.org/2001/XMLSchema` | Primitive type values |
+| Prefix    | URI                                                                    | Used for               |
+| --------- | ---------------------------------------------------------------------- | ---------------------- |
+| (default) | `http://schemas.datacontract.org/2004/07/ThreatModeling.Model`         | Root `ThreatModel`     |
+| `xmlns:i` | `http://www.w3.org/2001/XMLSchema-instance`                            | Type attributes        |
+| `xmlns:z` | `http://schemas.microsoft.com/2003/10/Serialization/`                  | Reference ids (`z:Id`) |
+| `xmlns:a` | `http://schemas.microsoft.com/2003/10/Serialization/Arrays`            | Arrays / collections   |
+| `xmlns:b` | `http://schemas.datacontract.org/2004/07/ThreatModeling.KnowledgeBase` | Stencil properties     |
+| `xmlns:c` | `http://www.w3.org/2001/XMLSchema`                                     | Primitive type values  |
 
 ## File structure (correct order)
 
@@ -154,25 +155,25 @@ Each stencil in `<Borders>` is wrapped in `<a:KeyValueOfguidanyType>`:
 
 ### Stencil shape types
 
-| Shape | `i:type` | `GenericTypeId` | Description |
-|-------|----------|-----------------|-------------|
-| Process (circle) | `StencilEllipse` | `GE.P` | Processes, web apps, services |
-| Data store (parallel lines) | `StencilParallelLines` | `GE.DS` | Databases, storage, caches |
-| External interactor (rectangle) | `StencilRectangle` | `GE.EI` | Users, external systems |
-| Trust boundary | `BorderBoundary` | `GE.TB` | Trust boundaries |
+| Shape                           | `i:type`               | `GenericTypeId` | Description                   |
+| ------------------------------- | ---------------------- | --------------- | ----------------------------- |
+| Process (circle)                | `StencilEllipse`       | `GE.P`          | Processes, web apps, services |
+| Data store (parallel lines)     | `StencilParallelLines` | `GE.DS`         | Databases, storage, caches    |
+| External interactor (rectangle) | `StencilRectangle`     | `GE.EI`         | Users, external systems       |
+| Trust boundary                  | `BorderBoundary`       | `GE.TB`         | Trust boundaries              |
 
 ### Common `TypeId` values (SDL TM knowledge base)
 
-| `TypeId` | Component |
-|----------|-----------|
-| `SE.P.TMCore.WebApp` | Web Application |
+| `TypeId`                            | Component                 |
+| ----------------------------------- | ------------------------- |
+| `SE.P.TMCore.WebApp`                | Web Application           |
 | `SE.P.TMCore.AzureAppServiceWebApp` | Azure App Service Web App |
-| `SE.P.TMCore.AzureEventHub` | Azure Event Hub |
-| `SE.P.TMCore.DynamicsCRM` | Dynamics CRM |
-| `SE.DS.TMCore.SQL` | SQL Database |
-| `SE.DS.TMCore.AzureSQLDB` | Azure SQL Database |
-| `SE.EI.TMCore.Browser` | Browser |
-| `SE.EI.TMCore.Mobile` | Mobile Client |
+| `SE.P.TMCore.AzureEventHub`         | Azure Event Hub           |
+| `SE.P.TMCore.DynamicsCRM`           | Dynamics CRM              |
+| `SE.DS.TMCore.SQL`                  | SQL Database              |
+| `SE.DS.TMCore.AzureSQLDB`           | Azure SQL Database        |
+| `SE.EI.TMCore.Browser`              | Browser                   |
+| `SE.EI.TMCore.Mobile`               | Mobile Client             |
 
 ## Data flow lines
 
@@ -202,12 +203,12 @@ Lines in `<Lines>` also use `<a:KeyValueOfguidanyType>`, with `i:type="Connector
 
 Properties use typed `<a:anyType>` elements:
 
-| `i:type` | Purpose | Value |
-|----------|---------|-------|
-| `b:HeaderDisplayAttribute` | Section header | `i:nil="true"` |
-| `b:StringDisplayAttribute` | Text value (Name, Reason) | `i:type="c:string"` |
-| `b:BooleanDisplayAttribute` | Boolean (Out Of Scope) | `i:type="c:boolean"` |
-| `b:ListDisplayAttribute` | Dropdown list | Has `<b:SelectedIndex>` |
+| `i:type`                    | Purpose                   | Value                   |
+| --------------------------- | ------------------------- | ----------------------- |
+| `b:HeaderDisplayAttribute`  | Section header            | `i:nil="true"`          |
+| `b:StringDisplayAttribute`  | Text value (Name, Reason) | `i:type="c:string"`     |
+| `b:BooleanDisplayAttribute` | Boolean (Out Of Scope)    | `i:type="c:boolean"`    |
+| `b:ListDisplayAttribute`    | Dropdown list             | Has `<b:SelectedIndex>` |
 
 ## Threat instances
 

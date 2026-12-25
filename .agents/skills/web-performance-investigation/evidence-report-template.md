@@ -20,10 +20,10 @@ content into the report.
 - Build/run conditions (build mode, render/navigation mode, browser/device, cache/network):
 - Candidate scoring status and any mismatch or missing evidence:
 
-| Arm | Requested vs. final route/content | Expected vs. served artifact digest or entry hashes | Requested vs. effective flags (parent and children) | Intended vs. observed code/config path and evidence |
-|---|---|---|---|---|
-| Control | | | | |
-| Treatment | | | | |
+| Arm       | Requested vs. final route/content | Expected vs. served artifact digest or entry hashes | Requested vs. effective flags (parent and children) | Intended vs. observed code/config path and evidence |
+| --------- | --------------------------------- | --------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------- |
+| Control   |                                   |                                                     |                                                     |                                                     |
+| Treatment |                                   |                                                     |                                                     |                                                     |
 
 ## Hypothesis
 
@@ -37,8 +37,8 @@ content into the report.
 Keep one row per run. Do not mix summary/footer rows into this table.
 
 | Run ID / time | Candidate | Outcome | Scoring status / reason | Readiness | FCP | LCP + candidate | CLS | TBT/long tasks | INP | Requests/cache | Artifact |
-|---|---|---|---|---:|---:|---|---:|---|---:|---|---|
-| | | | | | | | | | | | |
+| ------------- | --------- | ------- | ----------------------- | --------: | --: | --------------- | --: | -------------- | --: | -------------- | -------- |
+|               |           |         |                         |           |     |                 |     |                |     |                |          |
 
 Count all outcomes, including failures, retries and missing readiness. Retain
 unscored runs with reasons. For matched successful runs report sample count,
@@ -47,8 +47,8 @@ median, distribution/range, outliers and predeclared exclusions by candidate.
 ## Chronological timeline
 
 | Time / range | Thread/resource | Event | Dependency or contention | Evidence |
-|---|---|---|---|---|
-| | | | | |
+| ------------ | --------------- | ----- | ------------------------ | -------- |
+|              |                 |       |                          |          |
 
 Include discovery/download, parse/eval, registration, initialization, data,
 construction, readiness, tasks/microtasks/frames, paints and long tasks.
@@ -59,8 +59,8 @@ Compare typical and slow successful traces within matched cohorts for readiness
 and LCP or the target paint. Use finish times at the same dependency join.
 
 | Endpoint / cohort | Run ID (typical or slow) | Last required gate / finish | Next-latest unaffected prerequisite / finish | Slack |
-|---|---|---|---|---|
-| | | | | |
+| ----------------- | ------------------------ | --------------------------- | -------------------------------------------- | ----- |
+|                   |                          |                             |                                              |       |
 
 - Recurring gate(s) and frequency among inspected traces:
 - Awaited work:
@@ -69,33 +69,33 @@ and LCP or the target paint. Use finish times at the same dependency join.
 
 ## Tradeoffs
 
-| Dimension | Control | Treatment | Interpretation |
-|---|---|---|---|
-| Readiness and visible primary content | | | |
-| LCP candidate/repaint | | | |
-| CLS | | | |
-| TBT/long tasks/interaction | | | |
-| Optional content and navigation | | | |
-| Failure/retry behavior | | | |
-| Request count/cache identity | | | |
+| Dimension                             | Control | Treatment | Interpretation |
+| ------------------------------------- | ------- | --------- | -------------- |
+| Readiness and visible primary content |         |           |                |
+| LCP candidate/repaint                 |         |           |                |
+| CLS                                   |         |           |                |
+| TBT/long tasks/interaction            |         |           |                |
+| Optional content and navigation       |         |           |                |
+| Failure/retry behavior                |         |           |                |
+| Request count/cache identity          |         |           |                |
 
 ## Scenario matrix
 
-| Scenario/config source | OFF/control | ON/treatment | Ineligible | Coverage / readiness contract evidence |
-|---|---|---|---|---|
-| Initial client render | | | | |
-| Server/prerendered load | | | | |
-| Client navigation | | | | |
-| Alternate composition/mode | | | | |
-| Hidden/restored document | | | | |
-| Failure/retry | | | | |
-| Rapid/stale navigation | | | | |
+| Scenario/config source     | OFF/control | ON/treatment | Ineligible | Coverage / readiness contract evidence |
+| -------------------------- | ----------- | ------------ | ---------- | -------------------------------------- |
+| Initial client render      |             |              |            |                                        |
+| Server/prerendered load    |             |              |            |                                        |
+| Client navigation          |             |              |            |                                        |
+| Alternate composition/mode |             |              |            |                                        |
+| Hidden/restored document   |             |              |            |                                        |
+| Failure/retry              |             |              |            |                                        |
+| Rapid/stale navigation     |             |              |            |                                        |
 
 ## Ranked interventions and ownership
 
 | Rank / intervention | Policy/mechanics owner | Dependency impact | Conditional ceiling (slack, removable delay, assumptions) | Risks |
-|---|---|---|---|---|
-| | | | | |
+| ------------------- | ---------------------- | ----------------- | --------------------------------------------------------- | ----- |
+|                     |                        |                   |                                                           |       |
 
 ## Recommendation, risk and rollback
 

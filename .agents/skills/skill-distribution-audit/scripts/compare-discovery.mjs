@@ -7,7 +7,9 @@ function countIdentities(values, label) {
   const counts = new Map();
   for (const value of values) {
     if (typeof value !== "string" || !value.trim() || value !== value.trim()) {
-      throw new TypeError(`${label} identities must be nonempty strings without surrounding whitespace`);
+      throw new TypeError(
+        `${label} identities must be nonempty strings without surrounding whitespace`,
+      );
     }
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
@@ -17,17 +19,26 @@ function countIdentities(values, label) {
 export function compareDiscovery(expected, observed) {
   const expectedCounts = countIdentities(expected, "expected");
   const observedCounts = countIdentities(observed, "observed");
-  const missing = [...expectedCounts.keys()].filter(id => !observedCounts.has(id)).sort();
-  const unexpected = [...observedCounts.keys()].filter(id => !expectedCounts.has(id)).sort();
-  const duplicates = counts => [...counts.keys()].sort()
-    .filter(id => counts.get(id) > 1).map(id => ({ id, count: counts.get(id) }));
+  const missing = [...expectedCounts.keys()].filter((id) => !observedCounts.has(id)).sort();
+  const unexpected = [...observedCounts.keys()].filter((id) => !expectedCounts.has(id)).sort();
+  const duplicates = (counts) =>
+    [...counts.keys()]
+      .sort()
+      .filter((id) => counts.get(id) > 1)
+      .map((id) => ({ id, count: counts.get(id) }));
   const expectedDuplicates = duplicates(expectedCounts);
   const observedDuplicates = duplicates(observedCounts);
   return {
-    match: !missing.length && !unexpected.length && !expectedDuplicates.length && !observedDuplicates.length,
+    match:
+      !missing.length &&
+      !unexpected.length &&
+      !expectedDuplicates.length &&
+      !observedDuplicates.length,
     counts: {
-      expected: expected.length, observed: observed.length,
-      expectedUnique: expectedCounts.size, observedUnique: observedCounts.size,
+      expected: expected.length,
+      observed: observed.length,
+      expectedUnique: expectedCounts.size,
+      observedUnique: observedCounts.size,
     },
     missing,
     unexpected,

@@ -10,9 +10,7 @@
     "endLine": 12,
     "endColumn": 9
   },
-  "axioms": [
-    "sorryAx"
-  ],
+  "axioms": ["sorryAx"],
   "decls": [
     {
       "name": "WithSorry.main",
@@ -23,9 +21,7 @@
       "module": "WithSorry",
       "line": 7,
       "statement": "∀ (b : Bool) (n : Nat), n + 1 > 0",
-      "group": [
-        "WithSorry.main"
-      ],
+      "group": ["WithSorry.main"],
       "uses": [
         "Bool",
         "Eq",
@@ -64,9 +60,7 @@
       "line": 4,
       "doc": "Unfinished helper lemma.",
       "statement": "∀ (n : Nat), n + 1 > 0",
-      "group": [
-        "WithSorry.bad_helper"
-      ],
+      "group": ["WithSorry.bad_helper"],
       "uses": [
         "Nat",
         "instAddNat",
@@ -94,9 +88,7 @@
       "name": "sorryAx",
       "kind": "axiom",
       "home": "Init.Prelude",
-      "axioms": [
-        "sorryAx"
-      ]
+      "axioms": ["sorryAx"]
     }
   ],
   "script": {
@@ -110,10 +102,7 @@
     "goals": [
       {
         "id": 0,
-        "hyps": [
-          0,
-          1
-        ],
+        "hyps": [0, 1],
         "target": "n + 1 > 0",
         "final": "assigned",
         "closedBy": "proof"
@@ -121,9 +110,7 @@
       {
         "id": 1,
         "tag": "true",
-        "hyps": [
-          1
-        ],
+        "hyps": [1],
         "target": "n + 1 > 0",
         "final": "assigned",
         "closedBy": "proof"
@@ -131,9 +118,7 @@
       {
         "id": 2,
         "tag": "false",
-        "hyps": [
-          1
-        ],
+        "hyps": [1],
         "target": "n + 1 > 0",
         "final": "assigned",
         "closedBy": "sorry"
@@ -160,10 +145,7 @@
           "endLine": 12,
           "endColumn": 9
         },
-        "names": [
-          "Bool.false",
-          "Bool.true"
-        ]
+        "names": ["Bool.false", "Bool.true"]
       },
       {
         "id": 1,
@@ -175,9 +157,7 @@
           "endLine": 10,
           "endColumn": 22
         },
-        "names": [
-          "WithSorry.bad_helper"
-        ]
+        "names": ["WithSorry.bad_helper"]
       },
       {
         "id": 2,
@@ -189,79 +169,38 @@
           "endLine": 12,
           "endColumn": 9
         },
-        "names": [
-          "sorryAx"
-        ]
+        "names": ["sorryAx"]
       }
     ],
     "events": [
       {
         "step": 0,
-        "before": [
-          0
-        ],
+        "before": [0],
         "after": [],
-        "assigned": [
-          0,
-          1,
-          2
-        ],
-        "declared": [
-          1,
-          2
-        ],
+        "assigned": [0, 1, 2],
+        "declared": [1, 2],
         "reach": [
-          [
-            0,
-            [
-              2,
-              1
-            ]
-          ],
-          [
-            1,
-            []
-          ],
-          [
-            2,
-            []
-          ]
+          [0, [2, 1]],
+          [1, []],
+          [2, []]
         ],
         "children": [
           {
             "step": 1,
-            "before": [
-              1
-            ],
+            "before": [1],
             "after": [],
-            "assigned": [
-              1
-            ],
+            "assigned": [1],
             "declared": [],
-            "reach": [
-              [
-                1,
-                []
-              ]
-            ],
+            "reach": [[1, []]],
             "children": []
           },
           {
             "step": 2,
-            "before": [
-              2
-            ],
+            "before": [2],
             "after": [],
-            "assigned": [
-              2
-            ],
+            "assigned": [2],
             "declared": [],
-            "reach": [
-              [
-                2,
-                []
-              ]
-            ],
+            "reach": [[2, []]],
             "children": []
           }
         ]

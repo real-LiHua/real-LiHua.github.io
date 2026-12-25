@@ -1,6 +1,7 @@
 # Networking & Geo-Replication
 
 ## Table of Contents
+
 - [Geo-Replication](#geo-replication)
 - [Zone Redundancy](#zone-redundancy)
 - [Private Endpoints (Private Link)](#private-endpoints-private-link)
@@ -62,6 +63,7 @@ az acr private-endpoint-connection approve --registry-name {registry} --name {co
 ```
 
 Notes:
+
 - Each private endpoint creates records for the registry **and** its data endpoint(s) (`{registry}.{region}.data.azurecr.io`) — geo-replicated registries need one data record per region.
 - With public access disabled, standard ACR Tasks agents cannot reach the registry — use a dedicated agent pool attached to a subnet in the VNet, or enable trusted services **and** the task network bypass policy (see below).
 

@@ -11,7 +11,7 @@
  * It is SSR-safe: every export tolerates `window.Telegram` being absent.
  */
 
-export type ColorScheme = 'light' | 'dark';
+export type ColorScheme = "light" | "dark";
 
 export interface ThemeParams {
   bg_color?: string;
@@ -56,12 +56,12 @@ export interface InitDataUnsafe {
   receiver?: TelegramUser;
   chat?: {
     id: number;
-    type: 'group' | 'supergroup' | 'channel';
+    type: "group" | "supergroup" | "channel";
     title: string;
     username?: string;
     photo_url?: string;
   };
-  chat_type?: 'sender' | 'private' | 'group' | 'supergroup' | 'channel';
+  chat_type?: "sender" | "private" | "group" | "supergroup" | "channel";
   chat_instance?: string;
   start_param?: string;
   can_send_after?: number;
@@ -90,7 +90,7 @@ export interface BottomButton {
     text_color?: string;
     is_active?: boolean;
     is_visible?: boolean;
-    position?: 'left' | 'right' | 'top' | 'bottom';
+    position?: "left" | "right" | "top" | "bottom";
   }): this;
 }
 
@@ -165,8 +165,8 @@ export interface TelegramWebApp {
     offClick(callback: () => void): void;
   };
   HapticFeedback: {
-    impactOccurred(style: 'light' | 'medium' | 'heavy' | 'rigid' | 'soft'): void;
-    notificationOccurred(type: 'error' | 'success' | 'warning'): void;
+    impactOccurred(style: "light" | "medium" | "heavy" | "rigid" | "soft"): void;
+    notificationOccurred(type: "error" | "success" | "warning"): void;
     selectionChanged(): void;
   };
 }
@@ -209,7 +209,7 @@ export interface TelegramHandle {
 /* -------------------------------------------------------------------------- */
 
 export function getTelegram(): TelegramWebApp | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === "undefined") {return null;}
   return window.Telegram?.WebApp ?? null;
 }
 
@@ -219,7 +219,7 @@ export function isTelegram(): boolean {
 
 export function isVersionAtLeast(version: string): boolean {
   const tg = getTelegram();
-  if (!tg) return false;
+  if (!tg) {return false;}
   try {
     return tg.isVersionAtLeast(version);
   } catch {
@@ -260,16 +260,16 @@ export function syncChrome(tg: TelegramWebApp): void {
       fn();
     } catch (error) {
       // One unsupported chrome call must not abort the rest of init.
-      console.warn('[telegram] chrome update failed', error);
+      console.warn("[telegram] chrome update failed", error);
     }
   };
 
-  safe(() => tg.setHeaderColor('bg_color'));
-  safe(() => tg.setBackgroundColor('bg_color'));
+  safe(() =>{  tg.setHeaderColor("bg_color"); });
+  safe(() =>{  tg.setBackgroundColor("bg_color"); });
 
   const setBottomBarColor = tg.setBottomBarColor?.bind(tg);
-  if (setBottomBarColor && tg.isVersionAtLeast('7.10')) {
-    safe(() => setBottomBarColor('bottom_bar_bg_color'));
+  if (setBottomBarColor && tg.isVersionAtLeast("7.10")) {
+    safe(() =>{  setBottomBarColor("bottom_bar_bg_color"); });
   }
 }
 
@@ -285,11 +285,9 @@ export function syncChrome(tg: TelegramWebApp): void {
  * Returns `null` outside Telegram (SSR or a plain browser tab); callers should
  * render a labelled preview in that case.
  */
-export function initTelegram(
-  options: InitTelegramOptions = {},
-): TelegramHandle | null {
+export function initTelegram(options: InitTelegramOptions = {}): TelegramHandle | null {
   const tg = getTelegram();
-  if (!tg) return null;
+  if (!tg) {return null;}
 
   if (session) {
     session.refs += 1;
@@ -302,10 +300,10 @@ export function initTelegram(
     chromeColors = true,
     bindEvents = true,
     onFullscreenFailed,
-  } = options;
+  } = options,
 
-  const listeners: Array<[string, Listener]> = [];
-  const on = (event: string, listener: Listener) => {
+   listeners: [string, Listener][] = [],
+   on = (event: string, listener: Listener) => {
     tg.onEvent(event, listener);
     listeners.push([event, listener]);
   };
@@ -314,11 +312,11 @@ export function initTelegram(
   tg.ready();
 
   // 2. Size the viewport. Fullscreen implies expand; never call both blindly.
-  if (fullscreen && tg.isVersionAtLeast('8.0') && tg.requestFullscreen) {
+  if (fullscreen && tg.isVersionAtLeast("8.0") && tg.requestFullscreen) {
     if (bindEvents) {
-      on('fullscreenFailed', (payload) => {
-        const error = (payload as { error?: string } | undefined)?.error ?? 'unknown';
-        console.warn('[telegram] fullscreen failed:', error);
+      on("fullscreenFailed", (payload) => {
+        const error = (payload as { error?: string } | undefined)?.error ?? "unknown";
+        console.warn("[telegram] fullscreen failed:", error);
         tg.expand();
         onFullscreenFailed?.(error);
       });
@@ -333,36 +331,36 @@ export function initTelegram(
   }
 
   // 3. Match native chrome to the app surface, then keep it in sync.
-  if (chromeColors) syncChrome(tg);
+  if (chromeColors) {syncChrome(tg);}
   applyAttributes(tg);
 
   if (bindEvents) {
-    on('themeChanged', () => {
+    on("themeChanged", () => {
       applyAttributes(tg);
-      if (chromeColors) syncChrome(tg);
+      if (chromeColors) {syncChrome(tg);}
     });
-    on('viewportChanged', (payload) => {
-      const next = payload as TelegramEventMap['viewportChanged'] | undefined;
+    on("viewportChanged", (payload) => {
+      const next = payload as TelegramEventMap["viewportChanged"] | undefined;
       // Only react to settled state; intermediate gesture values cause churn.
-      if (next?.isStateStable) applyAttributes(tg);
+      if (next?.isStateStable) {applyAttributes(tg);}
     });
-    on('safeAreaChanged', () => applyAttributes(tg));
-    on('contentSafeAreaChanged', () => applyAttributes(tg));
-    on('fullscreenChanged', () => {
+    on("safeAreaChanged", () =>{  applyAttributes(tg); });
+    on("contentSafeAreaChanged", () =>{  applyAttributes(tg); });
+    on("fullscreenChanged", () => {
       applyAttributes(tg);
-      if (chromeColors) syncChrome(tg);
+      if (chromeColors) {syncChrome(tg);}
     });
-    on('activated', () => applyAttributes(tg));
-    on('deactivated', () => applyAttributes(tg));
+    on("activated", () =>{  applyAttributes(tg); });
+    on("deactivated", () =>{  applyAttributes(tg); });
   }
 
   session = {
-    tg,
     refs: 1,
     teardown: () => {
-      for (const [event, listener] of listeners) tg.offEvent(event, listener);
+      for (const [event, listener] of listeners) {tg.offEvent(event, listener);}
       listeners.length = 0;
     },
+    tg,
   };
 
   return makeHandle(tg);
@@ -370,22 +368,22 @@ export function initTelegram(
 
 function makeHandle(tg: TelegramWebApp): TelegramHandle {
   // Bind the handle to the session that existed when it was created, so a
-  // stale handle cannot tear down a newer session.
+  // Stale handle cannot tear down a newer session.
   const owner = session;
 
   return {
-    tg,
+    destroy() {
+      if (!owner || session !== owner) {return;}
+      owner.refs -= 1;
+      if (owner.refs > 0) {return;}
+      owner.teardown();
+      session = null;
+    },
     sync() {
       applyAttributes(tg);
       syncChrome(tg);
     },
-    destroy() {
-      if (!owner || session !== owner) return;
-      owner.refs -= 1;
-      if (owner.refs > 0) return;
-      owner.teardown();
-      session = null;
-    },
+    tg,
   };
 }
 
@@ -404,7 +402,7 @@ function makeHandle(tg: TelegramWebApp): TelegramHandle {
  *   document.addEventListener('astro:before-swap', stop, { once: true });
  */
 export function observeTelegram(): () => void {
-  if (typeof document === 'undefined') return () => {};
+  if (typeof document === "undefined") {return () => {};}
 
   let handle: TelegramHandle | null = null;
 
@@ -413,11 +411,11 @@ export function observeTelegram(): () => void {
     handle = initTelegram();
   };
 
-  document.addEventListener('astro:page-load', start);
+  document.addEventListener("astro:page-load", start);
   start();
 
   return () => {
-    document.removeEventListener('astro:page-load', start);
+    document.removeEventListener("astro:page-load", start);
     handle?.destroy();
     handle = null;
   };

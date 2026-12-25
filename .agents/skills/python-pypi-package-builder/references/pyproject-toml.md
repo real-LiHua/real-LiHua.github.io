@@ -1,6 +1,7 @@
 # pyproject.toml, Backends, Versioning, and Typed Package
 
 ## Table of Contents
+
 1. [Complete pyproject.toml — setuptools + setuptools_scm](#1-complete-pyprojecttoml)
 2. [hatchling (modern, zero-config)](#2-hatchling-modern-zero-config)
 3. [flit (minimal, version from `__version__`)](#3-flit-minimal-version-from-__version__)
@@ -23,145 +24,141 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "your-package"
-dynamic = ["version"]           # Version comes from git tags via setuptools_scm
+dynamic = ["version"] # Version comes from git tags via setuptools_scm
 description = "<your description> — <key feature 1>, <key feature 2>"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"                # PEP 639 SPDX expression (string, not {text = "MIT"})
+license = "MIT" # PEP 639 SPDX expression (string, not {text = "MIT"})
 license-files = ["LICENSE"]
-authors = [
-    {name = "Your Name", email = "you@example.com"},
-]
-maintainers = [
-    {name = "Your Name", email = "you@example.com"},
-]
+authors = [{ name = "Your Name", email = "you@example.com" }]
+maintainers = [{ name = "Your Name", email = "you@example.com" }]
 keywords = [
-    "python",
-    # Add 10-15 specific keywords that describe your library — they affect PyPI discoverability
+  "python",
+  # Add 10-15 specific keywords that describe your library — they affect PyPI discoverability
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",          # Change to 5 at stable release
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Topic :: Software Development :: Libraries :: Python Modules",
-    "Typing :: Typed",          # Add this when shipping py.typed
+  "Development Status :: 3 - Alpha", # Change to 5 at stable release
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed", # Add this when shipping py.typed
 ]
 dependencies = [
-    # List your runtime dependencies here. Keep them minimal.
-    # Example: "httpx>=0.24", "pydantic>=2.0"
-    # Leave empty if your library has no required runtime deps.
+  # List your runtime dependencies here. Keep them minimal.
+  # Example: "httpx>=0.24", "pydantic>=2.0"
+  # Leave empty if your library has no required runtime deps.
 ]
 
 [project.optional-dependencies]
 redis = [
-    "redis>=4.2",               # Optional heavy backend
+  "redis>=4.2", # Optional heavy backend
 ]
 dev = [
-    "pytest>=7.0",
-    "pytest-asyncio>=0.21",
-    "httpx>=0.24",
-    "pytest-cov>=4.0",
-    "ruff>=0.4",
-    "black>=24.0",
-    "isort>=5.13",
-    "mypy>=1.0",
-    "pre-commit>=3.0",
-    "build",
-    "twine",
+  "pytest>=7.0",
+  "pytest-asyncio>=0.21",
+  "httpx>=0.24",
+  "pytest-cov>=4.0",
+  "ruff>=0.4",
+  "black>=24.0",
+  "isort>=5.13",
+  "mypy>=1.0",
+  "pre-commit>=3.0",
+  "build",
+  "twine",
 ]
 
 [project.urls]
-Homepage      = "https://github.com/yourusername/your-package"
+Homepage = "https://github.com/yourusername/your-package"
 Documentation = "https://github.com/yourusername/your-package#readme"
-Repository    = "https://github.com/yourusername/your-package"
+Repository = "https://github.com/yourusername/your-package"
 "Bug Tracker" = "https://github.com/yourusername/your-package/issues"
-Changelog     = "https://github.com/yourusername/your-package/blob/master/CHANGELOG.md"
+Changelog = "https://github.com/yourusername/your-package/blob/master/CHANGELOG.md"
 
 # --- Setuptools configuration ---
 [tool.setuptools.packages.find]
-include = ["your_package*"]   # flat layout
+include = ["your_package*"] # flat layout
 # For src/ layout, use:
 # where = ["src"]
 
 [tool.setuptools.package-data]
-your_package = ["py.typed"]  # Ship the py.typed marker in the wheel
+your_package = ["py.typed"] # Ship the py.typed marker in the wheel
 
 # --- setuptools_scm: version from git tags ---
 [tool.setuptools_scm]
 version_scheme = "post-release"
-local_scheme   = "no-local-version"  # Prevents +local suffix breaking PyPI uploads
+local_scheme = "no-local-version" # Prevents +local suffix breaking PyPI uploads
 
 # --- Ruff (linting) ---
 [tool.ruff]
 target-version = "py310"
-line-length    = 100
+line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "C4", "PTH", "RUF"]
-ignore = ["E501"]   # Line length enforced by formatter
+ignore = ["E501"] # Line length enforced by formatter
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*"   = ["S101", "ANN"]    # Allow assert and missing annotations in tests
-"scripts/*" = ["T201"]           # Allow print in scripts
+"tests/*" = ["S101", "ANN"] # Allow assert and missing annotations in tests
+"scripts/*" = ["T201"] # Allow print in scripts
 
 [tool.ruff.format]
 quote-style = "double"
 
 # --- Black (formatting) ---
 [tool.black]
-line-length    = 100
+line-length = 100
 target-version = ["py310", "py311", "py312", "py313"]
 
 # --- isort (import sorting) ---
 [tool.isort]
-profile     = "black"
+profile = "black"
 line_length = 100
 
 # --- mypy (static type checking) ---
 [tool.mypy]
-python_version         = "3.10"
-warn_return_any        = true
-warn_unused_configs    = true
-warn_unused_ignores    = true
-disallow_untyped_defs  = true
-disallow_any_generics  = true
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_any_generics = true
 ignore_missing_imports = true
-strict                 = false     # Set true for maximum strictness
+strict = false # Set true for maximum strictness
 
 [[tool.mypy.overrides]]
 module = "tests.*"
-disallow_untyped_defs = false     # Relaxed in tests
+disallow_untyped_defs = false # Relaxed in tests
 
 # --- pytest ---
 [tool.pytest.ini_options]
-asyncio_mode  = "auto"
-testpaths     = ["tests"]
-pythonpath    = ["."]          # For flat layout; remove for src/
-python_files  = "test_*.py"
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."] # For flat layout; remove for src/
+python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
-addopts       = "-v --tb=short --cov=your_package --cov-report=term-missing"
+addopts = "-v --tb=short --cov=your_package --cov-report=term-missing"
 
 # --- Coverage ---
 [tool.coverage.run]
 source = ["your_package"]
-omit   = ["tests/*"]
+omit = ["tests/*"]
 
 [tool.coverage.report]
-fail_under   = 80
+fail_under = 80
 show_missing = true
 exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "raise NotImplementedError",
-    "if TYPE_CHECKING:",
-    "@abstractmethod",
+  "pragma: no cover",
+  "def __repr__",
+  "raise NotImplementedError",
+  "if TYPE_CHECKING:",
+  "@abstractmethod",
 ]
 ```
 
@@ -174,26 +171,26 @@ Best for new pure-Python projects that don't need C extensions. No `setup.py` ne
 
 ```toml
 [build-system]
-requires = ["hatchling", "hatch-vcs"]     # hatch-vcs for git-tag versioning
+requires = ["hatchling", "hatch-vcs"] # hatch-vcs for git-tag versioning
 build-backend = "hatchling.build"
 
 [project]
 name = "your-package"
-dynamic = ["version"]            # Remove and add version = "1.0.0" for manual versioning
+dynamic = ["version"] # Remove and add version = "1.0.0" for manual versioning
 description = "One-line description"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{name = "Your Name", email = "you@example.com"}]
+authors = [{ name = "Your Name", email = "you@example.com" }]
 keywords = ["python"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Typing :: Typed",
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
 ]
 dependencies = []
 
@@ -201,16 +198,16 @@ dependencies = []
 dev = ["pytest>=8.0", "pytest-cov>=5.0", "ruff>=0.6", "mypy>=1.10"]
 
 [project.urls]
-Homepage  = "https://github.com/yourusername/your-package"
+Homepage = "https://github.com/yourusername/your-package"
 Changelog = "https://github.com/yourusername/your-package/blob/master/CHANGELOG.md"
 
 # --- Hatchling build config ---
 [tool.hatch.build.targets.wheel]
-packages = ["src/your_package"]    # src/ layout
+packages = ["src/your_package"] # src/ layout
 # packages = ["your_package"]      # ← flat layout
 
 [tool.hatch.version]
-source = "vcs"                     # git-tag versioning via hatch-vcs
+source = "vcs" # git-tag versioning via hatch-vcs
 
 [tool.hatch.version.raw-options]
 local_scheme = "no-local-version"
@@ -232,15 +229,15 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "your-package"
-dynamic = ["version", "description"]  # Read from __init__.py __version__ and docstring
+dynamic = ["version", "description"] # Read from __init__.py __version__ and docstring
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{name = "Your Name", email = "you@example.com"}]
+authors = [{ name = "Your Name", email = "you@example.com" }]
 classifiers = [
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
-    "Typing :: Typed",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Typing :: Typed",
 ]
 dependencies = []
 
@@ -271,12 +268,9 @@ description = "One-line description"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{name = "Your Name", email = "you@example.com"}]
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "Typing :: Typed",
-]
-dependencies = []   # poetry v2+ uses standard [project] table
+authors = [{ name = "Your Name", email = "you@example.com" }]
+classifiers = ["Programming Language :: Python :: 3", "Typing :: Typed"]
+dependencies = [] # poetry v2+ uses standard [project] table
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.10"]
@@ -315,12 +309,12 @@ MINOR: New feature, fully backward-compatible
 PATCH: Bug fix, no API change
 ```
 
-| Change | What bumps | Example |
-|---|---|---|
-| Remove / rename a public function | MAJOR | `1.2.3 → 2.0.0` |
-| Add new public function | MINOR | `1.2.3 → 1.3.0` |
-| Bug fix, no API change | PATCH | `1.2.3 → 1.2.4` |
-| New pre-release | suffix | `2.0.0a1`, `2.0.0rc1` |
+| Change                            | What bumps | Example               |
+| --------------------------------- | ---------- | --------------------- |
+| Remove / rename a public function | MAJOR      | `1.2.3 → 2.0.0`       |
+| Add new public function           | MINOR      | `1.2.3 → 1.3.0`       |
+| Bug fix, no API change            | PATCH      | `1.2.3 → 1.2.4`       |
+| New pre-release                   | suffix     | `2.0.0a1`, `2.0.0rc1` |
 
 ### Version in code — read from package metadata
 

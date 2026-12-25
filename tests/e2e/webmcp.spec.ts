@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { buildSearchIndex } from "../../src/lib/search";
 
 interface TestTool {
@@ -18,13 +19,15 @@ declare global {
 
 test("WebMCP manifest contains only public post routes", async ({ request }) => {
   const response = await request.get("/_webmcp/manifest.json");
+
   expect(response.ok()).toBe(true);
 
   const manifest = (await response.json()) as {
     collections: { name: string; count: number }[];
     entries: { slug: string; url: string; collection?: string; title: string }[];
   };
-  expect(manifest.collections).toContainEqual({ name: "posts", count: expect.any(Number) });
+
+  expect(manifest.collections).toContainEqual({ count: expect.any(Number), name: "posts" });
   expect(manifest.entries.some((entry) => entry.slug === "posts/first-reading")).toBe(true);
   expect(manifest.entries.every((entry) => entry.collection === "posts")).toBe(true);
   expect(manifest.entries.some((entry) => entry.slug === "/")).toBe(false);
@@ -46,9 +49,8 @@ test("WebMCP registers search, section, navigation, and page-info tools when sup
     Object.defineProperty(window, "__webmcpTools", { value: [] as TestTool[] });
     Object.defineProperty(document, "modelContext", {
       value: {
-        registerTool: (tool: TestTool) => {
+        registerTool: async (tool: TestTool) => {
           window.__webmcpTools?.push(tool);
-          return Promise.resolve();
         },
       },
     });
@@ -57,29 +59,33 @@ test("WebMCP registers search, section, navigation, and page-info tools when sup
 
   await page.waitForFunction(() => window.__webmcpTools?.length === 4);
   const names = await page.evaluate(() => window.__webmcpTools?.map((tool) => tool.name));
+
   expect(names).toEqual(["search_content", "list_sections", "go_to", "get_page_info"]);
 
   const sections = await page.evaluate(async () => {
-    const tools = window.__webmcpTools ?? [];
-    const tool = tools.find((item) => item.name === "list_sections");
-    const result = await tool?.execute({});
+    const tools = window.__webmcpTools ?? [],
+      tool = tools.find((item) => item.name === "list_sections"),
+      result = await tool?.execute({});
     return result?.content[0]?.text ?? "";
   });
+
   expect(sections).toContain('"name":"posts"');
 
   const searchResults = await page.evaluate(async () => {
-    const tool = window.__webmcpTools?.find((item) => item.name === "search_content");
-    const result = await tool?.execute({ query: "把阅读留给一页纸", collection: "posts" });
+    const tool = window.__webmcpTools?.find((item) => item.name === "search_content"),
+      result = await tool?.execute({ collection: "posts", query: "把阅读留给一页纸" });
     return result?.content[0]?.text ?? "";
   });
+
   expect(searchResults).toContain("把阅读留给一页纸");
   expect(searchResults).toContain("/posts/first-reading/");
 
   const bodySearchResults = await page.evaluate(async () => {
-    const tool = window.__webmcpTools?.find((item) => item.name === "search_content");
-    const result = await tool?.execute({ query: "舒适的行宽", collection: "posts" });
+    const tool = window.__webmcpTools?.find((item) => item.name === "search_content"),
+      result = await tool?.execute({ collection: "posts", query: "舒适的行宽" });
     return result?.content[0]?.text ?? "";
   });
+
   expect(bodySearchResults).toContain("把阅读留给一页纸");
   expect(bodySearchResults).toContain("/posts/first-reading/");
 });
@@ -92,13 +98,12 @@ test("WebMCP navigation stays inside the public manifest and asks for confirmati
     Object.defineProperty(window, "__webmcpConfirmations", { value: [] as string[] });
     Object.defineProperty(document, "modelContext", {
       value: {
-        registerTool: (tool: TestTool) => {
+        registerTool: async (tool: TestTool) => {
           window.__webmcpTools?.push(tool);
-          return Promise.resolve();
         },
-        requestUserInteraction: (options: { message: string }) => {
+        requestUserInteraction: async (options: { message: string }) => {
           window.__webmcpConfirmations?.push(options.message);
-          return Promise.resolve(false);
+          return false;
         },
       },
     });
@@ -107,10 +112,11 @@ test("WebMCP navigation stays inside the public manifest and asks for confirmati
   await page.waitForFunction(() => window.__webmcpTools?.length === 4);
 
   const cancelled = await page.evaluate(async () => {
-    const tool = window.__webmcpTools?.find((item) => item.name === "go_to");
-    const result = await tool?.execute({ slug: "posts/first-reading" });
+    const tool = window.__webmcpTools?.find((item) => item.name === "go_to"),
+      result = await tool?.execute({ slug: "posts/first-reading" });
     return result?.content[0]?.text ?? "";
   });
+
   expect(cancelled).toContain('"cancelled":true');
   expect(await page.evaluate(() => window.__webmcpConfirmations)).toEqual([
     expect.stringContaining("/posts/first-reading/"),
@@ -118,10 +124,11 @@ test("WebMCP navigation stays inside the public manifest and asks for confirmati
   expect(new URL(page.url()).pathname).toBe("/posts/first-reading/");
 
   const missing = await page.evaluate(async () => {
-    const tool = window.__webmcpTools?.find((item) => item.name === "go_to");
-    const result = await tool?.execute({ slug: "posts/not-public" });
+    const tool = window.__webmcpTools?.find((item) => item.name === "go_to"),
+      result = await tool?.execute({ slug: "posts/not-public" });
     return result?.content[0]?.text ?? "";
   });
+
   expect(missing).toContain("Page not found");
   expect(new URL(page.url()).pathname).toBe("/posts/first-reading/");
 });
@@ -131,9 +138,8 @@ test("WebMCP navigation fails closed when confirmation is unavailable", async ({
     Object.defineProperty(window, "__webmcpTools", { value: [] as TestTool[] });
     Object.defineProperty(document, "modelContext", {
       value: {
-        registerTool: (tool: TestTool) => {
+        registerTool: async (tool: TestTool) => {
           window.__webmcpTools?.push(tool);
-          return Promise.resolve();
         },
       },
     });
@@ -142,10 +148,11 @@ test("WebMCP navigation fails closed when confirmation is unavailable", async ({
   await page.waitForFunction(() => window.__webmcpTools?.length === 4);
 
   const result = await page.evaluate(async () => {
-    const tool = window.__webmcpTools?.find((item) => item.name === "go_to");
-    const response = await tool?.execute({ slug: "posts/first-reading" });
+    const tool = window.__webmcpTools?.find((item) => item.name === "go_to"),
+      response = await tool?.execute({ slug: "posts/first-reading" });
     return response?.content[0]?.text ?? "null";
   });
+
   expect(result).toContain('"cancelled":true');
   expect(result).toMatch(/无法确认/u);
   expect(new URL(page.url()).pathname).toBe("/posts/");
@@ -156,9 +163,8 @@ test("WebMCP page info describes the current public post", async ({ page }) => {
     Object.defineProperty(window, "__webmcpTools", { value: [] as TestTool[] });
     Object.defineProperty(document, "modelContext", {
       value: {
-        registerTool: (tool: TestTool) => {
+        registerTool: async (tool: TestTool) => {
           window.__webmcpTools?.push(tool);
-          return Promise.resolve();
         },
       },
     });
@@ -167,10 +173,11 @@ test("WebMCP page info describes the current public post", async ({ page }) => {
   await page.waitForFunction(() => window.__webmcpTools?.length === 4);
 
   const info = await page.evaluate(async () => {
-    const tool = window.__webmcpTools?.find((item) => item.name === "get_page_info");
-    const result = await tool?.execute({});
+    const tool = window.__webmcpTools?.find((item) => item.name === "get_page_info"),
+      result = await tool?.execute({});
     return result?.content[0]?.text ?? "";
   });
+
   expect(info).toContain("把阅读留给一页纸");
   expect(info).toContain('"url":"/posts/first-reading/"');
   expect(info).toContain('"lang":"zh-CN"');
@@ -181,9 +188,8 @@ test("WebMCP search answers from the Orama index instead of the manifest", async
     Object.defineProperty(window, "__webmcpTools", { value: [] as TestTool[] });
     Object.defineProperty(document, "modelContext", {
       value: {
-        registerTool: (tool: TestTool) => {
+        registerTool: async (tool: TestTool) => {
           window.__webmcpTools?.push(tool);
-          return Promise.resolve();
         },
       },
     });
@@ -191,24 +197,25 @@ test("WebMCP search answers from the Orama index instead of the manifest", async
 
   const index = buildSearchIndex([
     {
-      id: "orama-only",
       body: "这段正文只存在于合成索引中，包含独特标记词汇。",
       data: {
-        title: "合成索引条目",
         description: "供 WebMCP 测试使用的条目。",
         tags: [{ name: "测试" }],
+        title: "合成索引条目",
       },
+      id: "orama-only",
     },
   ]);
-  await page.route("**/search-index.json", (route) => route.fulfill({ json: index }));
+  await page.route("**/search-index.json", async (route) => route.fulfill({ json: index }));
   await page.goto("/posts/first-reading/");
   await page.waitForFunction(() => window.__webmcpTools?.length === 4);
 
   const result = await page.evaluate(async () => {
-    const tool = window.__webmcpTools?.find((item) => item.name === "search_content");
-    const response = await tool?.execute({ query: "独特标记词汇" });
+    const tool = window.__webmcpTools?.find((item) => item.name === "search_content"),
+      response = await tool?.execute({ query: "独特标记词汇" });
     return response?.content[0]?.text ?? "";
   });
+
   expect(result).toContain("合成索引条目");
   expect(result).toContain("/posts/orama-only/");
 });
@@ -220,11 +227,14 @@ test("WebMCP enhancement leaves ordinary pages usable without its browser API", 
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.goto("/posts/");
-  await expect(page.getByRole("heading", { name: "文章", exact: true })).toBeVisible();
+
+  await expect(page.getByRole("heading", { exact: true, name: "文章" })).toBeVisible();
+
   await page
     .getByRole("navigation", { name: "主导航" })
     .getByRole("button", { name: "搜索" })
     .click();
+
   await expect(page.getByRole("dialog", { name: "站内查找" })).toBeVisible();
   expect(pageErrors).toEqual([]);
 });

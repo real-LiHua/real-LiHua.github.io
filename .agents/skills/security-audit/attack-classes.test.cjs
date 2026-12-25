@@ -1,28 +1,28 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const { LIFECYCLE, ORDINARY, render, reviewerSection } = require("./attack-classes.cjs");
+const { LIFECYCLE, ORDINARY, render, reviewerSection } = require("./attack-classes.cjs"),
 // Files that a script generates from the sources (diff-review/host-contract.test.cjs keeps them in sync): they are
-// not a second source of a shared text.
-const GENERATED = new Set(["diff-review/instructions.host.md"]);
+// Not a second source of a shared text.
+ GENERATED = new Set(["diff-review/instructions.host.md"]);
 
 test("every named block is in the class files, and no line is longer than a read tool shows", () => {
   for (const list of [ORDINARY, LIFECYCLE]) {
     const text = render(list);
-    for (const [, names] of list) for (const name of names) assert.ok(text.includes(name.replace(/^## /, "")), name);
+    for (const [, names] of list) {for (const name of names) {assert.ok(text.includes(name.replace(/^## /, "")), name);}}
     assert.ok(text.split("\n").every((l) => l.length <= 2000));
   }
 });
 
 test("the reviewer section holds each ordinary class once, without the six-phase agent note", () => {
   const text = reviewerSection();
-  for (const name of ORDINARY[0][1]) assert.equal(text.split(`**${name}**`).length - 1, 1, name);
+  for (const name of ORDINARY[0][1]) {assert.equal(text.split(`**${name}**`).length - 1, 1, name);}
   assert.doesNotMatch(text, /subagent_type/);
   assert.match(text, /Failure paths/);
 });
 
-const { COMPANION_FILES, COMPANION_LIMITS, companionParts, companionSection } = require("./attack-classes.cjs");
+const { COMPANION_FILES, COMPANION_LIMITS, companionParts, companionSection } = require("./attack-classes.cjs"),
 
-const OAUTH = [
+ OAUTH = [
   "export async function oauthCallback(request, env) {",
   "  const { code, state } = parseQuery(request.url);",
   "  const session = await loadSession(request.headers.get('cookie'));",
@@ -36,8 +36,8 @@ const OAUTH = [
 test("each companion file has its signal lines, and each attack-class section a Signals: line with words; a missing or empty line is an error", () => {
   const fs = require("node:fs");
   const os = require("node:os");
-  const path = require("node:path");
-  const parts = companionParts();
+  const path = require("node:path"),
+   parts = companionParts();
   for (const file of COMPANION_FILES) {
     const part = parts.get(file);
     assert.ok(part.sections.length >= 3, file);
@@ -48,7 +48,7 @@ test("each companion file has its signal lines, and each attack-class section a 
   }
   const copy = (edit) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "signals-"));
-    for (const file of COMPANION_FILES) fs.writeFileSync(path.join(dir, file), fs.readFileSync(path.join(__dirname, file), "utf8"));
+    for (const file of COMPANION_FILES) {fs.writeFileSync(path.join(dir, file), fs.readFileSync(path.join(__dirname, file), "utf8"));}
     const file = path.join(dir, "CLIENT-SIDE.md");
     fs.writeFileSync(file, edit(fs.readFileSync(file, "utf8")));
     return dir;
@@ -73,14 +73,14 @@ test("a unit with OAuth code gets sections of WEB-PROTOCOL-AND-AUTH.md; a plain 
   assert.doesNotMatch(auth.text, /subagent_type|^\s*Signals:/m);
   assert.deepEqual(companionSection([{ path: "src/auth/oauth_callback.ts", text: OAUTH }]), auth, "the same files give the same sections");
   const plain = companionSection([{ path: "src/math.py", text: "def add(a, b):\n    return a + b\n\ndef mul(a, b):\n    return a * b\n" }]);
-  assert.deepEqual(plain, { text: "", chosen: [] });
+  assert.deepEqual(plain, { chosen: [], text: "" });
 });
 
 test("a More block reaches a packet when the code uses two of its words: blocks of a chosen companion file, and More to check bullets of ATTACK-CLASSES.md", () => {
-  const { MORE_FILE, moreChecks } = require("./attack-classes.cjs");
-  const code = `${OAUTH}\nconst dpop = req.headers.get('dpop'); const jkt = thumbprint(dpop.jwk); if (claims.cnf.jkt !== jkt) throw new Error('proof');\nconst coupon = await redeemVoucher(user, req.body.coupon); applyPromo(order, coupon);\n`;
-  const r = companionSection([{ path: "src/auth/oauth_callback.ts", text: code }]);
-  const web = r.chosen.find((c) => c.file === "WEB-PROTOCOL-AND-AUTH.md");
+  const { MORE_FILE, moreChecks } = require("./attack-classes.cjs"),
+   code = `${OAUTH}\nconst dpop = req.headers.get('dpop'); const jkt = thumbprint(dpop.jwk); if (claims.cnf.jkt !== jkt) throw new Error('proof');\nconst coupon = await redeemVoucher(user, req.body.coupon); applyPromo(order, coupon);\n`,
+   r = companionSection([{ path: "src/auth/oauth_callback.ts", text: code }]),
+   web = r.chosen.find((c) => c.file === "WEB-PROTOCOL-AND-AUTH.md");
   assert.ok(web.more.includes("Sender-constrained token and proof binding") && web.more.length <= COMPANION_LIMITS.more, web.more.join(", "));
   assert.match(r.text, /^#### More attack classes\n\n\*\*/m);
   assert.match(r.text, /^\*\*Sender-constrained token and proof binding\*\*\nVerifiers of sender-constrained tokens/m);
@@ -89,7 +89,7 @@ test("a More block reaches a packet when the code uses two of its words: blocks 
   assert.match(r.text, /^### From ATTACK-CLASSES\.md\n\n#### More to check\n\n- \*\*Atomic benefit redemption\*\*/m);
   assert.doesNotMatch(r.text, /^\s*Signals:/m, "a packet gets a block without its signal line");
   // One word is not enough: `redirect` alone selects no bullet.
-  assert.ok(!companionSection([{ path: "a.js", text: "redirect(next);\n" }]).chosen.length);
+  assert.ok(companionSection([{ path: "a.js", text: "redirect(next);\n" }]).chosen.length === 0);
   // A unit with only bullet words gets the bullets, without a companion file.
   const only = companionSection([{ path: "src/shop.js", text: "const coupon = redeem(req.body.coupon);\n" }]);
   assert.deepEqual(only.chosen, [{ file: MORE_FILE, more: ["Atomic benefit redemption"] }]);
@@ -98,12 +98,12 @@ test("a More block reaches a packet when the code uses two of its words: blocks 
 });
 
 test("the More blocks of a packet stay within their part of the byte cap, and a diff packet gets its own sentence for facts that it cannot read", () => {
-  const { MORE_FILE, moreChecks } = require("./attack-classes.cjs");
+  const { MORE_FILE, moreChecks } = require("./attack-classes.cjs"),
   // The words of every bullet: far more than the More part of the cap.
-  const text = moreChecks().map((b) => b.words.join(" ")).join("\n");
-  const r = companionSection([{ path: "src/all.js", text }]);
-  const more = r.chosen.flatMap((c) => c.more || []);
-  assert.ok(more.length >= 1);
+   text = moreChecks().map((b) => b.words.join(" ")).join("\n"),
+   r = companionSection([{ path: "src/all.js", text }]),
+   more = r.chosen.flatMap((c) => c.more || []);
+  assert.ok(more.length > 0);
   const bytes = more.reduce((n, name) => n + Buffer.byteLength(moreChecks().concat(...[...companionParts().values()].map((p) => p.more)).find((b) => b.name === name).text) + 1, 0);
   assert.ok(bytes <= COMPANION_LIMITS.moreBytes, `${bytes} bytes`);
   assert.ok(Buffer.byteLength(r.text) <= COMPANION_LIMITS.bytes);
@@ -120,15 +120,15 @@ test("each More block has its Signals: line; a missing line is an error that nam
   const os = require("node:os");
   const path = require("node:path");
   const { MORE_FILE, moreChecks } = require("./attack-classes.cjs");
-  for (const part of companionParts().values()) for (const b of part.more) assert.ok(b.words.every((w) => /^[a-z0-9_]+$/.test(w)), b.name);
-  for (const b of moreChecks()) assert.ok(b.words.length && b.words.every((w) => /^[a-z0-9_]+$/.test(w)), b.name);
+  for (const part of companionParts().values()) {for (const b of part.more) {assert.ok(b.words.every((w) => /^[a-z0-9_]+$/.test(w)), b.name);}}
+  for (const b of moreChecks()) {assert.ok(b.words.length && b.words.every((w) => /^[a-z0-9_]+$/.test(w)), b.name);}
   // A block needs two of its words: a word that starts another word of the block would count one code word twice.
   for (const b of [...moreChecks(), ...[...companionParts().values()].flatMap((p) => p.more)]) {
-    for (const w of b.words) assert.ok(!b.words.some((v) => v !== w && v.startsWith(w)), `${b.name}: ${w}`);
+    for (const w of b.words) {assert.ok(!b.words.some((v) => v !== w && v.startsWith(w)), `${b.name}: ${w}`);}
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "more-"));
-  for (const file of [...COMPANION_FILES, MORE_FILE]) fs.writeFileSync(path.join(dir, file), fs.readFileSync(path.join(__dirname, file), "utf8"));
-  const edit = (file, from, to) => fs.writeFileSync(path.join(dir, file), fs.readFileSync(path.join(__dirname, file), "utf8").replace(from, to));
+  for (const file of [...COMPANION_FILES, MORE_FILE]) {fs.writeFileSync(path.join(dir, file), fs.readFileSync(path.join(__dirname, file), "utf8"));}
+  const edit = (file, from, to) =>{  fs.writeFileSync(path.join(dir, file), fs.readFileSync(path.join(__dirname, file), "utf8").replace(from, to)); };
   edit("CLIENT-SIDE.md", /(\*\*Cookie[^\n]*\*\*\n|\*\*Sanitizer output re-interpretation\*\*\n)Signals: [^\n]*\n/, "$1");
   assert.throws(() => companionParts(dir), /CLIENT-SIDE\.md: the block Sanitizer output re-interpretation has no Signals: line/);
   edit(MORE_FILE, /(- \*\*Atomic benefit redemption\*\*[^\n]*\n)  Signals: [^\n]*\n/, "$1");
@@ -137,12 +137,12 @@ test("each More block has its Signals: line; a missing line is an error that nam
 
 test("the companion text of a packet stays within the byte cap: the section with the lowest score leaves first", () => {
   // Strong signals for several files: their sections together are far above the cap.
-  const text = `${OAUTH}\n${"const reply = await openai.chat.completions.create({ prompt, tool_call, embedding, mcp, agent, system_prompt, markdown });\n".repeat(20)}`;
-  const files = [{ path: "src/auth/llm_login.ts", text }, { path: "src/llm/prompt_tools.ts", text }];
-  const r = companionSection(files);
+  const text = `${OAUTH}\n${"const reply = await openai.chat.completions.create({ prompt, tool_call, embedding, mcp, agent, system_prompt, markdown });\n".repeat(20)}`,
+   files = [{ path: "src/auth/llm_login.ts", text }, { path: "src/llm/prompt_tools.ts", text }],
+   r = companionSection(files);
   assert.ok(Buffer.byteLength(r.text) <= COMPANION_LIMITS.bytes, `${Buffer.byteLength(r.text)} bytes`);
-  assert.ok(r.chosen.length >= 1 && r.chosen.length <= COMPANION_LIMITS.files);
-  for (const c of r.chosen) assert.ok(c.sections.length >= 1 && c.sections.length <= COMPANION_LIMITS.sections, c.file);
+  assert.ok(r.chosen.length > 0 && r.chosen.length <= COMPANION_LIMITS.files);
+  for (const c of r.chosen) {assert.ok(c.sections.length > 0 && c.sections.length <= COMPANION_LIMITS.sections, c.file);}
   const all = r.chosen.reduce((n, c) => n + c.sections.length, 0);
   assert.ok(all < COMPANION_LIMITS.files * COMPANION_LIMITS.sections, "the cap removed at least one section");
 });
@@ -151,8 +151,8 @@ test("one file holds the severity scales: no prompt has its own, each prompt tha
   const fs = require("node:fs");
   const os = require("node:os");
   const path = require("node:path");
-  const { promptPart, withParts } = require("./attack-classes.cjs");
-  const scale = promptPart("SEVERITY");
+  const { promptPart, withParts } = require("./attack-classes.cjs"),
+   scale = promptPart("SEVERITY");
   assert.match(scale, /^- `critical`:/m);
   assert.match(promptPart("DIFF_SEVERITY"), /^- `critical`:/m);
   const own = /^\s*-\s*`(critical|high|medium|low)`\s*:/m;
@@ -167,31 +167,31 @@ test("one file holds the severity scales: no prompt has its own, each prompt tha
     assert.equal(text.split("{{SEVERITY}}").length - 1, 1, name);
     assert.equal(withParts(text).split(scale).length - 1, 1, name);
   }
-  for (const name of ["instructions.md", "verify.md"]) assert.equal(fs.readFileSync(path.join(__dirname, "diff-review", name), "utf8").split("{{DIFF_SEVERITY}}").length - 1, 1, name);
+  for (const name of ["instructions.md", "verify.md"]) {assert.equal(fs.readFileSync(path.join(__dirname, "diff-review", name), "utf8").split("{{DIFF_SEVERITY}}").length - 1, 1, name);}
   // The prompts that the scripts write hold the scale once, and no placeholder at all.
   const once = (text, what) => { assert.equal(text.split(scale).length - 1, 1, what); assert.doesNotMatch(text, /\{\{[A-Z_]+/, what); };
   const units = require("./unit-review/merge-units.cjs");
-  once(units.renderCheckPacket(fs.readFileSync(path.join(dir, "verify.md"), "utf8"), { scope: [] }, { findings: [{ id: "F-0123456789", title: "t", severity: "low" }] }, null), "check prompt");
+  once(units.renderCheckPacket(fs.readFileSync(path.join(dir, "verify.md"), "utf8"), { scope: [] }, { findings: [{ id: "F-0123456789", severity: "low", title: "t" }] }, null), "check prompt");
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), "severity-"));
   fs.writeFileSync(path.join(repo, "a.py"), "def a():\n    return 1\n");
-  const planner = require("./unit-review/plan-units.cjs");
-  const out = path.join(repo, "..", `${path.basename(repo)}-plan`);
-  const plan = planner.build(planner.parseArgs(["--repo", repo, "--out", out]));
+  const planner = require("./unit-review/plan-units.cjs"),
+   out = path.join(repo, "..", `${path.basename(repo)}-plan`),
+   plan = planner.build(planner.parseArgs(["--repo", repo, "--out", out]));
   once(fs.readFileSync(path.join(out, plan.units[0].packet), "utf8"), "unit packet");
   const cross = require("./unit-review/cross-unit.cjs");
-  fs.writeFileSync(path.join(out, "findings.json"), JSON.stringify({ findings: [], leads: [], open: [], notes: [] }));
+  fs.writeFileSync(path.join(out, "findings.json"), JSON.stringify({ findings: [], leads: [], notes: [], open: [] }));
   cross.writePackets(cross.parseArgs(["--report", path.join(out, "findings.json"), "--plan", path.join(out, "plan.json"), "--out", path.join(out, "x"), "--repo", repo]));
   once(fs.readFileSync(path.join(out, "x", "x001.md"), "utf8"), "cross-unit prompt");
-  const gate = require("./diff-review/gate.cjs");
-  const check = gate.renderCheckPacket({ findings: [{ check_id: "F1-0a1b2c", title: "t" }] }, fs.readFileSync(path.join(__dirname, "diff-review", "verify.md"), "utf8"), "## Threat model\n\nnone\n=== END OF CHANGE DATA ===");
+  const gate = require("./diff-review/gate.cjs"),
+   check = gate.renderCheckPacket({ findings: [{ check_id: "F1-0a1b2c", title: "t" }] }, fs.readFileSync(path.join(__dirname, "diff-review", "verify.md"), "utf8"), "## Threat model\n\nnone\n=== END OF CHANGE DATA ===");
   assert.equal(check.split(promptPart("DIFF_SEVERITY")).length - 1, 1);
   assert.doesNotMatch(check, /\{\{[A-Z_]+/, "diff check prompt");
 });
 
 test("a prompt part takes new fields: a field with null leaves, a new one comes at the end, and the indent follows its place", () => {
-  const { withParts } = require("./attack-classes.cjs");
-  const text = withParts('  "findings": [\n    {{FINDING {"file": "path at head", "sources": null, "change": "introduced"}}}\n  ]\n{{CANDIDATE {"claim": "the hit"}}} {{READ_ONLY}} {{MARKER}} {{BUDGET}}', { MARKER: "=== M ===" });
-  const finding = JSON.parse(text.slice(text.indexOf("{"), text.indexOf("\n    }") + 6));
+  const { withParts } = require("./attack-classes.cjs"),
+   text = withParts('  "findings": [\n    {{FINDING {"file": "path at head", "sources": null, "change": "introduced"}}}\n  ]\n{{CANDIDATE {"claim": "the hit"}}} {{READ_ONLY}} {{MARKER}} {{BUDGET}}', { MARKER: "=== M ===" }),
+   finding = JSON.parse(text.slice(text.indexOf("{"), text.indexOf("\n    }") + 6));
   assert.equal(finding.file, "path at head");
   assert.equal(finding.severity, "critical | high | medium | low");
   assert.equal(Object.keys(finding).at(-1), "change");
@@ -208,9 +208,9 @@ test("each prompt file gets every placeholder filled, and each JSON example of i
   const { withParts } = require("./attack-classes.cjs");
   for (const dir of ["unit-review", "diff-review"]) {
     for (const name of fs.readdirSync(path.join(__dirname, dir)).filter((n) => n.endsWith(".md"))) {
-      const text = withParts(fs.readFileSync(path.join(__dirname, dir, name), "utf8"), { MARKER: "=== M ===", BUDGET: 5 });
+      const text = withParts(fs.readFileSync(path.join(__dirname, dir, name), "utf8"), { BUDGET: 5, MARKER: "=== M ===" });
       assert.doesNotMatch(text, /\{\{[A-Z_]+/, `${dir}/${name}`);
-      for (const [, json] of text.matchAll(/```json\n([\s\S]*?)\n```/g)) assert.doesNotThrow(() => JSON.parse(json), `${dir}/${name}`);
+      for (const [, json] of text.matchAll(/```json\n([\s\S]*?)\n```/g)) {assert.doesNotThrow(() => JSON.parse(json), `${dir}/${name}`);}
     }
   }
 });
@@ -219,15 +219,15 @@ test("each shared text has one source: no fragment of a prompt part or of the ca
   const fs = require("node:fs");
   const path = require("node:path");
   const { execFileSync } = require("node:child_process");
-  const { promptParts } = require("./attack-classes.cjs");
-  const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "*.md", "*.cjs"], { cwd: __dirname, encoding: "utf8" })
-    .split("\n").filter((f) => f && !f.endsWith(".test.cjs") && !GENERATED.has(f) && fs.existsSync(path.join(__dirname, f)));
+  const { promptParts } = require("./attack-classes.cjs"),
+   files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "*.md", "*.cjs"], { cwd: __dirname, encoding: "utf8" })
+    .split("\n").filter((f) => f && !f.endsWith(".test.cjs") && !GENERATED.has(f) && fs.existsSync(path.join(__dirname, f))),
   // A fragment is one sentence or one JSON value of 30 or more characters.
-  const fragments = (text) => new Set(text.split("\n")
+   fragments = (text) => new Set(text.split("\n")
     .map((l) => l.trim().replace(/^- /, "").replace(/^\{?"[a-z_]+": "?/, "").replace(/"?,?\}?$/, ""))
-    .flatMap((l) => l.split(/(?<=\.)\s+/)).map((f) => f.trim()).filter((f) => f.length >= 30 && !f.includes("{{")));
-  const text = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(__dirname, f), "utf8")]));
-  const sources = { "prompt-parts.md": [...promptParts().values()].map((p) => p.text).join("\n"), "unit-review/candidate-rules.md": text["unit-review/candidate-rules.md"] };
+    .flatMap((l) => l.split(/(?<=\.)\s+/)).map((f) => f.trim()).filter((f) => f.length >= 30 && !f.includes("{{"))),
+   text = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(__dirname, f), "utf8")])),
+   sources = { "prompt-parts.md": [...promptParts().values()].map((p) => p.text).join("\n"), "unit-review/candidate-rules.md": text["unit-review/candidate-rules.md"] };
   for (const [source, shared] of Object.entries(sources)) {
     for (const fragment of fragments(shared)) {
       const copies = files.filter((f) => f !== source && fragments(text[f]).has(fragment));
@@ -235,7 +235,7 @@ test("each shared text has one source: no fragment of a prompt part or of the ca
     }
   }
   // The levels of a finding in a prompt come from gate.cjs ({{SEVERITIES}}): no markdown file writes them as a list.
-  assert.deepEqual(files.filter((f) => f.endsWith(".md") && /critical \| high \| medium \| low/.test(text[f])), []);
+  assert.deepEqual(files.filter((f) => f.endsWith(".md") && text[f].includes('critical | high | medium | low')), []);
   // The data markers: each is defined in one script and is in no prompt file; the prompts have {{MARKER}}.
   const prompts = files.filter((f) => /^(unit-review|diff-review)\/[^/]+\.md$/.test(f) || f === "prompt-parts.md");
   for (const marker of ["=== REVIEW DATA ===", "=== CROSS-UNIT DATA ===", "=== LIFECYCLE DATA ===", "=== ENTRY DATA ===", "=== CHANGE DATA ===", "=== FINDINGS TO CHECK ==="]) {
@@ -247,8 +247,8 @@ test("each shared text has one source: no fragment of a prompt part or of the ca
 test("configuration that one tenant of a shared system writes is not trusted input: one part, in each prompt that drops or refutes on trusted input", () => {
   const fs = require("node:fs");
   const path = require("node:path");
-  const { candidateRules, promptPart, withParts } = require("./attack-classes.cjs");
-  const rule = promptPart("TENANT_CONFIG");
+  const { candidateRules, promptPart, withParts } = require("./attack-classes.cjs"),
+   rule = promptPart("TENANT_CONFIG");
   assert.match(rule, /owner who deploys this code/);
   assert.match(rule, /another tenant, the platform, or the operator/);
   assert.equal(candidateRules().split(rule).length - 1, 1, "candidate rules");
@@ -265,8 +265,8 @@ test("the broadened classes reach the packets: the ordinary bullets in every pac
   for (const name of ["Values that a trusted hop sets", "Every path to the same effect", "State that outlives its request", "Plan and entitlement"]) {
     assert.equal(text.split(`- **${name}**`).length - 1, 1, name);
   }
-  const sections = (file) => companionParts().get(file).sections;
-  const holds = (file, section, block) => assert.ok(sections(file).find((s) => s.name === section).text.includes(`**${block}**`), `${file}: ${block}`);
+  const sections = (file) => companionParts().get(file).sections,
+   holds = (file, section, block) =>{  assert.ok(sections(file).find((s) => s.name === section).text.includes(`**${block}**`), `${file}: ${block}`); };
   holds("CLOUD-AND-DEPLOYMENT.md", "Name and route ownership attack classes", "Registration, advertisement, and mapping origin");
   holds("CLOUD-AND-DEPLOYMENT.md", "Serverless, edge, and stateful-object attack classes", "Objects addressed by name");
   holds("CLOUD-AND-DEPLOYMENT.md", "Serverless, edge, and stateful-object attack classes", "Service-binding callee trust");
@@ -275,20 +275,20 @@ test("the broadened classes reach the packets: the ordinary bullets in every pac
 });
 
 test("a signal word can match: a camelCase word of the code also counts joined, and each section or block word is in the form of a code word", () => {
-  const { codeWords, companionParts } = require("./attack-classes.cjs");
-  const words = codeWords([{ path: "a.jsx", text: "el.innerHTML = x; <div dangerouslySetInnerHTML={y} /> obj.__proto__" }]);
-  for (const w of ["inner", "html", "inner_html", "innerhtml", "dangerously_set_inner_html", "dangerouslysetinnerhtml", "proto"]) assert.ok(words.has(w), w);
+  const { codeWords, companionParts } = require("./attack-classes.cjs"),
+   words = codeWords([{ path: "a.jsx", text: "el.innerHTML = x; <div dangerouslySetInnerHTML={y} /> obj.__proto__" }]);
+  for (const w of ["inner", "html", "inner_html", "innerhtml", "dangerously_set_inner_html", "dangerouslysetinnerhtml", "proto"]) {assert.ok(words.has(w), w);}
   assert.equal(words.get("innerhtml"), 1);
   for (const [file, p] of companionParts()) {
-    for (const w of [...p.sections.flatMap((s) => s.words), ...p.more.flatMap((m) => m.words || [])]) assert.match(w, /^[a-z0-9]+(_[a-z0-9]+)*$/, `${file}: ${w}`);
+    for (const w of [...p.sections.flatMap((s) => s.words), ...p.more.flatMap((m) => m.words || [])]) {assert.match(w, /^[a-z0-9]+(_[a-z0-9]+)*$/, `${file}: ${w}`);}
   }
 });
 
 test("conditional findings: one part, in the unit packet, the cross-unit prompt, and the check prompt; the finding field holds_if", () => {
   const fs = require("node:fs");
   const path = require("node:path");
-  const { promptPart, withParts } = require("./attack-classes.cjs");
-  const rule = promptPart("CONDITIONAL");
+  const { promptPart, withParts } = require("./attack-classes.cjs"),
+   rule = promptPart("CONDITIONAL");
   assert.match(rule, /is a conditional finding/);
   assert.match(rule, /rate it one level lower/);
   for (const name of ["unit-review/instructions.md", "unit-review/cross-unit.md", "unit-review/verify.md"]) {

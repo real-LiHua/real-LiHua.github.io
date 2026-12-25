@@ -2,7 +2,7 @@
 name: git-commit
 description: 'Use this skill when the user wants to make a Git commit or split changes into more than one commit. Also use it when the user types "/commit" or asks for a conventional commit. The skill examines the diff, stages the related files, writes a Conventional Commits message, and runs git commit. Do not use it when the user wants only a commit message and no commit. Do not use it to push, open a pull request, rebase, or change the commit history.'
 license: MIT
-compatibility: 'Requires Git. The `--resolved` option of `git add` requires Git 2.56 or later. Older versions use the fallback in step 3.'
+compatibility: "Requires Git. The `--resolved` option of `git add` requires Git 2.56 or later. Older versions use the fallback in step 3."
 allowed-tools: shell(git:*)
 ---
 
@@ -30,19 +30,19 @@ Make Git commits that follow the [Conventional Commits 1.0.0](https://www.conven
 
 Conventional Commits defines only `feat` and `fix`. The other types come from the Angular convention ([`@commitlint/config-conventional`](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional)). If the repository has its own list, use that list.
 
-| Type       | Use it for                                     |
-| ---------- | ---------------------------------------------- |
-| `feat`     | A new feature                                  |
-| `fix`      | A bug fix                                      |
-| `docs`     | Documentation only                             |
-| `style`    | Formatting only, with no change to the logic   |
-| `refactor` | A code change that is not a feature or a fix   |
-| `perf`     | A performance improvement                      |
-| `test`     | New or changed tests                           |
-| `build`    | The build system or the dependencies           |
-| `ci`       | The CI configuration                           |
-| `chore`    | Other maintenance                              |
-| `revert`   | A revert of an earlier commit                  |
+| Type       | Use it for                                   |
+| ---------- | -------------------------------------------- |
+| `feat`     | A new feature                                |
+| `fix`      | A bug fix                                    |
+| `docs`     | Documentation only                           |
+| `style`    | Formatting only, with no change to the logic |
+| `refactor` | A code change that is not a feature or a fix |
+| `perf`     | A performance improvement                    |
+| `test`     | New or changed tests                         |
+| `build`    | The build system or the dependencies         |
+| `ci`       | The CI configuration                         |
+| `chore`    | Other maintenance                            |
+| `revert`   | A revert of an earlier commit                |
 
 ## Breaking Changes
 

@@ -53,13 +53,7 @@ import {
 type Side = "first" | "second";
 type Point = LineData<UTCTimestamp>;
 
-export function SynchronizedCharts({
-  first,
-  second,
-}: {
-  first: Point[];
-  second: Point[];
-}) {
+export function SynchronizedCharts({ first, second }: { first: Point[]; second: Point[] }) {
   const firstChart = useRef<ChartApiRef<Time, IChartApi>>(null);
   const secondChart = useRef<ChartApiRef<Time, IChartApi>>(null);
   const firstSeries = useRef<SeriesApiRef<"Line">>(null);
@@ -67,19 +61,17 @@ export function SynchronizedCharts({
   const forwardingRange = useRef(false);
   const pointerOwner = useRef<Side | null>(null);
   const firstValues = useMemo(
-    () => new Map(first.map(point => [point.time, point.value])),
-    [first]
+    () => new Map(first.map((point) => [point.time, point.value])),
+    [first],
   );
   const secondValues = useMemo(
-    () => new Map(second.map(point => [point.time, point.value])),
-    [second]
+    () => new Map(second.map((point) => [point.time, point.value])),
+    [second],
   );
 
   const forwardRange = useCallback((source: Side, range: IRange<Time> | null) => {
     if (!range || forwardingRange.current) return;
-    const target = (source === "first" ? secondChart : firstChart).current
-      ?.api()
-      ?.timeScale();
+    const target = (source === "first" ? secondChart : firstChart).current?.api()?.timeScale();
     if (!target) return;
     const existing = target.getVisibleRange();
     // Equality also stops deferred notifications after the synchronous guard
@@ -99,15 +91,11 @@ export function SynchronizedCharts({
       // changes on the follower must not become new input on the source.
       if (pointerOwner.current !== source) return;
       const targetChart = (source === "first" ? secondChart : firstChart).current?.api();
-      const targetSeries = (
-        source === "first" ? secondSeries : firstSeries
-      ).current?.api();
+      const targetSeries = (source === "first" ? secondSeries : firstSeries).current?.api();
       const values = source === "first" ? secondValues : firstValues;
       if (!targetChart || !targetSeries) return;
       const value =
-        typeof param.time === "number"
-          ? values.get(param.time as UTCTimestamp)
-          : undefined;
+        typeof param.time === "number" ? values.get(param.time as UTCTimestamp) : undefined;
       if (!param.point || value === undefined || typeof param.time !== "number") {
         targetChart.clearCrosshairPosition();
         return;
@@ -116,7 +104,7 @@ export function SynchronizedCharts({
       // y pixel. The target series provides the correct price scale and pane.
       targetChart.setCrosshairPosition(value, param.time, targetSeries);
     },
-    [firstValues, secondValues]
+    [firstValues, secondValues],
   );
 
   useEffect(() => {
@@ -160,10 +148,10 @@ export function SynchronizedCharts({
           },
           onPointerLeave: leave,
         }}
-        onCrosshairMove={param => forwardCrosshair("first", param)}
+        onCrosshairMove={(param) => forwardCrosshair("first", param)}
       >
         <LineSeries ref={firstSeries} data={first} options={{ color: "#2563eb" }} />
-        <TimeScale onVisibleTimeRangeChange={range => forwardRange("first", range)} />
+        <TimeScale onVisibleTimeRangeChange={(range) => forwardRange("first", range)} />
       </Chart>
       <Chart
         ref={secondChart}
@@ -175,10 +163,10 @@ export function SynchronizedCharts({
           },
           onPointerLeave: leave,
         }}
-        onCrosshairMove={param => forwardCrosshair("second", param)}
+        onCrosshairMove={(param) => forwardCrosshair("second", param)}
       >
         <LineSeries ref={secondSeries} data={second} options={{ color: "#ea580c" }} />
-        <TimeScale onVisibleTimeRangeChange={range => forwardRange("second", range)} />
+        <TimeScale onVisibleTimeRangeChange={(range) => forwardRange("second", range)} />
       </Chart>
     </div>
   );

@@ -36,10 +36,13 @@ authenticate from the bot update that triggered the app, not from `initData`.
 
 ```ts
 // src/server/validate-init-data.ts
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 export class InitDataError extends Error {
-  constructor(public code: string, message: string) {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
     super(message);
   }
 }
@@ -67,55 +70,52 @@ export function validateInitData(
   botToken: string,
   { maxAgeSeconds = 86_400, now = Math.floor(Date.now() / 1000) } = {},
 ): ValidatedInitData {
-  if (!initData) throw new InitDataError('MISSING_INIT_DATA', 'initData is empty');
+  if (!initData) throw new InitDataError("MISSING_INIT_DATA", "initData is empty");
 
   const params = new URLSearchParams(initData);
-  const hash = params.get('hash');
+  const hash = params.get("hash");
   if (!hash || !HEX_64.test(hash)) {
-    throw new InitDataError('MISSING_HASH', 'hash is missing or malformed');
+    throw new InitDataError("MISSING_HASH", "hash is missing or malformed");
   }
 
   const pairs: string[] = [];
   let authDate: number | undefined;
 
   for (const [key, value] of params) {
-    if (key === 'hash') continue;           // signature stays in the HMAC input
-    if (key === 'auth_date') authDate = Number(value);
+    if (key === "hash") continue; // signature stays in the HMAC input
+    if (key === "auth_date") authDate = Number(value);
     pairs.push(`${key}=${value}`);
   }
 
   if (!Number.isFinite(authDate)) {
-    throw new InitDataError('MISSING_AUTH_DATE', 'auth_date is missing or invalid');
+    throw new InitDataError("MISSING_AUTH_DATE", "auth_date is missing or invalid");
   }
   if (maxAgeSeconds > 0 && now - authDate > maxAgeSeconds) {
-    throw new InitDataError('EXPIRED', 'initData is too old');
+    throw new InitDataError("EXPIRED", "initData is too old");
   }
   if (authDate - now > 300) {
-    throw new InitDataError('AUTH_DATE_IN_FUTURE', 'auth_date is in the future');
+    throw new InitDataError("AUTH_DATE_IN_FUTURE", "auth_date is in the future");
   }
 
   pairs.sort();
 
   // HMAC(key="WebAppData", data=botToken)
-  const secret = createHmac('sha256', 'WebAppData').update(botToken).digest();
-  const expected = createHmac('sha256', secret)
-    .update(pairs.join('\n'))
-    .digest('hex');
+  const secret = createHmac("sha256", "WebAppData").update(botToken).digest();
+  const expected = createHmac("sha256", secret).update(pairs.join("\n")).digest("hex");
 
-  const received = Buffer.from(hash, 'hex');
-  const computed = Buffer.from(expected, 'hex');
-  const valid =
-    received.length === computed.length && timingSafeEqual(received, computed);
+  const received = Buffer.from(hash, "hex");
+  const computed = Buffer.from(expected, "hex");
+  const valid = received.length === computed.length && timingSafeEqual(received, computed);
 
-  if (!valid) throw new InitDataError('INVALID_HASH', 'hash does not match');
+  if (!valid) throw new InitDataError("INVALID_HASH", "hash does not match");
 
   let user: InitDataUser | undefined;
-  const rawUser = params.get('user');
+  const rawUser = params.get("user");
   if (rawUser) {
     try {
       user = JSON.parse(rawUser) as InitDataUser;
     } catch {
-      throw new InitDataError('MALFORMED_USER', 'user is not valid JSON');
+      throw new InitDataError("MALFORMED_USER", "user is not valid JSON");
     }
   }
 
@@ -130,12 +130,12 @@ are unique and `=` sorts before any character that can continue a key.
 
 ```ts
 // src/pages/api/auth/telegram.ts
-import type { APIRoute } from 'astro';
-import { InitDataError, validateInitData } from '../../server/validate-init-data';
+import type { APIRoute } from "astro";
+import { InitDataError, validateInitData } from "../../server/validate-init-data";
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   const { initData } = await request.json().catch(() => ({}));
-  if (typeof initData !== 'string') {
+  if (typeof initData !== "string") {
     return new Response(JSON.stringify({ ok: false }), { status: 400 });
   }
 
@@ -144,19 +144,19 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     if (!user) return new Response(JSON.stringify({ ok: false }), { status: 401 });
 
     const session = await createSession(user.id); // your own token/JWT
-    cookies.set('session', session, {
+    cookies.set("session", session, {
       httpOnly: true,
       secure: true,
-      sameSite: 'lax',
-      path: '/',
+      sameSite: "lax",
+      path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
 
     return new Response(JSON.stringify({ ok: true, user: { id: user.id } }), {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
-    const code = error instanceof InitDataError ? error.code : 'INVALID';
+    const code = error instanceof InitDataError ? error.code : "INVALID";
     return new Response(JSON.stringify({ ok: false, code }), { status: 401 });
   }
 };
@@ -227,11 +227,11 @@ base64url `signature` against the key for the environment:
 - Test: `40055058a4ee38156a06562e52eece92a771bcd8346a8c4615cb7376eddf72ec`
 
 ```ts
-import { createPublicKey, verify } from 'node:crypto';
+import { createPublicKey, verify } from "node:crypto";
 
 const PUBLIC_KEYS = {
-  production: 'e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d',
-  test: '40055058a4ee38156a06562e52eece92a771bcd8346a8c4615cb7376eddf72ec',
+  production: "e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d",
+  test: "40055058a4ee38156a06562e52eece92a771bcd8346a8c4615cb7376eddf72ec",
 };
 
 export function validateInitDataThirdParty(
@@ -240,37 +240,37 @@ export function validateInitDataThirdParty(
   { test = false } = {},
 ) {
   const params = new URLSearchParams(initData);
-  const signature = params.get('signature');
-  if (!signature) throw new Error('signature is missing');
+  const signature = params.get("signature");
+  if (!signature) throw new Error("signature is missing");
 
   const pairs: string[] = [];
   let authDate: number | undefined;
 
   for (const [key, value] of params) {
-    if (key === 'hash' || key === 'signature') continue;
-    if (key === 'auth_date') authDate = Number(value);
+    if (key === "hash" || key === "signature") continue;
+    if (key === "auth_date") authDate = Number(value);
     pairs.push(`${key}=${value}`);
   }
 
   const now = Math.floor(Date.now() / 1000);
-  if (!Number.isFinite(authDate)) throw new Error('auth_date is missing');
-  if (now - authDate! > 86_400) throw new Error('initData is too old');
+  if (!Number.isFinite(authDate)) throw new Error("auth_date is missing");
+  if (now - authDate! > 86_400) throw new Error("initData is too old");
 
-  const dataCheckString = `${botId}:WebAppData\n${pairs.sort().join('\n')}`;
-  const rawKey = Buffer.from(PUBLIC_KEYS[test ? 'test' : 'production'], 'hex');
+  const dataCheckString = `${botId}:WebAppData\n${pairs.sort().join("\n")}`;
+  const rawKey = Buffer.from(PUBLIC_KEYS[test ? "test" : "production"], "hex");
   const publicKey = createPublicKey({
-    key: { kty: 'OKP', crv: 'Ed25519', x: rawKey.toString('base64url') },
-    format: 'jwk',
+    key: { kty: "OKP", crv: "Ed25519", x: rawKey.toString("base64url") },
+    format: "jwk",
   });
 
   const valid = verify(
     null,
-    Buffer.from(dataCheckString, 'utf8'),
+    Buffer.from(dataCheckString, "utf8"),
     publicKey,
-    Buffer.from(signature, 'base64url'),
+    Buffer.from(signature, "base64url"),
   );
 
-  if (!valid) throw new Error('signature does not match');
+  if (!valid) throw new Error("signature does not match");
   return params;
 }
 ```
@@ -293,16 +293,16 @@ captured `initData` remains valid until your max-age cutoff, so:
 
 ## Failure modes
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| Hash mismatch on every request | Bot token used directly as the HMAC key | First compute `HMAC("WebAppData", bot_token)`, then HMAC the check string with that |
-| Hash mismatch only when `signature` exists | `signature` removed before hashing | Remove only `hash` for HMAC validation |
-| Hash mismatch after proxying | Values decoded twice, or `+` converted to space and re-encoded | Pass the raw string; decode exactly once |
-| Hash mismatch with non-ASCII names | Comparing bytes vs. strings, or wrong encoding | UTF-8 encode the check string; hex-compare digests |
-| `auth_date` invalid | Parsed as a date instead of Unix seconds | Treat it as an integer timestamp |
-| Empty `initData` | Keyboard-button or inline-mode launch | Authenticate from the bot update instead |
-| Works locally, fails in production | Different bot token (test vs. production) | Match token to environment; test server uses a separate bot |
-| Valid hash but wrong user | Reading `initDataUnsafe` or trusting a client-supplied `user` | Use the parsed `user` only after hash verification |
+| Symptom                                    | Cause                                                          | Fix                                                                                 |
+| ------------------------------------------ | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Hash mismatch on every request             | Bot token used directly as the HMAC key                        | First compute `HMAC("WebAppData", bot_token)`, then HMAC the check string with that |
+| Hash mismatch only when `signature` exists | `signature` removed before hashing                             | Remove only `hash` for HMAC validation                                              |
+| Hash mismatch after proxying               | Values decoded twice, or `+` converted to space and re-encoded | Pass the raw string; decode exactly once                                            |
+| Hash mismatch with non-ASCII names         | Comparing bytes vs. strings, or wrong encoding                 | UTF-8 encode the check string; hex-compare digests                                  |
+| `auth_date` invalid                        | Parsed as a date instead of Unix seconds                       | Treat it as an integer timestamp                                                    |
+| Empty `initData`                           | Keyboard-button or inline-mode launch                          | Authenticate from the bot update instead                                            |
+| Works locally, fails in production         | Different bot token (test vs. production)                      | Match token to environment; test server uses a separate bot                         |
+| Valid hash but wrong user                  | Reading `initDataUnsafe` or trusting a client-supplied `user`  | Use the parsed `user` only after hash verification                                  |
 
 ## Logging and transport
 
@@ -342,7 +342,7 @@ disables). Tests live in `scripts/validate-init-data.test.mjs` (`node --test scr
 The functions are importable for use in a server route:
 
 ```js
-import { validateInitData } from './scripts/validate-init-data.mjs';
+import { validateInitData } from "./scripts/validate-init-data.mjs";
 
 const { user } = validateInitData(rawInitData, process.env.BOT_TOKEN, {
   maxAgeSeconds: 900,

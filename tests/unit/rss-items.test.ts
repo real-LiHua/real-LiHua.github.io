@@ -1,52 +1,53 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, expect, it } from "vite-plus/test";
+
 import { createRssItems } from "../../src/lib/rss-items";
 
-describe("createRssItems", () => {
+describe("rss item ordering", () => {
   it("orders entries by publication date", () => {
+    expect.hasAssertions();
+
     const items = createRssItems(
       [
         {
-          id: "older",
           data: {
-            title: "Older article",
             description: "Older description",
             publishedAt: new Date("2026-01-01"),
+            title: "Older article",
           },
+          id: "older",
         },
         {
-          id: "newer",
           data: {
-            title: "Newer article",
             description: "Newer description",
             publishedAt: new Date("2026-02-01"),
+            title: "Newer article",
           },
+          id: "newer",
         },
       ],
       new URL("https://example.test/"),
     );
 
-    assert.deepEqual(
+    expect(
       items.map(({ title, link, description, pubDate }) => ({
-        title,
-        link,
         description,
+        link,
         pubDate,
+        title,
       })),
-      [
-        {
-          title: "Newer article",
-          link: "https://example.test/posts/newer/",
-          description: "Newer description",
-          pubDate: new Date("2026-02-01"),
-        },
-        {
-          title: "Older article",
-          link: "https://example.test/posts/older/",
-          description: "Older description",
-          pubDate: new Date("2026-01-01"),
-        },
-      ],
-    );
-  });
+    ).toStrictEqual([
+      {
+        description: "Newer description",
+        link: "https://example.test/posts/newer/",
+        pubDate: new Date("2026-02-01"),
+        title: "Newer article",
+      },
+      {
+        description: "Older description",
+        link: "https://example.test/posts/older/",
+        pubDate: new Date("2026-01-01"),
+        title: "Older article",
+      },
+    ]);
+  }, 10_000);
 });

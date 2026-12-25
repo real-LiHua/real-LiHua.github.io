@@ -13,11 +13,11 @@ ln -s ~/code/ponder/bin/ponder ~/.local/bin/ponder    # ~/.local/bin is already 
 
 Every command accepts:
 
-| Flag | Meaning |
-|---|---|
+| Flag               | Meaning                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
 | `--session <slug>` | Which session to act on. Defaults to the most recently touched **open** session in the current project. |
-| `--json` | Machine-readable output on stdout. Use this whenever you are going to parse the result. |
-| `--help` | Usage for that command. Same as `ponder help <command>`. |
+| `--json`           | Machine-readable output on stdout. Use this whenever you are going to parse the result.                 |
+| `--help`           | Usage for that command. Same as `ponder help <command>`.                                                |
 
 Exit codes: `0` success, `1` user error (bad flag, missing file, malformed JSON, a delta the engine
 refuses), `2` state-machine violation (wrong phase, `decide stop` under a `blocked` verdict, or state
@@ -67,15 +67,15 @@ expected phase.
 predict → survey → appraise → deliberate → revise → judge → decide → (next pass) predict
 ```
 
-| Phase | Pass 1 | Pass 2+ |
-|---|---|---|
-| predict | `ponder predict` | `ponder predict` |
-| survey | `ponder units` | skipped automatically; amend with `unit-add` / `unit-edit` / `unit-delete` deltas |
-| appraise | `ponder grade` | `ponder delta` (same call satisfies revise) |
-| deliberate | `ponder deliberate` (or `--skip --why`) | same |
-| revise | `ponder delta` | satisfied by the appraise call |
-| judge | `ponder judge` | same |
-| decide | `ponder decide` | same |
+| Phase      | Pass 1                                  | Pass 2+                                                                           |
+| ---------- | --------------------------------------- | --------------------------------------------------------------------------------- |
+| predict    | `ponder predict`                        | `ponder predict`                                                                  |
+| survey     | `ponder units`                          | skipped automatically; amend with `unit-add` / `unit-edit` / `unit-delete` deltas |
+| appraise   | `ponder grade`                          | `ponder delta` (same call satisfies revise)                                       |
+| deliberate | `ponder deliberate` (or `--skip --why`) | same                                                                              |
+| revise     | `ponder delta`                          | satisfied by the appraise call                                                    |
+| judge      | `ponder judge`                          | same                                                                              |
+| decide     | `ponder decide`                         | same                                                                              |
 
 So the command sequence is **predict → units → grade → deliberate → delta → judge → decide** on
 pass 1, and **predict → deliberate → delta → judge → decide** on every pass after.
@@ -89,14 +89,14 @@ ponder start "the UI" --lens ui --max-passes 6 --min-passes 2
 ponder start "our error handling" --lens custom --rubric ./rubrics/errors.md --slug errors-aug
 ```
 
-| Flag | Default | Meaning |
-|---|---|---|
-| `--lens <name>` | required | `ui`, `architecture`, `docs`, `tests`, `product`, `copy`, `custom` |
-| `--rubric <file>` | - | required with `--lens custom`; any file with the lens front-matter shape |
-| `--project <path>` | resolved (below) | The root every relative path in the session resolves against, and where `.ponder/` is rooted |
-| `--slug <slug>` | `<subject-slug>-<date>` | Session id. Derived from the *subject*, not the lens, with leading stopwords dropped: `"the UI"` → `ui-2026-08-24`, `"our error handling"` → `error-handling-2026-08-24`. A collision gets a `-2` suffix; an explicit `--slug` that already exists exits `1` |
-| `--max-passes N` | 6 | Hitting it produces a `stop` with reason `budget`, never `converged` |
-| `--min-passes N` | 2 | Below it, `judge` always advises `continue` |
+| Flag               | Default                 | Meaning                                                                                                                                                                                                                                                      |
+| ------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--lens <name>`    | required                | `ui`, `architecture`, `docs`, `tests`, `product`, `copy`, `custom`                                                                                                                                                                                           |
+| `--rubric <file>`  | -                       | required with `--lens custom`; any file with the lens front-matter shape                                                                                                                                                                                     |
+| `--project <path>` | resolved (below)        | The root every relative path in the session resolves against, and where `.ponder/` is rooted                                                                                                                                                                 |
+| `--slug <slug>`    | `<subject-slug>-<date>` | Session id. Derived from the _subject_, not the lens, with leading stopwords dropped: `"the UI"` → `ui-2026-08-24`, `"our error handling"` → `error-handling-2026-08-24`. A collision gets a `-2` suffix; an explicit `--slug` that already exists exits `1` |
+| `--max-passes N`   | 6                       | Hitting it produces a `stop` with reason `budget`, never `converged`                                                                                                                                                                                         |
+| `--min-passes N`   | 2                       | Below it, `judge` always advises `continue`                                                                                                                                                                                                                  |
 
 Ponder has one mode. It deliberates and produces a plan; `ponder apply` is a separate, explicit step
 that emits an ordered work plan and still never edits your source.
@@ -238,6 +238,7 @@ ponder verify - ui-2026-08-24
 **Run it first on any session you did not personally start**, and after any interruption. Without
 `--repair` it never writes anything, and it takes no lock - it is the one command whose locking
 depends on a flag. Full mechanics - what is reconciled, what `--repair` rebuilds and what it refuses
+
 - are under [The ledger is the authority](#the-ledger-is-the-authority) below.
 
 `--json` carries `divergences`, `ledgerProblems`, `unionProblems`, `ledgerSkipped`, `repaired`,
@@ -295,11 +296,13 @@ but is documented nowhere is a command nobody can find.
   "version": 1,
   "lens": "ui",
   "units": [
-    { "id": "screen.settings.billing",
+    {
+      "id": "screen.settings.billing",
       "label": "Settings → Billing",
       "path": "src/routes/settings/billing.tsx",
       "kind": "screen",
-      "meta": { "route": "/settings/billing" } }
+      "meta": { "route": "/settings/billing" }
+    }
   ]
 }
 ```
@@ -320,7 +323,8 @@ below. A unit that has left the inventory also carries `removedInPass`, `removal
 {
   "version": 1,
   "findings": [
-    { "unit": "screen.settings.billing",
+    {
+      "unit": "screen.settings.billing",
       "title": "Empty state is a bare 'No invoices' string",
       "detail": "No illustration, no explanation of when invoices appear, no primary action.",
       "dimension": "empty-states",
@@ -329,21 +333,22 @@ below. A unit that has left the inventory also carries `removedInPass`, `removal
       "confidence": 0.8,
       "effort": "s",
       "evidence": ["src/routes/settings/billing.tsx:88-94"],
-      "recommendation": "Add an empty state with cause, expectation and a primary action." }
+      "recommendation": "Add an empty state with cause, expectation and a primary action."
+    }
   ]
 }
 ```
 
-| Field | Values | Notes |
-|---|---|---|
-| `unit` | a unit `id` | Must exist in the inventory |
-| `dimension` | one of the lens's dimensions | Drives duplicate detection and reversal detection |
-| `score` | integer 1-5 | 1 broken, 3 acceptable, 5 exemplary; the lens defines each rung |
-| `severity` | `must` \| `should` \| `could` \| `note` | |
-| `confidence` | 0-1 | Below 0.5 it is a hypothesis, not a conclusion |
-| `effort` | `xs` \| `s` \| `m` \| `l` \| `xl` | |
-| `evidence` | array of `path:line-line` | The thing that makes a finding arguable instead of an opinion |
-| `status` | `open` \| `resolved` \| `retracted` \| `deferred` | Engine-managed; starts `open` |
+| Field        | Values                                            | Notes                                                           |
+| ------------ | ------------------------------------------------- | --------------------------------------------------------------- |
+| `unit`       | a unit `id`                                       | Must exist in the inventory                                     |
+| `dimension`  | one of the lens's dimensions                      | Drives duplicate detection and reversal detection               |
+| `score`      | integer 1-5                                       | 1 broken, 3 acceptable, 5 exemplary; the lens defines each rung |
+| `severity`   | `must` \| `should` \| `could` \| `note`           |                                                                 |
+| `confidence` | 0-1                                               | Below 0.5 it is a hypothesis, not a conclusion                  |
+| `effort`     | `xs` \| `s` \| `m` \| `l` \| `xl`                 |                                                                 |
+| `evidence`   | array of `path:line-line`                         | The thing that makes a finding arguable instead of an opinion   |
+| `status`     | `open` \| `resolved` \| `retracted` \| `deferred` | Engine-managed; starts `open`                                   |
 
 The engine assigns `id` (`f-NNNN`, never reused), `status`, `createdInPass`, `lastTouchedPass` and
 `history`. Do not send them.
@@ -356,7 +361,7 @@ The engine assigns `id` (`f-NNNN`, never reused), `status`, `createdInPass`, `la
   "skeptic": { "argument": "…", "confidence": 0.85 },
   "builder": { "argument": "…", "confidence": 0.7 },
   "dreamer": { "argument": "…", "confidence": 0.75 },
-  "empath":  { "argument": "…", "confidence": 0.7 }
+  "empath": { "argument": "…", "confidence": 0.7 }
 }
 ```
 
@@ -375,7 +380,7 @@ advertises the `perspectives` wrapper, so do not be surprised by it; the flat fo
 `deliberations` row's `decision` column is a string the bridge synthesises (`ponder <slug> pass N:
 revise the finding set for "<subject>"`), not your question. The pass's delta summary becomes
 `resolution`, with `resolution_method = 'ponder-pass'` - in ponder, the executive-control synthesis
-*is* the revise phase.
+_is_ the revise phase.
 
 ### `deltas.jsonl` and `ledger.jsonl`
 
@@ -394,15 +399,15 @@ stamps `pass` and `at`.
 
 Seven ops. Four revise the finding set, three amend the inventory.
 
-| Op | Carries | Owner | For |
-|---|---|---|---|
-| `add` | `finding` (a whole finding object, no `id`) | Dreamer | Ground nobody had covered |
-| `edit` | `set` (partial finding) | Builder | Prose and evidence - `title`, `detail`, `recommendation`, `evidence` |
-| `change` | `set` (partial finding) | Empath | Grades - `score`, `severity`, `confidence`, `effort`, `status` |
-| `delete` | `target` | Skeptic | Unsupported, duplicated, or wrong. Sets `status: "retracted"` |
-| `unit-add` | `unit` | any | Inventory amendment. **Drops coverage below 1.0 until the unit is graded** |
-| `unit-edit` | `target` (a unit id) + `set` (partial unit) | any | Correcting a unit in place - `label`, `path`, `kind`, `meta`. **Never touches coverage** - see below |
-| `unit-delete` | `target` (a unit id), optionally `phantom` | any | Inventory amendment. What it costs coverage depends entirely on whether the unit was ever graded - see below |
+| Op            | Carries                                     | Owner   | For                                                                                                          |
+| ------------- | ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------ |
+| `add`         | `finding` (a whole finding object, no `id`) | Dreamer | Ground nobody had covered                                                                                    |
+| `edit`        | `set` (partial finding)                     | Builder | Prose and evidence - `title`, `detail`, `recommendation`, `evidence`                                         |
+| `change`      | `set` (partial finding)                     | Empath  | Grades - `score`, `severity`, `confidence`, `effort`, `status`                                               |
+| `delete`      | `target`                                    | Skeptic | Unsupported, duplicated, or wrong. Sets `status: "retracted"`                                                |
+| `unit-add`    | `unit`                                      | any     | Inventory amendment. **Drops coverage below 1.0 until the unit is graded**                                   |
+| `unit-edit`   | `target` (a unit id) + `set` (partial unit) | any     | Correcting a unit in place - `label`, `path`, `kind`, `meta`. **Never touches coverage** - see below         |
+| `unit-delete` | `target` (a unit id), optionally `phantom`  | any     | Inventory amendment. What it costs coverage depends entirely on whether the unit was ever graded - see below |
 
 The engine does not enforce which fields go with which op, but the conformance suite warns when a
 `change` edits only prose - that hides re-grading from the thrash detector. `delete` is for findings
@@ -417,22 +422,26 @@ finding underneath. Without `unit-edit` the caption keeps saying 404 for ever, a
 headline contradicting the finding it sits above.
 
 ```json
-{"op":"unit-edit","target":"screen.marketing.footer","perspective":"builder",
- "why":"Pass 1's label said both links 404; the finding under it now says the opposite, and says it correctly.",
- "set":{"label":"Marketing footer - /privacy-policy resolves","meta":{"route":"/"}}}
+{
+  "op": "unit-edit",
+  "target": "screen.marketing.footer",
+  "perspective": "builder",
+  "why": "Pass 1's label said both links 404; the finding under it now says the opposite, and says it correctly.",
+  "set": { "label": "Marketing footer - /privacy-policy resolves", "meta": { "route": "/" } }
+}
 ```
 
 (Wrapped here to read. In the file it is one object on one line, like every other delta.)
 
-| Field | Rule |
-|---|---|
-| `target` | a **live** unit id. Unknown unit → rejected. A unit already removed → rejected: *"a unit that has left the inventory is not edited back into shape, it is re-added"* |
-| `set` | non-empty object. May set `label`, `path`, `kind`, `meta` - and nothing else. An unknown field is rejected by name: `"note" is not a settable unit field (label, path, kind, meta)` |
+| Field    | Rule                                                                                                                                                                                                                                                                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target` | a **live** unit id. Unknown unit → rejected. A unit already removed → rejected: _"a unit that has left the inventory is not edited back into shape, it is re-added"_                                                                                                                                     |
+| `set`    | non-empty object. May set `label`, `path`, `kind`, `meta` - and nothing else. An unknown field is rejected by name: `"note" is not a settable unit field (label, path, kind, meta)`                                                                                                                      |
 | `set.id` | **always rejected, exit `1`**, by name rather than as an unknown field. The id is the join key between `units.json` and `findings.json`; moving it orphans every finding on that unit. If the id itself is wrong, `unit-delete` it and `unit-add` the corrected one, and accept what that costs coverage |
-| `why` | required and non-empty, like every delta |
+| `why`    | required and non-empty, like every delta                                                                                                                                                                                                                                                                 |
 
 Value rules: `label` must be a non-empty string. `path` and `kind` take a non-empty string or `null`
-(clearing a path clears the anchor, not the *history* of the anchor - see the phantom rule below).
+(clearing a path clears the anchor, not the _history_ of the anchor - see the phantom rule below).
 `meta` must be an object.
 
 **`meta` merges key by key.** Every other field replaces wholesale. Correcting
@@ -449,7 +458,7 @@ What it costs:
 - **Churn: yes.** It is a revising delta. It goes on the ledger, it counts toward `churn`, and it
   participates in thrash detection - a label moved in pass 2 and put back in pass 3 is a
   `field-revert` exactly like a severity flipped back and forth. Reversal is judged on the
-  *effective* value, so two edits touching different `meta` keys are not a false reversal.
+  _effective_ value, so two edits touching different `meta` keys are not a false reversal.
 - **The record: permanent.** Every `unit-edit` appears in `report.md` under **Corrected \<units\>**
   with its pass, its perspective, each field's new value and its `why` - the same treatment a removal
   gets. A hand-edited label in `units.json` with no ledger record behind it is a divergence, and
@@ -462,28 +471,28 @@ What it costs:
 obvious route past the coverage gate: enumerate twelve screens, look at eleven, delete the twelfth.
 The engine closes that route. Three outcomes, decided by the engine, not by you:
 
-| The unit | `phantom` | What happens |
-|---|---|---|
-| carries at least one finding (a retracted one counts - withdrawing a judgment does not un-see the thing) | omitted | **`appraised`** removal. An honest scope change: it leaves the inventory *and* the coverage denominator |
-| was never graded | omitted | **`removed-ungraded`**. It leaves the inventory but **stays in the coverage denominator**, still listed as ungraded. Coverage does not move and the gate does not open |
-| was never graded | `true` | **`phantom`**, once the engine has checked the claim. Then it leaves the denominator |
+| The unit                                                                                                 | `phantom` | What happens                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| carries at least one finding (a retracted one counts - withdrawing a judgment does not un-see the thing) | omitted   | **`appraised`** removal. An honest scope change: it leaves the inventory _and_ the coverage denominator                                                                |
+| was never graded                                                                                         | omitted   | **`removed-ungraded`**. It leaves the inventory but **stays in the coverage denominator**, still listed as ungraded. Coverage does not move and the gate does not open |
+| was never graded                                                                                         | `true`    | **`phantom`**, once the engine has checked the claim. Then it leaves the denominator                                                                                   |
 
 A `phantom` claim is checked against **every path the unit has ever carried**, not just the one
 `units.json` holds now: the original from its `unit-seed` or `unit-add` ledger record, plus every
 value any `unit-edit` has set since, plus the current one - resolved from the project root,
-deduplicated, and including a path set earlier in the *same* delta batch.
+deduplicated, and including a path set earlier in the _same_ delta batch.
 
 That is not belt and braces. `unit-edit` can move a `path`, so a claim checked only against the
 current value would be a two-delta route through the coverage gate: point a real unit at a filename
 that does not exist, then claim the unit never existed and let the engine certify the absence. One
 surviving path sinks the claim.
 
-| The unit's paths | Result |
-|---|---|
-| **any** of them exists | **the whole batch is rejected, exit `1`.** The message names the path found and how it got there: `unit "<id>" is claimed phantom, but a path it has carried exists: <abs> (set by a unit-edit in pass 3). Something you can open is not something pass 1 imagined. A phantom claim is checked against every path the unit has ever had, so editing the path first does not clear it.` |
-| exactly one, never edited, and it does not exist | accepted · `verified-missing`, with the checked absolute path recorded |
-| the path was ever edited and no version of it exists | accepted · **`unverified`, never `verified-missing`.** Every version was checked and every one was missing, but the engine will not certify an absence about a target that moved. The ledger record carries `pathsChecked`, and `ponder delta` and `report.md` both say so |
-| the unit never had a path | accepted · `unverified` - nothing could be checked at all |
+| The unit's paths                                     | Result                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **any** of them exists                               | **the whole batch is rejected, exit `1`.** The message names the path found and how it got there: `unit "<id>" is claimed phantom, but a path it has carried exists: <abs> (set by a unit-edit in pass 3). Something you can open is not something pass 1 imagined. A phantom claim is checked against every path the unit has ever had, so editing the path first does not clear it.` |
+| exactly one, never edited, and it does not exist     | accepted · `verified-missing`, with the checked absolute path recorded                                                                                                                                                                                                                                                                                                                 |
+| the path was ever edited and no version of it exists | accepted · **`unverified`, never `verified-missing`.** Every version was checked and every one was missing, but the engine will not certify an absence about a target that moved. The ledger record carries `pathsChecked`, and `ponder delta` and `report.md` both say so                                                                                                             |
+| the unit never had a path                            | accepted · `unverified` - nothing could be checked at all                                                                                                                                                                                                                                                                                                                              |
 
 Those rows describe a root the engine is sure of: `--project`, or one a project marker established.
 Under a **guessed** root - an adopted ancestor `.ponder`, or a working-directory fallback (see
@@ -492,7 +501,7 @@ and `--project`: `none of the 2 paths it has carried … resolves under <root> -
 was guessed, not established`. Nothing was really checked, and a file missing from the wrong
 directory is not a screen that never existed. A unit that never had a path is unaffected.
 
-So editing a path is never a way to *strengthen* a phantom claim. At best it leaves the claim exactly
+So editing a path is never a way to _strengthen_ a phantom claim. At best it leaves the claim exactly
 where it would have been with no path at all; at worst it is refused outright.
 
 Also refused: `"phantom": true` on a unit that carries a finding (`it cannot also be a unit that never
@@ -502,9 +511,9 @@ second `unit-delete` on a unit already removed - with exactly one exception, whi
 
 Every accepted phantom is named permanently in `report.md` under **Phantom units**, with its
 verification state and your `why` quoted underneath - and the two unverified cases are written
-differently there, because they are different claims: *"this unit had no path, so nothing could be
-checked"* versus *"this unit's path was edited, so every version of it was checked and none was
-found, but the engine will not certify an absence about a target that moved."* A unit deleted while
+differently there, because they are different claims: _"this unit had no path, so nothing could be
+checked"_ versus _"this unit's path was edited, so every version of it was checked and none was
+found, but the engine will not certify an absence about a target that moved."_ A unit deleted while
 ungraded is named too, in the **Ungraded** list it never left. That is the deal: you may narrow the
 subject, and the narrowing is on the record for ever.
 
@@ -518,14 +527,19 @@ only catch the lie when there is a path to check; the unverified case runs on yo
 stdout, including warnings, which move into the `warnings` array:
 
 ```json
-{ "ok": true, "command": "judge", "session": "ui-2026-08-24",
+{
+  "ok": true,
+  "command": "judge",
+  "session": "ui-2026-08-24",
   "metrics": { "…": "the metrics.json object, inline" },
-  "verdict": "blocked", "reason": "coverage",
+  "verdict": "blocked",
+  "reason": "coverage",
   "message": "1 of 12 screen has never been graded. Stopping is not permitted.",
   "ungraded": ["screen.invite.accept"],
   "observations": [],
   "warnings": [],
-  "next": { "phase": "decide", "command": "ponder decide continue --why \"<reason>\" …" } }
+  "next": { "phase": "decide", "command": "ponder decide continue --why \"<reason>\" …" }
+}
 ```
 
 On failure the envelope is `{ "ok": false, "error", "detail", "code", "next" }` and the process exits
@@ -550,21 +564,22 @@ after `decide`: `decision`, `why`, `override`, `warnings`, `decidedAt`, `coverag
 
 ## The ledger is the authority
 
-Everything above governs what the *engine* will do. None of it governs a text editor. `units.json` and
+Everything above governs what the _engine_ will do. None of it governs a text editor. `units.json` and
 `findings.json` are ordinary files: forge a `removalKind`, delete a unit's entry, invent a finding,
 flip a status from `open` to `resolved`. So the state is not trusted, it is **recomputed**.
 
 **Reconciliation** replays `ledger.jsonl` from line 1, derives the state those records must have
 produced, and compares:
 
-| Document | Reconciled |
-|---|---|
+| Document        | Reconciled                                                                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `findings.json` | which ids exist; and per finding `unit`, `title`, `detail`, `dimension`, `score`, `severity`, `confidence`, `effort`, `evidence`, `recommendation`, `status`, `createdInPass` |
-| `units.json` | which ids exist; and per unit `label`, `path`, `kind`, `meta`, `addedInPass`, `removedInPass`, `removalKind`, `phantomVerification`, `phantomPath` |
+| `units.json`    | which ids exist; and per unit `label`, `path`, `kind`, `meta`, `addedInPass`, `removedInPass`, `removalKind`, `phantomVerification`, `phantomPath`                            |
 
-`label`, `path`, `kind` and `meta` are in that list *because* `unit-edit` replays them, key-by-key
+`label`, `path`, `kind` and `meta` are in that list _because_ `unit-edit` replays them, key-by-key
 `meta` merge included. Correcting a caption on the record is cheap; correcting one off the record is
 not possible. Not reconciled: `lastTouchedPass`, a finding's `history`, timestamps, and `session.json`
+
 - derived bookkeeping and the phase machine, neither of which can buy anyone coverage.
 
 It then checks the ledger against itself. `ledger.jsonl` is the ordered union of the per-pass
@@ -601,14 +616,14 @@ Repaired from the ledger
   - passes/03/deltas.jsonl - 2 records appended to catch it up to the ledger
 ```
 
-| What `--repair` found | What it does |
-|---|---|
-| a unit or finding the ledger created that the state file lacks, or a field whose stored value is behind the ledger's | rebuilds it |
-| a `passes/NN/deltas.jsonl` holding a strict prefix of the ledger's records for that pass | appends the missing tail |
-| a unit or finding in a state file that **no ledger record ever created** | **refuses** - the data exists in no other copy. Forgery or unrecoverable loss; both are a hard error |
-| a duplicated or unidentified entry in a state file | **refuses** - same reason |
-| a `passes/NN/deltas.jsonl` holding a record the ledger does not, or a different record at the same position | **refuses** - two copies of an append-only log disagreeing, not one lagging |
-| a problem inside `ledger.jsonl` itself, or a line that will not parse | **refuses** - repair rebuilds *from* the ledger, so a broken ledger is nothing to rebuild from |
+| What `--repair` found                                                                                                | What it does                                                                                         |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| a unit or finding the ledger created that the state file lacks, or a field whose stored value is behind the ledger's | rebuilds it                                                                                          |
+| a `passes/NN/deltas.jsonl` holding a strict prefix of the ledger's records for that pass                             | appends the missing tail                                                                             |
+| a unit or finding in a state file that **no ledger record ever created**                                             | **refuses** - the data exists in no other copy. Forgery or unrecoverable loss; both are a hard error |
+| a duplicated or unidentified entry in a state file                                                                   | **refuses** - same reason                                                                            |
+| a `passes/NN/deltas.jsonl` holding a record the ledger does not, or a different record at the same position          | **refuses** - two copies of an append-only log disagreeing, not one lagging                          |
+| a problem inside `ledger.jsonl` itself, or a line that will not parse                                                | **refuses** - repair rebuilds _from_ the ledger, so a broken ledger is nothing to rebuild from       |
 
 Every refusal stays exit `2`, and `--repair` prints what it cannot rebuild before it refuses. A
 repaired session is byte-identical to what the interrupted command would have written. Without
@@ -627,16 +642,16 @@ so it will never reconcile: re-seed it rather than working around it.
 
 ## Convergence signals
 
-| Signal | Formula | Reads as |
-|---|---|---|
-| `coverage` | graded units ÷ enumerated units | Did we actually look at everything? |
-| `novelty` | revising `add` deltas ÷ live findings - **null on pass 1** | Still finding new ground? |
-| `churn` | revising deltas ÷ live findings - **null on pass 1** | How much moved this pass? |
-| `thrash` | revising deltas that reverse an earlier delta on the same target ÷ revising deltas - **null on pass 1** | Oscillating instead of converging? |
-| `surprise` | \|predicted churn - actual churn\| - **null on pass 1** | How well the loop models itself |
-| `stall` | consecutive passes with `churn < 0.02` | Perseveration guard |
-| `confidenceFloor` | fraction of `open` + `must` findings with `confidence < 0.5` | Are the important calls still guesses? |
-| `voices` | distinct perspectives that **spoke in this pass's deliberation** | Did the pass argue with itself? |
+| Signal            | Formula                                                                                                 | Reads as                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `coverage`        | graded units ÷ enumerated units                                                                         | Did we actually look at everything?    |
+| `novelty`         | revising `add` deltas ÷ live findings - **null on pass 1**                                              | Still finding new ground?              |
+| `churn`           | revising deltas ÷ live findings - **null on pass 1**                                                    | How much moved this pass?              |
+| `thrash`          | revising deltas that reverse an earlier delta on the same target ÷ revising deltas - **null on pass 1** | Oscillating instead of converging?     |
+| `surprise`        | \|predicted churn - actual churn\| - **null on pass 1**                                                 | How well the loop models itself        |
+| `stall`           | consecutive passes with `churn < 0.02`                                                                  | Perseveration guard                    |
+| `confidenceFloor` | fraction of `open` + `must` findings with `confidence < 0.5`                                            | Are the important calls still guesses? |
+| `voices`          | distinct perspectives that **spoke in this pass's deliberation**                                        | Did the pass argue with itself?        |
 
 **Pass 1 reports `null` for `novelty`, `churn`, `thrash` and `surprise`** - printed as `-` in the
 signal table, and `-` is not a zero. All four measure change against a previous pass, and pass 1 has
@@ -645,7 +660,7 @@ score the prediction against. They start reading at pass 2. `coverage`, `confide
 `voices` describe a state rather than a change, so they read from pass 1 onward.
 
 The numerator for `novelty` and `churn` is **revising** deltas - the seed `add`s that `ponder grade`
-writes are excluded, so the numbers describe what a pass *changed*, not what it created. The
+writes are excluded, so the numbers describe what a pass _changed_, not what it created. The
 denominator is the **live** finding count, total minus retracted, so retracting noise does not dilute
 the next pass's signal. `confidenceFloor`'s denominator is only the `open` + `must` findings.
 
@@ -719,9 +734,21 @@ name: ui
 unit: screen
 enumerate: |
   How to find every unit. Concrete commands and heuristics.
-dimensions: [information-hierarchy, empty-states, loading-states, error-states,
-             motion, affordance-clarity, density, responsive-behaviour,
-             accessibility, copy-tone, consistency, delight]
+dimensions:
+  [
+    information-hierarchy,
+    empty-states,
+    loading-states,
+    error-states,
+    motion,
+    affordance-clarity,
+    density,
+    responsive-behaviour,
+    accessibility,
+    copy-tone,
+    consistency,
+    delight,
+  ]
 scale: { 1: broken, 2: bad, 3: acceptable, 4: good, 5: exemplary }
 ---
 ```
@@ -734,10 +761,10 @@ examples, what counts as evidence, and what each of the four perspectives should
 
 Optional, silent when absent, zero npm dependencies - it shells out to `psql`.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `PONDER_OCA` | `auto` | `auto` probes once per process and disables itself on failure; `on` makes an unreachable OCA a hard error; `off` skips it entirely |
-| `PONDER_OCA_DSN` | `postgres://localhost/oneiro` | |
+| Variable         | Default                       | Meaning                                                                                                                            |
+| ---------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `PONDER_OCA`     | `auto`                        | `auto` probes once per process and disables itself on failure; `on` makes an unreachable OCA a hard error; `off` skips it entirely |
+| `PONDER_OCA_DSN` | `postgres://localhost/oneiro` |                                                                                                                                    |
 
 Timeout is 5s per call. Any non-zero exit, timeout or parse failure is logged to
 `.ponder/<slug>/oca.log` and returns `null`. **The bridge can never break the engine** - if a pass
@@ -754,26 +781,26 @@ running and nothing here depends on it - the bridge talks to Postgres directly.
 Messages below are the literal ones the engine prints. Errors go to stderr; the `NEXT:` line still
 goes to stdout, so a failed command still tells you where you are.
 
-| Exit | Message | Cause | Fix |
-|---|---|---|---|
-| `2` | `out of order: "ponder judge" satisfies judge, but this session owes decide.` | A phase skipped or repeated | Do what `NEXT:` says. The state machine is correcting your memory, not malfunctioning |
-| `2` | `cannot stop: coverage is 0.67, not 1.0. 1 screen has never been graded.` | The coverage gate | Grade the named units. A `unit-delete` does not shorten this list unless the unit was graded or is a verified phantom |
-| `2` | `session <slug> is still open on pass N (<phase>).` | `ponder apply` without `--dry-run` on an open session | `--dry-run` to preview, or finish the pondering first |
-| `2` | `session <slug> was aborted; there is no plan to apply.` | `ponder apply` on an aborted session, with or without `--dry-run` | Nothing to fix. An abandoned pondering is not a plan - start a fresh session |
-| `2` | `pass N has not been judged.` | The session owes `decide` but `passes/NN/metrics.json` is missing - the phase machine catches an ordinary `decide`-before-`judge` first, so this one means the pass artefacts were disturbed | `ponder judge` again |
-| `1` | `N problems in this delta batch - nothing was applied.` + `delta line 4: every delta needs a non-empty "why" - an unexplained revision is not a revision.` | A delta without a reason | Every delta carries a `why`. Nothing in the batch applied, so fix and re-run the whole file |
-| `1` | `delta line 1: finding targets unknown unit "u.two" - add it first with a unit-add delta.` | An `add` naming a unit that is not in the inventory *yet* | Move the `unit-add` line above the `add`. Same file is fine; order is not optional |
-| `1` | `unit "<id>" is claimed phantom, but a path it has carried exists: <abs> (carried by the unit-add that created it in pass 4).` | A `"phantom": true` on a unit that has, at some point, pointed at a file you can open | Go and grade it. The file is right there. The check runs against every path the unit ever had, so moving the path first does not clear it |
-| `1` | `unit "<id>" is claimed phantom and none of the 2 paths it has carried (…) resolves under <root> - but that project root was guessed, not established (…).` | A `"phantom": true` under a project root no `--project` and no project marker established | Check the `project` line from `ponder start` / `ponder status`. If the root is wrong, start again with `--project <path>`; if it is right, the claim is still uncheckable from there and the unit needs grading |
-| `1` | `unit-edit may never set "id". The unit id is the join key between units.json and findings.json…` | A `unit-edit` trying to rename a unit | Ids do not move. If the id itself is wrong, `unit-delete` it and `unit-add` the corrected one, and pay the coverage |
-| `1` | `"note" is not a settable unit field (label, path, kind, meta).` | A `unit-edit` setting something that is not one of the four | Those four, and nothing else |
-| `1` | `unit "<id>" was removed in pass 3 - a unit that has left the inventory is not edited back into shape, it is re-added.` | A `unit-edit` on a removed unit | `unit-add` it back if it belongs in the subject |
-| `2` | `session <slug> does not reconcile with its ledger - 2 divergences.` | `judge`, `decide`, `report` or `apply` on state that disagrees with the ledger | `ponder verify --session <slug>` for the diagnosis, then `ponder verify --repair` if the ledger is merely ahead. A state-ahead session is a hard error by design |
-| `1` | `--churn must be between 0 and 1 (got 1.2).` | A prediction outside the 0-1 range the metric lives in | Pick a number in range. `0` and `1.0` are both legal. On pass 1 nothing scores it - write the honest guess and put the content in `--claim` |
-| `1` | `overriding the "continue" advice with "stop" needs a --why of at least 12 characters (got 4).` | Thin override reason | Write the actual reason. It is permanent in `report.md` |
-| `1` | `session "ui-2026-08-24" already exists at …` | `--slug` collision | Pick another slug, or resume: `ponder status --session <slug>` |
-| `1` | `<path> line 1 is not valid JSON: …` | A truncated or fenced JSONL line | Ask the batch agent for JSONL and nothing else - no prose, no code fences |
-| `0` | No **Prior pondering** section | OCA unreachable, or nothing matched | Expected. `ponder doctor` if you care |
+| Exit | Message                                                                                                                                                     | Cause                                                                                                                                                                                        | Fix                                                                                                                                                                                                             |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `2`  | `out of order: "ponder judge" satisfies judge, but this session owes decide.`                                                                               | A phase skipped or repeated                                                                                                                                                                  | Do what `NEXT:` says. The state machine is correcting your memory, not malfunctioning                                                                                                                           |
+| `2`  | `cannot stop: coverage is 0.67, not 1.0. 1 screen has never been graded.`                                                                                   | The coverage gate                                                                                                                                                                            | Grade the named units. A `unit-delete` does not shorten this list unless the unit was graded or is a verified phantom                                                                                           |
+| `2`  | `session <slug> is still open on pass N (<phase>).`                                                                                                         | `ponder apply` without `--dry-run` on an open session                                                                                                                                        | `--dry-run` to preview, or finish the pondering first                                                                                                                                                           |
+| `2`  | `session <slug> was aborted; there is no plan to apply.`                                                                                                    | `ponder apply` on an aborted session, with or without `--dry-run`                                                                                                                            | Nothing to fix. An abandoned pondering is not a plan - start a fresh session                                                                                                                                    |
+| `2`  | `pass N has not been judged.`                                                                                                                               | The session owes `decide` but `passes/NN/metrics.json` is missing - the phase machine catches an ordinary `decide`-before-`judge` first, so this one means the pass artefacts were disturbed | `ponder judge` again                                                                                                                                                                                            |
+| `1`  | `N problems in this delta batch - nothing was applied.` + `delta line 4: every delta needs a non-empty "why" - an unexplained revision is not a revision.`  | A delta without a reason                                                                                                                                                                     | Every delta carries a `why`. Nothing in the batch applied, so fix and re-run the whole file                                                                                                                     |
+| `1`  | `delta line 1: finding targets unknown unit "u.two" - add it first with a unit-add delta.`                                                                  | An `add` naming a unit that is not in the inventory _yet_                                                                                                                                    | Move the `unit-add` line above the `add`. Same file is fine; order is not optional                                                                                                                              |
+| `1`  | `unit "<id>" is claimed phantom, but a path it has carried exists: <abs> (carried by the unit-add that created it in pass 4).`                              | A `"phantom": true` on a unit that has, at some point, pointed at a file you can open                                                                                                        | Go and grade it. The file is right there. The check runs against every path the unit ever had, so moving the path first does not clear it                                                                       |
+| `1`  | `unit "<id>" is claimed phantom and none of the 2 paths it has carried (…) resolves under <root> - but that project root was guessed, not established (…).` | A `"phantom": true` under a project root no `--project` and no project marker established                                                                                                    | Check the `project` line from `ponder start` / `ponder status`. If the root is wrong, start again with `--project <path>`; if it is right, the claim is still uncheckable from there and the unit needs grading |
+| `1`  | `unit-edit may never set "id". The unit id is the join key between units.json and findings.json…`                                                           | A `unit-edit` trying to rename a unit                                                                                                                                                        | Ids do not move. If the id itself is wrong, `unit-delete` it and `unit-add` the corrected one, and pay the coverage                                                                                             |
+| `1`  | `"note" is not a settable unit field (label, path, kind, meta).`                                                                                            | A `unit-edit` setting something that is not one of the four                                                                                                                                  | Those four, and nothing else                                                                                                                                                                                    |
+| `1`  | `unit "<id>" was removed in pass 3 - a unit that has left the inventory is not edited back into shape, it is re-added.`                                     | A `unit-edit` on a removed unit                                                                                                                                                              | `unit-add` it back if it belongs in the subject                                                                                                                                                                 |
+| `2`  | `session <slug> does not reconcile with its ledger - 2 divergences.`                                                                                        | `judge`, `decide`, `report` or `apply` on state that disagrees with the ledger                                                                                                               | `ponder verify --session <slug>` for the diagnosis, then `ponder verify --repair` if the ledger is merely ahead. A state-ahead session is a hard error by design                                                |
+| `1`  | `--churn must be between 0 and 1 (got 1.2).`                                                                                                                | A prediction outside the 0-1 range the metric lives in                                                                                                                                       | Pick a number in range. `0` and `1.0` are both legal. On pass 1 nothing scores it - write the honest guess and put the content in `--claim`                                                                     |
+| `1`  | `overriding the "continue" advice with "stop" needs a --why of at least 12 characters (got 4).`                                                             | Thin override reason                                                                                                                                                                         | Write the actual reason. It is permanent in `report.md`                                                                                                                                                         |
+| `1`  | `session "ui-2026-08-24" already exists at …`                                                                                                               | `--slug` collision                                                                                                                                                                           | Pick another slug, or resume: `ponder status --session <slug>`                                                                                                                                                  |
+| `1`  | `<path> line 1 is not valid JSON: …`                                                                                                                        | A truncated or fenced JSONL line                                                                                                                                                             | Ask the batch agent for JSONL and nothing else - no prose, no code fences                                                                                                                                       |
+| `0`  | No **Prior pondering** section                                                                                                                              | OCA unreachable, or nothing matched                                                                                                                                                          | Expected. `ponder doctor` if you care                                                                                                                                                                           |
 
 One failure prints no error at all: a `unit-delete` on a never-graded unit succeeds, and coverage does
 not move. That is not a bug to route around. The unit left the inventory and stayed in the coverage

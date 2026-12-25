@@ -1,30 +1,44 @@
 ---
-import SiteLayout from "../../layouts/SiteLayout.astro";
 import Icon from "../../components/Icon.astro";
-import { getCollection } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
 import { assertUniqueSeriesPositions } from "../../lib/content-validation";
+import { getCollection } from "astro:content";
 
 export const prerender = true;
 
 const posts = await getCollection("posts");
-assertUniqueSeriesPositions(posts);
-const series = new Map(
-  posts.flatMap((post) =>
-    post.data.series
-      ? [[post.data.series.id, post.data.series.title] as const]
-      : [],
-  ),
-);
+const buildSeriesMap = (entries: typeof posts): Map<string, string> => {
+  assertUniqueSeriesPositions(entries);
+  return new Map(
+    entries.flatMap((post) =>
+      post.data.series ? [[post.data.series.id, post.data.series.title] as const] : [],
+    ),
+  );
+};
+const series = buildSeriesMap(posts);
 ---
 
 <SiteLayout title="文章系列" image="/open-graph/series.png">
   <section class="page-intro">
-    <p class="eyebrow"><a href="/posts/" title="文章索引"><Icon name="arrowLeft" /><span class="sr-only">文章索引</span></a></p>
+    <p class="eyebrow">
+      <a href="/posts/" title="文章索引">
+        <Icon name="arrowLeft" />
+        <span class="sr-only">文章索引</span>
+      </a>
+    </p>
     <h1>文章系列</h1>
   </section>
   <ul class="post-list">
-    {[...series].sort((first, second) => first[1].localeCompare(second[1])).map(([id, title]) => (
-      <li><article><h2><a href={`/series/${id}/`}>{title}</a></h2></article></li>
-    ))}
+    {[...series]
+      .toSorted((first, second) => first[1].localeCompare(second[1]))
+      .map(([id, title]) => (
+        <li>
+          <article>
+            <h2>
+              <a href={`/series/${id}/`}>{title}</a>
+            </h2>
+          </article>
+        </li>
+      ))}
   </ul>
 </SiteLayout>

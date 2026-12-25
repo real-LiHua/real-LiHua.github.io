@@ -16,18 +16,16 @@ export function assertUniqueSeriesPositions(entries: SeriesEntry[]): void {
 
   for (const entry of entries) {
     const { series } = entry.data;
-    if (!series) {
-      continue;
-    }
+    if (series) {
+      const key = `${series.id}:${series.order}`,
+        previousId = positions.get(key);
+      if (previousId !== undefined && previousId !== "") {
+        throw new Error(
+          `Series "${series.id}" has duplicate order ${series.order} in entries "${previousId}" and "${entry.id}".`,
+        );
+      }
 
-    const key = `${series.id}:${series.order}`;
-    const previousId = positions.get(key);
-    if (previousId) {
-      throw new Error(
-        `Series "${series.id}" has duplicate order ${series.order} in entries "${previousId}" and "${entry.id}".`,
-      );
+      positions.set(key, entry.id);
     }
-
-    positions.set(key, entry.id);
   }
 }

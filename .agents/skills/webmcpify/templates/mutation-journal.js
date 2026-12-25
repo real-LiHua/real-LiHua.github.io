@@ -37,7 +37,7 @@ const LOCK_CANDIDATES = [
     // held by this runner after the short acquisition subprocess exits.
     args: () => ["--exclusive", "3"],
     probeArgs: () => ["--exclusive", "--nonblock", "3"],
-    busyExitCode: 1
+    busyExitCode: 1,
   },
   {
     command: "lockf",
@@ -45,8 +45,8 @@ const LOCK_CANDIDATES = [
     // implies -k, so it neither opens by pathname nor removes the sidecar.
     args: () => ["-s", "3"],
     probeArgs: () => ["-s", "-t", "0", "3"],
-    busyExitCode: 75
-  }
+    busyExitCode: 75,
+  },
 ];
 function requireText(value, label) {
   if (!value.trim()) throw new Error(`${label} must be a non-empty string`);
@@ -59,7 +59,10 @@ function canonicalJson(value) {
   const serialize = (item) => {
     if (Array.isArray(item)) return `[${item.map(serialize).join(",")}]`;
     if (item && typeof item === "object") {
-      return `{${Object.keys(item).sort((left, right) => left < right ? -1 : left > right ? 1 : 0).map((key) => `${JSON.stringify(key)}:${serialize(item[key])}`).join(",")}}`;
+      return `{${Object.keys(item)
+        .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
+        .map((key) => `${JSON.stringify(key)}:${serialize(item[key])}`)
+        .join(",")}}`;
     }
     return JSON.stringify(item);
   };
@@ -78,13 +81,21 @@ async function syncDirectory(path, step) {
 }
 async function durableReplace(manifestPath, manifest, step) {
   const directory = dirname(manifestPath);
-  const temporary = join(directory, `.${basename(manifestPath)}.${process.pid}.${randomUUID()}.tmp`);
+  const temporary = join(
+    directory,
+    `.${basename(manifestPath)}.${process.pid}.${randomUUID()}.tmp`,
+  );
   const mode = (await step(() => stat(manifestPath))).mode & 511;
   let handle;
   try {
     handle = await step(() => open(temporary, "wx", mode));
-    await step(() => handle.writeFile(`${JSON.stringify(manifest, null, 2)}
-`, "utf8"));
+    await step(() =>
+      handle.writeFile(
+        `${JSON.stringify(manifest, null, 2)}
+`,
+        "utf8",
+      ),
+    );
     await step(() => handle.sync());
     await step(() => handle.close());
     handle = void 0;
@@ -103,7 +114,9 @@ async function readManifest(manifestPath) {
 }
 function unresolvedEntries(manifest) {
   validateJournals(manifest);
-  return manifest.tools.flatMap((tool) => tool.mutationExecutions.filter((entry) => entry.state === "started"));
+  return manifest.tools.flatMap((tool) =>
+    tool.mutationExecutions.filter((entry) => entry.state === "started"),
+  );
 }
 function validateJournals(manifest) {
   const toolIds = /* @__PURE__ */ new Set();
@@ -112,7 +125,10 @@ function validateJournals(manifest) {
     if (!tool || typeof tool !== "object" || Array.isArray(tool)) {
       throw new Error(`manifest tool ${toolIndex} must be an object`);
     }
-    const toolId = requireText(typeof tool.id === "string" ? tool.id : "", `manifest tool ${toolIndex} id`);
+    const toolId = requireText(
+      typeof tool.id === "string" ? tool.id : "",
+      `manifest tool ${toolIndex} id`,
+    );
     if (toolIds.has(toolId)) throw new Error(`duplicate manifest tool id: ${toolId}`);
     toolIds.add(toolId);
     if (!Array.isArray(tool.mutationExecutions)) {
@@ -124,23 +140,39 @@ function validateJournals(manifest) {
       }
       const entry = candidate;
       const label = `mutation execution ${toolId}[${entryIndex}]`;
-      requireText(typeof entry.executionId === "string" ? entry.executionId : "", `${label} executionId`);
+      requireText(
+        typeof entry.executionId === "string" ? entry.executionId : "",
+        `${label} executionId`,
+      );
       requireText(typeof entry.tool === "string" ? entry.tool : "", `${label} tool`);
       if (!Number.isInteger(entry.contractRevision) || entry.contractRevision < 1) {
         throw new Error(`${label} contractRevision must be a positive integer`);
       }
-      for (const field of ["origin", "role", "fixtureRevision", "argumentsFingerprint", "startedAt", "evidence"]) {
+      for (const field of [
+        "origin",
+        "role",
+        "fixtureRevision",
+        "argumentsFingerprint",
+        "startedAt",
+        "evidence",
+      ]) {
         requireText(typeof entry[field] === "string" ? entry[field] : "", `${label} ${field}`);
       }
       if (entry.state !== "started" && entry.state !== "reconciled") {
         throw new Error(`${label} has unknown state: ${String(entry.state)}`);
       }
       if (entry.parentExecutionId !== void 0) {
-        requireText(typeof entry.parentExecutionId === "string" ? entry.parentExecutionId : "", `${label} parentExecutionId`);
+        requireText(
+          typeof entry.parentExecutionId === "string" ? entry.parentExecutionId : "",
+          `${label} parentExecutionId`,
+        );
       }
       if (entry.state === "reconciled") {
         requireText(typeof entry.outcome === "string" ? entry.outcome : "", `${label} outcome`);
-        requireText(typeof entry.reconciledAt === "string" ? entry.reconciledAt : "", `${label} reconciledAt`);
+        requireText(
+          typeof entry.reconciledAt === "string" ? entry.reconciledAt : "",
+          `${label} reconciledAt`,
+        );
       }
       if (executions.has(entry.executionId)) {
         throw new Error(`duplicate mutation executionId: ${entry.executionId}`);
@@ -203,14 +235,24 @@ async function readOwnerMetadata(handle, step) {
   return value;
 }
 async function openLockFile(lockPath) {
-  const handle = await open(lockPath, constants.O_CREAT | constants.O_RDWR | constants.O_NOFOLLOW, 384);
+  const handle = await open(
+    lockPath,
+    constants.O_CREAT | constants.O_RDWR | constants.O_NOFOLLOW,
+    384,
+  );
   try {
     const info = await handle.stat();
     if (!info.isFile() || info.nlink !== 1) {
       throw new Error("manifest.lock must be a regular file with exactly one link");
     }
     const pathInfo = await lstat(lockPath);
-    if (!pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.nlink !== 1 || pathInfo.dev !== info.dev || pathInfo.ino !== info.ino) {
+    if (
+      !pathInfo.isFile() ||
+      pathInfo.isSymbolicLink() ||
+      pathInfo.nlink !== 1 ||
+      pathInfo.dev !== info.dev ||
+      pathInfo.ino !== info.ino
+    ) {
       throw new Error("manifest.lock identity changed while opening");
     }
     return { handle, identity: { dev: info.dev, ino: info.ino } };
@@ -222,7 +264,7 @@ async function openLockFile(lockPath) {
 async function runLockCommand(candidate, args, lockHandle, lockPath, timeoutMs) {
   const child = spawn(candidate.command, args, {
     detached: true,
-    stdio: ["ignore", "ignore", "pipe", lockHandle.fd]
+    stdio: ["ignore", "ignore", "pipe", lockHandle.fd],
   });
   let stderr = "";
   child.stderr?.setEncoding("utf8");
@@ -232,12 +274,14 @@ async function runLockCommand(candidate, args, lockHandle, lockPath, timeoutMs) 
   const exit = waitForChildExit(child);
   let timer;
   const timedOut = Symbol("timed-out");
-  const result = await (timeoutMs === void 0 ? exit : Promise.race([
-    exit,
-    new Promise((resolve) => {
-      timer = setTimeout(() => resolve(timedOut), timeoutMs);
-    })
-  ]));
+  const result = await (timeoutMs === void 0
+    ? exit
+    : Promise.race([
+        exit,
+        new Promise((resolve) => {
+          timer = setTimeout(() => resolve(timedOut), timeoutMs);
+        }),
+      ]));
   if (timer) clearTimeout(timer);
   if (result === timedOut) {
     try {
@@ -259,7 +303,7 @@ async function verifyLockHeld(candidate, lockPath, identity) {
     const result = await runLockCommand(candidate, candidate.probeArgs(), probe.handle, lockPath);
     if (result.code !== candidate.busyExitCode) {
       throw new Error(
-        `${candidate.command} descriptor lock did not remain held by the runner (${result.code ?? result.signal ?? "unknown"}): ${result.stderr.trim()}`
+        `${candidate.command} descriptor lock did not remain held by the runner (${result.code ?? result.signal ?? "unknown"}): ${result.stderr.trim()}`,
       );
     }
   } finally {
@@ -270,10 +314,16 @@ async function acquireLock(lockHandle, lockPath, lockIdentity, timeoutMs) {
   const unavailable = [];
   for (const candidate of LOCK_CANDIDATES) {
     try {
-      const result = await runLockCommand(candidate, candidate.args(), lockHandle, lockPath, timeoutMs);
+      const result = await runLockCommand(
+        candidate,
+        candidate.args(),
+        lockHandle,
+        lockPath,
+        timeoutMs,
+      );
       if (result.code !== 0) {
         throw new Error(
-          `${candidate.command} exited before lock acquisition (${result.code ?? result.signal ?? "unknown"}): ${result.stderr.trim()}`
+          `${candidate.command} exited before lock acquisition (${result.code ?? result.signal ?? "unknown"}): ${result.stderr.trim()}`,
         );
       }
       await verifyLockHeld(candidate, lockPath, lockIdentity);
@@ -287,7 +337,7 @@ async function acquireLock(lockHandle, lockPath, lockIdentity, timeoutMs) {
     }
   }
   throw new Error(
-    `mutation verification is not available: no supported advisory-lock command (${unavailable.join(", ")})`
+    `mutation verification is not available: no supported advisory-lock command (${unavailable.join(", ")})`,
   );
 }
 function waitForChildExit(child) {
@@ -324,7 +374,15 @@ class MutationJournal {
   #stableLockIdentity = "";
   #closed = false;
   #unresolved;
-  constructor(manifestPath, lockPath, ownerToken, lockHandle, lockIdentity, lockBackend, unresolved) {
+  constructor(
+    manifestPath,
+    lockPath,
+    ownerToken,
+    lockHandle,
+    lockIdentity,
+    lockBackend,
+    unresolved,
+  ) {
     this.manifestPath = manifestPath;
     this.lockPath = lockPath;
     this.ownerToken = ownerToken;
@@ -349,16 +407,22 @@ class MutationJournal {
         lockHandle,
         lockIdentity,
         candidate.command,
-        []
+        [],
       );
       const manifest = await journal.#ownedStep(() => readManifest(manifestPath));
       const ownerMetadata = await readOwnerMetadata(lockHandle, journal.#ownedStep);
       const manifestIdentity = manifest.mutationLockIdentity;
       const sidecarIdentity = ownerMetadata.lockIdentity;
-      if (manifestIdentity !== void 0 && (typeof manifestIdentity !== "string" || !manifestIdentity.trim())) {
+      if (
+        manifestIdentity !== void 0 &&
+        (typeof manifestIdentity !== "string" || !manifestIdentity.trim())
+      ) {
         throw new Error("manifest mutationLockIdentity must be a non-empty string");
       }
-      if (sidecarIdentity !== void 0 && (typeof sidecarIdentity !== "string" || !sidecarIdentity.trim())) {
+      if (
+        sidecarIdentity !== void 0 &&
+        (typeof sidecarIdentity !== "string" || !sidecarIdentity.trim())
+      ) {
         throw new Error("manifest.lock lockIdentity must be a non-empty string");
       }
       if (manifestIdentity && !sidecarIdentity) {
@@ -368,20 +432,24 @@ class MutationJournal {
         throw new Error("manifest.lock stable identity does not match the manifest");
       }
       journal.#stableLockIdentity = manifestIdentity ?? sidecarIdentity ?? randomUUID();
-      await writeOwnerMetadata(lockHandle, {
-        lockIdentity: journal.#stableLockIdentity,
-        ownerToken,
-        host: hostname(),
-        pid: process.pid,
-        lockBackend: candidate.command,
-        processStartedAt: new Date(Date.now() - process.uptime() * 1e3).toISOString(),
-        acquiredAt: (/* @__PURE__ */ new Date()).toISOString()
-      }, journal.#ownedStep);
+      await writeOwnerMetadata(
+        lockHandle,
+        {
+          lockIdentity: journal.#stableLockIdentity,
+          ownerToken,
+          host: hostname(),
+          pid: process.pid,
+          lockBackend: candidate.command,
+          processStartedAt: new Date(Date.now() - process.uptime() * 1e3).toISOString(),
+          acquiredAt: /* @__PURE__ */ new Date().toISOString(),
+        },
+        journal.#ownedStep,
+      );
       const migrated = await migrateManifest(
         manifestPath,
         manifest,
         journal.#stableLockIdentity,
-        journal.#ownedStep
+        journal.#ownedStep,
       );
       journal.#unresolved = unresolvedEntries(migrated);
       await journal.#checkOwnership();
@@ -415,12 +483,14 @@ class MutationJournal {
     }
     if (input.parentExecutionId) {
       const parent = unresolved.find((entry) => entry.executionId === input.parentExecutionId);
-      const parentOwner = manifest.tools.find(
-        (tool) => tool.mutationExecutions?.some((entry) => entry.executionId === input.parentExecutionId)
+      const parentOwner = manifest.tools.find((tool) =>
+        tool.mutationExecutions?.some((entry) => entry.executionId === input.parentExecutionId),
       );
       const unrelated = unresolved.filter((entry) => entry.executionId !== input.parentExecutionId);
       if (!parent || parentOwner !== owner || unrelated.length > 0) {
-        throw new Error("cleanup dispatch is allowed only for its sole unresolved parent execution");
+        throw new Error(
+          "cleanup dispatch is allowed only for its sole unresolved parent execution",
+        );
       }
     } else if (unresolved.length > 0) {
       throw new Error(`mutation dispatch blocked by ${unresolved.length} unresolved execution(s)`);
@@ -433,18 +503,22 @@ class MutationJournal {
       role: input.role,
       fixtureRevision: input.fixtureRevision,
       argumentsFingerprint: fingerprintArguments(input.arguments),
-      startedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      startedAt: /* @__PURE__ */ new Date().toISOString(),
       state: "started",
       evidence: input.evidence,
-      ...input.parentExecutionId ? { parentExecutionId: input.parentExecutionId } : {}
+      ...(input.parentExecutionId ? { parentExecutionId: input.parentExecutionId } : {}),
     };
     owner.mutationExecutions.push(execution);
     await durableReplace(this.manifestPath, manifest, this.#ownedStep);
     const stored = await this.#ownedStep(() => readManifest(this.manifestPath));
     validateJournals(stored);
-    const persisted = stored.tools.find((tool) => tool.id === manifestTool)?.mutationExecutions?.find((entry) => entry.executionId === execution.executionId);
+    const persisted = stored.tools
+      .find((tool) => tool.id === manifestTool)
+      ?.mutationExecutions?.find((entry) => entry.executionId === execution.executionId);
     if (!persisted || JSON.stringify(persisted) !== JSON.stringify(execution)) {
-      throw new Error(`pre-dispatch journal entry was not durably persisted: ${execution.executionId}`);
+      throw new Error(
+        `pre-dispatch journal entry was not durably persisted: ${execution.executionId}`,
+      );
     }
     this.#unresolved = unresolvedEntries(stored);
     await this.#checkOwnership();
@@ -457,23 +531,26 @@ class MutationJournal {
     requireText(input.evidence, "evidence");
     const manifest = await this.#ownedStep(() => readManifest(this.manifestPath));
     validateJournals(manifest);
-    const owner = manifest.tools.find(
-      (tool) => tool.mutationExecutions?.some((entry) => entry.executionId === executionId)
+    const owner = manifest.tools.find((tool) =>
+      tool.mutationExecutions?.some((entry) => entry.executionId === executionId),
     );
     const execution = owner?.mutationExecutions?.find((entry) => entry.executionId === executionId);
     if (!execution) throw new Error(`mutation execution not found: ${executionId}`);
-    if (execution.state !== "started") throw new Error(`mutation execution is already ${execution.state}: ${executionId}`);
+    if (execution.state !== "started")
+      throw new Error(`mutation execution is already ${execution.state}: ${executionId}`);
     if (!execution.parentExecutionId) {
       const unresolvedCleanup = owner?.mutationExecutions?.find(
-        (entry) => entry.parentExecutionId === executionId && entry.state === "started"
+        (entry) => entry.parentExecutionId === executionId && entry.state === "started",
       );
       if (unresolvedCleanup) {
-        throw new Error(`mutation execution has unresolved cleanup: ${unresolvedCleanup.executionId}`);
+        throw new Error(
+          `mutation execution has unresolved cleanup: ${unresolvedCleanup.executionId}`,
+        );
       }
     }
     execution.state = "reconciled";
     execution.outcome = input.outcome;
-    execution.reconciledAt = input.reconciledAt ?? (/* @__PURE__ */ new Date()).toISOString();
+    execution.reconciledAt = input.reconciledAt ?? /* @__PURE__ */ new Date().toISOString();
     execution.evidence = input.evidence;
     await durableReplace(this.manifestPath, manifest, this.#ownedStep);
     const stored = await this.#ownedStep(() => readManifest(this.manifestPath));
@@ -488,13 +565,17 @@ class MutationJournal {
     try {
       if (!failure) {
         await syncDirectory(dirname(this.manifestPath), this.#ownedStep);
-        await writeOwnerMetadata(this.#lockHandle, {
-          lockIdentity: this.#stableLockIdentity,
-          ownerToken: this.ownerToken,
-          host: hostname(),
-          pid: process.pid,
-          releasedAt: (/* @__PURE__ */ new Date()).toISOString()
-        }, this.#ownedStep);
+        await writeOwnerMetadata(
+          this.#lockHandle,
+          {
+            lockIdentity: this.#stableLockIdentity,
+            ownerToken: this.ownerToken,
+            host: hostname(),
+            pid: process.pid,
+            releasedAt: /* @__PURE__ */ new Date().toISOString(),
+          },
+          this.#ownedStep,
+        );
       }
     } catch (error) {
       failure = error;
@@ -518,9 +599,19 @@ class MutationJournal {
     }
     const [handleInfo, pathInfo] = await Promise.all([
       this.#lockHandle.stat(),
-      lstat(this.lockPath)
+      lstat(this.lockPath),
     ]);
-    if (!handleInfo.isFile() || handleInfo.nlink !== 1 || !pathInfo.isFile() || pathInfo.isSymbolicLink() || pathInfo.nlink !== 1 || handleInfo.dev !== this.#lockIdentity.dev || handleInfo.ino !== this.#lockIdentity.ino || pathInfo.dev !== this.#lockIdentity.dev || pathInfo.ino !== this.#lockIdentity.ino) {
+    if (
+      !handleInfo.isFile() ||
+      handleInfo.nlink !== 1 ||
+      !pathInfo.isFile() ||
+      pathInfo.isSymbolicLink() ||
+      pathInfo.nlink !== 1 ||
+      handleInfo.dev !== this.#lockIdentity.dev ||
+      handleInfo.ino !== this.#lockIdentity.ino ||
+      pathInfo.dev !== this.#lockIdentity.dev ||
+      pathInfo.ino !== this.#lockIdentity.ino
+    ) {
       throw new Error("mutation journal lock identity changed");
     }
   }
@@ -547,9 +638,4 @@ async function withMutationJournal(options, callback) {
     await journal.close();
   }
 }
-export {
-  MutationJournal,
-  fingerprintArguments,
-  openMutationJournal,
-  withMutationJournal
-};
+export { MutationJournal, fingerprintArguments, openMutationJournal, withMutationJournal };

@@ -12,7 +12,7 @@ export interface FeedPost extends PostDateSource {
 
 export function createRssItems(posts: FeedPost[], site: URL): RSSFeedItem[] {
   return posts
-    .sort(
+    .toSorted(
       (first, second) =>
         getPostDates(second).publishedAt.valueOf() - getPostDates(first).publishedAt.valueOf() ||
         first.id.localeCompare(second.id),
@@ -20,10 +20,10 @@ export function createRssItems(posts: FeedPost[], site: URL): RSSFeedItem[] {
     .map((post) => {
       const dates = getPostDates(post);
       return {
-        title: post.data.title,
         description: post.data.description,
-        pubDate: dates.publishedAt,
         link: new URL(`/posts/${post.id}/`, site).href,
+        pubDate: dates.publishedAt,
+        title: post.data.title,
       };
     });
 }

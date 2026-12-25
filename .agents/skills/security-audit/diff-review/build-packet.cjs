@@ -44,35 +44,35 @@
  * the repository and it has no dependencies.
  */
 
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const classes = require("../attack-classes.cjs");
 const frameworks = require("../framework-defaults.cjs");
 const orgContext = require("../org-context.cjs");
 const targetFiles = require("../target-files.cjs");
 const gate = require("./gate.cjs");
-const crypto = require("crypto");
-const { GitRefused, gitTarget } = require("../safe-git.cjs");
+const crypto = require("node:crypto");
+const { GitRefused, gitTarget } = require("../safe-git.cjs"),
 
-const PACKET_VERSION = 1;
-const EXIT_NOTHING_TO_REVIEW = 10;
-const DATA_MARKER = gate.CHANGE_MARKER;
-const THREAT_MODEL_PATHS = [
+ EXIT_NOTHING_TO_REVIEW = 10,
+ PACKET_VERSION = 1,
+ DATA_MARKER = gate.CHANGE_MARKER,
+ THREAT_MODEL_PATHS = [
   "THREAT-MODEL.md", "THREAT_MODEL.md", "THREATMODEL.md", "threat-model.md",
   "docs/THREAT-MODEL.md", "docs/threat-model.md", "docs/security/threat-model.md",
   "security/THREAT-MODEL.md", "security/threat-model.md", ".security/threat-model.md",
   ".github/THREAT-MODEL.md", ".gitlab/THREAT-MODEL.md",
-];
+],
 // When no known path exists: a file with this base name at another path, but not in a dependency or a test fixture.
-const THREAT_MODEL_NAME = /^threat[-_ ]?model\.(md|markdown|txt)$/i;
-const THREAT_MODEL_SKIP = /(^|\/)(node_modules|vendor|third_party|test|tests|__tests__|fixtures)\//;
+ THREAT_MODEL_NAME = /^threat[-_ ]?model\.(md|markdown|txt)$/i,
+ THREAT_MODEL_SKIP = /(^|\/)(node_modules|vendor|third_party|test|tests|__tests__|fixtures)\//,
 // The largest tool-call budget that the builder states. The host copy of the instructions states it.
-const BUDGET_MAX = 40;
-const HOST_INSTRUCTIONS = path.join(__dirname, "instructions.host.md");
-const LIMITS = Object.freeze({
+ BUDGET_MAX = 40,
+ HOST_INSTRUCTIONS = path.join(__dirname, "instructions.host.md"),
+ LIMITS = Object.freeze({
   gitOutputBytes: 256 * 1024 * 1024,
-  threatModelBytes: 60000,
-  threatModelFileBytes: 16 * 1024 * 1024, // a larger threat model file of the working tree is not read
+  threatModelBytes: 60_000,
+  threatModelFileBytes: 16 * 1024 * 1024, // A larger threat model file of the working tree is not read
   knownFindings: 30,
   listedFiles: 200,
   listedRanges: 200,
@@ -80,60 +80,55 @@ const LIMITS = Object.freeze({
   untrackedFileBytes: 1024 * 1024,
   // The changed files at head that select the companion classes and the framework defaults, and the bytes of each.
   selectionFiles: 200,
-  selectionFileBytes: 160000,
-});
+  selectionFileBytes: 160_000,
+}),
 
 // Files whose content is not shown. The change to them is still listed.
-const SKIP_RULES = [
+ SKIP_RULES = [
   ["lockfile", /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|go\.sum|composer\.lock|Gemfile\.lock|poetry\.lock|uv\.lock|Pipfile\.lock|pdm\.lock|flake\.lock|mix\.lock|packages\.lock\.json|gradle\.lockfile|pubspec\.lock|Podfile\.lock)$/],
   // `external` is a common name for first-party code below the top level.
   ["vendored", /(^|\/)(vendor|vendors|node_modules|third_party|third-party|thirdparty|bower_components)\/|^external\//],
   ["generated", /(\.min\.(js|css)|\.map|\.pb\.go|_pb2(_grpc)?\.py|\.pb\.(cc|h)|\.generated\.[a-z]+|\.g\.dart|\.snap)$|(^|\/)(__snapshots__|__generated__|generated|dist|\.yarn)\//],
   ["binary", /\.(png|jpe?g|gif|webp|ico|bmp|tiff?|pdf|woff2?|ttf|otf|eot|mp[34]|mov|avi|wav|ogg|zip|gz|tgz|bz2|xz|7z|jar|war|class|so|dylib|dll|exe|bin|wasm|pyc|o|a|keystore|jks)$/i],
   ["translation", /\.(po|pot|xlf|xliff|resx)$/i],
-];
+],
 // Test and document paths. The directory names ignore case. The file-name suffixes do not: `FooTest.java`
-// is a test, and `Contest.java`, `Audit.kt`, and `edit.php` are source files.
-const TEST_DIR = /(^|\/)(tests?|__tests__|testing|testdata|test-data|fixtures|e2e|integration-tests?|test-fixtures|testsuite|src\/test)(\/|$)/i;
+// Is a test, and `Contest.java`, `Audit.kt`, and `edit.php` are source files.
+ TEST_DIR = /(^|\/)(tests?|__tests__|testing|testdata|test-data|fixtures|e2e|integration-tests?|test-fixtures|testsuite|src\/test)(\/|$)/i,
 // A `spec` directory holds tests in some ecosystems and API descriptions in others.
-const SPEC_DIR = /(^|\/)specs?\//i;
-const SPEC_DATA = /\.(ya?ml|json|proto|graphql|wsdl|xsd)$/i;
-const TEST_FILE = new RegExp(
-  "(_test\\.(go|py|rb|rs|exs?|c|cc|cpp|dart)|_spec\\.rb|\\.(test|spec)\\.[cm]?[jt]sx?|(^|/)test_[^/]+\\.py|(^|/)conftest\\.py" +
-  "|Tests?\\.(java|kt|kts|scala|groovy|php|cs|swift)|Spec\\.(kt|scala|groovy|php)|Suite\\.(java|kt|scala)|[a-z0-9]IT\\.(java|kt))$");
-const DOC_DIR = /^(docs?|documentation)\/|(^|\/)(changelog\.d|\.changeset|\.changes|releasenotes|src\/changes)\//i;
-const DOC_FILE = new RegExp(
+ SPEC_DIR = /(^|\/)specs?\//i,
+ SPEC_DATA = /\.(ya?ml|json|proto|graphql|wsdl|xsd)$/i,
+ TEST_FILE = new RegExp(
+  String.raw`(_test\.(go|py|rb|rs|exs?|c|cc|cpp|dart)|_spec\.rb|\.(test|spec)\.[cm]?[jt]sx?|(^|/)test_[^/]+\.py|(^|/)conftest\.py` +
+  String.raw`|Tests?\.(java|kt|kts|scala|groovy|php|cs|swift)|Spec\.(kt|scala|groovy|php)|Suite\.(java|kt|scala)|[a-z0-9]IT\.(java|kt))$`),
+ DOC_DIR = /^(docs?|documentation)\/|(^|\/)(changelog\.d|\.changeset|\.changes|releasenotes|src\/changes)\//i,
+ DOC_FILE = new RegExp(
   // Upper case: a project document with any suffix (`LICENSE-MIT`, `CHANGELOG.old`).
-  "(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[-_ ]?NOTES|UPGRADING|AUTHORS|CONTRIBUTORS|LICEN[SC]E|NOTICE|COPYING)([-_.][^/]*)?$" +
+  `(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[-_ ]?NOTES|UPGRADING|AUTHORS|CONTRIBUTORS|LICEN[SC]E|NOTICE|COPYING)([-_.][^/]*)?$` +
   // Any case: the same names without an extension.
-  "|(^|/)([Cc]hange[Ll]og|[Cc]hanges|[Hh]istory|[Nn]ews|[Aa]uthors|[Cc]ontributors|[Ll]icen[sc]e|[Nn]otice|[Cc]opying)$" +
-  "|\\.(md|mdx|markdown|rst|adoc|txt)$");
+  `|(^|/)([Cc]hange[Ll]og|[Cc]hanges|[Hh]istory|[Nn]ews|[Aa]uthors|[Cc]ontributors|[Ll]icen[sc]e|[Nn]otice|[Cc]opying)$${ 
+  String.raw`|\.(md|mdx|markdown|rst|adoc|txt)$`}`),
 // Text files that steer an agent or a pipeline are reviewed even when they look like documentation.
 // An issue template or a pull request template steers neither: it is documentation.
-const ALWAYS_REVIEW = /(^|\/)(\.github\/(?!(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE)(\/|\.md$))|\.gitlab|\.claude\/|\.cursor|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$|SKILL\.md$|prompts?\/|(requirements|constraints)[^/]*\.txt$|CMakeLists\.txt$|robots\.txt$|security\.txt$|CODEOWNERS$)/i;
+ ALWAYS_REVIEW = /(^|\/)(\.github\/(?!(ISSUE_TEMPLATE|PULL_REQUEST_TEMPLATE)(\/|\.md$))|\.gitlab|\.claude\/|\.cursor|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$|SKILL\.md$|prompts?\/|(requirements|constraints)[^/]*\.txt$|CMakeLists\.txt$|robots\.txt$|security\.txt$|CODEOWNERS$)/i;
 
 class UsageError extends Error {}
 
 function parseArgs(argv) {
   const opts = {
-    repo: process.cwd(), base: null, head: "HEAD", mergeBase: true, threatModel: null, out: null, meta: null,
-    maxDiffBytes: 160000, context: 8, budget: null, lineNumbers: true, instructions: null,
-    baseline: null, orgContext: null,
-  };
-  const takesValue = {
-    "--repo": "repo", "--base": "base", "--head": "head", "--threat-model": "threatModel", "--out": "out",
-    "--meta": "meta", "--max-diff-bytes": "maxDiffBytes", "--context": "context", "--budget": "budget",
-    "--instructions": "instructions", "--baseline": "baseline", "--org-context": "orgContext",
-  };
-  const flags = {
-    "--no-merge-base": ["mergeBase", false], "--no-line-numbers": ["lineNumbers", false],
-    "--write-host-instructions": ["writeHostInstructions", true], "--accept-symlinks": ["acceptSymlinks", true], "--skip-symlinks": ["skipSymlinks", true],
+    base: null, baseline: null, budget: null, context: 8, head: "HEAD", instructions: null, lineNumbers: true, maxDiffBytes: 160_000, mergeBase: true, meta: null, orgContext: null, out: null, repo: process.cwd(), threatModel: null,
+  },
+   takesValue = {
+    "--base": "base", "--baseline": "baseline", "--budget": "budget", "--context": "context", "--head": "head", "--instructions": "instructions", "--max-diff-bytes": "maxDiffBytes", "--meta": "meta", "--org-context": "orgContext", "--out": "out", "--repo": "repo", "--threat-model": "threatModel",
+  },
+   flags = {
+    "--accept-symlinks": ["acceptSymlinks", true], "--no-line-numbers": ["lineNumbers", false], "--no-merge-base": ["mergeBase", false], "--skip-symlinks": ["skipSymlinks", true], "--write-host-instructions": ["writeHostInstructions", true],
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (hasOwn(takesValue, arg)) {
       // A value that starts with "--" is a flag whose own value is missing.
-      if (i + 1 >= argv.length || argv[i + 1].startsWith("--")) throw new UsageError(`${arg} needs a value`);
+      if (i + 1 >= argv.length || argv[i + 1].startsWith("--")) {throw new UsageError(`${arg} needs a value`);}
       opts[takesValue[arg]] = argv[i += 1];
     } else if (hasOwn(flags, arg)) {
       opts[flags[arg][0]] = flags[arg][1];
@@ -144,8 +139,8 @@ function parseArgs(argv) {
     }
   }
   for (const [flag, key] of [["--max-diff-bytes", "maxDiffBytes"], ["--context", "context"], ["--budget", "budget"]]) {
-    if (opts[key] === null || typeof opts[key] === "number") continue;
-    if (!/^\d{1,9}$/.test(opts[key])) throw new UsageError(`${flag} needs a non-negative integer`);
+    if (opts[key] === null || typeof opts[key] === "number") {continue;}
+    if (!/^\d{1,9}$/.test(opts[key])) {throw new UsageError(`${flag} needs a non-negative integer`);}
     opts[key] = Number(opts[key]);
   }
   try { targetFiles.checkLinkChoice(opts); } catch (error) { throw new UsageError(error.message); }
@@ -153,29 +148,29 @@ function parseArgs(argv) {
 }
 
 function hasOwn(value, key) {
-  return Object.prototype.hasOwnProperty.call(value, key);
+  return Object.hasOwn(value, key);
 }
 
 // The git output that parseDiff reads, whatever the user configuration says.
-// diff.srcPrefix and diff.dstPrefix are git 2.45+; an older git ignores them.
+// Diff.srcPrefix and diff.dstPrefix are git 2.45+; an older git ignores them.
 const OUTPUT_CONFIG = [["core.quotepath", "off"], ["color.ui", "false"], ["color.diff", "false"], ["diff.mnemonicPrefix", "false"], ["diff.noprefix", "false"],
-  ["diff.relative", "false"], ["diff.srcPrefix", "a/"], ["diff.dstPrefix", "b/"]];
+  ["diff.relative", "false"], ["diff.srcPrefix", "a/"], ["diff.dstPrefix", "b/"]],
 // The stderr of git when an object of a partial clone is missing (safe-git.cjs stops the lazy fetch).
-const PARTIAL_CLONE = /lazy fetching disabled|from promisor remote/;
+ PARTIAL_CLONE = /lazy fetching disabled|from promisor remote/;
 
 function makeGit(repo) {
   return function git(args, { allowFail = false, raw = false } = {}) {
     try {
       const out = gitTarget(repo, args, {
-        maxBuffer: LIMITS.gitOutputBytes, stdio: ["ignore", "pipe", "pipe"], env: { LC_ALL: "C" }, config: OUTPUT_CONFIG,
+        config: OUTPUT_CONFIG, env: { LC_ALL: "C" }, maxBuffer: LIMITS.gitOutputBytes, stdio: ["ignore", "pipe", "pipe"],
       });
       return raw ? out : out.toString("utf8");
     } catch (error) {
-      if (error instanceof GitRefused) throw new UsageError(error.message);
+      if (error instanceof GitRefused) {throw new UsageError(error.message);}
       const stderr = error.stderr ? error.stderr.toString("utf8") : "";
       // Also for allowFail: a missing object is not a missing file.
-      if (PARTIAL_CLONE.test(stderr)) throw new UsageError("the clone is partial (missing objects); audit a full clone");
-      if (allowFail) return null;
+      if (PARTIAL_CLONE.test(stderr)) {throw new UsageError("the clone is partial (missing objects); audit a full clone");}
+      if (allowFail) {return null;}
       const detail = stderr ? stderr.trim().split("\n")[0] : error.message;
       throw new UsageError(`git ${args.slice(0, 3).join(" ")} failed: ${detail}`);
     }
@@ -183,34 +178,34 @@ function makeGit(repo) {
 }
 
 function resolveBase(git, opts) {
-  const env = process.env;
-  const candidates = [];
-  if (opts.base) candidates.push(opts.base);
+  const {env} = process,
+   candidates = [];
+  if (opts.base) {candidates.push(opts.base);}
   else {
-    if (env.CI_MERGE_REQUEST_DIFF_BASE_SHA) candidates.push(env.CI_MERGE_REQUEST_DIFF_BASE_SHA);
-    if (env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME) candidates.push(`origin/${env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME}`);
-    if (env.GITHUB_BASE_REF) candidates.push(`origin/${env.GITHUB_BASE_REF}`);
-    if (env.BITBUCKET_PR_DESTINATION_BRANCH) candidates.push(`origin/${env.BITBUCKET_PR_DESTINATION_BRANCH}`);
+    if (env.CI_MERGE_REQUEST_DIFF_BASE_SHA) {candidates.push(env.CI_MERGE_REQUEST_DIFF_BASE_SHA);}
+    if (env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME) {candidates.push(`origin/${env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME}`);}
+    if (env.GITHUB_BASE_REF) {candidates.push(`origin/${env.GITHUB_BASE_REF}`);}
+    if (env.BITBUCKET_PR_DESTINATION_BRANCH) {candidates.push(`origin/${env.BITBUCKET_PR_DESTINATION_BRANCH}`);}
     candidates.push("origin/HEAD", "origin/main", "origin/master");
   }
   for (const ref of candidates) {
     const sha = git(["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], { allowFail: true });
-    if (sha) return { ref, sha: sha.trim() };
+    if (sha) {return { ref, sha: sha.trim() };}
   }
   throw new UsageError(`cannot resolve the base ref (tried: ${candidates.join(", ")}). Pass --base <ref> and fetch it first.`);
 }
 
 function unquoteGitPath(value) {
-  if (!value.startsWith('"')) return value;
-  const bytes = [];
-  const body = value.slice(1, value.endsWith('"') ? -1 : undefined);
+  if (!value.startsWith('"')) {return value;}
+  const bytes = [],
+   body = value.slice(1, value.endsWith('"') ? -1 : undefined);
   for (let i = 0; i < body.length; i += 1) {
     if (body[i] !== "\\") { bytes.push(...Buffer.from(body[i], "utf8")); continue; }
-    const next = body[i += 1];
-    const simple = { n: 10, t: 9, r: 13, '"': 34, "\\": 92, a: 7, b: 8, f: 12, v: 11 };
-    if (hasOwn(simple, next)) bytes.push(simple[next]);
-    else if (/[0-7]/.test(next)) { bytes.push(parseInt(body.slice(i, i + 3), 8)); i += 2; }
-    else bytes.push(...Buffer.from(next, "utf8"));
+    const next = body[i += 1],
+     simple = { '"': 34, "\\": 92, a: 7, b: 8, f: 12, n: 10, r: 13, t: 9, v: 11 };
+    if (hasOwn(simple, next)) {bytes.push(simple[next]);}
+    else if (/[0-7]/.test(next)) { bytes.push(Number.parseInt(body.slice(i, i + 3), 8)); i += 2; }
+    else {bytes.push(...Buffer.from(next, "utf8"));}
   }
   return Buffer.from(bytes).toString("utf8");
 }
@@ -220,21 +215,21 @@ const UNSAFE_CHARS = /[\u0000-\u0008\u000A-\u001F\u007F-\u009F\u061C\u200B-\u200
 
 /** Text as one visible line: each control or invisible character becomes a \uXXXX escape. */
 function visible(text) {
-  return text.replace(UNSAFE_CHARS, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  return text.replaceAll(UNSAFE_CHARS, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }
 
 /** Path from a `diff --git` line when the two names are equal. A rename has its own lines. */
 function headerPath(rest) {
   const plain = /^a\/(.*) b\/\1$/.exec(rest);
-  if (plain) return plain[1];
+  if (plain) {return plain[1];}
   const match = /^(?:"((?:[^"\\]|\\.)*)"|a\/(.*?)) (?:"((?:[^"\\]|\\.)*)"|b\/(.*))$/.exec(rest);
-  if (!match) return null;
+  if (!match) {return null;}
   const side = (quoted, bare, prefix) => {
-    if (quoted === undefined) return bare;
+    if (quoted === undefined) {return bare;}
     const name = unquoteGitPath(`"${quoted}"`);
     return name.startsWith(prefix) ? name.slice(prefix.length) : name;
-  };
-  const [oldName, newName] = [side(match[1], match[2], "a/"), side(match[3], match[4], "b/")];
+  },
+   [oldName, newName] = [side(match[1], match[2], "a/"), side(match[3], match[4], "b/")];
   return oldName === newName ? oldName : null;
 }
 
@@ -246,37 +241,37 @@ function patchPath(value) {
 /** Splits a unified diff into files with hunks and per-line head line numbers. */
 function parseDiff(text) {
   const files = [];
-  let file = null;
-  let hunk = null;
-  let oldLine = 0;
-  let newLine = 0;
+  let file = null,
+   hunk = null,
+   newLine = 0,
+   oldLine = 0;
   for (const line of text.split("\n")) {
     if (line.startsWith("diff --git ")) {
-      file = { oldPath: null, path: null, status: "modified", binary: false, header: [], hunks: [], added: 0, deleted: 0 };
+      file = { added: 0, binary: false, deleted: 0, header: [], hunks: [], oldPath: null, path: null, status: "modified" };
       files.push(file);
       hunk = null;
       const name = headerPath(line.slice(11));
-      if (name !== null) file.oldPath = file.path = name;
+      if (name !== null) {file.oldPath = file.path = name;}
       continue;
     }
-    if (!file) continue;
+    if (!file) {continue;}
     if (!hunk) {
       if (line.startsWith("@@ ")) {
-        // fall through to hunk handling
+        // Fall through to hunk handling
       } else {
         // Mode 120000 at head: the file is a symbolic link, and its diff is the link text.
-        if (/^(new file mode|new mode) 120000$/.test(line) || /^index \S+ 120000$/.test(line)) file.link = true;
-        if (line.startsWith("new file mode")) file.status = "added";
-        else if (line.startsWith("deleted file mode")) file.status = "deleted";
+        if (/^(new file mode|new mode) 120000$/.test(line) || /^index \S+ 120000$/.test(line)) {file.link = true;}
+        if (line.startsWith("new file mode")) {file.status = "added";}
+        else if (line.startsWith("deleted file mode")) {file.status = "deleted";}
         else if (line.startsWith("rename from ")) { file.status = "renamed"; file.oldPath = unquoteGitPath(line.slice(12)); }
-        else if (line.startsWith("rename to ")) file.path = unquoteGitPath(line.slice(10));
-        else if (line.startsWith("Binary files ") || line.startsWith("GIT binary patch")) file.binary = true;
+        else if (line.startsWith("rename to ")) {file.path = unquoteGitPath(line.slice(10));}
+        else if (line.startsWith("Binary files ") || line.startsWith("GIT binary patch")) {file.binary = true;}
         else if (line.startsWith("--- ")) {
           const p = patchPath(line.slice(4));
-          if (p !== "/dev/null") file.oldPath = p.replace(/^a\//, "");
+          if (p !== "/dev/null") {file.oldPath = p.replace(/^a\//, "");}
         } else if (line.startsWith("+++ ")) {
           const p = patchPath(line.slice(4));
-          if (p !== "/dev/null") file.path = p.replace(/^b\//, "");
+          if (p !== "/dev/null") {file.path = p.replace(/^b\//, "");}
         } else if (line.startsWith("old mode ")) { file.modeChange = true; file.oldMode = line.slice(9).trim(); }
         else if (line.startsWith("new mode ")) { file.modeChange = true; file.newMode = line.slice(9).trim(); }
         continue;
@@ -286,44 +281,44 @@ function parseDiff(text) {
     if (header) {
       oldLine = Number(header[1]);
       newLine = Number(header[3]);
-      hunk = { header: line, newStart: newLine, newCount: header[4] === undefined ? 1 : Number(header[4]), lines: [] };
+      hunk = { header: line, lines: [], newCount: header[4] === undefined ? 1 : Number(header[4]), newStart: newLine };
       file.hunks.push(hunk);
       continue;
     }
-    if (!hunk) continue;
+    if (!hunk) {continue;}
     const sign = line[0];
-    if (sign === "+") { hunk.lines.push({ sign, text: line.slice(1), n: newLine }); newLine += 1; file.added += 1; }
-    else if (sign === "-") { hunk.lines.push({ sign, text: line.slice(1), n: newLine, old: oldLine }); oldLine += 1; file.deleted += 1; }
-    else if (sign === " ") { hunk.lines.push({ sign, text: line.slice(1), n: newLine }); oldLine += 1; newLine += 1; }
-    else if (sign === "\\") hunk.lines.push({ sign, text: line.slice(1), n: newLine });
+    if (sign === "+") { hunk.lines.push({ n: newLine, sign, text: line.slice(1) }); newLine += 1; file.added += 1; }
+    else if (sign === "-") { hunk.lines.push({ n: newLine, old: oldLine, sign, text: line.slice(1) }); oldLine += 1; file.deleted += 1; }
+    else if (sign === " ") { hunk.lines.push({ n: newLine, sign, text: line.slice(1) }); oldLine += 1; newLine += 1; }
+    else if (sign === "\\") {hunk.lines.push({ n: newLine, sign, text: line.slice(1) });}
   }
-  for (const f of files) if (!f.path) f.path = f.oldPath;
+  for (const f of files) {if (!f.path) {f.path = f.oldPath;}}
   return files.filter((f) => f.path);
 }
 
 function classify(file) {
   const p = file.path;
-  if (file.binary) return { role: "skip", reason: "binary" };
-  for (const [reason, pattern] of SKIP_RULES) if (pattern.test(p)) return { role: "skip", reason };
-  if (ALWAYS_REVIEW.test(p)) return { role: "review", reason: null };
-  if (TEST_DIR.test(p) || TEST_FILE.test(p) || (SPEC_DIR.test(p) && !SPEC_DATA.test(p))) return { role: "low", reason: "test" };
-  if (DOC_DIR.test(p) || DOC_FILE.test(p)) return { role: "low", reason: "doc" };
-  return { role: "review", reason: null };
+  if (file.binary) {return { reason: "binary", role: "skip" };}
+  for (const [reason, pattern] of SKIP_RULES) {if (pattern.test(p)) {return { role: "skip", reason };}}
+  if (ALWAYS_REVIEW.test(p)) {return { reason: null, role: "review" };}
+  if (TEST_DIR.test(p) || TEST_FILE.test(p) || (SPEC_DIR.test(p) && !SPEC_DATA.test(p))) {return { reason: "test", role: "low" };}
+  if (DOC_DIR.test(p) || DOC_FILE.test(p)) {return { reason: "doc", role: "low" };}
+  return { reason: null, role: "review" };
 }
 
 /** Changed line ranges at head. A pure deletion maps to the line that follows it. */
 function changedRanges(file) {
   const ranges = [];
   for (const hunk of file.hunks) {
-    let start = null;
-    let end = null;
-    const flush = () => { if (start !== null) ranges.push([start, end]); start = end = null; };
+    let end = null,
+     start = null;
+    const flush = () => { if (start !== null) {ranges.push([start, end]);} start = end = null; };
     for (const line of hunk.lines) {
       if (line.sign === "+" || line.sign === "-") {
         const n = Math.max(1, line.n);
-        if (start === null) start = n;
+        if (start === null) {start = n;}
         end = Math.max(end === null ? n : end, n);
-      } else if (line.sign === " ") flush();
+      } else if (line.sign === " ") {flush();}
     }
     flush();
   }
@@ -337,38 +332,38 @@ function changedRanges(file) {
  * from a threat model cannot make the match slow.
  */
 function compileGlob(glob) {
-  const g = glob.replace(/^\.\//, "").replace(/^\//, "").replace(/\/+$/, "");
-  const tokens = [];
+  const g = glob.replace(/^\.\//, "").replace(/^\//, "").replace(/\/+$/, ""),
+   tokens = [];
   for (let i = 0; i < g.length; i += 1) {
     if (g[i] !== "*" || g[i + 1] !== "*") { tokens.push(g[i]); continue; }
-    while (g[i + 1] === "*") i += 1;
-    if (g[i + 1] === "/") { i += 1; tokens.push("**/"); } else tokens.push("**");
+    while (g[i + 1] === "*") {i += 1;}
+    if (g[i + 1] === "/") { i += 1; tokens.push("**/"); } else {tokens.push("**");}
   }
   return {
     glob,
     test(name) {
-      // at[p]: the tokens read so far can match the first p characters of the name.
+      // At[p]: the tokens read so far can match the first p characters of the name.
       let at = new Uint8Array(name.length + 1);
       at[0] = 1;
       for (const token of tokens) {
         const next = new Uint8Array(name.length + 1);
-        let seen = 0;
-        let any = 0;
+        let any = 0,
+         seen = 0;
         for (let p = 0; p <= name.length; p += 1) {
           const before = p > 0 ? name[p - 1] : "";
-          if (token === "**") next[p] = at[p] || (p > 0 && next[p - 1]) ? 1 : 0;
-          else if (token === "**/") next[p] = at[p] || (seen && before === "/") ? 1 : 0;
-          else if (token === "*") next[p] = at[p] || (p > 0 && next[p - 1] && before !== "/") ? 1 : 0;
-          else if (token === "?") next[p] = p > 0 && at[p - 1] && before !== "/" ? 1 : 0;
-          else next[p] = p > 0 && at[p - 1] && before === token ? 1 : 0;
+          if (token === "**") {next[p] = at[p] || (p > 0 && next[p - 1]) ? 1 : 0;}
+          else if (token === "**/") {next[p] = at[p] || (seen && before === "/") ? 1 : 0;}
+          else if (token === "*") {next[p] = at[p] || (p > 0 && next[p - 1] && before !== "/") ? 1 : 0;}
+          else if (token === "?") {next[p] = p > 0 && at[p - 1] && before !== "/" ? 1 : 0;}
+          else {next[p] = p > 0 && at[p - 1] && before === token ? 1 : 0;}
           seen = seen || at[p];
           any = any || next[p];
         }
-        if (!any) return false;
+        if (!any) {return false;}
         at = next;
       }
-      if (at[name.length]) return true;
-      for (let p = 0; p < name.length; p += 1) if (at[p] && name[p] === "/") return true;
+      if (at[name.length]) {return true;}
+      for (let p = 0; p < name.length; p += 1) {if (at[p] && name[p] === "/") {return true;}}
       return false;
     },
   };
@@ -379,43 +374,43 @@ function compileGlob(glob) {
  * the file with a threat model name that is the least deep, then first in byte order. Null when there is none.
  */
 function findThreatModelPath(paths) {
-  const listed = new Set(paths);
-  const known = THREAT_MODEL_PATHS.find((p) => listed.has(p));
-  if (known) return known;
-  const depth = (p) => p.split("/").length;
-  const found = paths.filter((p) => THREAT_MODEL_NAME.test(p.slice(p.lastIndexOf("/") + 1)) && !THREAT_MODEL_SKIP.test(p))
+  const listed = new Set(paths),
+   known = THREAT_MODEL_PATHS.find((p) => listed.has(p));
+  if (known) {return known;}
+  const depth = (p) => p.split("/").length,
+   found = paths.filter((p) => THREAT_MODEL_NAME.test(p.slice(p.lastIndexOf("/") + 1)) && !THREAT_MODEL_SKIP.test(p))
     .sort((a, b) => depth(a) - depth(b) || Buffer.compare(Buffer.from(a), Buffer.from(b)));
-  return found.length ? found[0] : null;
+  return found.length > 0 ? found[0] : null;
 }
 
 /** Reads surfaces (`### S1 name` with a `paths:` entry) from a threat model in the skill's format. */
 function parseThreatModel(text) {
   const surfaces = [];
-  let current = null;
-  let list = null; // the text of a `paths:` entry that can continue on the next line
-  const lines = text.split("\n");
-  const closeSurface = (end) => { if (current && current.end === null) current.end = end; };
-  const closeList = () => {
-    if (list === null) return;
-    const quoted = list.match(/`[^`]+`/g);
-    const items = quoted ? quoted.map((q) => q.slice(1, -1)) : list.split(",");
+  let current = null,
+   list = null; // The text of a `paths:` entry that can continue on the next line
+  const lines = text.split("\n"),
+   closeSurface = (end) => { if (current?.end === null) {current.end = end;} },
+   closeList = () => {
+    if (list === null) {return;}
+    const quoted = list.match(/`[^`]+`/g),
+     items = quoted ? quoted.map((q) => q.slice(1, -1)) : list.split(",");
     for (const item of items) {
       const glob = item.trim();
-      if (glob && glob.length < 300) current.globs.push(glob);
+      if (glob && glob.length < 300) {current.globs.push(glob);}
     }
     list = null;
   };
   for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i];
-    const heading = /^(#{1,6})\s+(.*)$/.exec(line);
+    const line = lines[i],
+     heading = /^(#{1,6})\s+(.*)$/.exec(line);
     if (heading) {
       closeList();
-      const level = heading[1].length;
-      const surface = level >= 2 && level <= 4 ? /^(S\d+)\b[\s:.—-]*(.*)$/.exec(heading[2]) : null;
+      const level = heading[1].length,
+       surface = level >= 2 && level <= 4 ? /^(S\d+)\b[\s:.—-]*(.*)$/.exec(heading[2]) : null;
       if (surface) {
         closeSurface(i);
         // `start` and `end` are the lines of the surface, and `pathLines` the lines of its `paths:` entries.
-        current = { id: surface[1], name: surface[2].trim(), level, globs: [], start: i, end: null, pathLines: [] };
+        current = { end: null, globs: [], id: surface[1], level, name: surface[2].trim(), pathLines: [], start: i };
         surfaces.push(current);
       } else if (current && level <= current.level) {
         // A heading at the level of the surface or above it ends the surface. A deeper heading is a part of it.
@@ -436,7 +431,7 @@ function parseThreatModel(text) {
   }
   closeList();
   closeSurface(lines.length);
-  for (const s of surfaces) s.patterns = s.globs.map(compileGlob);
+  for (const s of surfaces) {s.patterns = s.globs.map(compileGlob);}
   return surfaces;
 }
 
@@ -445,18 +440,18 @@ function parseThreatModel(text) {
  * The sections that apply to every change (principals, wanted, not wanted, validation, global invariants) stay whole.
  */
 function focusThreatModel(text, surfaces, touched) {
-  const lines = text.split("\n");
-  const out = [];
-  let reduced = 0;
-  let at = 0;
+  const lines = text.split("\n"),
+   out = [];
+  let at = 0,
+   reduced = 0;
   for (const s of surfaces) {
-    if (touched.has(s.id) || s.end - s.start <= s.pathLines.length + 2) continue;
+    if (touched.has(s.id) || s.end - s.start <= s.pathLines.length + 2) {continue;}
     out.push(...lines.slice(at, s.start + 1), ...s.pathLines.map((i) => lines[i]), "[not shown: the change does not touch this surface]", "");
     at = s.end;
     reduced += 1;
   }
   out.push(...lines.slice(at));
-  return { text: out.join("\n"), reduced };
+  return { reduced, text: out.join("\n") };
 }
 
 const isChange = (line) => line.sign === "+" || line.sign === "-";
@@ -470,11 +465,11 @@ const isChange = (line) => line.sign === "+" || line.sign === "-";
 function renderFileDiff(file, lineNumbers, maxBytes) {
   const head = [`--- ${file.status === "added" ? "/dev/null" : `a/${visible(file.oldPath)}`}`,
     `+++ ${file.status === "deleted" ? "/dev/null" : `b/${visible(file.path)}`}`];
-  if (file.status === "renamed") head.unshift(`renamed from ${visible(file.oldPath)}`);
+  if (file.status === "renamed") {head.unshift(`renamed from ${visible(file.oldPath)}`);}
   const parts = [head.join("\n")];
-  let bytes = parts[0].length;
-  let shown = 0;
-  let cutAt = null;
+  let bytes = parts[0].length,
+   cutAt = null,
+   shown = 0;
   const left = [];
   for (const hunk of file.hunks) {
     const body = hunk.lines.filter((line) => line.sign !== "\\");
@@ -482,15 +477,15 @@ function renderFileDiff(file, lineNumbers, maxBytes) {
     const lines = [visible(hunk.header)];
     for (const line of body) {
       const text = visible(line.text.replace(/\r$/, ""));
-      if (!lineNumbers) lines.push(`${line.sign}${text}`);
-      else if (line.sign === "-") lines.push(`      -${text}`);
-      else lines.push(`${String(line.n).padStart(5)} ${line.sign}${text}`);
+      if (!lineNumbers) {lines.push(`${line.sign}${text}`);}
+      else if (line.sign === "-") {lines.push(`      -${text}`);}
+      else {lines.push(`${String(line.n).padStart(5)} ${line.sign}${text}`);}
     }
     let chunk = lines.join("\n");
     if (bytes + chunk.length > maxBytes) {
       if (shown > 0) { left.push(body); continue; }
-      let size = bytes;
-      let keep = 0;
+      let size = bytes,
+       keep = 0;
       while (keep < lines.length && size + lines[keep].length + 1 <= maxBytes) { size += lines[keep].length + 1; keep += 1; }
       if (keep < 2) { left.push(body); continue; }
       chunk = lines.slice(0, keep).join("\n");
@@ -501,9 +496,9 @@ function renderFileDiff(file, lineNumbers, maxBytes) {
     bytes += chunk.length + 1;
     shown += 1;
   }
-  const missingLines = left.reduce((n, body) => n + body.filter(isChange).length, 0);
-  const missing = file.status === "deleted" ? [] : changedRanges({ hunks: left.map((lines) => ({ lines })) });
-  return { text: parts.join("\n"), bytes, shown, cutAt: missingLines > 0 ? cutAt : null, missing, missingLines };
+  const missingLines = left.reduce((n, body) => n + body.filter(isChange).length, 0),
+   missing = file.status === "deleted" ? [] : changedRanges({ hunks: left.map((lines) => ({ lines })) });
+  return { bytes, cutAt: missingLines > 0 ? cutAt : null, missing, missingLines, shown, text: parts.join("\n") };
 }
 
 /** An untracked file of the working tree as an added file. Null when it is not a regular file or a link. */
@@ -515,41 +510,40 @@ function renderFileDiff(file, lineNumbers, maxBytes) {
 function headTexts(git, top, review, headSha) {
   return review.filter((f) => f.status !== "deleted" && !f.binary).slice(0, LIMITS.selectionFiles).map((f) => {
     let text = "";
-    if (headSha) text = git(["show", `${headSha}:${f.path}`], { allowFail: true }) || "";
+    if (headSha) {text = git(["show", `${headSha}:${f.path}`], { allowFail: true }) || "";}
     else {
       try {
-        const full = path.join(top, f.path);
-        const stat = fs.lstatSync(full);
-        if (stat.isSymbolicLink()) text = fs.readlinkSync(full);
-        else if (stat.isFile()) text = fs.readFileSync(full, "utf8");
-      } catch (_) { /* not readable: no text */ }
+        const full = path.join(top, f.path),
+         stat = fs.lstatSync(full);
+        if (stat.isSymbolicLink()) {text = fs.readlinkSync(full);}
+        else if (stat.isFile()) {text = fs.readFileSync(full, "utf8");}
+      } catch { /* Not readable: no text */ }
     }
     return { path: f.path, text: text.slice(0, LIMITS.selectionFileBytes) };
   });
 }
 
 function untrackedFile(top, rel) {
-  const file = { oldPath: null, path: rel, status: "added", binary: false, header: [], hunks: [], added: 0, deleted: 0 };
+  const file = { added: 0, binary: false, deleted: 0, header: [], hunks: [], oldPath: null, path: rel, status: "added" };
   let text;
   try {
-    const full = path.join(top, rel);
-    const stat = fs.lstatSync(full);
+    const full = path.join(top, rel),
+     stat = fs.lstatSync(full);
     // Like git, a link is its target path. The file that the link names is not read.
-    if (stat.isSymbolicLink()) { text = fs.readlinkSync(full); file.link = true; } else if (!stat.isFile()) return null;
+    if (stat.isSymbolicLink()) { text = fs.readlinkSync(full); file.link = true; } else if (!stat.isFile()) {return null;}
     else if (stat.size > LIMITS.untrackedFileBytes) { file.binary = true; return file; }
     else {
       const data = fs.readFileSync(full);
       if (data.subarray(0, 8000).includes(0)) { file.binary = true; return file; }
       text = data.toString("utf8");
     }
-  } catch (error) { return null; }
-  if (text === "") return file;
+  } catch { return null; }
+  if (text === "") {return file;}
   const lines = text.split("\n");
-  if (lines[lines.length - 1] === "") lines.pop();
+  if (lines.at(-1) === "") {lines.pop();}
   file.added = lines.length;
   file.hunks.push({
-    header: `@@ -0,0 +1${lines.length === 1 ? "" : `,${lines.length}`} @@`, newStart: 1, newCount: lines.length,
-    lines: lines.map((line, index) => ({ sign: "+", text: line, n: index + 1 })),
+    header: `@@ -0,0 +1${lines.length === 1 ? "" : `,${lines.length}`} @@`, lines: lines.map((line, index) => ({ n: index + 1, sign: "+", text: line })), newCount: lines.length, newStart: 1,
   });
   return file;
 }
@@ -566,17 +560,17 @@ function formatRanges(ranges, max = LIMITS.listedRanges) {
 /** The target of a changed file that is a symbolic link at head: its link text, the added line of its diff. */
 function linkTarget(file) {
   const added = file.hunks.flatMap((h) => h.lines).filter((l) => l.sign === "+");
-  return added.length ? `\`${visible(added[added.length - 1].text.slice(0, 300))}\`` : "a path that the diff does not show";
+  return added.length > 0 ? `\`${visible(added.at(-1).text.slice(0, 300))}\`` : "a path that the diff does not show";
 }
 
 /** The changed lines of a file that the packet does not hold, as the file list states them. */
 function missingText(file) {
-  if (file.status === "deleted") return `${file.missingLines} removed line${file.missingLines === 1 ? "" : "s"} of the deleted file`;
+  if (file.status === "deleted") {return `${file.missingLines} removed line${file.missingLines === 1 ? "" : "s"} of the deleted file`;}
   return `changed lines at head: ${formatRanges(file.missing)}`;
 }
 
-const KNOWN_ID = gate.KNOWN_ID;
-const SEVERITY_ORDER = [...gate.SEVERITIES].reverse();
+const {KNOWN_ID} = gate,
+ SEVERITY_ORDER = [...gate.SEVERITIES].reverse();
 
 /**
  * The findings of the last audit in the files of the change. The baseline is the output of an earlier review,
@@ -587,26 +581,25 @@ function knownFindings(file, review) {
   try { data = JSON.parse(fs.readFileSync(file, "utf8")); } catch (error) {
     throw new UsageError(`cannot read --baseline ${file} (${error.code || "not JSON"})`);
   }
-  if (data === null || typeof data !== "object" || !Array.isArray(data.findings)) throw new UsageError(`--baseline ${file} is not a baseline: no \`findings\` array`);
-  const text = (value, max) => (typeof value === "string" ? visible(value.replace(/\s+/g, " ").trim()).slice(0, max) : "");
+  if (data === null || typeof data !== "object" || !Array.isArray(data.findings)) {throw new UsageError(`--baseline ${file} is not a baseline: no \`findings\` array`);}
+  const text = (value, max) => (typeof value === "string" ? visible(value.replaceAll(/\s+/g, " ").trim()).slice(0, max) : ""),
   // A finding of a file that the change renames is shown at the new path.
-  const now = new Map();
-  for (const f of review) { now.set(f.path, f.path); if (f.oldPath && !now.has(f.oldPath)) now.set(f.oldPath, f.path); }
+   now = new Map();
+  for (const f of review) { now.set(f.path, f.path); if (f.oldPath && !now.has(f.oldPath)) {now.set(f.oldPath, f.path);} }
   const inChange = data.findings.filter((k) => k !== null && typeof k === "object" && typeof k.id === "string" && KNOWN_ID.test(k.id)
     && typeof k.file === "string" && now.has(k.file) && typeof k.title === "string" && SEVERITY_ORDER.includes(k.severity));
-  inChange.sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  inChange.sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity) || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0)));
   const known = inChange.slice(0, LIMITS.knownFindings).map((k) => ({
-    id: k.id, file: now.get(k.file), line: Number.isInteger(k.line) && k.line > 0 ? k.line : null, severity: k.severity,
-    category: text(k.category, 60), title: text(k.title, 160), missing_control: text(k.missing_control, 300),
-  }));
-  const commit = typeof data.commit === "string" && /^[0-9a-f]{7,64}$/.test(data.commit) ? data.commit : null;
+    category: text(k.category, 60), file: now.get(k.file), id: k.id, line: Number.isInteger(k.line) && k.line > 0 ? k.line : null, missing_control: text(k.missing_control, 300), severity: k.severity, title: text(k.title, 160),
+  })),
+   commit = typeof data.commit === "string" && /^[0-9a-f]{7,64}$/.test(data.commit) ? data.commit : null,
   // How many of the changed files that were there before the change the audit read. A file that the change adds
-  // has no earlier defect. A baseline without a `files` map gives no count.
-  const audited = data.files !== null && typeof data.files === "object" && !Array.isArray(data.files) ? data.files : null;
-  const has = (name) => typeof name === "string" && Object.prototype.hasOwnProperty.call(audited, name);
-  const atBase = review.filter((f) => f.status !== "added");
-  const filesInAudit = audited ? atBase.filter((f) => has(f.path) || has(f.oldPath)).length : null;
-  return { commit, total: data.findings.length, inChange: inChange.length, filesAtBase: atBase.length, filesInAudit, known };
+  // Has no earlier defect. A baseline without a `files` map gives no count.
+   audited = data.files !== null && typeof data.files === "object" && !Array.isArray(data.files) ? data.files : null,
+   has = (name) => typeof name === "string" && Object.hasOwn(audited, name),
+   atBase = review.filter((f) => f.status !== "added"),
+   filesInAudit = audited ? atBase.filter((f) => has(f.path) || has(f.oldPath)).length : null;
+  return { commit, filesAtBase: atBase.length, filesInAudit, inChange: inChange.length, known, total: data.findings.length };
 }
 
 function fence(text) {
@@ -617,22 +610,22 @@ function fence(text) {
 
 function build(opts) {
   const repo = path.resolve(opts.repo);
-  if (!fs.existsSync(repo) || !fs.statSync(repo).isDirectory()) throw new UsageError(`--repo is not a directory: ${opts.repo}`);
-  const git = makeGit(repo);
-  const top = git(["rev-parse", "--show-toplevel"]).trim();
-  const warnings = [];
-  const base = resolveBase(git, opts);
-  const worktree = opts.head === "WORKTREE";
-  const headSha = worktree ? null : git(["rev-parse", "--verify", `${opts.head}^{commit}`]).trim();
+  if (!fs.existsSync(repo) || !fs.statSync(repo).isDirectory()) {throw new UsageError(`--repo is not a directory: ${opts.repo}`);}
+  const git = makeGit(repo),
+   top = git(["rev-parse", "--show-toplevel"]).trim(),
+   warnings = [],
+   base = resolveBase(git, opts),
+   worktree = opts.head === "WORKTREE",
+   headSha = worktree ? null : git(["rev-parse", "--verify", `${opts.head}^{commit}`]).trim();
   let from = base.sha;
   if (opts.mergeBase) {
     const mergeBase = git(["merge-base", base.sha, headSha || "HEAD"], { allowFail: true });
-    if (mergeBase) from = mergeBase.trim();
-    else warnings.push("no merge base found (shallow clone?); the diff is base..head and can include changes from the target branch");
+    if (mergeBase) {from = mergeBase.trim();}
+    else {warnings.push("no merge base found (shallow clone?); the diff is base..head and can include changes from the target branch");}
   }
-  const range = worktree ? [from] : [from, headSha];
-  const diffText = git(["diff", "-M", `-U${opts.context}`, ...range, "--"]);
-  const files = parseDiff(diffText);
+  const range = worktree ? [from] : [from, headSha],
+   diffText = git(["diff", "-M", `-U${opts.context}`, ...range, "--"]),
+   files = parseDiff(diffText);
   if (worktree) {
     // `git diff <base>` does not list a new file that is not staged.
     const untracked = git(["ls-files", "--others", "--exclude-standard", "--full-name", "-z", ":/"]).split("\0").filter(Boolean);
@@ -646,21 +639,21 @@ function build(opts) {
   for (const file of files) {
     Object.assign(file, classify(file));
     // A rename keeps the review of its old path: a reviewed file that moves to a test, document, or skipped path is
-    // still reviewed. Production code can import it there, and the move can hide a change of content.
+    // Still reviewed. Production code can import it there, and the move can hide a change of content.
     file.demoted = file.status === "renamed" && file.role !== "review" && file.oldPath !== null && !file.binary
-      && classify({ path: file.oldPath, binary: false }).role === "review";
-    if (file.demoted) Object.assign(file, { role: "review", reason: null });
+      && classify({ binary: false, path: file.oldPath }).role === "review";
+    if (file.demoted) {Object.assign(file, { reason: null, role: "review" });}
     file.ranges = file.status === "deleted" ? [] : changedRanges(file);
     // A rename can move a file from a path that is not reviewed to a path that is, with or without a change of content.
     file.promoted = file.status === "renamed" && file.role === "review" && file.oldPath !== null
-      && (classify({ path: file.oldPath, binary: file.binary }).role !== "review" || (ALWAYS_REVIEW.test(file.path) && !ALWAYS_REVIEW.test(file.oldPath)));
+      && (classify({ binary: file.binary, path: file.oldPath }).role !== "review" || (ALWAYS_REVIEW.test(file.path) && !ALWAYS_REVIEW.test(file.oldPath)));
   }
-  const review = files.filter((f) => f.role === "review" && (f.hunks.length > 0 || f.modeChange || f.promoted));
+  const review = files.filter((f) => f.role === "review" && (f.hunks.length > 0 || f.modeChange || f.promoted)),
 
   // Threat model: read from the base so that the change under review cannot rewrite its own rules.
-  const tm = { path: null, source: "none", sha256: null, changedInDiff: false, structured: false, text: null };
-  const listZ = (args) => git(args).split("\0").filter(Boolean);
-  const tmAt = (rev) => {
+   tm = { changedInDiff: false, path: null, sha256: null, source: "none", structured: false, text: null },
+   listZ = (args) => git(args).split("\0").filter(Boolean),
+   tmAt = (rev) => {
     let candidate = opts.threatModel;
     if (!candidate) {
       // The files of the working tree: tracked and untracked, but not the tracked files that it deleted.
@@ -668,22 +661,22 @@ function build(opts) {
       if (rev === null) {
         const deleted = new Set(listZ(["ls-files", "--deleted", "--full-name", "-z", ":/"]));
         paths = listZ(["ls-files", "--cached", "--others", "--exclude-standard", "--full-name", "-z", ":/"]).filter((p) => !deleted.has(p));
-      } else paths = listZ(["ls-tree", "-r", "-z", "--name-only", "--full-tree", rev]);
+      } else {paths = listZ(["ls-tree", "-r", "-z", "--name-only", "--full-tree", rev]);}
       candidate = findThreatModelPath(paths);
-      if (!candidate) return null;
+      if (!candidate) {return null;}
     }
     if (rev === null) {
       // The working tree: a link is read only with --accept-symlinks; a FIFO or a device never.
-      const read = targetFiles.readTarget(top, candidate, { maxBytes: LIMITS.threatModelFileBytes, acceptLinks: opts.acceptSymlinks });
-      if (read.text !== undefined) return { path: candidate, text: read.text };
-      if (read.skip !== "not found") tm.skipped = { path: candidate, reason: read.skip };
+      const read = targetFiles.readTarget(top, candidate, { acceptLinks: opts.acceptSymlinks, maxBytes: LIMITS.threatModelFileBytes });
+      if (read.text !== undefined) {return { path: candidate, text: read.text };}
+      if (read.skip !== "not found") {tm.skipped = { path: candidate, reason: read.skip };}
       return null;
     }
     const text = git(["show", `${rev}:${candidate}`], { allowFail: true });
     return text === null ? null : { path: candidate, text };
-  };
-  const atBase = tmAt(from);
-  if (atBase) Object.assign(tm, { path: atBase.path, source: "base", text: atBase.text });
+  },
+   atBase = tmAt(from);
+  if (atBase) {Object.assign(tm, { path: atBase.path, source: "base", text: atBase.text });}
   else {
     const atHead = tmAt(worktree ? null : headSha);
     if (atHead) {
@@ -691,7 +684,7 @@ function build(opts) {
       warnings.push(`the threat model ${atHead.path} is new in this change; it was written by the change author and needs human review`);
     }
   }
-  if (tm.text === null && tm.skipped) warnings.push(`the threat model at ${visible(tm.skipped.path)} was not read: ${tm.skipped.reason}`);
+  if (tm.text === null && tm.skipped) {warnings.push(`the threat model at ${visible(tm.skipped.path)} was not read: ${tm.skipped.reason}`);}
   if (tm.text !== null) {
     tm.sha256 = crypto.createHash("sha256").update(tm.text).digest("hex");
     tm.changedInDiff = files.some((f) => f.path === tm.path || f.oldPath === tm.path);
@@ -702,8 +695,8 @@ function build(opts) {
   let surfaces = tm.text ? parseThreatModel(tm.text) : [];
   if (tm.text !== null && tm.text.length > LIMITS.threatModelBytes) {
     // A long file keeps the surfaces that the change touches. The cut is for what is still too long after that.
-    const touched = new Set(surfaces.filter((s) => review.some((f) => s.patterns.some((p) => p.test(f.path)))).map((s) => s.id));
-    const focused = focusThreatModel(tm.text, surfaces, touched);
+    const touched = new Set(surfaces.filter((s) => review.some((f) => s.patterns.some((p) => p.test(f.path)))).map((s) => s.id)),
+     focused = focusThreatModel(tm.text, surfaces, touched);
     if (focused.reduced > 0) {
       tm.text = focused.text;
       warnings.push(`the threat model is longer than the packet limit: ${focused.reduced} surfaces that the change does not touch are shown as heading and paths`);
@@ -723,13 +716,13 @@ function build(opts) {
     try { context = orgContext.readContext(null, opts.orgContext); } catch (error) { throw new UsageError(error.message); }
   } else {
     const atBase = git(["show", `${from}:${orgContext.REPO_FILE}`], { allowFail: true });
-    if (atBase !== null) context = orgContext.fromText(orgContext.REPO_FILE, atBase);
+    if (atBase !== null) {context = orgContext.fromText(orgContext.REPO_FILE, atBase);}
     if (files.some((f) => f.path === orgContext.REPO_FILE || f.oldPath === orgContext.REPO_FILE)) {
-      warnings.push(atBase !== null ? `this change edits ${orgContext.REPO_FILE}; the review uses the version from the base and the edit needs human review`
-        : `${orgContext.REPO_FILE} is new in this change; the review uses it after it merges`);
+      warnings.push(atBase === null ? `${orgContext.REPO_FILE} is new in this change; the review uses it after it merges`
+        : `this change edits ${orgContext.REPO_FILE}; the review uses the version from the base and the edit needs human review`);
     }
   }
-  if (context && context.skipped.length) warnings.push(`${context.source}: ${context.skipped.length} topics without a Signals: line with words or without text are not used: ${context.skipped.slice(0, 5).join(", ")}`);
+  if (context && context.skipped.length > 0) {warnings.push(`${context.source}: ${context.skipped.length} topics without a Signals: line with words or without text are not used: ${context.skipped.slice(0, 5).join(", ")}`);}
 
   // The skill's own files must not be edited by the change that they review.
   const skillDir = path.relative(top, __dirname);
@@ -738,12 +731,12 @@ function build(opts) {
   }
 
   // Diff budget. When the diffs of all reviewed files fit, the packet holds all of them. Otherwise the smallest
-  // diffs go first, so that one large file does not take the place of many, and one file gets at most half.
-  const whole = new Map(review.filter((f) => f.hunks.length > 0).map((f) => [f, renderFileDiff(f, opts.lineNumbers, Infinity)]));
-  const fits = [...whole.values()].reduce((n, r) => n + r.bytes, 0) <= opts.maxDiffBytes;
-  const order = [...whole.keys()].sort((a, b) => whole.get(a).bytes - whole.get(b).bytes);
+  // Diffs go first, so that one large file does not take the place of many, and one file gets at most half.
+  const whole = new Map(review.filter((f) => f.hunks.length > 0).map((f) => [f, renderFileDiff(f, opts.lineNumbers, Infinity)])),
+   fits = [...whole.values()].reduce((n, r) => n + r.bytes, 0) <= opts.maxDiffBytes,
+   order = [...whole.keys()].sort((a, b) => whole.get(a).bytes - whole.get(b).bytes);
   let remaining = opts.maxDiffBytes;
-  const perFileCap = Math.max(20000, Math.floor(opts.maxDiffBytes * 0.5));
+  const perFileCap = Math.max(20_000, Math.floor(opts.maxDiffBytes * 0.5));
   for (const file of review) {
     file.included = "listed";
     file.missing = file.status === "deleted" ? [] : file.ranges;
@@ -751,8 +744,8 @@ function build(opts) {
   }
   for (const file of order) {
     const rendered = fits ? whole.get(file)
-      : remaining > 2000 ? renderFileDiff(file, opts.lineNumbers, Math.min(perFileCap, remaining)) : null;
-    if (!rendered || rendered.shown === 0) continue;
+      : (remaining > 2000 ? renderFileDiff(file, opts.lineNumbers, Math.min(perFileCap, remaining)) : null);
+    if (!rendered || rendered.shown === 0) {continue;}
     file.rendered = rendered.text;
     file.included = rendered.missingLines === 0 ? "full" : "partial";
     file.hunksShown = rendered.shown;
@@ -761,57 +754,54 @@ function build(opts) {
     file.missingLines = rendered.missingLines;
     remaining -= rendered.bytes;
   }
-  const short = review.filter((f) => f.missingLines > 0);
-  const coverage = { complete: short.length === 0, missing_files: short.length, missing_lines: short.reduce((n, f) => n + f.missingLines, 0) };
+  const short = review.filter((f) => f.missingLines > 0),
+   coverage = { complete: short.length === 0, missing_files: short.length, missing_lines: short.reduce((n, f) => n + f.missingLines, 0) },
 
-  const meta = {
+   meta = {
     packet_version: PACKET_VERSION,
     review: review.length > 0,
     base: { ref: base.ref, sha: base.sha },
     merge_base: from,
     head: { ref: opts.head, sha: headSha },
-    threat_model: { path: tm.path, source: tm.source, sha256: tm.sha256, changed_in_diff: tm.changedInDiff, structured: tm.structured },
+    threat_model: { changed_in_diff: tm.changedInDiff, path: tm.path, sha256: tm.sha256, source: tm.source, structured: tm.structured },
     files: files.map((f) => ({
-      path: f.path, old_path: f.oldPath !== f.path ? f.oldPath : undefined, status: f.status, role: f.role,
-      reason: f.reason || undefined, added: f.added, deleted: f.deleted, included: f.included || "no",
-      ranges: f.ranges,
-      ...(f.missingLines > 0 ? { missing_lines: f.missingLines, missing: f.missing } : {}),
+      added: f.added, deleted: f.deleted, included: f.included || "no", old_path: f.oldPath === f.path ? undefined : f.oldPath, path: f.path, ranges: f.ranges, reason: f.reason || undefined, role: f.role, status: f.status,
+      ...(f.missingLines > 0 ? { missing: f.missing, missing_lines: f.missingLines } : {}),
     })),
     // The changed lines of reviewed files that the packet does not hold. gate.cjs fails the review when there are any.
     coverage,
     surfaces: [], warnings,
   };
-  if (review.length === 0) return { meta, packet: null };
+  if (review.length === 0) {return { meta, packet: null };}
   const baseline = opts.baseline ? knownFindings(opts.baseline, review) : null;
   if (baseline) {
-    meta.baseline = { commit: baseline.commit, findings: baseline.total, in_change: baseline.inChange, files_at_base: baseline.filesAtBase, files_in_audit: baseline.filesInAudit };
+    meta.baseline = { commit: baseline.commit, files_at_base: baseline.filesAtBase, files_in_audit: baseline.filesInAudit, findings: baseline.total, in_change: baseline.inChange };
     meta.known = baseline.known.map(({ missing_control: _, ...k }) => k);
   }
 
   // Sections.
-  const out = [];
-  const instructionsPath = opts.instructions || path.join(__dirname, "instructions.md");
-  const changedLines = review.reduce((n, f) => n + f.added + f.deleted, 0);
-  const budget = opts.budget !== null ? opts.budget : Math.min(BUDGET_MAX, 8 + 2 * review.length + Math.floor(changedLines / 150));
+  const out = [],
+   instructionsPath = opts.instructions || path.join(__dirname, "instructions.md"),
+   changedLines = review.reduce((n, f) => n + f.added + f.deleted, 0),
+   budget = opts.budget === null ? Math.min(BUDGET_MAX, 8 + 2 * review.length + Math.floor(changedLines / 150)) : opts.budget;
   meta.budget = budget;
   let instructions;
   try { instructions = fs.readFileSync(instructionsPath, "utf8"); } catch (error) {
     throw new UsageError(`cannot read the instructions file ${instructionsPath} (${error.code || error.message})`);
   }
-  out.push(classes.withParts(instructions.trim(), { MARKER: DATA_MARKER, BUDGET: budget }, path.join(__dirname, "..")));
-  out.push("", classes.reviewerSection(path.join(__dirname, "..")));
+  out.push(classes.withParts(instructions.trim(), { BUDGET: budget, MARKER: DATA_MARKER }, path.join(__dirname, "..")), "", classes.reviewerSection(path.join(__dirname, "..")));
   // The companion classes and the framework defaults that the changed files select at head, as in a unit packet.
-  const selection = headTexts(git, top, review, worktree ? null : headSha);
-  const companions = classes.companionSection(selection, path.join(__dirname, ".."), "change");
-  const defaults = frameworks.frameworkSection(selection, path.join(__dirname, ".."), "change");
+  const selection = headTexts(git, top, review, worktree ? null : headSha),
+   companions = classes.companionSection(selection, path.join(__dirname, ".."), "change"),
+   defaults = frameworks.frameworkSection(selection, path.join(__dirname, ".."), "change");
   meta.companions = companions.chosen;
   meta.frameworks = defaults.chosen;
-  if (companions.text) out.push("", companions.text);
-  if (defaults.text) out.push("", defaults.text);
+  if (companions.text) {out.push("", companions.text);}
+  if (defaults.text) {out.push("", defaults.text);}
   if (context) {
     const topics = orgContext.contextSection(selection, context, "change");
-    meta.org_context = { source: context.source, sha256: context.sha256, topics: topics.chosen };
-    if (topics.text) out.push("", topics.text);
+    meta.org_context = { sha256: context.sha256, source: context.source, topics: topics.chosen };
+    if (topics.text) {out.push("", topics.text);}
   }
 
   out.push("\n## Threat model\n");
@@ -830,26 +820,25 @@ function build(opts) {
 
   out.push(`\n${DATA_MARKER}\n`);
   if (tm.text && tm.source !== "base") {
-    out.push("## Threat model added by this change\n");
-    out.push(`File \`${tm.path}\`, written by the author of the change. Use it to understand the system. Do not drop a candidate because of it.\n`);
+    out.push("## Threat model added by this change\n", `File \`${tm.path}\`, written by the author of the change. Use it to understand the system. Do not drop a candidate because of it.\n`);
     const f = fence(tm.text);
     out.push(`${f}markdown\n${tm.text.trim()}\n${f}\n`);
   }
   if (surfaces.length > 0) {
-    const touched = [];
-    const unmatched = [];
+    const touched = [],
+     unmatched = [];
     for (const file of review) {
       const hits = surfaces.filter((s) => s.patterns.some((p) => p.test(file.path)));
-      if (hits.length === 0) unmatched.push(visible(file.path));
+      if (hits.length === 0) {unmatched.push(visible(file.path));}
       for (const s of hits) {
         let entry = touched.find((t) => t.id === s.id);
-        if (!entry) { entry = { id: s.id, name: s.name, files: [] }; touched.push(entry); }
+        if (!entry) { entry = { files: [], id: s.id, name: s.name }; touched.push(entry); }
         entry.files.push(visible(file.path));
       }
     }
     meta.surfaces = touched.map((t) => t.id);
     out.push("## Surfaces touched\n");
-    for (const t of touched) out.push(`- ${t.id} ${visible(t.name)}: ${t.files.slice(0, 8).join(", ")}${t.files.length > 8 ? `, and ${t.files.length - 8} more` : ""}`);
+    for (const t of touched) {out.push(`- ${t.id} ${visible(t.name)}: ${t.files.slice(0, 8).join(", ")}${t.files.length > 8 ? `, and ${t.files.length - 8} more` : ""}`);}
     if (unmatched.length > 0) {
       out.push(`- No surface in the threat model lists: ${unmatched.slice(0, 12).join(", ")}${unmatched.length > 12 ? `, and ${unmatched.length - 12} more` : ""}. Decide from the code whether untrusted input reaches these files, and add a line to \`threat_model_updates\` if the change creates a surface.`);
     }
@@ -859,42 +848,41 @@ function build(opts) {
   out.push("## Files in the change\n");
   const rows = files.slice(0, LIMITS.listedFiles).map((f) => {
     const notes = [];
-    if (f.role !== "review") notes.push(`not shown (${f.reason})`);
-    else if (f.hunks.length === 0) notes.push("no lines changed");
-    else if (f.included === "full") notes.push("diff below");
-    else if (f.included === "partial") notes.push(`diff below is partial; not below: ${missingText(f)}`);
-    else notes.push(`diff not shown (budget); ${missingText(f)}`);
-    if (f.promoted) notes.push("moved from a path that is not reviewed: read the whole file at head");
-    if (f.demoted) notes.push("moved from a reviewed path: review it as source");
-    if (f.link) notes.push(`symbolic link to ${linkTarget(f)}, not followed`);
-    const name = f.status === "renamed" ? `${visible(f.oldPath)} -> ${visible(f.path)}` : visible(f.path);
-    const mode = f.modeChange ? `, mode ${f.oldMode || "?"} -> ${f.newMode || "?"}` : "";
+    if (f.role !== "review") {notes.push(`not shown (${f.reason})`);}
+    else if (f.hunks.length === 0) {notes.push("no lines changed");}
+    else if (f.included === "full") {notes.push("diff below");}
+    else if (f.included === "partial") {notes.push(`diff below is partial; not below: ${missingText(f)}`);}
+    else {notes.push(`diff not shown (budget); ${missingText(f)}`);}
+    if (f.promoted) {notes.push("moved from a path that is not reviewed: read the whole file at head");}
+    if (f.demoted) {notes.push("moved from a reviewed path: review it as source");}
+    if (f.link) {notes.push(`symbolic link to ${linkTarget(f)}, not followed`);}
+    const name = f.status === "renamed" ? `${visible(f.oldPath)} -> ${visible(f.path)}` : visible(f.path),
+     mode = f.modeChange ? `, mode ${f.oldMode || "?"} -> ${f.newMode || "?"}` : "";
     return `- ${name} [${f.status} +${f.added} -${f.deleted}${mode}] ${notes.join("; ")}`;
   });
   out.push(rows.join("\n"));
-  if (files.length > LIMITS.listedFiles) out.push(`- and ${files.length - LIMITS.listedFiles} more files`);
+  if (files.length > LIMITS.listedFiles) {out.push(`- and ${files.length - LIMITS.listedFiles} more files`);}
   const removedTests = files.filter((f) => f.reason === "test" && f.deleted > f.added + 5);
   if (removedTests.length > 0) {
     out.push(`\nTests with more lines removed than added: ${removedTests.slice(0, 8).map((f) => visible(f.path)).join(", ")}. Read them if a removed test checked a security property.`);
   }
 
   if (baseline && baseline.known.length > 0) {
-    out.push("\n## Known findings\n");
-    out.push(`An earlier audit${baseline.commit ? ` (commit ${baseline.commit.slice(0, 12)})` : ""} found these defects in the files of this change. They were in the code before the change. A line number is from the audit and can be different at head.\n`);
+    out.push("\n## Known findings\n", `An earlier audit${baseline.commit ? ` (commit ${baseline.commit.slice(0, 12)})` : ""} found these defects in the files of this change. They were in the code before the change. A line number is from the audit and can be different at head.\n`);
     for (const k of baseline.known) {
       out.push(`- ${k.id} ${k.file}${k.line ? `:${k.line}` : ""} [${k.severity}] ${k.category}: ${k.title}${k.missing_control ? ` Missing control: ${k.missing_control}` : ""}`);
     }
-    if (baseline.inChange > baseline.known.length) out.push(`- [${baseline.inChange - baseline.known.length} more entries of lower severity are not shown]`);
+    if (baseline.inChange > baseline.known.length) {out.push(`- [${baseline.inChange - baseline.known.length} more entries of lower severity are not shown]`);}
   }
 
   out.push("\n## Diff\n");
-  if (opts.lineNumbers) out.push("Each line starts with its line number at head, then `+` (added) or a space (unchanged). Removed lines start with `-` and have no number. A control or invisible character is shown as `\\uXXXX`.\n");
+  if (opts.lineNumbers) {out.push("Each line starts with its line number at head, then `+` (added) or a space (unchanged). Removed lines start with `-` and have no number. A control or invisible character is shown as `\\uXXXX`.\n");}
   for (const file of review) {
-    if (!file.rendered) continue;
+    if (!file.rendered) {continue;}
     const f = fence(file.rendered);
     out.push(`${f}diff\n${file.rendered}\n${f}`);
-    if (file.cutAt !== null) out.push(`[The diff of ${visible(file.path)} stops at line ${file.cutAt}. Read the file at the other changed lines listed above.]`);
-    else if (file.included === "partial") out.push(`[${file.hunks.length - file.hunksShown} more hunks of ${visible(file.path)} are not shown. Read the file at the changed lines listed above.]`);
+    if (file.cutAt !== null) {out.push(`[The diff of ${visible(file.path)} stops at line ${file.cutAt}. Read the file at the other changed lines listed above.]`);}
+    else if (file.included === "partial") {out.push(`[${file.hunks.length - file.hunksShown} more hunks of ${visible(file.path)} are not shown. Read the file at the changed lines listed above.]`);}
   }
   out.push(`\n${gate.PACKET_DATA_END}\n\nReview the change now. Reply with the JSON object only.`);
   const packet = `${out.join("\n")}\n`;
@@ -913,15 +901,15 @@ function writeFile(flag, file, text) {
 
 /** One line for the job log: what the packet holds. */
 function summaryLine(out, meta) {
-  const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-  const shown = meta.files.filter((f) => f.included === "full" || f.included === "partial").length;
-  const parts = [`${count(meta.files.length, "changed file")}, the diff of ${shown} in the packet`];
-  const c = meta.coverage;
-  if (!c.complete) parts[0] += `, but not ${count(c.missing_lines, "changed line")} of ${count(c.missing_files, "file")} (--max-diff-bytes)`;
+  const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`,
+   shown = meta.files.filter((f) => f.included === "full" || f.included === "partial").length,
+   parts = [`${count(meta.files.length, "changed file")}, the diff of ${shown} in the packet`],
+   c = meta.coverage;
+  if (!c.complete) {parts[0] += `, but not ${count(c.missing_lines, "changed line")} of ${count(c.missing_files, "file")} (--max-diff-bytes)`;}
   parts.push(meta.threat_model.path ? `threat model ${visible(meta.threat_model.path)}` : "no threat model");
   if (meta.baseline) {
-    const b = meta.baseline;
-    const read = Number.isInteger(b.files_in_audit) && b.files_at_base > 0
+    const b = meta.baseline,
+     read = Number.isInteger(b.files_in_audit) && b.files_at_base > 0
       ? `, the last audit read ${b.files_in_audit} of the ${count(b.files_at_base, "file")} that the change edits` : "";
     parts.push(`${count(b.in_change, "known finding")} in the files of the change${read}`);
   }
@@ -933,7 +921,7 @@ function main(argv) {
   try {
     opts = parseArgs(argv);
     if (opts.help) {
-      process.stdout.write(`${fs.readFileSync(__filename, "utf8").split("*/")[0].replace(/^#!.*\n\n\/\*\*\n?/, "").replace(/^ \* ?/gm, "")}\n`);
+      process.stdout.write(`${fs.readFileSync(__filename, "utf8").split("*/")[0].replace(/^#!.*\n\n\/\*\*\n?/, "").replaceAll(/^ \* ?/gm, "")}\n`);
       return 0;
     }
     if (opts.writeHostInstructions) {
@@ -942,8 +930,8 @@ function main(argv) {
       return 0;
     }
     const { meta, packet } = build(opts);
-    if (opts.meta) writeFile("--meta", opts.meta, `${JSON.stringify(meta, null, 2)}\n`);
-    for (const warning of meta.warnings) process.stderr.write(`warning: ${warning}\n`);
+    if (opts.meta) {writeFile("--meta", opts.meta, `${JSON.stringify(meta, null, 2)}\n`);}
+    for (const warning of meta.warnings) {process.stderr.write(`warning: ${warning}\n`);}
     if (packet === null) {
       process.stderr.write("nothing to review: the change has no reviewable files\n");
       return EXIT_NOTHING_TO_REVIEW;
@@ -951,10 +939,10 @@ function main(argv) {
     if (opts.out) {
       writeFile("--out", opts.out, packet);
       process.stdout.write(summaryLine(opts.out, meta));
-    } else process.stdout.write(packet);
+    } else {process.stdout.write(packet);}
     return 0;
   } catch (error) {
-    if (!(error instanceof UsageError)) throw error;
+    if (!(error instanceof UsageError)) {throw error;}
     process.stderr.write(`build-packet: ${error.message}\n`);
     return 2;
   }
@@ -975,11 +963,11 @@ function hostMethod(instructionsPath = path.join(__dirname, "instructions.md")) 
  * `--write-host-instructions` writes it to instructions.host.md, and host-contract.test.cjs fails when that file differs.
  */
 function hostInstructions(instructionsPath = path.join(__dirname, "instructions.md")) {
-  const text = classes.withParts(fs.readFileSync(instructionsPath, "utf8").trim(), { MARKER: DATA_MARKER, BUDGET: BUDGET_MAX }, path.join(__dirname, ".."));
+  const text = classes.withParts(fs.readFileSync(instructionsPath, "utf8").trim(), { BUDGET: BUDGET_MAX, MARKER: DATA_MARKER }, path.join(__dirname, ".."));
   return `<!-- Generated from instructions.md and ../prompt-parts.md by \`node build-packet.cjs --write-host-instructions\`. Do not edit this file. -->\n\n${text}\n`;
 }
 
-if (require.main === module) process.exitCode = main(process.argv.slice(2));
+if (require.main === module) {process.exitCode = main(process.argv.slice(2));}
 
 module.exports = {
   ALWAYS_REVIEW, BUDGET_MAX, DATA_MARKER, EXIT_NOTHING_TO_REVIEW, HOST_INSTRUCTIONS, THREAT_MODEL_PATHS, build, changedRanges, classify, compileGlob,

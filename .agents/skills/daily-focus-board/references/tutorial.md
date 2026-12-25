@@ -16,6 +16,7 @@ board, serve it locally, and open it. That's it — you're running your day with
 ## Two ways to run it
 
 ### A) In the GitHub Copilot app (browser canvas) — recommended
+
 The app can show a **browser canvas** right next to the chat, so the board lives beside your
 conversation.
 
@@ -25,6 +26,7 @@ conversation.
 3. Talk to Ember as you work; tap the board for quick updates. Progress saves automatically (localStorage).
 
 ### B) Directly through Ember (any Copilot session with this skill)
+
 Same flow, without the side-panel polish:
 
 1. "Make me a focus board for today."
@@ -37,7 +39,8 @@ Same flow, without the side-panel polish:
 ## The daily loop
 
 **1. Arrive (morning).**
-- **Check in:** tap *below / in-between / above the line* — just noticing how you're arriving, no
+
+- **Check in:** tap _below / in-between / above the line_ — just noticing how you're arriving, no
   judgment. (Below the line? Be gentle and shrink the first step.)
 - **Set a mantra:** type today's intention, tap 🔄 for a suggestion, or ask Ember for one.
 - **List ~4–9 tasks.** Keep it a focus board, not a backlog. Mark the one real **anchor** (give it
@@ -45,6 +48,7 @@ Same flow, without the side-panel polish:
   🧭 for what they mean).
 
 **2. Work (during the day).**
+
 - Tap a task's pill to move it **to do → in progress → done** (starting counts — celebrate it).
 - **Log momentum notes** ("first draft done") — they build the story of your day.
 - **Focus mode** (🎯) dims everything but one task when the list feels loud.
@@ -54,6 +58,7 @@ Same flow, without the side-panel polish:
 - Rename any tile's **label** inline.
 
 **3. Close (end of day).**
+
 - Tap **💾 download recap** to keep the day as a Markdown file, or **📋 copy** it.
 - If you copy it, **paste it to Ember** — Ember can journal your day and help you set up tomorrow.
 - Carry unfinished things with **⤳ not today** — that's a healthy choice, not a miss.
@@ -73,4 +78,4 @@ Same flow, without the side-panel polish:
 - **Keep it small.** If it passes ~9 active tasks, the board nudges you — carry a few to tomorrow.
 - **The Schedule quadrant** (important, not urgent) is where the good, non-frantic work lives —
   protect time for it.
-- **State is per-browser.** The end-of-day recap is how you take your day *out* of the browser.
+- **State is per-browser.** The end-of-day recap is how you take your day _out_ of the browser.

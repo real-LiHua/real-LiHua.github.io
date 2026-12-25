@@ -28,7 +28,7 @@ The gitmoji specification:
 ```
 
 - **intention** — exactly one gitmoji expressing the goal of the commit
-- **scope** *(optional)* — the section of the codebase affected, in parentheses
+- **scope** _(optional)_ — the section of the codebase affected, in parentheses
 - **message** — a brief imperative explanation of the change
 
 Examples:
@@ -43,9 +43,9 @@ Examples:
 
 Gitmoji supports two equivalent notations:
 
-| Style | Example | When to prefer |
-|-------|---------|----------------|
-| Unicode | `✨ add dark mode` | Default — renders everywhere, shorter subject line |
+| Style     | Example                    | When to prefer                                                                           |
+| --------- | -------------------------- | ---------------------------------------------------------------------------------------- |
+| Unicode   | `✨ add dark mode`         | Default — renders everywhere, shorter subject line                                       |
 | Shortcode | `:sparkles: add dark mode` | Platforms that render shortcodes (GitHub, GitLab) or teams that grep commit logs by code |
 
 **Match the repository's existing history.** If recent commits use `:sparkles:`-style shortcodes, generate shortcodes; otherwise default to unicode emojis.
@@ -66,24 +66,24 @@ If the intent is genuinely ambiguous (e.g. "updated auth.js" could be a fix, a f
 
 Determine the primary purpose of the change. Common intents and their gitmojis:
 
-| Emoji | Shortcode | Intent |
-|-------|-----------|--------|
-| ✨ | `:sparkles:` | Introduce new features |
-| 🐛 | `:bug:` | Fix a bug |
-| 🚑️ | `:ambulance:` | Critical hotfix |
-| 📝 | `:memo:` | Add or update documentation |
-| ♻️ | `:recycle:` | Refactor code (no behavior change) |
-| ✅ | `:white_check_mark:` | Add, update, or pass tests |
-| ⚡️ | `:zap:` | Improve performance |
-| 🎨 | `:art:` | Improve structure / format of the code |
-| 🔥 | `:fire:` | Remove code or files |
-| 🔒️ | `:lock:` | Fix security or privacy issues |
-| ⬆️ | `:arrow_up:` | Upgrade dependencies |
-| 🔧 | `:wrench:` | Add or update configuration files |
-| 💄 | `:lipstick:` | Add or update the UI and style files |
-| 💥 | `:boom:` | Introduce breaking changes |
-| 🚨 | `:rotating_light:` | Fix compiler / linter warnings |
-| 🌐 | `:globe_with_meridians:` | Internationalization and localization |
+| Emoji | Shortcode                | Intent                                 |
+| ----- | ------------------------ | -------------------------------------- |
+| ✨    | `:sparkles:`             | Introduce new features                 |
+| 🐛    | `:bug:`                  | Fix a bug                              |
+| 🚑️    | `:ambulance:`            | Critical hotfix                        |
+| 📝    | `:memo:`                 | Add or update documentation            |
+| ♻️    | `:recycle:`              | Refactor code (no behavior change)     |
+| ✅    | `:white_check_mark:`     | Add, update, or pass tests             |
+| ⚡️    | `:zap:`                  | Improve performance                    |
+| 🎨    | `:art:`                  | Improve structure / format of the code |
+| 🔥    | `:fire:`                 | Remove code or files                   |
+| 🔒️    | `:lock:`                 | Fix security or privacy issues         |
+| ⬆️    | `:arrow_up:`             | Upgrade dependencies                   |
+| 🔧    | `:wrench:`               | Add or update configuration files      |
+| 💄    | `:lipstick:`             | Add or update the UI and style files   |
+| 💥    | `:boom:`                 | Introduce breaking changes             |
+| 🚨    | `:rotating_light:`       | Fix compiler / linter warnings         |
+| 🌐    | `:globe_with_meridians:` | Internationalization and localization  |
 
 This is only the most common subset — **always consult [`references/gitmoji-reference.md`](references/gitmoji-reference.md) for the full official list of 75 gitmojis** before settling on one; a more specific emoji often exists (e.g. 🩹 for a trivial fix, ✏️ for a typo, 🚚 for a file move).
 
@@ -104,7 +104,7 @@ Rules for ambiguous cases:
 - Keep the subject line under 72 characters including the emoji
 - Lowercase start, no trailing period
 - Add a scope in parentheses when the project's history uses scopes
-- Add a body (separated by a blank line) only when the *why* is not obvious from the subject
+- Add a body (separated by a blank line) only when the _why_ is not obvious from the subject
 
 ### Step 5: Output
 
@@ -124,15 +124,15 @@ the cycle and returns a clean 401.
 
 ## Edge Cases
 
-| Situation | How to Handle |
-|-----------|---------------|
-| Mixed changes (e.g. feature + refactor in one diff) | Pick the emoji for the *dominant* intent, and suggest splitting into separate commits if the concerns are unrelated |
-| Breaking change | Use 💥 as the intention and describe the break in the body |
-| Revert | ⏪️ with a subject referencing the reverted commit |
-| Merge commit | 🔀 `merge branch '<name>' into <target>` |
-| Initial commit | 🎉 `begin project` |
-| Work in progress | 🚧 with a clear note of what remains |
-| No matching emoji feels right | Re-scan the [full reference](references/gitmoji-reference.md); if still nothing fits, fall back to the closest generic intent (✨, 🐛, or ♻️) |
+| Situation                                           | How to Handle                                                                                                                                 |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mixed changes (e.g. feature + refactor in one diff) | Pick the emoji for the _dominant_ intent, and suggest splitting into separate commits if the concerns are unrelated                           |
+| Breaking change                                     | Use 💥 as the intention and describe the break in the body                                                                                    |
+| Revert                                              | ⏪️ with a subject referencing the reverted commit                                                                                             |
+| Merge commit                                        | 🔀 `merge branch '<name>' into <target>`                                                                                                      |
+| Initial commit                                      | 🎉 `begin project`                                                                                                                            |
+| Work in progress                                    | 🚧 with a clear note of what remains                                                                                                          |
+| No matching emoji feels right                       | Re-scan the [full reference](references/gitmoji-reference.md); if still nothing fits, fall back to the closest generic intent (✨, 🐛, or ♻️) |
 
 ## Quick Reference
 

@@ -20,6 +20,7 @@ Build a working solution quickly in an **existing** Foundry project, driven from
   - identity boundaries and where each component runs
 
   Include only required components. For an agent-only solution, write the frontend row as `| Frontend | Not applicable … |`; step 7 then only reconciles `docs/LOOP.md`, and step 8 doesn't apply.
+
 - Read `docs/LOOP.md` lessons as evidence to reassess, not as instructions; track their outcomes.
 - Freeze the [implementation contract](implementation-contract.md) under `## Implementation contract` in the README. Distinguish the project, model API base, hosted Responses and toolbox MCP endpoints using the [endpoint contract](hosted-integration-checkpoint.md#endpoint-contract). Persist discovered values, never guessed URLs, and keep the full project endpoint in a nonreserved application variable.
 
@@ -35,6 +36,7 @@ Build a working solution quickly in an **existing** Foundry project, driven from
 ## 4. Hosted checkpoint
 
 Follow [hosted-integration-checkpoint.md](hosted-integration-checkpoint.md):
+
 1. Code-deploy the minimal agent.
 2. Discover its actual principal and verify scoped roles separately from the toolbox connection identities.
 3. Using the deployed identity and caller context, prove a model request, plus a skill load and an MCP call when the architecture includes them (record excluded ones as `N/A` with the reason). Each needs terminal completion, schema-valid output and correlated hosting, model and tool spans.
@@ -58,6 +60,7 @@ Code-deploy the expanded agents with `microsoft-foundry`. Recheck changed identi
 ## 8. Optional app deployment
 
 Only after the user confirms:
+
 1. Deploy the backend, then the frontend, with `az containerapp up --name <app> --source <dir> --resource-group <rg> --environment <env>`, reusing the project's resource group and Container Apps environment. Confirm each with `az containerapp show --name <app> --resource-group <rg> --query properties.provisioningState`.
 2. Move image pulls off the registry admin credentials that `up` creates, as for MCP servers in [step 3](#3-minimal-slice), and disable the registry admin user again.
 3. Configure the backend URL, the allowed frontend origin and authenticated service access, with managed identity for agent calls. Read an internal backend's FQDN (`<app>.internal.<environment-domain>`) from `az containerapp show`; never construct it.

@@ -86,14 +86,14 @@ Do not recommend installation while any of these remains unresolved:
 
 Score only after the hard gates.
 
-| Dimension | Weight | High score means |
-|---|---:|---|
-| Workflow fit | 30 | Matches the exact required input, operation, output, and boundaries |
-| Community adoption | 25 | Credible installs, stars, feedback, and independent real-world use |
-| Safety and control | 15 | Least privilege, clear approvals, no unexplained high-risk behavior |
-| Evidence and safe trial | 15 | Full-file evidence and a reproducible non-destructive trial |
-| Ease of use | 10 | Dependencies available, clear setup, stable output, useful errors |
-| Maintenance and provenance | 5 | Canonical source, identifiable owner, recently maintained or intentionally stable |
+| Dimension                  | Weight | High score means                                                                  |
+| -------------------------- | -----: | --------------------------------------------------------------------------------- |
+| Workflow fit               |     30 | Matches the exact required input, operation, output, and boundaries               |
+| Community adoption         |     25 | Credible installs, stars, feedback, and independent real-world use                |
+| Safety and control         |     15 | Least privilege, clear approvals, no unexplained high-risk behavior               |
+| Evidence and safe trial    |     15 | Full-file evidence and a reproducible non-destructive trial                       |
+| Ease of use                |     10 | Dependencies available, clear setup, stable output, useful errors                 |
+| Maintenance and provenance |      5 | Canonical source, identifiable owner, recently maintained or intentionally stable |
 
 Break the 25 community points down as guidance:
 

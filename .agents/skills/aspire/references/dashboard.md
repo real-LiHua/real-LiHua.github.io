@@ -219,8 +219,8 @@ provider.addSpanProcessor(
   new BatchSpanProcessor(
     new OTLPTraceExporter({
       url: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || "http://localhost:4317",
-    })
-  )
+    }),
+  ),
 );
 provider.register();
 ```

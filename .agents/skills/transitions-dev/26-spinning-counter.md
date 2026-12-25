@@ -9,7 +9,8 @@ Reach for this over **number pop-in** when the change should feel like an event 
 ## HTML usage
 
 ```html
-<div class="t-reel"></div>  <!-- drums built in JS -->
+<div class="t-reel"></div>
+<!-- drums built in JS -->
 ```
 
 One .t-reel-col per digit: a hidden sizer for the width, plus ten
@@ -26,23 +27,23 @@ The script that drives the drums is in the React tab and the skill recipe.
 
 ## Tunable variables
 
-| Variable | Default | Notes |
-| --- | --- | --- |
-| `--reel-step-dur` | `130ms` | sourced from `--p26-step-dur` |
-| `--reel-stagger` | `90ms` | sourced from `--p26-stagger` |
-| `--reel-ease` | `cubic-bezier(0.35, -0.02, 0.43, 1)` | sourced from `--p26-ease` |
-| `--reel-cell` | `1.2em` | sourced from `--p26-cell` |
-| `--reel-side-scale` | `0.7` | sourced from `--p26-side-scale` |
-| `--reel-side-offset` | `0.52em` | sourced from `--p26-side-offset` |
-| `--reel-side-blur` | `max(0.067em, 0.171em - 2.1px)` | sourced from `--p26-side-blur` |
-| `--reel-side-opacity` | `0.17` | sourced from `--p26-side-opacity` |
-| `--reel-center-scale` | `0.9` | sourced from `--p26-center-scale` |
-| `--reel-center-blur` | `0.042em` | sourced from `--p26-center-blur` |
-| `--reel-antic-dur` | `100ms` | sourced from `--p26-antic-dur` |
-| `--reel-antic-scale` | `0.94` | sourced from `--p26-antic-scale` |
-| `--reel-antic-lift` | `0.125em` | sourced from `--p26-antic-lift` |
-| `--reel-land-dur` | `740ms` | sourced from `--p26-land-dur` |
-| `--reel-land-peak` | `1.03` | sourced from `--p26-land-peak` |
+| Variable              | Default                              | Notes                             |
+| --------------------- | ------------------------------------ | --------------------------------- |
+| `--reel-step-dur`     | `130ms`                              | sourced from `--p26-step-dur`     |
+| `--reel-stagger`      | `90ms`                               | sourced from `--p26-stagger`      |
+| `--reel-ease`         | `cubic-bezier(0.35, -0.02, 0.43, 1)` | sourced from `--p26-ease`         |
+| `--reel-cell`         | `1.2em`                              | sourced from `--p26-cell`         |
+| `--reel-side-scale`   | `0.7`                                | sourced from `--p26-side-scale`   |
+| `--reel-side-offset`  | `0.52em`                             | sourced from `--p26-side-offset`  |
+| `--reel-side-blur`    | `max(0.067em, 0.171em - 2.1px)`      | sourced from `--p26-side-blur`    |
+| `--reel-side-opacity` | `0.17`                               | sourced from `--p26-side-opacity` |
+| `--reel-center-scale` | `0.9`                                | sourced from `--p26-center-scale` |
+| `--reel-center-blur`  | `0.042em`                            | sourced from `--p26-center-blur`  |
+| `--reel-antic-dur`    | `100ms`                              | sourced from `--p26-antic-dur`    |
+| `--reel-antic-scale`  | `0.94`                               | sourced from `--p26-antic-scale`  |
+| `--reel-antic-lift`   | `0.125em`                            | sourced from `--p26-antic-lift`   |
+| `--reel-land-dur`     | `740ms`                              | sourced from `--p26-land-dur`     |
+| `--reel-land-peak`    | `1.03`                               | sourced from `--p26-land-peak`    |
 
 The `:root` defaults below match the live tuning on [transitions.dev](https://transitions.dev). Drop them into your global stylesheet once — every transition in this skill reads from semantic names like these, so multiple transitions can share a single `:root` block.
 
@@ -81,7 +82,9 @@ The `:root` defaults below match the live tuning on [transitions.dev](https://tr
   height: var(--reel-cell);
   line-height: var(--reel-cell);
 }
-.t-reel-sizer { visibility: hidden; }
+.t-reel-sizer {
+  visibility: hidden;
+}
 .t-reel-digit {
   position: absolute;
   inset: 0;
@@ -98,7 +101,9 @@ The `:root` defaults below match the live tuning on [transitions.dev](https://tr
 /* JS drives every digit per frame from the tokens above. */
 
 @media (prefers-reduced-motion: reduce) {
-  .t-reel-digit { filter: none !important; }
+  .t-reel-digit {
+    filter: none !important;
+  }
 }
 ```
 
@@ -108,11 +113,11 @@ The `@media (prefers-reduced-motion: reduce)` guard at the bottom of the snippet
 
 ```js
 const STEP = (50 * Math.PI) / 180; // drum angle between two digits
-const ENTER_MS = 120;              // rest to rolling
-const FADE_END = 1.8;              // steps from the middle where a digit is gone
-const LAND_AT = 0.6;               // steps from the middle where the target starts landing
-const ARRIVE_AT = 0.29;            // share of the spring where it reaches the middle
-const CLEAR_MS = 200;              // blur + neighbours clearing at the start of the spring
+const ENTER_MS = 120; // rest to rolling
+const FADE_END = 1.8; // steps from the middle where a digit is gone
+const LAND_AT = 0.6; // steps from the middle where the target starts landing
+const ARRIVE_AT = 0.29; // share of the spring where it reaches the middle
+const CLEAR_MS = 200; // blur + neighbours clearing at the start of the spring
 
 function token(name, fallback) {
   const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
@@ -153,9 +158,12 @@ function bezier([x1, y1, x2, y2]) {
   return (x) => {
     if (x <= 0) return 0;
     if (x >= 1) return 1;
-    let lo = 0, hi = 1, t = x;
+    let lo = 0,
+      hi = 1,
+      t = x;
     for (let i = 0; i < 20; i++) {
-      if (at(x1, x2, t) < x) lo = t; else hi = t;
+      if (at(x1, x2, t) < x) lo = t;
+      else hi = t;
       t = (lo + hi) / 2;
     }
     return at(y1, y2, t);
@@ -220,7 +228,10 @@ function look(dist, middle, o) {
   return {
     angle,
     scale: o.sideScale + (middle - o.sideScale) * face,
-    back: dist <= 1 ? 1 + (o.sideOpacity - 1) * dist : o.sideOpacity * (1 - (dist - 1) / (FADE_END - 1)),
+    back:
+      dist <= 1
+        ? 1 + (o.sideOpacity - 1) * dist
+        : o.sideOpacity * (1 - (dist - 1) / (FADE_END - 1)),
   };
 }
 function place(col, pos, spread, middle, o, land) {
@@ -229,7 +240,10 @@ function place(col, pos, spread, middle, o, land) {
     let p = (((d - pos) % 10) + 10) % 10;
     if (p > 5) p -= 10;
     const dist = Math.abs(p);
-    if (dist >= FADE_END) { cell.style.opacity = "0"; return; }
+    if (dist >= FADE_END) {
+      cell.style.opacity = "0";
+      return;
+    }
     const l = look(dist, middle, o);
     // Upcoming digits sit above the middle, so the drum turns downward.
     let y = (p < 0 ? 1 : -1) * radius * Math.sin(l.angle);
@@ -275,7 +289,10 @@ function roll(el, from, to) {
     cols.forEach((c, i) => {
       if (c.done) return;
       const local = t - i * o.stagger;
-      if (local <= 0) { running = true; return; }
+      if (local <= 0) {
+        running = true;
+        return;
+      }
       const total = (c.digit - c.from + 10) % 10;
       // Time per number is fixed, so a longer roll takes longer.
       const pos = c.from + total * o.ease(local / (total * o.stepDur));
@@ -310,7 +327,8 @@ function roll(el, from, to) {
           const sn = sp / o.landDur;
           const w = wave(sn);
           land = {
-            scale: sn < 1 / 6 ? 1 + (o.anticScale - 1) * w : 1 - ((o.landPeak - 1) * w) / WAVE_TROUGH,
+            scale:
+              sn < 1 / 6 ? 1 + (o.anticScale - 1) * w : 1 - ((o.landPeak - 1) * w) / WAVE_TROUGH,
             lift: -o.anticLift * w,
             opacity: 1,
             arrive,
@@ -336,4 +354,3 @@ function setValue(next) {
   value = next;
 }
 ```
-

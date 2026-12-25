@@ -3,15 +3,20 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
 
 // Telegram-only page: emitted as a static file only in TELEGRAM_BUILD.
 // In default (non-tgcloud) builds it is not prerendered, so it is absent
-// from dist/client and cannot exist on GitHub/Codeberg Pages.
+// From dist/client and cannot exist on GitHub/Codeberg Pages.
 export const prerender = process.env.TELEGRAM_BUILD === "true";
 
-if (process.env.TELEGRAM_BUILD !== "true") {
+const isTelegramBuild = process.env.TELEGRAM_BUILD === "true";
+
+if (!isTelegramBuild) {
   return new Response(null, { status: 404 });
 }
 ---
 
-<SiteLayout title="昵称弹窗 · 测试页面" description="测试页面：进入群组成员时弹窗显示 Telegram 用户昵称。">
+<SiteLayout
+  title="昵称弹窗 · 测试页面"
+  description="测试页面：进入群组成员时弹窗显示 Telegram 用户昵称。"
+>
   <section class="page-intro">
     <p class="eyebrow">测试页面</p>
     <h1>昵称弹窗</h1>
@@ -25,8 +30,9 @@ if (process.env.TELEGRAM_BUILD !== "true") {
     </p>
     <p>
       昵称取自 Telegram 已验证的 <code>initData</code>（<code>ctx.initData.user</code>）：
-      <code>first_name</code> + <code>last_name</code>，两者缺失时回退 <code>@username</code>。
-      在 Telegram 客户端（Bot API ≥ 6.2）中使用原生 <code>WebApp.showPopup</code>；在浏览器或更旧的客户端中回退为页内对话框。
+      <code>first_name</code> + <code>last_name</code>，两者缺失时回退 <code>@username</code>。 在
+      Telegram 客户端（Bot API ≥ 6.2）中使用原生 <code>WebApp.showPopup</code>
+      ；在浏览器或更旧的客户端中回退为页内对话框。
     </p>
 
     <dl class="test-status" aria-live="polite">
@@ -48,15 +54,26 @@ if (process.env.TELEGRAM_BUILD !== "true") {
       </div>
     </dl>
 
-    <button type="button" class="reopen-button" data-nickname-reopen>再检查一次</button>
+    <button type="button" class="reopen-button" data-nickname-reopen>
+      再检查一次
+    </button>
   </section>
 
-  <dialog id="nickname-dialog" class="nickname-dialog" data-nickname-dialog aria-labelledby="nickname-dialog-title">
+  <dialog
+    id="nickname-dialog"
+    class="nickname-dialog"
+    data-nickname-dialog
+    aria-labelledby="nickname-dialog-title"
+  >
     <div class="nickname-dialog-body">
       <h2 id="nickname-dialog-title">用户昵称</h2>
-      <p class="nickname-line"><strong data-nickname></strong></p>
+      <p class="nickname-line">
+        <strong data-nickname></strong>
+      </p>
       <div class="nickname-dialog-actions">
-        <button type="button" commandfor="nickname-dialog" command="close" data-nickname-close>关闭</button>
+        <button type="button" commandfor="nickname-dialog" command="close" data-nickname-close>
+          关闭
+        </button>
       </div>
     </div>
   </dialog>
@@ -85,85 +102,80 @@ if (process.env.TELEGRAM_BUILD !== "true") {
     };
   };
 
-  const query = <T extends Element>(selector: string) => document.querySelector<T>(selector);
-  const setText = (selector: string, text: string) => {
-    const el = query(selector);
-    if (el) {
-      el.textContent = text;
-    }
-  };
-
-  // The SDK loads after window.load, so resolve the WebApp on every attempt;
-  // a module-time snapshot would miss initDataUnsafe in real launches.
-  const getWebApp = (): PopupWebApp | undefined =>
-    (window as { Telegram?: { WebApp?: PopupWebApp } }).Telegram?.WebApp;
-  const isTelegram = document.documentElement.classList.contains("telegram");
-  const isRealLaunch = (tg?: PopupWebApp) =>
-    Boolean(tg && (tg.platform !== "unknown" || tg.initData));
+  const queryElement = <T extends Element>(selector: string): T | null =>
+      document.querySelector<T>(selector),
+    setText = (selector: string, text: string): void => {
+      const element = queryElement(selector);
+      if (element) {
+        element.textContent = text;
+      }
+    },
+    // The SDK loads after window.load, so resolve the WebApp on every attempt;
+    // A module-time snapshot would miss initDataUnsafe in real launches.
+    getWebApp = (): PopupWebApp | undefined =>
+      (window as { Telegram?: { WebApp?: PopupWebApp } }).Telegram?.WebApp,
+    isTelegram = document.documentElement.classList.contains("telegram"),
+    isRealLaunch = (tg?: PopupWebApp): boolean =>
+      Boolean(tg && (tg.platform !== "unknown" || tg.initData));
 
   setText("[data-status-env]", isTelegram ? "Telegram 客户端" : "浏览器");
 
-  const dialog = query<HTMLDialogElement>("[data-nickname-dialog]");
-  const nicknameSlot = query("[data-nickname]");
-
-  const openDialog = (nickname: string) => {
-    if (nicknameSlot) {
-      nicknameSlot.textContent = nickname;
-    }
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-    }
-    setText("[data-status-path]", "页内对话框（浏览器或旧客户端）");
-  };
-
-  const showNickname = (nickname: string) => {
-    const tg = getWebApp();
-    if (
-      tg &&
-      isRealLaunch(tg) &&
-      typeof tg.showPopup === "function" &&
-      (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("6.2"))
-    ) {
-      // The message is a plain string — Telegram renders it as text, never as HTML.
-      tg.showPopup({ title: "用户昵称", message: nickname, buttons: [{ type: "ok" }] });
-      setText("[data-status-path]", "原生 showPopup（Bot API ≥ 6.2）");
-      return;
-    }
-    openDialog(nickname);
-  };
-
-  const callGetGroupNickname = (tg: PopupWebApp) =>
-    new Promise<GroupCheckResult>((resolve, reject) => {
-      const serverless = tg.Serverless;
-      if (!serverless || typeof serverless.call !== "function") {
-        reject(new Error("Serverless API unavailable"));
+  const dialog = queryElement<HTMLDialogElement>("[data-nickname-dialog]"),
+    nicknameSlot = queryElement("[data-nickname]"),
+    openDialog = (nickname: string): void => {
+      if (nicknameSlot) {
+        nicknameSlot.textContent = nickname;
+      }
+      if (dialog && !dialog.open) {
+        dialog.showModal();
+      }
+      setText("[data-status-path]", "页内对话框（浏览器或旧客户端）");
+    },
+    showNickname = (nickname: string): void => {
+      const tg = getWebApp();
+      if (
+        tg &&
+        isRealLaunch(tg) &&
+        typeof tg.showPopup === "function" &&
+        (typeof tg.isVersionAtLeast !== "function" || tg.isVersionAtLeast("6.2"))
+      ) {
+        // The message is a plain string — Telegram renders it as text, never as HTML.
+        tg.showPopup({ buttons: [{ type: "ok" }], message: nickname, title: "用户昵称" });
+        setText("[data-status-path]", "原生 showPopup（Bot API ≥ 6.2）");
         return;
       }
-      try {
-        serverless.call("getGroupNickname", {}, (err, result) => {
+      openDialog(nickname);
+    },
+    callGetGroupNickname = async (tg: PopupWebApp): Promise<GroupCheckResult> => {
+      const serverless = tg.Serverless;
+      if (!serverless || typeof serverless.call !== "function") {
+        throw new Error("Serverless API unavailable");
+      }
+      const result = await new Promise<GroupCheckResult>((resolve, reject) => {
+        serverless.call("getGroupNickname", {}, (err, resultValue) => {
           if (err) {
             reject(new Error(err.message || "endpoint error"));
             return;
           }
-          resolve((result ?? {}) as GroupCheckResult);
+          resolve((resultValue ?? {}) as GroupCheckResult);
         });
-      } catch (error) {
-        reject(error instanceof Error ? error : new Error(String(error)));
-      }
-    });
+      });
+      return result;
+    };
 
   let tries = 0;
-  const attempt = async () => {
-    const tg = getWebApp();
-    const localNickname = nicknameOf(tg?.initDataUnsafe?.user);
+  const attempt = async (): Promise<void> => {
+    const tg = getWebApp(),
+      localNickname = nicknameOf(tg?.initDataUnsafe?.user);
     setText("[data-status-nickname]", localNickname);
 
     // Inside Telegram the SDK arrives after window.load; wait briefly for it.
     if (isTelegram && !isRealLaunch(tg) && tries < 15) {
       tries += 1;
-      window.setTimeout(() => {
-        void attempt();
-      }, 100);
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 100);
+      });
+      await attempt();
       return;
     }
 
@@ -181,13 +193,16 @@ if (process.env.TELEGRAM_BUILD !== "true") {
 
     setText("[data-status-membership]", "检查中…");
     try {
-      const result = await callGetGroupNickname(tg);
-      const nickname =
-        typeof result.nickname === "string" && result.nickname ? result.nickname : localNickname;
+      const result = await callGetGroupNickname(tg),
+        nickname =
+          typeof result.nickname === "string" && result.nickname ? result.nickname : localNickname;
       setText("[data-status-nickname]", nickname);
 
       if (result.inGroup === true) {
-        setText("[data-status-membership]", `是群 -1002025381790 成员（${result.status ?? "member"}）`);
+        setText(
+          "[data-status-membership]",
+          `是群 -1002025381790 成员（${result.status ?? "member"}）`,
+        );
         showNickname(nickname);
         return;
       }
@@ -195,7 +210,10 @@ if (process.env.TELEGRAM_BUILD !== "true") {
       if (typeof result.error === "string" && result.error) {
         setText("[data-status-membership]", `无法确认群成员身份：${result.error}`);
       } else {
-        setText("[data-status-membership]", `不是群 -1002025381790 成员（${result.status ?? "unknown"}）`);
+        setText(
+          "[data-status-membership]",
+          `不是群 -1002025381790 成员（${result.status ?? "unknown"}）`,
+        );
       }
       setText("[data-status-path]", "未弹窗（非群成员或无法确认）");
     } catch (error) {
@@ -205,13 +223,15 @@ if (process.env.TELEGRAM_BUILD !== "true") {
     }
   };
 
-  void attempt();
+  attempt();
 
-  query<HTMLButtonElement>("[data-nickname-reopen]")?.addEventListener("click", () => {
-    void attempt();
+  queryElement<HTMLButtonElement>("[data-nickname-reopen]")?.addEventListener("click", () => {
+    attempt();
   });
   if (!("commandForElement" in HTMLButtonElement.prototype)) {
-    query<HTMLButtonElement>("[data-nickname-close]")?.addEventListener("click", () => dialog?.close());
+    queryElement<HTMLButtonElement>("[data-nickname-close]")?.addEventListener("click", () =>
+      dialog?.close(),
+    );
   }
 </script>
 

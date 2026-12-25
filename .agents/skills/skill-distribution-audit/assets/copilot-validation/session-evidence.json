@@ -261,10 +261,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\inputs\\before-marketplace.json",
-            "view_range": [
-              1,
-              100
-            ]
+            "view_range": [1, 100]
           },
           "success": true
         },
@@ -283,10 +280,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\inputs\\before-source-index.json",
-            "view_range": [
-              1,
-              80
-            ]
+            "view_range": [1, 80]
           },
           "success": true
         },
@@ -296,10 +290,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\inputs\\before-discovery.json",
-            "view_range": [
-              1,
-              80
-            ]
+            "view_range": [1, 80]
           },
           "success": true
         },
@@ -309,10 +300,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\inputs\\after-source-index.json",
-            "view_range": [
-              1,
-              80
-            ]
+            "view_range": [1, 80]
           },
           "success": true
         },
@@ -322,10 +310,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\inputs\\after-marketplace.json",
-            "view_range": [
-              1,
-              100
-            ]
+            "view_range": [1, 100]
           },
           "success": true
         },
@@ -335,10 +320,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\inputs\\after-discovery.json",
-            "view_range": [
-              1,
-              80
-            ]
+            "view_range": [1, 80]
           },
           "success": true
         },
@@ -363,9 +345,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"name\":|\"status\":",
-            "paths": [
-              "inputs\\before-source-index.json"
-            ],
+            "paths": ["inputs\\before-source-index.json"],
             "output_mode": "count"
           },
           "success": true
@@ -376,9 +356,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"name\":|\"status\":",
-            "paths": [
-              "inputs\\after-source-index.json"
-            ],
+            "paths": ["inputs\\after-source-index.json"],
             "output_mode": "count"
           },
           "success": true
@@ -402,10 +380,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"status\": \"deprecated\"",
-            "paths": [
-              "inputs\\before-source-index.json",
-              "inputs\\after-source-index.json"
-            ],
+            "paths": ["inputs\\before-source-index.json", "inputs\\after-source-index.json"],
             "output_mode": "content",
             "-n": true,
             "-C": 2
@@ -418,10 +393,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"observed_(before|after)\"|\"exit_code\"|\"captured_at\"|\"source_revision\"|\"consumer_version\"|\"command\"",
-            "paths": [
-              "inputs\\before-capture.json",
-              "inputs\\after-capture.json"
-            ],
+            "paths": ["inputs\\before-capture.json", "inputs\\after-capture.json"],
             "output_mode": "content",
             "-n": true
           },
@@ -433,10 +405,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"skills\": \\[|\"name\":|\"status\":|\"deprecated\"",
-            "paths": [
-              "inputs\\before-marketplace.json",
-              "inputs\\after-marketplace.json"
-            ],
+            "paths": ["inputs\\before-marketplace.json", "inputs\\after-marketplace.json"],
             "output_mode": "count"
           },
           "success": true
@@ -447,9 +416,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "^\\s+\"name\":",
-            "paths": [
-              "inputs\\after-source-index.json"
-            ],
+            "paths": ["inputs\\after-source-index.json"],
             "output_mode": "content",
             "-n": true,
             "head_limit": 15
@@ -462,9 +429,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "^\\s+\"name\":",
-            "paths": [
-              "inputs\\before-source-index.json"
-            ],
+            "paths": ["inputs\\before-source-index.json"],
             "output_mode": "content",
             "-n": true,
             "head_limit": 15
@@ -477,10 +442,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "^\\s+\"name\":",
-            "paths": [
-              "inputs\\before-marketplace.json",
-              "inputs\\after-marketplace.json"
-            ],
+            "paths": ["inputs\\before-marketplace.json", "inputs\\after-marketplace.json"],
             "output_mode": "count"
           },
           "success": true
@@ -491,10 +453,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "Skipped .*YAML parse error|Skipped .* schema|warning|Error",
-            "paths": [
-              "inputs\\before-discovery-stderr.txt",
-              "inputs\\after-discovery-stderr.txt"
-            ],
+            "paths": ["inputs\\before-discovery-stderr.txt", "inputs\\after-discovery-stderr.txt"],
             "output_mode": "count"
           },
           "success": true
@@ -505,10 +464,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"exit_code\"|\"captured_at\"|\"source_revision\"|\"consumer_version\"|\"raw_stdout_sha256\"|\"extraction\"",
-            "paths": [
-              "inputs\\before-capture.json",
-              "inputs\\after-capture.json"
-            ],
+            "paths": ["inputs\\before-capture.json", "inputs\\after-capture.json"],
             "output_mode": "content",
             "-n": true
           },
@@ -520,10 +476,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "^\\s+\"[a-z0-9][a-z0-9-]*\",?$",
-            "paths": [
-              "inputs\\before-discovery.json",
-              "inputs\\after-discovery.json"
-            ],
+            "paths": ["inputs\\before-discovery.json", "inputs\\after-discovery.json"],
             "output_mode": "count"
           },
           "success": true
@@ -534,10 +487,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "^\\s+\"name\":",
-            "paths": [
-              "inputs\\before-source-index.json",
-              "inputs\\after-source-index.json"
-            ],
+            "paths": ["inputs\\before-source-index.json", "inputs\\after-source-index.json"],
             "output_mode": "count"
           },
           "success": true
@@ -548,9 +498,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"[a-z0-9][a-z0-9-]*\",?$",
-            "paths": [
-              "inputs\\before-discovery.json"
-            ],
+            "paths": ["inputs\\before-discovery.json"],
             "output_mode": "content",
             "-n": true,
             "head_limit": 100
@@ -563,9 +511,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"[a-z0-9][a-z0-9-]*\",?$",
-            "paths": [
-              "inputs\\after-discovery.json"
-            ],
+            "paths": ["inputs\\after-discovery.json"],
             "output_mode": "content",
             "-n": true,
             "head_limit": 100
@@ -578,9 +524,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "YAML parse error|Skipped .*SKILL.md",
-            "paths": [
-              "inputs\\after-discovery-stderr.txt"
-            ],
+            "paths": ["inputs\\after-discovery-stderr.txt"],
             "output_mode": "content",
             "-n": true,
             "head_limit": 45
@@ -593,10 +537,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"path\":",
-            "paths": [
-              "inputs\\before-source-index.json",
-              "inputs\\after-source-index.json"
-            ],
+            "paths": ["inputs\\before-source-index.json", "inputs\\after-source-index.json"],
             "output_mode": "count"
           },
           "success": true
@@ -607,10 +548,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"\\./[0-9][0-9]-[^/]+/[^\"/]+\"",
-            "paths": [
-              "inputs\\before-marketplace.json",
-              "inputs\\after-marketplace.json"
-            ],
+            "paths": ["inputs\\before-marketplace.json", "inputs\\after-marketplace.json"],
             "output_mode": "count"
           },
           "success": true
@@ -621,10 +559,7 @@
           "tool": "rg",
           "arguments": {
             "pattern": "\"status\": \"deprecated\"",
-            "paths": [
-              "inputs\\before-source-index.json",
-              "inputs\\after-source-index.json"
-            ],
+            "paths": ["inputs\\before-source-index.json", "inputs\\after-source-index.json"],
             "output_mode": "count"
           },
           "success": true
@@ -828,10 +763,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\outputs\\before-source-identity-map.json",
-            "view_range": [
-              1,
-              80
-            ]
+            "view_range": [1, 80]
           },
           "success": true
         },
@@ -841,10 +773,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\outputs\\after-source-identity-map.json",
-            "view_range": [
-              1,
-              80
-            ]
+            "view_range": [1, 80]
           },
           "success": true
         },
@@ -896,10 +825,7 @@
           "tool": "view",
           "arguments": {
             "path": "<AUDIT_ROOT>\\outputs\\before-discovery-comparison.json",
-            "view_range": [
-              1,
-              140
-            ]
+            "view_range": [1, 140]
           },
           "success": true
         },

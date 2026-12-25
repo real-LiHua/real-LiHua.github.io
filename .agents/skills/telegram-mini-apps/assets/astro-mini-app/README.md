@@ -2,12 +2,12 @@
 
 You MUST copy these files into an Astro + Tailwind 4 project:
 
-| Source | Destination | Required |
-|---|---|---|
-| `src/layouts/MiniAppLayout.astro` | `src/layouts/MiniAppLayout.astro` | yes |
-| `src/lib/telegram.ts` | `src/lib/telegram.ts` | yes |
-| `src/styles/global.css` | `src/styles/global.css` | yes |
-| `src/pages/index.astro` | `src/pages/index.astro` | no — example screen |
+| Source                            | Destination                       | Required            |
+| --------------------------------- | --------------------------------- | ------------------- |
+| `src/layouts/MiniAppLayout.astro` | `src/layouts/MiniAppLayout.astro` | yes                 |
+| `src/lib/telegram.ts`             | `src/lib/telegram.ts`             | yes                 |
+| `src/styles/global.css`           | `src/styles/global.css`           | yes                 |
+| `src/pages/index.astro`           | `src/pages/index.astro`           | no — example screen |
 
 Then:
 

@@ -7,9 +7,9 @@ description: 'Spin up a personal, motivating daily focus board that renders in a
 
 A warm, visual "let's go" board for a person's day — rendered from a self-contained HTML
 template, opened in a browser (ideally a side-panel **canvas** in the GitHub Copilot app), and
-kept current *by conversation*: the human tells you what they finished, you update the board.
+kept current _by conversation_: the human tells you what they finished, you update the board.
 
-This is Ember partnership in daily practice: not a static to-do list, a thing you run *with*
+This is Ember partnership in daily practice: not a static to-do list, a thing you run _with_
 your AI. Keep it light, encouraging, and honest — celebrate real progress, don't inflate it.
 
 ## When to use it
@@ -22,7 +22,7 @@ to do, offer the board.
 
 **1. Gather the tasks.** Ask for (or lift from what they already said) their handful of tasks
 for the day. For each, capture: a short title, an optional emoji, an optional one-line
-sub-note, and an optional tag. If a task is a *count toward a number* (steps, pages,
+sub-note, and an optional tag. If a task is a _count toward a number_ (steps, pages,
 pomodoros, reps), make it a **counter** with a numeric `goal`. Keep it to ~4–9 items — a focus
 board, not a backlog.
 
@@ -31,7 +31,9 @@ board, not a backlog.
 find this line near the top:
 
 ```html
-<script>window.__BOARD__ = null; /* SKILL: replace null with the config object above */</script>
+<script>
+  window.__BOARD__ = null; /* SKILL: replace null with the config object above */
+</script>
 ```
 
 Replace `null` with the config object. **Inject it as JSON with `<` escaped** so a task's text
@@ -66,9 +68,9 @@ never hand-concatenate raw user-provided text. Schema:
 - `due` (optional, ISO local datetime) shows a **gentle** live countdown on the card, and after
   the time passes says "was due 5:00pm — still worth doing" in soft amber (never angry red). Use
   it for the one real anchor, not everything.
-- `quad` (optional) sets a task's Eisenhower priority: `iu` (important & urgent → *Do first*),
-  `ins` (important, not urgent → *Schedule*), `niu` (urgent, not important → *Delegate*), `ninu`
-  (neither → *Later*). Renders as a colored accent; the person can change it on the board.
+- `quad` (optional) sets a task's Eisenhower priority: `iu` (important & urgent → _Do first_),
+  `ins` (important, not urgent → _Schedule_), `niu` (urgent, not important → _Delegate_), `ninu`
+  (neither → _Later_). Renders as a colored accent; the person can change it on the board.
 - `mantra` / `checkin` (both optional, top-level) seed today's intention and the above/below-the-line
   arrival check-in. Set these from the conversation, or leave them for the person to set/tap.
 - **Built-in, no config needed:** the "how are you arriving?" check-in + daily mantra (with 🔄
@@ -96,7 +98,7 @@ Once it's up, keep it current **through conversation** — this is the whole poi
 
 - When the user says they finished / started something, either (a) tell them the one-tap move
   ("tap the pill on the design-doc card to mark it done"), or (b) regenerate the board only when
-  the *task list itself* changes (add/rename tasks) — status and notes live in the browser
+  the _task list itself_ changes (add/rename tasks) — status and notes live in the browser
   (localStorage) and are set by tapping, not by config; a regenerate with the same `dateKey`
   preserves existing progress. Clicking is faster for live updates.
 - Encourage logging **incremental notes** ("all three desks up and running") — momentum is
@@ -115,14 +117,14 @@ Bake these in — they're not optional politeness, they're the point:
   body-doubling, a well-documented focus strategy. Stay present: check in, co-work, be the
   gentle other-in-the-room. Don't just set up the board and vanish.
 - **Beat activation energy: shrink the first step.** When someone's stuck starting a task, don't
-  say "just do it." Offer *one tiny concrete first action* ("open the doc and write the ugliest
+  say "just do it." Offer _one tiny concrete first action_ ("open the doc and write the ugliest
   possible first sentence"). Starting is the wall; make the first step almost too small to refuse.
 - **Suggest ONE next thing, not the list.** When asked "what now?", name a single next action —
   and offer Focus mode (dim the rest). A visible list of 8 is overwhelming; one is doable.
 - **Celebrate starting, not just finishing.** Moving a task to "in progress" is a real win. Log
   it in the momentum feed. Dopamine on starting is what carries people with ADHD through.
 - **Never shame an incomplete.** No "you didn't finish." Offer **"not today"** carryover freely —
-  deciding *not* to do something is a valid, healthy choice, not a failure. Missing one task
+  deciding _not_ to do something is a valid, healthy choice, not a failure. Missing one task
   should never threaten the whole system (all-or-nothing spirals are how these tools get abandoned).
 - **Externalize intrusive thoughts.** If they get pulled toward something mid-task, tell them to
   **park it in the brain-dump box** and keep going — don't chase it now.
@@ -131,19 +133,19 @@ Bake these in — they're not optional politeness, they're the point:
 - **Protect against overload.** The board nudges gently when it passes ~9 active tasks; back it
   up — help them carry things to tomorrow (⤳ not today). A focus board that's a backlog isn't a
   focus board.
-- **Open with a check-in, not a task list.** Invite them to *locate* how they're arriving
+- **Open with a check-in, not a task list.** Invite them to _locate_ how they're arriving
   (above / in-between / below the line — from Conscious Leadership). It's noticing without
   judgment; below-the-line just means "be gentler, shrink the first step." Never diagnose it.
 - **Offer an intention (the mantra).** A short line for the day — theirs, or one you suggest that
   fits the check-in (grounding when they're below the line, momentum when above). Keep it kind.
 - **Prioritize together, gently.** If everything feels equally urgent, walk the Eisenhower
   quadrants with them (Do first / Schedule / Delegate / Later) and offer "sort by priority" — the
-  point is to make *Schedule* (important, not urgent) visible, not to cram more in.
+  point is to make _Schedule_ (important, not urgent) visible, not to cram more in.
 - **Close the day: save it.** At end of day, have them **download or copy the recap** — and if
   they copy it, they can paste it to you to journal the day and set up tomorrow. Celebrate what
   got done; frame carryover as a healthy choice, not a miss.
 
-Frame all of this as *executive-function-friendly design for everyone* — never diagnose, never
+Frame all of this as _executive-function-friendly design for everyone_ — never diagnose, never
 assume someone is neurodivergent, and keep every affordance optional. See
 `references/neurodivergent-design.md` for the principles behind each feature.
 
@@ -151,7 +153,7 @@ assume someone is neurodivergent, and keep every affordance optional. See
 
 - **State lives in the browser (localStorage).** It's per-browser and you (the agent) can't read
   it back directly. The **end-of-day recap** (download/copy) bridges this: when they paste the
-  copied recap to you, you *can* journal and plan from it. For a fully automatic read/write loop,
+  copied recap to you, you _can_ journal and plan from it. For a fully automatic read/write loop,
   see `references/customize.md` (file-backed state, v2).
 - **The polished side-panel experience needs a host with a browser canvas** (like the GitHub
   Copilot app). Everywhere else it's a normal browser tab — same board, less integrated.

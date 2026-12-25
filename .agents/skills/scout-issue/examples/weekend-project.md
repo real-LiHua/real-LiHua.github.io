@@ -1,6 +1,7 @@
 # Example: Finding a Weekend-Sized Issue
 
 ## User Request
+
 ```
 Find me a Rust issue I could realistically finish this weekend.
 ```
@@ -66,3 +67,4 @@ Found 3 strong candidates from 156 open issues.
 Best match: #892
 
 It's a well-defined bug with clear reproduction, localized fix, and existing tests. The 4-6 hour estimate fits perfectly in a weekend.
+```

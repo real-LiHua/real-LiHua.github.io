@@ -4,10 +4,10 @@
 
 The collection release manifest matches the active source set in both captures. Direct `skills` discovery does not match that source set at the before revision, but matches exactly at the after revision. Comparisons are identity-based and preserve duplicates. No duplicate or ambiguous source names were found.
 
-| Capture / source revision | Consumer | Active source identities | Marketplace paths | Captured discovery names | Source↔marketplace | Source↔discovery |
-|---|---|---:|---:|---:|---|---|
-| before — `3641911a4540686b02900c7c49a14d021286e3ee` | `skills` 1.7.4 | 1,093 | 1,093 | 1,076 | exact; exit 0 | mismatch; exit 1 |
-| after — `d696ae529a83ecdd83d2ae69d5a3a221b0209541` | `skills` 1.7.4 | 1,093 | 1,093 | 1,093 | exact; exit 0 | exact; exit 0 |
+| Capture / source revision                           | Consumer       | Active source identities | Marketplace paths | Captured discovery names | Source↔marketplace | Source↔discovery |
+| --------------------------------------------------- | -------------- | -----------------------: | ----------------: | -----------------------: | ------------------ | ---------------- |
+| before — `3641911a4540686b02900c7c49a14d021286e3ee` | `skills` 1.7.4 |                    1,093 |             1,093 |                    1,076 | exact; exit 0      | mismatch; exit 1 |
+| after — `d696ae529a83ecdd83d2ae69d5a3a221b0209541`  | `skills` 1.7.4 |                    1,093 |             1,093 |                    1,093 | exact; exit 0      | exact; exit 0    |
 
 Both source indexes contain 1,114 identities, including 21 marked deprecated. The provided release-policy evidence for `scripts/build-index.mjs` at both revisions has the same SHA-256 (`693e4ba6bba90384e8ac35bc5f67f08267bb18b1153a6361e297a328f87c9e6b`): lines 13–18 exclude `_template`, `INDEX`, `node_modules`, `.git`, `scripts`, `assets`, and `en`; lines 703–708 put entries with status other than `deprecated` into release volumes. This defines the intended active set used here. The marketplace is a separate release channel: its skill directory paths were compared to active source paths (source `SKILL.md` paths with that suffix removed), not treated as input to direct repository discovery.
 

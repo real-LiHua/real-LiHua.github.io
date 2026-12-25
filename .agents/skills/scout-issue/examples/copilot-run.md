@@ -17,15 +17,15 @@ unclaimed work only (no open competing PR).
 
 ## Evidence and Eligibility Screen
 
-| Issue | Evidence from the issue | Open linked PR? | Result |
-|---|---|---|---|
-| #14647 | Help text promises local files survive `gh skill update`; reproduction and affected version given | Yes — #14689 | **Excluded** for unclaimed work |
-| #14844 | Detailed sandbox token-refresh failure; clear steps and impact | Yes — #14845 | **Excluded** for unclaimed work |
-| #14621 | Skill description lacks task triggers; concrete gap list | Yes — #14629 | **Excluded** for unclaimed work |
-| #14856 | Exact failing command, code path, affected versions, and expected behavior | No — attempts #14860 and #14914 are closed | Eligible |
-| #14550 | Clear data-loss repro; points at `pkg/cmd/pr/close/close.go` | No — attempts #14556 and #14763 are closed | Eligible |
-| #14754 | Clear scope-mismatch report with token and version details | No — attempt #14857 is closed | Eligible |
-| #14386 | Priority-2 behavior regression with nine comments | No — attempt #14448 is closed | Eligible |
+| Issue  | Evidence from the issue                                                                           | Open linked PR?                            | Result                          |
+| ------ | ------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------- |
+| #14647 | Help text promises local files survive `gh skill update`; reproduction and affected version given | Yes — #14689                               | **Excluded** for unclaimed work |
+| #14844 | Detailed sandbox token-refresh failure; clear steps and impact                                    | Yes — #14845                               | **Excluded** for unclaimed work |
+| #14621 | Skill description lacks task triggers; concrete gap list                                          | Yes — #14629                               | **Excluded** for unclaimed work |
+| #14856 | Exact failing command, code path, affected versions, and expected behavior                        | No — attempts #14860 and #14914 are closed | Eligible                        |
+| #14550 | Clear data-loss repro; points at `pkg/cmd/pr/close/close.go`                                      | No — attempts #14556 and #14763 are closed | Eligible                        |
+| #14754 | Clear scope-mismatch report with token and version details                                        | No — attempt #14857 is closed              | Eligible                        |
+| #14386 | Priority-2 behavior regression with nine comments                                                 | No — attempt #14448 is closed              | Eligible                        |
 
 None of the seven issues was assigned. Competing PRs were checked from the
 issue timeline, not from title matches:
@@ -44,12 +44,12 @@ competing work.
 
 Scores use the default weights from `references/scoring-rubric.md`.
 
-| Rank | Issue | User | Tech | Scope | Diff. | Quality | Activity | Feasibility | Evidence | Overall |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | #14856 | 85 | 90 | 85 | 80 | 90 | 70 | 80 | 85 | **84** |
-| 2 | #14754 | 80 | 85 | 85 | 75 | 80 | 55 | 70 | 70 | **78** |
-| 3 | #14550 | 80 | 85 | 70 | 65 | 85 | 75 | 65 | 75 | **75** |
-| 4 | #14386 | 70 | 80 | 55 | 50 | 75 | 80 | 50 | 70 | **65** |
+| Rank | Issue  | User | Tech | Scope | Diff. | Quality | Activity | Feasibility | Evidence | Overall |
+| ---- | ------ | ---- | ---- | ----- | ----- | ------- | -------- | ----------- | -------- | ------- |
+| 1    | #14856 | 85   | 90   | 85    | 80    | 90      | 70       | 80          | 85       | **84**  |
+| 2    | #14754 | 80   | 85   | 85    | 75    | 80      | 55       | 70          | 70       | **78**  |
+| 3    | #14550 | 80   | 85   | 70    | 65    | 85      | 75       | 65          | 75       | **75**  |
+| 4    | #14386 | 70   | 80   | 55    | 50    | 75      | 80       | 50          | 70       | **65**  |
 
 ### Final shortlist
 

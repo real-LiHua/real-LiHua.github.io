@@ -1,11 +1,39 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 
-const dragWithoutClick = async (page: Page, pointerId: number, cancelByBlur: boolean) => {
-  const toggle = page.locator("[data-outline-toggle]");
-  const box = await toggle.boundingBox();
-  expect(box).not.toBeNull();
+interface DragBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+interface DragOptions {
+  cancelByBlurValue: boolean;
+  pointerIdValue: number;
+}
+
+const pointerEventArgs = (
+  box: DragBox,
+  options: DragOptions,
+): {
+  cancelByBlur: boolean;
+  clientX: number;
+  clientY: number;
+  pointerId: number;
+} => ({
+  cancelByBlur: options.cancelByBlurValue,
+  clientX: box.left + box.width / 2,
+  clientY: box.top + box.height / 2,
+  pointerId: options.pointerIdValue,
+});
+
+const dispatchPointerEvents = async (
+  page: Page,
+  box: DragBox,
+  options: DragOptions,
+): Promise<void> => {
   await page.evaluate(
-    ({ x, y, pointerId, cancelByBlur }) => {
+    ({ clientX, clientY, pointerId, cancelByBlur }) => {
       const button = document.querySelector("[data-outline-toggle]");
       if (!button) {
         throw new Error("Outline toggle was not rendered");
@@ -14,8 +42,8 @@ const dragWithoutClick = async (page: Page, pointerId: number, cancelByBlur: boo
         new PointerEvent("pointerdown", {
           bubbles: true,
           button: 0,
-          clientX: x,
-          clientY: y,
+          clientX,
+          clientY,
           pointerId,
           pointerType: "mouse",
         }),
@@ -23,8 +51,8 @@ const dragWithoutClick = async (page: Page, pointerId: number, cancelByBlur: boo
       window.dispatchEvent(
         new PointerEvent("pointermove", {
           bubbles: true,
-          clientX: x + 40,
-          clientY: y + 40,
+          clientX: clientX + 40,
+          clientY: clientY + 40,
           pointerId,
           pointerType: "mouse",
         }),
@@ -35,25 +63,51 @@ const dragWithoutClick = async (page: Page, pointerId: number, cancelByBlur: boo
       window.dispatchEvent(
         new PointerEvent("pointerup", {
           bubbles: true,
-          clientX: x + 40,
-          clientY: y + 40,
+          clientX: clientX + 40,
+          clientY: clientY + 40,
           pointerId,
           pointerType: "mouse",
         }),
       );
     },
-    { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2, pointerId, cancelByBlur },
+    pointerEventArgs(box, options),
+  );
+};
+
+const dragWithoutClick = async (
+  page: Page,
+  pointerIdValue: number,
+  cancelByBlurValue: boolean,
+): Promise<Locator> => {
+  const toggle = page.locator("[data-outline-toggle]"),
+    box = await toggle.boundingBox();
+
+  expect(box).not.toBeNull();
+  if (!box) {
+    throw new Error("Outline toggle bounding box was not rendered");
+  }
+
+  await dispatchPointerEvents(
+    page,
+    {
+      height: box.height,
+      left: box.x,
+      top: box.y,
+      width: box.width,
+    },
+    { cancelByBlurValue, pointerIdValue },
   );
   return toggle;
 };
 
 test("Escape closes the outline and returns focus to the toggle", async ({ page }) => {
-  await page.setViewportSize({ width: 400, height: 700 });
+  await page.setViewportSize({ height: 700, width: 400 });
   await page.goto("/posts/first-reading/");
 
-  const toggle = page.locator("[data-outline-toggle]");
-  const outline = page.getByRole("navigation", { name: "文章目录" });
+  const toggle = page.locator("[data-outline-toggle]"),
+    outline = page.getByRole("navigation", { name: "文章目录" });
   await toggle.click();
+
   await expect(outline).toBeVisible();
 
   await outline.getByRole("link").first().focus();
@@ -64,7 +118,7 @@ test("Escape closes the outline and returns focus to the toggle", async ({ page 
 });
 
 test("a drag ending without a click does not suppress the next toggle click", async ({ page }) => {
-  await page.setViewportSize({ width: 400, height: 700 });
+  await page.setViewportSize({ height: 700, width: 400 });
   await page.goto("/posts/first-reading/");
 
   const toggle = await dragWithoutClick(page, 11, false);
@@ -76,7 +130,7 @@ test("a drag ending without a click does not suppress the next toggle click", as
 });
 
 test("window blur clears drag state before the pointer ends", async ({ page }) => {
-  await page.setViewportSize({ width: 400, height: 700 });
+  await page.setViewportSize({ height: 700, width: 400 });
   await page.goto("/posts/first-reading/");
 
   const toggle = await dragWithoutClick(page, 12, true);
@@ -95,6 +149,7 @@ test("fallback dialog ignores an outside press cancelled by the pointer", async 
   await page.goto("/posts/");
   await page.getByRole("button", { name: "搜索" }).click();
   const dialog = page.getByRole("dialog", { name: "站内查找" });
+
   await expect(dialog).toBeVisible();
 
   const stillOpen = await page.evaluate(() => {
@@ -102,13 +157,13 @@ test("fallback dialog ignores an outside press cancelled by the pointer", async 
     if (!element) {
       throw new Error("Search dialog was not rendered");
     }
-    const rect = element.getBoundingClientRect();
-    const outside = {
-      bubbles: true,
-      pointerId: 3,
-      clientX: rect.left - 10,
-      clientY: rect.top - 10,
-    };
+    const rect = element.getBoundingClientRect(),
+      outside = {
+        bubbles: true,
+        clientX: rect.left - 10,
+        clientY: rect.top - 10,
+        pointerId: 3,
+      };
     element.dispatchEvent(new PointerEvent("pointerdown", outside));
     element.dispatchEvent(new PointerEvent("pointercancel", outside));
     element.dispatchEvent(new PointerEvent("pointerup", outside));

@@ -1,6 +1,7 @@
 # Tooling — Ruff-Only Setup and Code Quality
 
 ## Table of Contents
+
 1. [Use Only Ruff (Replaces black, isort, flake8)](#1-use-only-ruff-replaces-black-isort-flake8)
 2. [Ruff Configuration in pyproject.toml](#2-ruff-configuration-in-pyprojecttoml)
 3. [mypy Configuration](#3-mypy-configuration)
@@ -16,16 +17,17 @@
 
 **Decision:** Use `ruff` as the single linting and formatting tool. Remove `black` and `isort`.
 
-| Old (avoid) | New (use) | What it does |
-|---|---|---|
-| `black` | `ruff format` | Code formatting |
-| `isort` | `ruff check --select I` | Import sorting |
-| `flake8` | `ruff check` | Style and error linting |
-| `pyupgrade` | `ruff check --select UP` | Upgrade syntax to modern Python |
-| `bandit` | `ruff check --select S` | Security linting |
-| All of the above | `ruff` | One tool, one config section |
+| Old (avoid)      | New (use)                | What it does                    |
+| ---------------- | ------------------------ | ------------------------------- |
+| `black`          | `ruff format`            | Code formatting                 |
+| `isort`          | `ruff check --select I`  | Import sorting                  |
+| `flake8`         | `ruff check`             | Style and error linting         |
+| `pyupgrade`      | `ruff check --select UP` | Upgrade syntax to modern Python |
+| `bandit`         | `ruff check --select S`  | Security linting                |
+| All of the above | `ruff`                   | One tool, one config section    |
 
 **Why ruff?**
+
 - 10–100× faster than the tools it replaces (written in Rust).
 - Single config section in `pyproject.toml` — no `.flake8`, `.isort.cfg`, `pyproject.toml[tool.black]` sprawl.
 - Actively maintained by Astral; follows the same rules as the tools it replaces.
@@ -37,44 +39,44 @@
 
 ```toml
 [tool.ruff]
-target-version = "py310"        # Minimum supported Python version
-line-length    = 88             # black-compatible default
-src            = ["src", "tests"]
+target-version = "py310" # Minimum supported Python version
+line-length = 88 # black-compatible default
+src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = [
-    "E",   # pycodestyle errors
-    "W",   # pycodestyle warnings
-    "F",   # pyflakes
-    "I",   # isort
-    "B",   # flake8-bugbear (opinionated but very useful)
-    "C4",  # flake8-comprehensions
-    "UP",  # pyupgrade (modernise syntax)
-    "SIM", # flake8-simplify
-    "TCH", # flake8-type-checking (move imports to TYPE_CHECKING block)
-    "ANN", # flake8-annotations (enforce type hints — remove if too strict)
-    "S",   # flake8-bandit (security)
-    "N",   # pep8-naming
+  "E", # pycodestyle errors
+  "W", # pycodestyle warnings
+  "F", # pyflakes
+  "I", # isort
+  "B", # flake8-bugbear (opinionated but very useful)
+  "C4", # flake8-comprehensions
+  "UP", # pyupgrade (modernise syntax)
+  "SIM", # flake8-simplify
+  "TCH", # flake8-type-checking (move imports to TYPE_CHECKING block)
+  "ANN", # flake8-annotations (enforce type hints — remove if too strict)
+  "S", # flake8-bandit (security)
+  "N", # pep8-naming
 ]
 ignore = [
-    "ANN101",  # Missing type annotation for `self`
-    "ANN102",  # Missing type annotation for `cls`
-    "S101",    # Use of `assert` — necessary in tests
-    "S603",    # subprocess without shell=True — often intentional
-    "B008",    # Do not perform function calls in default arguments (false positives in FastAPI/Typer)
+  "ANN101", # Missing type annotation for `self`
+  "ANN102", # Missing type annotation for `cls`
+  "S101", # Use of `assert` — necessary in tests
+  "S603", # subprocess without shell=True — often intentional
+  "B008", # Do not perform function calls in default arguments (false positives in FastAPI/Typer)
 ]
 
 [tool.ruff.lint.isort]
 known-first-party = ["your_package"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "ANN", "D"]   # Allow assert and skip annotations/docstrings in tests
+"tests/**" = ["S101", "ANN", "D"] # Allow assert and skip annotations/docstrings in tests
 
 [tool.ruff.format]
-quote-style              = "double"   # black-compatible
-indent-style             = "space"
+quote-style = "double" # black-compatible
+indent-style = "space"
 skip-magic-trailing-comma = false
-line-ending              = "auto"
+line-ending = "auto"
 ```
 
 ### Useful ruff commands
@@ -102,16 +104,16 @@ ruff check . && ruff format --check .
 
 ```toml
 [tool.mypy]
-python_version          = "3.10"
-strict                  = true
-warn_return_any         = true
-warn_unused_ignores     = true
-warn_redundant_casts    = true
-disallow_untyped_defs   = true
+python_version = "3.10"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
 disallow_incomplete_defs = true
-check_untyped_defs      = true
-no_implicit_optional    = true
-show_error_codes        = true
+check_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
 
 # Ignore missing stubs for third-party packages that don't ship types
 [[tool.mypy.overrides]]
@@ -149,11 +151,11 @@ In CI, detect layout dynamically:
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.4.4    # Pin to a specific release; update periodically with `pre-commit autoupdate`
+    rev: v0.4.4 # Pin to a specific release; update periodically with `pre-commit autoupdate`
     hooks:
       - id: ruff
-        args: [--fix]       # Auto-fix what can be fixed
-      - id: ruff-format     # Format (replaces black hook)
+        args: [--fix] # Auto-fix what can be fixed
+      - id: ruff-format # Format (replaces black hook)
 
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.10.0
@@ -180,10 +182,10 @@ repos:
 
 ```yaml
 # DELETE or never add:
-- repo: https://github.com/psf/black           # replaced by ruff-format
-- repo: https://github.com/PyCQA/isort          # replaced by ruff lint I rules
-- repo: https://github.com/PyCQA/flake8         # replaced by ruff check
-- repo: https://github.com/PyCQA/autoflake      # replaced by ruff check F401
+- repo: https://github.com/psf/black # replaced by ruff-format
+- repo: https://github.com/PyCQA/isort # replaced by ruff lint I rules
+- repo: https://github.com/PyCQA/flake8 # replaced by ruff check
+- repo: https://github.com/PyCQA/autoflake # replaced by ruff check F401
 ```
 
 ### Setup
@@ -201,24 +203,24 @@ pre-commit autoupdate  # Update all hooks to latest pinned versions
 
 ```toml
 [tool.pytest.ini_options]
-testpaths    = ["tests"]
-addopts      = "-ra -q --strict-markers --cov=your_package --cov-report=term-missing"
-asyncio_mode = "auto"    # Enables async tests without @pytest.mark.asyncio decorator
+testpaths = ["tests"]
+addopts = "-ra -q --strict-markers --cov=your_package --cov-report=term-missing"
+asyncio_mode = "auto" # Enables async tests without @pytest.mark.asyncio decorator
 
 [tool.coverage.run]
-source   = ["your_package"]
-branch   = true
-omit     = ["**/__main__.py", "**/cli.py"]  # omit entry points from coverage
+source = ["your_package"]
+branch = true
+omit = ["**/__main__.py", "**/cli.py"] # omit entry points from coverage
 
 [tool.coverage.report]
-show_missing   = true
-skip_covered   = false
-fail_under     = 85        # Fail CI if coverage drops below 85%
-exclude_lines  = [
-    "pragma: no cover",
-    "if TYPE_CHECKING:",
-    "raise NotImplementedError",
-    "@abstractmethod",
+show_missing = true
+skip_covered = false
+fail_under = 85 # Fail CI if coverage drops below 85%
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+  "@abstractmethod",
 ]
 ```
 
@@ -249,22 +251,17 @@ Declare all dev/test tools in an `[extras]` group named `dev`.
 ```toml
 [project.optional-dependencies]
 dev = [
-    "pytest>=8",
-    "pytest-asyncio>=0.23",
-    "pytest-cov>=5",
-    "ruff>=0.4",
-    "mypy>=1.10",
-    "pre-commit>=3.7",
-    "httpx>=0.27",       # If testing HTTP transport
-    "respx>=0.21",       # If mocking httpx in tests
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "pytest-cov>=5",
+  "ruff>=0.4",
+  "mypy>=1.10",
+  "pre-commit>=3.7",
+  "httpx>=0.27", # If testing HTTP transport
+  "respx>=0.21", # If mocking httpx in tests
 ]
-redis = [
-    "redis>=5",
-]
-docs = [
-    "mkdocs-material>=9",
-    "mkdocstrings[python]>=0.25",
-]
+redis = ["redis>=5"]
+docs = ["mkdocs-material>=9", "mkdocstrings[python]>=0.25"]
 ```
 
 Install dev dependencies:

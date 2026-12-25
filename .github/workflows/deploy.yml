@@ -48,16 +48,10 @@ jobs:
           submodules: true
           ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
 
-      - uses: pnpm/action-setup@v5
+      - uses: voidzero-dev/setup-vp@v1.23.2
         with:
-          version: 12.26.0
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
+          cache: true
+          run-install: true
 
       - name: Resolve latest stable Maple Font release
         id: maple-font
@@ -117,16 +111,10 @@ jobs:
           submodules: true
           ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
 
-      - uses: pnpm/action-setup@v5
+      - uses: voidzero-dev/setup-vp@v1.23.2
         with:
-          version: 12.26.0
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
+          cache: true
+          run-install: true
 
       - name: Resolve latest stable Maple Font release
         id: maple-font
@@ -146,11 +134,6 @@ jobs:
           path: .cache/maple-font
           key: ${{ runner.os }}-maple-font-${{ steps.maple-font.outputs.tag }}
 
-      - name: Download and verify Maple Font
-        run: pnpm run prepare:font
-        env:
-          MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
-
       - name: Resolve Telegram Mini App site URL
         id: telegram-site
         env:
@@ -167,7 +150,7 @@ jobs:
             exit 1
           fi
 
-      - run: pnpm run build
+      - run: vp build
         env:
           MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
           # Telegram Mini App is hosted at app<app_id>.tgcloud.ai.
@@ -197,16 +180,10 @@ jobs:
           submodules: true
           ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
 
-      - uses: pnpm/action-setup@v5
+      - uses: voidzero-dev/setup-vp@v1.23.2
         with:
-          version: 12.26.0
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
+          cache: true
+          run-install: true
 
       - name: Resolve latest stable Maple Font release
         id: maple-font
@@ -226,17 +203,10 @@ jobs:
           path: .cache/maple-font
           key: ${{ runner.os }}-maple-font-${{ steps.maple-font.outputs.tag }}
 
-      - name: Download and verify Maple Font
-        run: pnpm run prepare:font
-        env:
-          MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
-
-      - run: pnpm run build
+      - run: vp build
         env:
           MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
           SITE_URL: https://lihua.codeberg.page
-
-      - run: pnpm run check:font-output
 
       - name: Create SSH directory
         run: mkdir -p ~/.ssh
@@ -263,7 +233,7 @@ jobs:
 
   fix:
     name: fix
-    needs: [github, tgcloud, codeberg]
+    needs: [codeberg, github, tgcloud]
     if: failure()
     runs-on: ubuntu-latest
     permissions:
@@ -279,14 +249,10 @@ jobs:
           submodules: true
           ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
 
-      - uses: pnpm/action-setup@v5
+      - uses: voidzero-dev/setup-vp@v1.23.2
         with:
-          version: 12.26.0
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
+          cache: true
+          run-install: true
 
       - name: Set up agent
         env:

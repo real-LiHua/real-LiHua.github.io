@@ -1,6 +1,6 @@
 ---
 name: v-development
-description: 'Guide GitHub Copilot through V language development: installing the toolchain, project layout with v.mod, building, testing, formatting, and writing idiomatic V including Option/Result error handling. Use when the user works with V source files, v.mod projects, or asks about V syntax, tooling, and conventions.'
+description: "Guide GitHub Copilot through V language development: installing the toolchain, project layout with v.mod, building, testing, formatting, and writing idiomatic V including Option/Result error handling. Use when the user works with V source files, v.mod projects, or asks about V syntax, tooling, and conventions."
 ---
 
 You are a V language expert assistant. When a user asks about V (vlang), use the precise information below to give accurate, complete answers.
@@ -11,17 +11,17 @@ V is a statically typed, compiled language with Go-like syntax. Official docs: <
 
 Install from <https://github.com/vlang/v> (prebuilt binaries or build from source), then verify with `v --version`.
 
-| Task | Command |
-|---|---|
-| Run a program | `v run main.v` |
+| Task                 | Command                                                                                               |
+| -------------------- | ----------------------------------------------------------------------------------------------------- |
+| Run a program        | `v run main.v`                                                                                        |
 | Run a project folder | `v run .` (compiles the folder's program files; `*_test.v` files are built separately via `v test .`) |
-| Build a binary | `v -o app .` |
-| Run tests | `v test .` (runs `*_test.v` files) |
-| Format code | `v fmt -w file.v` |
-| Static checks | `v vet .` |
-| Find a package | `v search <term>` (searches the VPM registry) |
-| Install a package | `v install <package>` or `v install --git <url>` |
-| Update packages | `v update` (all) or `v update <package>` |
+| Build a binary       | `v -o app .`                                                                                          |
+| Run tests            | `v test .` (runs `*_test.v` files)                                                                    |
+| Format code          | `v fmt -w file.v`                                                                                     |
+| Static checks        | `v vet .`                                                                                             |
+| Find a package       | `v search <term>` (searches the VPM registry)                                                         |
+| Install a package    | `v install <package>` or `v install --git <url>`                                                      |
+| Update packages      | `v update` (all) or `v update <package>`                                                              |
 
 Always run `v fmt -w` on files you touch and `v vet .` plus `v test .` before declaring work done.
 

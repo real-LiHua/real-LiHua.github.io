@@ -113,12 +113,12 @@ az logicapp run wait --local --port 7071 --workflow Orders --run-id RUN_ID --tim
 az logicapp run show --local --port 7071 --workflow Orders --run-id RUN_ID
 ```
 
-| `run wait` exit | Meaning |
-|---|---|
-| 0 | Observed Succeeded |
-| 4 | Observed another terminal status |
-| 2 | CLI observation deadline, not workflow TimedOut |
-| 1 | Observation/protocol error |
+| `run wait` exit | Meaning                                         |
+| --------------- | ----------------------------------------------- |
+| 0               | Observed Succeeded                              |
+| 4               | Observed another terminal status                |
+| 2               | CLI observation deadline, not workflow TimedOut |
+| 1               | Observation/protocol error                      |
 
 Waiting does not cancel, retry, or roll back execution. Verify required outputs and effects
 separately; workflow status alone is not business correctness.
@@ -173,10 +173,10 @@ additional cancellation or retry.
 
 Choose exactly one replay type based on verified source evidence:
 
-| Operation | Required source and interpretation |
-|---|---|
-| `run resubmit` | One executed `--action` in a completed `--run-id`; runtime must literally advertise `canResubmit=true` |
-| `trigger history resubmit` | Exact retained fired `--history-name` for the selected `--workflow` and `--trigger`; not a run ID |
+| Operation                  | Required source and interpretation                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `run resubmit`             | One executed `--action` in a completed `--run-id`; runtime must literally advertise `canResubmit=true` |
+| `trigger history resubmit` | Exact retained fired `--history-name` for the selected `--workflow` and `--trigger`; not a run ID      |
 
 ```azurecli
 az logicapp run resubmit --local --port 7071 --workflow Orders --run-id COMPLETED_RUN_ID --action ACTION_NAME

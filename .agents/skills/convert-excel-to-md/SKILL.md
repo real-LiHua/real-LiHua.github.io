@@ -24,6 +24,7 @@ tell the user it isn't supported and ask them to re-save it as `.xlsx`
 containing multiple supported file types (`.pdf`, `.docx`, `.xlsx`), this
 skill handles only `.xlsx` files. The agent MUST also invoke the sibling
 skills in parallel:
+
 - `convert-pdf-to-md` for any `.pdf` files
 - `convert-word-to-md` for any `.docx` files
 
@@ -121,11 +122,11 @@ conversion. Never guess or assume the directory.
 
 ## Troubleshooting
 
-| Symptom | Likely cause | Fix |
-|---|---|---|
-| `ModuleNotFoundError: No module named 'markitdown'` / exit code 2 | MarkItDown not installed | Follow `references/setup.md` |
-| `ERROR: Unsupported file type '.xls'` / exit code 3 | Legacy `.xls`, not `.xlsx` | Ask the user to re-save as `.xlsx` |
-| `ERROR: Input path not found` / exit code 3 | Wrong path, or file moved | Confirm the correct path with the user |
-| `FAILED <file> -> ...` in batch output | That specific file is corrupt, password-protected, or otherwise unreadable | Report which file(s) failed; other files in the batch still succeed |
-| `NOTE: skipped N non-.xlsx file(s)` | Folder contains non-Excel files | Expected — those files are intentionally ignored |
-| A sheet's charts don't appear as images | Charts are chart objects, not embedded pictures — this skill only extracts real embedded raster images | Expected; mention this limitation if the user specifically needs chart images |
+| Symptom                                                           | Likely cause                                                                                           | Fix                                                                           |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `ModuleNotFoundError: No module named 'markitdown'` / exit code 2 | MarkItDown not installed                                                                               | Follow `references/setup.md`                                                  |
+| `ERROR: Unsupported file type '.xls'` / exit code 3               | Legacy `.xls`, not `.xlsx`                                                                             | Ask the user to re-save as `.xlsx`                                            |
+| `ERROR: Input path not found` / exit code 3                       | Wrong path, or file moved                                                                              | Confirm the correct path with the user                                        |
+| `FAILED <file> -> ...` in batch output                            | That specific file is corrupt, password-protected, or otherwise unreadable                             | Report which file(s) failed; other files in the batch still succeed           |
+| `NOTE: skipped N non-.xlsx file(s)`                               | Folder contains non-Excel files                                                                        | Expected — those files are intentionally ignored                              |
+| A sheet's charts don't appear as images                           | Charts are chart objects, not embedded pictures — this skill only extracts real embedded raster images | Expected; mention this limitation if the user specifically needs chart images |

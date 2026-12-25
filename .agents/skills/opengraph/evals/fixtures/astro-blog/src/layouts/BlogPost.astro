@@ -8,8 +8,8 @@ interface Props {
   heroImage?: string;
 }
 
-const { title, description, publishedAt, heroImage } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const { title, description, publishedAt, heroImage } = Astro.props,
+ canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>

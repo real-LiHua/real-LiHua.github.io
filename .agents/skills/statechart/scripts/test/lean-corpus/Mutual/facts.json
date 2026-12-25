@@ -10,10 +10,7 @@
     "endLine": 21,
     "endColumn": 29
   },
-  "axioms": [
-    "propext",
-    "Quot.sound"
-  ],
+  "axioms": ["propext", "Quot.sound"],
   "decls": [
     {
       "name": "Mutual.main",
@@ -25,9 +22,7 @@
       "line": 20,
       "doc": "Combines both mutual theorems.",
       "statement": "∀ (n : Nat), n ≥ 0 ∧ n ≥ 0",
-      "group": [
-        "Mutual.main"
-      ],
+      "group": ["Mutual.main"],
       "uses": [
         "And",
         "Nat",
@@ -51,10 +46,7 @@
       "line": 5,
       "doc": "Every even step is reflexive.",
       "statement": "∀ (n : Nat), n ≥ 0",
-      "group": [
-        "Mutual.even_ge",
-        "Mutual.odd_ge"
-      ],
+      "group": ["Mutual.even_ge", "Mutual.odd_ge"],
       "uses": [
         "And",
         "Nat",
@@ -80,10 +72,7 @@
       "line": 12,
       "doc": "Every odd step is reflexive.",
       "statement": "∀ (n : Nat), n ≥ 0",
-      "group": [
-        "Mutual.even_ge",
-        "Mutual.odd_ge"
-      ],
+      "group": ["Mutual.even_ge", "Mutual.odd_ge"],
       "uses": [
         "And",
         "Nat",
@@ -107,9 +96,7 @@
       "isUserDef": false,
       "module": "Mutual",
       "statement": "",
-      "group": [
-        "Mutual.even_ge._f"
-      ],
+      "group": ["Mutual.even_ge._f"],
       "uses": [
         "And",
         "Nat",
@@ -141,9 +128,7 @@
       "isUserDef": false,
       "module": "Mutual",
       "statement": "",
-      "group": [
-        "Mutual.odd_ge._f"
-      ],
+      "group": ["Mutual.odd_ge._f"],
       "uses": [
         "And",
         "Nat",
@@ -175,9 +160,7 @@
       "isUserDef": false,
       "module": "Mutual",
       "statement": "",
-      "group": [
-        "Mutual.even_ge._proof_1"
-      ],
+      "group": ["Mutual.even_ge._proof_1"],
       "uses": [
         "Bool",
         "Eq",
@@ -234,9 +217,7 @@
       "isUserDef": false,
       "module": "Mutual",
       "statement": "",
-      "group": [
-        "Mutual.even_ge._proof_2"
-      ],
+      "group": ["Mutual.even_ge._proof_2"],
       "uses": [
         "Bool",
         "Eq",
@@ -309,9 +290,7 @@
       "isUserDef": false,
       "module": "Mutual",
       "statement": "",
-      "group": [
-        "Mutual.even_ge.match_1"
-      ],
+      "group": ["Mutual.even_ge.match_1"],
       "uses": [
         "Nat",
         "Unit",
@@ -353,9 +332,7 @@
       "name": "Int.sub_nonneg_of_le",
       "kind": "theorem",
       "home": "Init.Data.Int.Order",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Nat.lt_of_not_le",
@@ -367,42 +344,31 @@
       "name": "Lean.Omega.tidy_sat",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.Constraint.addInequality_sat",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Constraint.isImpossible",
       "kind": "def",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Constraint.not_sat'_of_isImpossible",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Int.ofNat_lt_of_lt",
       "kind": "theorem",
       "home": "Init.Omega.Int",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Eq.symm",
@@ -426,9 +392,7 @@
       "name": "Lean.Omega.Constraint.combine_sat'",
       "kind": "theorem",
       "home": "Init.Omega.Constraint",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Int.add_congr",
@@ -440,9 +404,7 @@
       "name": "Lean.Omega.Int.ofNat_le_of_le",
       "kind": "theorem",
       "home": "Init.Omega.Int",
-      "axioms": [
-        "propext"
-      ]
+      "axioms": ["propext"]
     },
     {
       "name": "Lean.Omega.Int.sub_congr",
@@ -454,28 +416,19 @@
       "name": "Lean.Omega.LinearCombo.add_eval",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.LinearCombo.coordinate_eval_0",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     },
     {
       "name": "Lean.Omega.LinearCombo.sub_eval",
       "kind": "theorem",
       "home": "Init.Omega.LinearCombo",
-      "axioms": [
-        "propext",
-        "Quot.sound"
-      ]
+      "axioms": ["propext", "Quot.sound"]
     }
   ],
   "script": {
@@ -489,9 +442,7 @@
     "goals": [
       {
         "id": 0,
-        "hyps": [
-          0
-        ],
+        "hyps": [0],
         "target": "n ≥ 0 ∧ n ≥ 0",
         "final": "assigned",
         "closedBy": "proof"
@@ -514,30 +465,17 @@
           "endLine": 21,
           "endColumn": 29
         },
-        "names": [
-          "And.intro",
-          "Mutual.even_ge",
-          "Mutual.odd_ge"
-        ]
+        "names": ["And.intro", "Mutual.even_ge", "Mutual.odd_ge"]
       }
     ],
     "events": [
       {
         "step": 0,
-        "before": [
-          0
-        ],
+        "before": [0],
         "after": [],
-        "assigned": [
-          0
-        ],
+        "assigned": [0],
         "declared": [],
-        "reach": [
-          [
-            0,
-            []
-          ]
-        ],
+        "reach": [[0, []]],
         "children": []
       }
     ],

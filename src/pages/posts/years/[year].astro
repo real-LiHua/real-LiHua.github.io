@@ -1,13 +1,17 @@
 ---
-import SiteLayout from "../../../layouts/SiteLayout.astro";
-import Icon from "../../../components/Icon.astro";
 import { getCollection } from "astro:content";
 import { assertUniqueSeriesPositions } from "../../../lib/content-validation";
 import { byNewestFirst, getPostDates } from "../../../lib/post-dates";
+import Icon from "../../../components/Icon.astro";
+import SiteLayout from "../../../layouts/SiteLayout.astro";
 
 export const prerender = true;
 
-export async function getStaticPaths() {
+export async function getStaticPaths(): Promise<
+  {
+    params: { year: string };
+  }[]
+> {
   const posts = await getCollection("posts");
   assertUniqueSeriesPositions(posts);
   const years = [...new Set(posts.map((post) => getPostDates(post).publishedAt.getUTCFullYear()))];
@@ -15,25 +19,8 @@ export async function getStaticPaths() {
 }
 
 const year = Number(Astro.params.year);
-const posts = (await getCollection("posts"))
+const allPosts = await getCollection("posts");
+const posts = allPosts
   .filter((post) => getPostDates(post).publishedAt.getUTCFullYear() === year)
-  .sort(byNewestFirst);
+  .toSorted(byNewestFirst);
 ---
-
-<SiteLayout title={`${year} 年`}>
-  <section class="page-intro">
-    <p class="eyebrow"><a href="/posts/" title="文章索引"><Icon name="arrowLeft" /><span class="sr-only">文章索引</span></a></p>
-    <h1>{year} 年</h1>
-  </section>
-  <ul class="post-list">
-    {posts.map((post) => (
-      <li>
-        <article>
-          <p class="post-meta">{getPostDates(post).publishedAt.toISOString().slice(0, 10)} · {post.data.readingTime}</p>
-          <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
-          <p>{post.data.description}</p>
-        </article>
-      </li>
-    ))}
-  </ul>
-</SiteLayout>

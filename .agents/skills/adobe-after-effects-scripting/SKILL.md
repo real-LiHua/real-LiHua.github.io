@@ -1,6 +1,6 @@
 ---
 name: adobe-after-effects-scripting
-description: 'Automate Adobe After Effects and write, edit, debug or review its scripts and expressions. Covers ExtendScript (.jsx, .jsxbin) and its ECMAScript 3 limits, the object model (app, project, items, folders, compositions, layers, properties, keyframes, effects, text), undo groups, the render queue and the hand-off to Adobe Media Encoder, ScriptUI panels, the Scripts, ScriptUI Panels, Startup and Shutdown folders, running a script from outside with AfterFX.exe -r and -s or AppleScript DoScriptFile, rendering with aerender, and expressions on both expression engines. Use for any code that After Effects itself runs. For CEP or UXP panels, C++ SDK plugins, or an MCP server or other bridge that drives After Effects from another process, use adobe-after-effects-integrations instead; the ExtendScript such a component sends into After Effects is still this skill.'
+description: "Automate Adobe After Effects and write, edit, debug or review its scripts and expressions. Covers ExtendScript (.jsx, .jsxbin) and its ECMAScript 3 limits, the object model (app, project, items, folders, compositions, layers, properties, keyframes, effects, text), undo groups, the render queue and the hand-off to Adobe Media Encoder, ScriptUI panels, the Scripts, ScriptUI Panels, Startup and Shutdown folders, running a script from outside with AfterFX.exe -r and -s or AppleScript DoScriptFile, rendering with aerender, and expressions on both expression engines. Use for any code that After Effects itself runs. For CEP or UXP panels, C++ SDK plugins, or an MCP server or other bridge that drives After Effects from another process, use adobe-after-effects-integrations instead; the ExtendScript such a component sends into After Effects is still this skill."
 ---
 
 # Adobe After Effects Scripting
@@ -10,13 +10,13 @@ work the first time on the version that is installed.
 
 ## Scope
 
-| This skill | adobe-after-effects-integrations |
-| --- | --- |
-| ExtendScript `.jsx` and `.jsxbin` that After Effects runs | CEP and UXP panels, and how they call into After Effects |
-| The object model: project, items, layers, properties, render queue | C++ effect, AEGP and AEIO plugins built on the SDK |
-| ScriptUI panels in the `ScriptUI Panels` folder | MCP servers and other bridges that drive After Effects from another process |
-| `AfterFX.exe -r` and `-s`, AppleScript `DoScriptFile`, `aerender` | Packaging, signing and installing extensions and plugins |
-| Expressions, and scripts that write them | |
+| This skill                                                         | adobe-after-effects-integrations                                            |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| ExtendScript `.jsx` and `.jsxbin` that After Effects runs          | CEP and UXP panels, and how they call into After Effects                    |
+| The object model: project, items, layers, properties, render queue | C++ effect, AEGP and AEIO plugins built on the SDK                          |
+| ScriptUI panels in the `ScriptUI Panels` folder                    | MCP servers and other bridges that drive After Effects from another process |
+| `AfterFX.exe -r` and `-s`, AppleScript `DoScriptFile`, `aerender`  | Packaging, signing and installing extensions and plugins                    |
+| Expressions, and scripts that write them                           |                                                                             |
 
 An MCP server's tools belong to the integrations skill. The ExtendScript those
 tools send into After Effects belongs here.
@@ -114,14 +114,14 @@ All examples are ES3 and use placeholder names.
 
 ```jsx
 (function acmeBuildDemo() {
-    app.beginUndoGroup("Acme: Build Demo");
-    try {
-        buildDemo();
-    } catch (err) {
-        alert("Build Demo failed on line " + err.line + ": " + err.message);
-    } finally {
-        app.endUndoGroup();
-    }
+  app.beginUndoGroup("Acme: Build Demo");
+  try {
+    buildDemo();
+  } catch (err) {
+    alert("Build Demo failed on line " + err.line + ": " + err.message);
+  } finally {
+    app.endUndoGroup();
+  }
 })();
 ```
 
@@ -133,17 +133,17 @@ the pair in `try` and `finally`. An unattended script logs instead of calling
 
 ```jsx
 function findItem(name, type) {
-    for (var i = 1; i <= app.project.numItems; i++) {
-        var item = app.project.item(i);
-        if (item.name === name && (!type || item instanceof type)) {
-            return item;
-        }
+  for (var i = 1; i <= app.project.numItems; i++) {
+    var item = app.project.item(i);
+    if (item.name === name && (!type || item instanceof type)) {
+      return item;
     }
-    return null;
+  }
+  return null;
 }
 
 function findOrCreateFolder(name) {
-    return findItem(name, FolderItem) || app.project.items.addFolder(name);
+  return findItem(name, FolderItem) || app.project.items.addFolder(name);
 }
 ```
 
@@ -151,18 +151,18 @@ function findOrCreateFolder(name) {
 
 ```jsx
 function buildDemo() {
-    var file = new File("~/Desktop/sample-clip.mov");
-    if (!file.exists) {
-        throw new Error("Footage not found: " + file.fsName);
-    }
-    var footage = app.project.importFile(new ImportOptions(file));
-    footage.parentFolder = findOrCreateFolder("Source Footage");
+  var file = new File("~/Desktop/sample-clip.mov");
+  if (!file.exists) {
+    throw new Error("Footage not found: " + file.fsName);
+  }
+  var footage = app.project.importFile(new ImportOptions(file));
+  footage.parentFolder = findOrCreateFolder("Source Footage");
 
-    /* name, width, height, pixel aspect, duration (s), frame rate */
-    var comp = app.project.items.addComp("Demo Comp", 1080, 1080, 1, 10, 30);
-    var layer = comp.layers.add(footage);
-    centerLayer(comp, layer);
-    return comp;
+  /* name, width, height, pixel aspect, duration (s), frame rate */
+  var comp = app.project.items.addComp("Demo Comp", 1080, 1080, 1, 10, 30);
+  var layer = comp.layers.add(footage);
+  centerLayer(comp, layer);
+  return comp;
 }
 ```
 
@@ -171,10 +171,10 @@ function buildDemo() {
 ```jsx
 /* Set x and y on the pre-expression value at `time`, so a 3D layer keeps its z. */
 function setXY(prop, x, y, time) {
-    var value = prop.valueAtTime(time, true);
-    value[0] = x;
-    value[1] = y;
-    prop.setValue(value);
+  var value = prop.valueAtTime(time, true);
+  value[0] = x;
+  value[1] = y;
+  prop.setValue(value);
 }
 
 /* setValue throws on a keyframed property, and on Position once its
@@ -182,28 +182,43 @@ function setXY(prop, x, y, time) {
    space, and an enabled expression overrides the value set. The helpers
    leave all of these layers alone. */
 function canSetTransform(layer) {
-    var transform = layer.property("ADBE Transform Group");
-    var position = transform.property("ADBE Position");
-    return !layer.parent && transform.property("ADBE Anchor Point").numKeys === 0 &&
-        !transform.property("ADBE Anchor Point").expressionEnabled &&
-        position.numKeys === 0 && !position.expressionEnabled && !position.dimensionsSeparated;
+  var transform = layer.property("ADBE Transform Group");
+  var position = transform.property("ADBE Position");
+  return (
+    !layer.parent &&
+    transform.property("ADBE Anchor Point").numKeys === 0 &&
+    !transform.property("ADBE Anchor Point").expressionEnabled &&
+    position.numKeys === 0 &&
+    !position.expressionEnabled &&
+    !position.dimensionsSeparated
+  );
 }
 
 /* Centers the anchor on the layer's bounds at `time` and returns those bounds. */
 function centerAnchor(layer, time) {
-    var rect = layer.sourceRectAtTime(time, false);
-    setXY(layer.property("ADBE Transform Group").property("ADBE Anchor Point"),
-        rect.left + rect.width / 2, rect.top + rect.height / 2, time);
-    return rect;
+  var rect = layer.sourceRectAtTime(time, false);
+  setXY(
+    layer.property("ADBE Transform Group").property("ADBE Anchor Point"),
+    rect.left + rect.width / 2,
+    rect.top + rect.height / 2,
+    time,
+  );
+  return rect;
 }
 
 /* Centers at comp.time. Returns false, changing nothing, if canSetTransform fails. */
 function centerLayer(comp, layer) {
-    if (!canSetTransform(layer)) { return false; }
-    centerAnchor(layer, comp.time);
-    setXY(layer.property("ADBE Transform Group").property("ADBE Position"),
-        comp.width / 2, comp.height / 2, comp.time);
-    return true;
+  if (!canSetTransform(layer)) {
+    return false;
+  }
+  centerAnchor(layer, comp.time);
+  setXY(
+    layer.property("ADBE Transform Group").property("ADBE Position"),
+    comp.width / 2,
+    comp.height / 2,
+    comp.time,
+  );
+  return true;
 }
 
 /* Top-right corner, `margin` pixels in, at the layer's size and scale at the
@@ -211,16 +226,24 @@ function centerLayer(comp, layer) {
    It declines 3D layers (away from z 0 the camera's perspective moves them off
    the margin) and rotated layers (their corners stick out). */
 function alignTopRight(comp, layer, margin) {
-    if (!canSetTransform(layer) || layer.threeDLayer) { return false; }
-    var transform = layer.property("ADBE Transform Group");
-    if (transform.property("ADBE Rotate Z").value !== 0) { return false; }
-    var rect = centerAnchor(layer, comp.time);
-    var scale = transform.property("ADBE Scale").value;
-    var w = rect.width * Math.abs(scale[0]) / 100;
-    var h = rect.height * Math.abs(scale[1]) / 100;
-    setXY(transform.property("ADBE Position"),
-        comp.width - margin - w / 2, margin + h / 2, comp.time);
-    return true;
+  if (!canSetTransform(layer) || layer.threeDLayer) {
+    return false;
+  }
+  var transform = layer.property("ADBE Transform Group");
+  if (transform.property("ADBE Rotate Z").value !== 0) {
+    return false;
+  }
+  var rect = centerAnchor(layer, comp.time);
+  var scale = transform.property("ADBE Scale").value;
+  var w = (rect.width * Math.abs(scale[0])) / 100;
+  var h = (rect.height * Math.abs(scale[1])) / 100;
+  setXY(
+    transform.property("ADBE Position"),
+    comp.width - margin - w / 2,
+    margin + h / 2,
+    comp.time,
+  );
+  return true;
 }
 ```
 
@@ -238,14 +261,16 @@ unchanged, 200 lasts twice as long and plays at half speed.
 /* Fits the trimmed length (in point to out point, not the whole source) to
    `seconds`, or leaves it at full length, then sets the work area to the layer. */
 function fitToLength(comp, layer, seconds) {
-    var sign = layer.stretch < 0 ? -1 : 1;        /* a reversed layer stays reversed */
-    var natural = (layer.outPoint - layer.inPoint) * 100 / Math.abs(layer.stretch);
-    layer.stretch = sign * (natural > seconds ? seconds / natural * 100 : 100);
-    var start = Math.max(0, layer.inPoint);
-    var end = Math.min(layer.outPoint, comp.duration);
-    if (end <= start) { return; }
-    comp.workAreaStart = start;
-    comp.workAreaDuration = end - start;
+  var sign = layer.stretch < 0 ? -1 : 1; /* a reversed layer stays reversed */
+  var natural = ((layer.outPoint - layer.inPoint) * 100) / Math.abs(layer.stretch);
+  layer.stretch = sign * (natural > seconds ? (seconds / natural) * 100 : 100);
+  var start = Math.max(0, layer.inPoint);
+  var end = Math.min(layer.outPoint, comp.duration);
+  if (end <= start) {
+    return;
+  }
+  comp.workAreaStart = start;
+  comp.workAreaDuration = end - start;
 }
 ```
 
@@ -257,12 +282,12 @@ transform.property("ADBE Opacity").setValuesAtTimes([0, 1], [0, 100]);
 
 var rotation = transform.property("ADBE Rotate Z");
 if (rotation.canSetExpression) {
-    rotation.expression = "time * 90";
-    if (rotation.expressionError !== "") {
-        /* 26.0 does not throw for an invalid expression, and expressionEnabled
+  rotation.expression = "time * 90";
+  if (rotation.expressionError !== "") {
+    /* 26.0 does not throw for an invalid expression, and expressionEnabled
            stays true; expressionError holds the message. */
-        $.writeln("Expression rejected: " + rotation.expressionError);
-    }
+    $.writeln("Expression rejected: " + rotation.expressionError);
+  }
 }
 ```
 
@@ -272,10 +297,10 @@ if (rotation.canSetExpression) {
 var parade = layer.property("ADBE Effect Parade");
 var blurMatchName = "ADBE Gaussian Blur 2";
 if (parade.canAddProperty(blurMatchName)) {
-    var blur = parade.addProperty(blurMatchName);
-    blur.property(1).setValue(12);
+  var blur = parade.addProperty(blurMatchName);
+  blur.property(1).setValue(12);
 } else {
-    $.writeln("Effect unavailable: " + blurMatchName);
+  $.writeln("Effect unavailable: " + blurMatchName);
 }
 ```
 
@@ -302,11 +327,11 @@ sourceText.setValue(doc);
 ```jsx
 var rqItem = app.project.renderQueue.items.add(comp);
 var om = rqItem.outputModule(1);
-om.applyTemplate("High Quality");      /* must be one of om.templates */
-om = rqItem.outputModule(1);           /* fetch again after any settings change */
+om.applyTemplate("High Quality"); /* must be one of om.templates */
+om = rqItem.outputModule(1); /* fetch again after any settings change */
 om.file = new File("~/Desktop/demo-comp.mov");
 
-app.project.renderQueue.render();      /* blocks until the render finishes */
+app.project.renderQueue.render(); /* blocks until the render finishes */
 ```
 
 - `om.templates` lists the output module templates this installation has,
@@ -332,7 +357,7 @@ encoding preset**, not the output module template. See
 
 ```jsx
 app.project.save(new File("~/Desktop/demo-project.aep"));
-app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES);   /* before app.newProject() */
+app.project.close(CloseOptions.DO_NOT_SAVE_CHANGES); /* before app.newProject() */
 ```
 
 `app.newProject()` prompts to save a changed project unless it is closed
@@ -372,44 +397,50 @@ folder and from `Run Script File`:
 
 ```jsx
 (function acmeToolsPanel(thisObj) {
-    function buildUI(host) {
-        var panel = (host instanceof Panel)
-            ? host
-            : new Window("palette", "Acme Tools", undefined, { resizeable: true });
-        var button = panel.add("button", undefined, "Center Selected Layers");
-        button.onClick = function () {
-            var comp = app.project.activeItem;
-            if (!(comp instanceof CompItem)) { return; }
-            app.beginUndoGroup("Acme: Center Layers");
-            try {
-                var skipped = 0;
-                for (var i = 0; i < comp.selectedLayers.length; i++) {
-                    var layer = comp.selectedLayers[i];
-                    /* Cameras and lights have no sourceRectAtTime; text and shape
+  function buildUI(host) {
+    var panel =
+      host instanceof Panel
+        ? host
+        : new Window("palette", "Acme Tools", undefined, { resizeable: true });
+    var button = panel.add("button", undefined, "Center Selected Layers");
+    button.onClick = function () {
+      var comp = app.project.activeItem;
+      if (!(comp instanceof CompItem)) {
+        return;
+      }
+      app.beginUndoGroup("Acme: Center Layers");
+      try {
+        var skipped = 0;
+        for (var i = 0; i < comp.selectedLayers.length; i++) {
+          var layer = comp.selectedLayers[i];
+          /* Cameras and lights have no sourceRectAtTime; text and shape
                        layers are not instanceof AVLayer, so name all three. */
-                    var supported = layer instanceof AVLayer || layer instanceof TextLayer ||
-                        layer instanceof ShapeLayer;
-                    if (!supported || !centerLayer(comp, layer)) {
-                        skipped++;
-                    }
-                }
-                if (skipped) {
-                    writeLn("Acme: skipped " + skipped +
-                        " camera, light, parented, animated, or expression-driven layer(s).");
-                }
-            } finally {
-                app.endUndoGroup();
-            }
-        };
-        panel.layout.layout(true);
-        return panel;
-    }
+          var supported =
+            layer instanceof AVLayer || layer instanceof TextLayer || layer instanceof ShapeLayer;
+          if (!supported || !centerLayer(comp, layer)) {
+            skipped++;
+          }
+        }
+        if (skipped) {
+          writeLn(
+            "Acme: skipped " +
+              skipped +
+              " camera, light, parented, animated, or expression-driven layer(s).",
+          );
+        }
+      } finally {
+        app.endUndoGroup();
+      }
+    };
+    panel.layout.layout(true);
+    return panel;
+  }
 
-    var ui = buildUI(thisObj);
-    if (ui instanceof Window) {
-        ui.center();
-        ui.show();
-    }
+  var ui = buildUI(thisObj);
+  if (ui instanceof Window) {
+    ui.center();
+    ui.show();
+  }
 })(this);
 ```
 

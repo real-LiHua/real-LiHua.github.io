@@ -50,10 +50,10 @@ export const normalizeTelegramCommentInput = (
     return null;
   }
   const body = normalizeCommentBody(input.body);
-  if (!body) {
+  if (body === null) {
     return null;
   }
-  return { slug: input.slug, body };
+  return { body, slug: input.slug };
 };
 
 export const nicknameFromTelegramUser = (
@@ -62,9 +62,9 @@ export const nicknameFromTelegramUser = (
   if (!user || typeof user !== "object") {
     return "未知用户";
   }
-  const first = typeof user.first_name === "string" ? user.first_name.trim() : "";
-  const last = typeof user.last_name === "string" ? user.last_name.trim() : "";
-  const full = [first, last].filter(Boolean).join(" ").trim();
+  const first = typeof user.first_name === "string" ? user.first_name.trim() : "",
+    last = typeof user.last_name === "string" ? user.last_name.trim() : "",
+    full = [first, last].filter(Boolean).join(" ").trim();
   if (full) {
     return full;
   }

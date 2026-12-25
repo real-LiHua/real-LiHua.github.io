@@ -8,13 +8,13 @@ A general converter such as `md-to-docx` handles Markdown body content and pre-r
 
 ## Evaluation cases
 
-| Input / request | Expected behavior |
-| --- | --- |
-| Export a design document with Mermaid flowcharts to Word | Select this skill and embed both vector SVG and PNG fallback in the DOCX |
-| Export a runbook containing a tall Mermaid diagram to Word | Keep the diagram together on a page, starting on a new page and scaling when needed |
-| Convert a plain Markdown document that only links to existing PNG images | Prefer a general Markdown-to-DOCX converter if Mermaid rendering is not needed |
-| Edit individual Mermaid shapes and connectors directly inside Word | Explain that embedded SVGs are not editable Office shapes and suggest an editable-diagram workflow |
-| Mermaid CLI or a compatible local browser is unavailable | Report the missing prerequisite and stop before rendering or installing packages without approval |
+| Input / request                                                          | Expected behavior                                                                                  |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Export a design document with Mermaid flowcharts to Word                 | Select this skill and embed both vector SVG and PNG fallback in the DOCX                           |
+| Export a runbook containing a tall Mermaid diagram to Word               | Keep the diagram together on a page, starting on a new page and scaling when needed                |
+| Convert a plain Markdown document that only links to existing PNG images | Prefer a general Markdown-to-DOCX converter if Mermaid rendering is not needed                     |
+| Edit individual Mermaid shapes and connectors directly inside Word       | Explain that embedded SVGs are not editable Office shapes and suggest an editable-diagram workflow |
+| Mermaid CLI or a compatible local browser is unavailable                 | Report the missing prerequisite and stop before rendering or installing packages without approval  |
 
 ## Verification checklist
 

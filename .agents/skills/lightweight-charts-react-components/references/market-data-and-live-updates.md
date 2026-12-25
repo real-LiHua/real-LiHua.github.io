@@ -51,7 +51,7 @@ export function normalizeCandle(row: WireCandle): Candle {
     throw new Error("Invalid candle timestamp");
   }
   const seconds = row.timestampMs / 1000;
-  const prices = [row.open, row.high, row.low, row.close].map(value => {
+  const prices = [row.open, row.high, row.low, row.close].map((value) => {
     // The wire type is not a runtime guarantee, and Number() turns null and blank
     // strings into 0, which would pass the range checks below.
     if (typeof value === "number") return value;
@@ -126,12 +126,12 @@ export function LiveCandles({
 }) {
   // Mount with a key containing symbol + interval + snapshot revision when the
   // dataset identity changes. initialData is intentionally a mount-time seed.
-  const [data, setData] = useState<Candle[]>(() => initialData.map(bar => ({ ...bar })));
+  const [data, setData] = useState<Candle[]>(() => initialData.map((bar) => ({ ...bar })));
 
   useEffect(() => {
     let active = true;
-    const unsubscribe = subscribe(bar => {
-      if (active) setData(previous => upsertLatest(previous, { ...bar }));
+    const unsubscribe = subscribe((bar) => {
+      if (active) setData((previous) => upsertLatest(previous, { ...bar }));
     });
     return () => {
       active = false;
@@ -201,7 +201,7 @@ export function ImperativeCandles({
   const chartRef = useRef<ChartApiRef<Time, IChartApi>>(null);
   const seriesRef = useRef<SeriesApiRef<"Candlestick">>(null);
   // The seed stays stable; mount with a new key for another dataset identity.
-  const [seed] = useState(() => initialData.map(bar => ({ ...bar })));
+  const [seed] = useState(() => initialData.map((bar) => ({ ...bar })));
 
   const fitted = useRef(false);
 
@@ -227,7 +227,7 @@ export function ImperativeCandles({
       // update() throws on a bar older than the series tail.
       const current = series.data();
       let lastTime = current[current.length - 1]?.time as UTCTimestamp | undefined;
-      unsubscribe = subscribe(bar => {
+      unsubscribe = subscribe((bar) => {
         if (!active || (lastTime !== undefined && bar.time < lastTime)) return;
         series.update({ ...bar });
         lastTime = bar.time;

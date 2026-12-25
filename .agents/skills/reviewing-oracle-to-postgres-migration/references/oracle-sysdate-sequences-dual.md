@@ -7,10 +7,12 @@ Oracle relies on several built-in constructs — `SYSDATE`, `SYSTIMESTAMP`, sequ
 ## SYSDATE and SYSTIMESTAMP
 
 **Oracle:**
+
 - `SYSDATE` — returns the current date and time (no time zone) as an Oracle `DATE` type
 - `SYSTIMESTAMP` — returns the current timestamp with time zone
 
 **PostgreSQL:**
+
 - Use `NOW()` or `CURRENT_TIMESTAMP` for timestamp with time zone
 - Use `CURRENT_DATE` for date only
 - Use `LOCALTIMESTAMP` for timestamp without time zone (closer to Oracle's `SYSDATE` semantics)
@@ -27,23 +29,26 @@ INSERT INTO t (created_at) VALUES (NOW());
 INSERT INTO t (created_at) VALUES (CURRENT_DATE);
 ```
 
-> **Warning:** Oracle `DATE` stores date *and* time; PostgreSQL `DATE` stores date only. If Oracle columns typed as `DATE` carry a time component, the PostgreSQL target column should be `TIMESTAMP`, not `DATE`.
+> **Warning:** Oracle `DATE` stores date _and_ time; PostgreSQL `DATE` stores date only. If Oracle columns typed as `DATE` carry a time component, the PostgreSQL target column should be `TIMESTAMP`, not `DATE`.
 
 ## Sequence NEXTVAL Syntax
 
 **Oracle:**
+
 ```sql
 SELECT my_sequence.NEXTVAL FROM DUAL;
 INSERT INTO t (id) VALUES (my_sequence.NEXTVAL);
 ```
 
 **PostgreSQL:**
+
 ```sql
 SELECT nextval('my_sequence');
 INSERT INTO t (id) VALUES (nextval('my_sequence'));
 ```
 
 Key differences:
+
 - PostgreSQL `nextval()` is a function call with the sequence name as a quoted string argument
 - Oracle uses dot notation: `sequence_name.NEXTVAL`
 - Oracle also has `CURRVAL` → PostgreSQL `currval('sequence_name')`

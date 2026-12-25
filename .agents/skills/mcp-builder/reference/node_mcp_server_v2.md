@@ -32,9 +32,9 @@ function createServer(): McpServer {
       title: "Greet",
       description: "Greet someone by name",
       inputSchema: z.object({ name: z.string().describe("Who to greet") }),
-      annotations: { readOnlyHint: true }
+      annotations: { readOnlyHint: true },
     },
-    async ({ name }) => ({ content: [{ type: "text", text: `Hello, ${name}!` }] })
+    async ({ name }) => ({ content: [{ type: "text", text: `Hello, ${name}!` }] }),
   );
 
   return server;
@@ -48,18 +48,18 @@ console.error("example-mcp-server running on stdio"); // stderr: stdout carries 
 
 Most published examples and training data show v1 code. Translate it before use:
 
-| v1 (`@modelcontextprotocol/sdk`) | v2 |
-|---|---|
-| `import ... from "@modelcontextprotocol/sdk/server/mcp.js"` | `import ... from "@modelcontextprotocol/server"` |
-| `import ... from "@modelcontextprotocol/sdk/server/stdio.js"` | `import ... from "@modelcontextprotocol/server/stdio"` |
-| `zod ^3`, `import { z } from "zod"` | `zod ^4.2.0`, `import * as z from "zod/v4"` |
-| `inputSchema: { q: z.string() }` (raw shape) | `inputSchema: z.object({ q: z.string() })` |
-| `server.tool(...)`, `server.resource(...)`, `server.prompt(...)` | Removed: use `registerTool`, `registerResource`, `registerPrompt` |
-| `new StdioServerTransport()` + `server.connect(transport)` | `serveStdio(createServer)` (`StdioServerTransport` from `@modelcontextprotocol/server/stdio` also still works) |
-| Per-request `StreamableHTTPServerTransport` + `express.json()` | `createMcpHandler(createServer)` + `createMcpExpressApp()` + `toNodeHandler()` |
-| Handler `extra.signal`, `extra.authInfo` | Handler `ctx.mcpReq.signal`, `ctx.http?.authInfo` |
-| `McpError`, `ErrorCode` | `ProtocolError`, `ProtocolErrorCode` |
-| Node.js 18+ | Node.js 20+ |
+| v1 (`@modelcontextprotocol/sdk`)                                 | v2                                                                                                             |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `import ... from "@modelcontextprotocol/sdk/server/mcp.js"`      | `import ... from "@modelcontextprotocol/server"`                                                               |
+| `import ... from "@modelcontextprotocol/sdk/server/stdio.js"`    | `import ... from "@modelcontextprotocol/server/stdio"`                                                         |
+| `zod ^3`, `import { z } from "zod"`                              | `zod ^4.2.0`, `import * as z from "zod/v4"`                                                                    |
+| `inputSchema: { q: z.string() }` (raw shape)                     | `inputSchema: z.object({ q: z.string() })`                                                                     |
+| `server.tool(...)`, `server.resource(...)`, `server.prompt(...)` | Removed: use `registerTool`, `registerResource`, `registerPrompt`                                              |
+| `new StdioServerTransport()` + `server.connect(transport)`       | `serveStdio(createServer)` (`StdioServerTransport` from `@modelcontextprotocol/server/stdio` also still works) |
+| Per-request `StreamableHTTPServerTransport` + `express.json()`   | `createMcpHandler(createServer)` + `createMcpExpressApp()` + `toNodeHandler()`                                 |
+| Handler `extra.signal`, `extra.authInfo`                         | Handler `ctx.mcpReq.signal`, `ctx.http?.authInfo`                                                              |
+| `McpError`, `ErrorCode`                                          | `ProtocolError`, `ProtocolErrorCode`                                                                           |
+| Node.js 18+                                                      | Node.js 20+                                                                                                    |
 
 Do not use imports from `@modelcontextprotocol/sdk/...`, raw-shape schemas, Zod 3 or `zod/v3`, hand-wired `StreamableHTTPServerTransport` instances, or a shared `McpServer` instance returned from the factory (one created at module scope and reused across HTTP requests) in a v2 server.
 
@@ -167,7 +167,7 @@ Put the upstream API client at module scope, in one `apiRequest` helper that eve
 const response = await fetch(url, {
   headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" },
   // Aborts when the client cancels the call, or after 30 seconds
-  signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)])
+  signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
 });
 if (!response.ok) throw new ApiError(response.status);
 ```
@@ -192,12 +192,12 @@ if (!response.ok) throw new ApiError(response.status);
 
 Annotations are hints for clients, for example to auto-approve read-only tools or to confirm destructive ones. They never change how the SDK runs the tool.
 
-| Annotation | Set to `true` when the tool... |
-|---|---|
-| `readOnlyHint` | does not modify anything |
-| `destructiveHint` | may delete or overwrite data |
-| `idempotentHint` | can be repeated with the same arguments with no extra effect |
-| `openWorldHint` | talks to an external system (most API tools) |
+| Annotation        | Set to `true` when the tool...                               |
+| ----------------- | ------------------------------------------------------------ |
+| `readOnlyHint`    | does not modify anything                                     |
+| `destructiveHint` | may delete or overwrite data                                 |
+| `idempotentHint`  | can be repeated with the same arguments with no extra effect |
+| `openWorldHint`   | talks to an external system (most API tools)                 |
 
 ### Input Schemas
 
@@ -208,8 +208,10 @@ const SearchInput = z.strictObject({
   query: z.string().min(2).max(200).describe("Text to match against user names and emails"),
   limit: z.number().int().min(1).max(100).default(20).describe("Maximum number of users to return"),
   offset: z.number().int().min(0).default(0).describe("Number of matches to skip, for pagination"),
-  response_format: z.enum(ResponseFormat).default(ResponseFormat.MARKDOWN)
-    .describe("'markdown' for readable text, 'json' for structured data")
+  response_format: z
+    .enum(ResponseFormat)
+    .default(ResponseFormat.MARKDOWN)
+    .describe("'markdown' for readable text, 'json' for structured data"),
 });
 ```
 
@@ -245,7 +247,7 @@ const page = {
   offset,
   users,
   has_more: hasMore,
-  ...(hasMore ? { next_offset: nextOffset } : {})
+  ...(hasMore ? { next_offset: nextOffset } : {}),
 };
 ```
 
@@ -305,7 +307,7 @@ if (!API_KEY) {
 async function apiRequest<T>(
   path: string,
   params: Record<string, string | number>,
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<T> {
   const url = new URL(`${API_BASE_URL}/${path}`);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
@@ -315,11 +317,13 @@ async function apiRequest<T>(
     response = await fetch(url, {
       headers: { Authorization: `Bearer ${API_KEY}`, Accept: "application/json" },
       // Aborts when the client cancels the call, or after 30 seconds
-      signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)])
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
-      throw new Error("The Example API did not respond within 30 seconds. Try again, or narrow the query.");
+      throw new Error(
+        "The Example API did not respond within 30 seconds. Try again, or narrow the query.",
+      );
     }
     throw error;
   }
@@ -354,7 +358,7 @@ class ApiError extends Error {
 
 enum ResponseFormat {
   MARKDOWN = "markdown",
-  JSON = "json"
+  JSON = "json",
 }
 
 const UserSchema = z.object({
@@ -362,14 +366,14 @@ const UserSchema = z.object({
   name: z.string(),
   email: z.string(),
   team: z.string().optional(),
-  active: z.boolean()
+  active: z.boolean(),
 });
 
 type User = z.infer<typeof UserSchema>;
 
 const UserPageSchema = z.object({
   users: z.array(UserSchema),
-  total: z.number()
+  total: z.number(),
 });
 
 function formatUser(user: User): string {
@@ -398,15 +402,37 @@ Examples:
 Use example_get_user instead when you already have a user ID.`,
       inputSchema: z.strictObject({
         query: z.string().min(2).max(200).describe("Text to match against user names and emails"),
-        limit: z.number().int().min(1).max(100).default(20).describe("Maximum number of users to return"),
-        offset: z.number().int().min(0).default(0).describe("Number of matches to skip, for pagination"),
-        response_format: z.enum(ResponseFormat).default(ResponseFormat.MARKDOWN)
-          .describe("'markdown' for readable text, 'json' for structured data")
+        limit: z
+          .number()
+          .int()
+          .min(1)
+          .max(100)
+          .default(20)
+          .describe("Maximum number of users to return"),
+        offset: z
+          .number()
+          .int()
+          .min(0)
+          .default(0)
+          .describe("Number of matches to skip, for pagination"),
+        response_format: z
+          .enum(ResponseFormat)
+          .default(ResponseFormat.MARKDOWN)
+          .describe("'markdown' for readable text, 'json' for structured data"),
       }),
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
     },
     async ({ query, limit, offset, response_format }, ctx) => {
-      const raw = await apiRequest<unknown>("users/search", { q: query, limit, offset }, ctx.mcpReq.signal);
+      const raw = await apiRequest<unknown>(
+        "users/search",
+        { q: query, limit, offset },
+        ctx.mcpReq.signal,
+      );
       const data = UserPageSchema.parse(raw); // Validates the upstream data and drops fields outside the schema
 
       // Builds the page for these users and its text in the requested format
@@ -419,10 +445,15 @@ Use example_get_user instead when you already have a user ID.`,
           offset,
           users,
           has_more: hasMore,
-          ...(hasMore ? { next_offset: nextOffset } : {})
+          ...(hasMore ? { next_offset: nextOffset } : {}),
         };
-        if (response_format === ResponseFormat.JSON) return { page, text: JSON.stringify(page, null, 2) };
-        const lines = [`# Users matching '${query}'`, `Showing ${users.length} of ${data.total}.`, ""];
+        if (response_format === ResponseFormat.JSON)
+          return { page, text: JSON.stringify(page, null, 2) };
+        const lines = [
+          `# Users matching '${query}'`,
+          `Showing ${users.length} of ${data.total}.`,
+          "",
+        ];
         lines.push(users.map(formatUser).join("\n\n"));
         if (hasMore) lines.push("", `More results: call again with offset=${nextOffset}.`);
         return { page, text: lines.join("\n") };
@@ -440,10 +471,14 @@ Use example_get_user instead when you already have a user ID.`,
         return { content: [{ type: "text", text: result.text }], structuredContent: result.page };
       }
       if (users.length === 0) {
-        return { content: [{ type: "text", text: `No users match '${query}'. Try a shorter or different query.` }] };
+        return {
+          content: [
+            { type: "text", text: `No users match '${query}'. Try a shorter or different query.` },
+          ],
+        };
       }
       return { content: [{ type: "text", text: result.text }] };
-    }
+    },
   );
 
   server.registerTool(
@@ -452,19 +487,28 @@ Use example_get_user instead when you already have a user ID.`,
       title: "Get User",
       description: "Get one Example user by ID. Use example_search_users to find IDs.",
       inputSchema: z.strictObject({
-        user_id: z.string().min(1).describe("User ID, e.g. 'U123456789'")
+        user_id: z.string().min(1).describe("User ID, e.g. 'U123456789'"),
       }),
       outputSchema: UserSchema,
-      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
     },
     async ({ user_id }, ctx) => {
-      const raw = await apiRequest<unknown>(`users/${encodeURIComponent(user_id)}`, {}, ctx.mcpReq.signal);
+      const raw = await apiRequest<unknown>(
+        `users/${encodeURIComponent(user_id)}`,
+        {},
+        ctx.mcpReq.signal,
+      );
       const user = UserSchema.parse(raw); // Validates the upstream data and drops fields outside the schema
       return {
         content: [{ type: "text", text: JSON.stringify(user, null, 2) }],
-        structuredContent: user
+        structuredContent: user,
       };
-    }
+    },
   );
 
   return server;
@@ -518,7 +562,11 @@ app.listen(3000, "127.0.0.1");
 The handler verifies no tokens. For a server exposed beyond localhost, put `requireBearerAuth` in front of the route:
 
 ```typescript
-import { createMcpExpressApp, requireBearerAuth, type OAuthTokenVerifier } from "@modelcontextprotocol/express";
+import {
+  createMcpExpressApp,
+  requireBearerAuth,
+  type OAuthTokenVerifier,
+} from "@modelcontextprotocol/express";
 import { OAuthError, OAuthErrorCode, type AuthInfo } from "@modelcontextprotocol/server";
 
 const serverUrl = new URL("https://mcp.example.com/mcp");
@@ -533,13 +581,17 @@ const verifier: OAuthTokenVerifier = {
       clientId: claims.clientId,
       scopes: claims.scopes,
       expiresAt: claims.exp, // Required: tokens without an expiry are rejected
-      resource: new URL(claims.aud) // Compared with expectedResource below
+      resource: new URL(claims.aud), // Compared with expectedResource below
     };
-  }
+  },
 };
 
 const app = createMcpExpressApp({ host: "0.0.0.0", allowedHosts: ["mcp.example.com"] });
-const requireAuth = requireBearerAuth({ verifier, requiredScopes: ["mcp"], expectedResource: serverUrl });
+const requireAuth = requireBearerAuth({
+  verifier,
+  requiredScopes: ["mcp"],
+  expectedResource: serverUrl,
+});
 app.all("/mcp", requireAuth, (req, res) => void nodeHandler(req, res, req.body));
 ```
 
@@ -556,17 +608,29 @@ app.all("/mcp", requireAuth, (req, res) => void nodeHandler(req, res, req.body))
 Resources expose read-only data at a URI that the client application reads and attaches as context. Prompts are message templates a user invokes by name. Tools are for anything the model should call, including operations with side effects.
 
 ```typescript
-import { completable, ProtocolError, ProtocolErrorCode, ResourceNotFoundError, ResourceTemplate } from "@modelcontextprotocol/server";
+import {
+  completable,
+  ProtocolError,
+  ProtocolErrorCode,
+  ResourceNotFoundError,
+  ResourceTemplate,
+} from "@modelcontextprotocol/server";
 
 // A resource at a fixed URI
 server.registerResource(
   "example-teams",
   "example://teams",
-  { title: "Teams", description: "Every team in the Example workspace", mimeType: "application/json" },
+  {
+    title: "Teams",
+    description: "Every team in the Example workspace",
+    mimeType: "application/json",
+  },
   async (uri, ctx) => {
     const teams = await apiRequest<unknown>("teams", {}, ctx.mcpReq.signal);
-    return { contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(teams) }] };
-  }
+    return {
+      contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(teams) }],
+    };
+  },
 );
 
 // A URI template: the matched variables arrive as the second argument
@@ -576,15 +640,23 @@ server.registerResource(
   { title: "User profile", description: "One Example user by ID", mimeType: "application/json" },
   async (uri, { userId }, ctx) => {
     if (!/^U\d+$/.test(String(userId))) {
-      throw new ProtocolError(ProtocolErrorCode.InvalidParams, `User IDs look like U123, got "${userId}"`);
+      throw new ProtocolError(
+        ProtocolErrorCode.InvalidParams,
+        `User IDs look like U123, got "${userId}"`,
+      );
     }
-    const user = await apiRequest<unknown>(`users/${userId}`, {}, ctx.mcpReq.signal).catch((error: unknown) => {
-      // Only a 404 means the resource is missing; a 401, 429, or timeout keeps its own error
-      if (error instanceof ApiError && error.status === 404) throw new ResourceNotFoundError(uri.href);
-      throw error;
-    });
-    return { contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(user) }] };
-  }
+    const user = await apiRequest<unknown>(`users/${userId}`, {}, ctx.mcpReq.signal).catch(
+      (error: unknown) => {
+        // Only a 404 means the resource is missing; a 401, 429, or timeout keeps its own error
+        if (error instanceof ApiError && error.status === 404)
+          throw new ResourceNotFoundError(uri.href);
+        throw error;
+      },
+    );
+    return {
+      contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(user) }],
+    };
+  },
 );
 
 // A prompt; completable() lets clients autocomplete the argument as the user types
@@ -596,17 +668,22 @@ server.registerPrompt(
     title: "Team report",
     description: "Summarize who is on a team",
     argsSchema: z.object({
-      team: completable(z.string().describe("Team name"), value => TEAMS.filter(team => team.startsWith(value)))
-    })
+      team: completable(z.string().describe("Team name"), (value) =>
+        TEAMS.filter((team) => team.startsWith(value)),
+      ),
+    }),
   },
   async ({ team }) => ({
     messages: [
       {
         role: "user",
-        content: { type: "text", text: `Use example_search_users to find everyone on the ${team} team, then summarize the team in a short table.` }
-      }
-    ]
-  })
+        content: {
+          type: "text",
+          text: `Use example_search_users to find everyone on the ${team} team, then summarize the team in a short table.`,
+        },
+      },
+    ],
+  }),
 );
 ```
 
@@ -621,7 +698,7 @@ The handles returned by `registerTool`, `registerResource`, and `registerPrompt`
 const exportTool = server.registerTool(
   "example_export_data",
   { description: "Export workspace data (export-enabled plans only)" },
-  async () => ({ content: [{ type: "text", text: "Export started" }] })
+  async () => ({ content: [{ type: "text", text: "Export started" }] }),
 );
 exportTool.disable(); // Sends notifications/tools/list_changed
 exportTool.enable(); // So do enable(), update(), and remove()
@@ -650,23 +727,29 @@ await client.connect(
     command: "node",
     args: ["dist/index.js"],
     // The child gets only a safe default environment; pass the server's own variables explicitly
-    env: { ...getDefaultEnvironment(), EXAMPLE_API_KEY: process.env.EXAMPLE_API_KEY ?? "" }
-  })
+    env: { ...getDefaultEnvironment(), EXAMPLE_API_KEY: process.env.EXAMPLE_API_KEY ?? "" },
+  }),
 );
 
 const { tools } = await client.listTools();
-assert.deepEqual(tools.map(tool => tool.name).sort(), ["example_get_user", "example_search_users"]);
+assert.deepEqual(tools.map((tool) => tool.name).sort(), [
+  "example_get_user",
+  "example_search_users",
+]);
 
 const search = await client.callTool({
   name: "example_search_users",
-  arguments: { query: "john", limit: 5, response_format: "json" }
+  arguments: { query: "john", limit: 5, response_format: "json" },
 });
 assert.ok(!search.isError, `search failed: ${JSON.stringify(search.content)}`);
 const page = search.structuredContent as { users: { id: string }[]; total: number };
 assert.ok(Array.isArray(page.users), "search should return a users array");
 
 if (page.users.length > 0) {
-  const user = await client.callTool({ name: "example_get_user", arguments: { user_id: page.users[0].id } });
+  const user = await client.callTool({
+    name: "example_get_user",
+    arguments: { user_id: page.users[0].id },
+  });
   assert.ok(!user.isError, `get_user failed: ${JSON.stringify(user.content)}`);
 }
 
@@ -690,17 +773,17 @@ console.error("Smoke test passed");
 
 Each linked example is a runnable server and client pair from the SDK repository:
 
-| To... | See |
-|---|---|
-| Report progress, send log messages, and handle cancellation in long-running tools | [streaming](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/streaming) |
-| Ask the user for input mid-call (elicitation) | [elicitation](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/elicitation) |
-| Notify subscribed clients when resources change | [subscriptions](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/subscriptions) |
-| Add OAuth login (authorization code flow) | [oauth](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/oauth) |
-| Accept machine-to-machine OAuth (client credentials) | [oauth-client-credentials](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/oauth-client-credentials) |
-| Require different scopes for different tools | [scoped-tools](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/scoped-tools) |
-| Serve on Hono or another web-standard runtime | [hono](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/hono), [bearer-auth-web](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/bearer-auth-web) |
-| Run sessionful 2025-era HTTP deployments | [standalone-get](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/standalone-get), [sse-polling](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/sse-polling) |
-| See every server feature in one reference server | [todos-server](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/todos-server) |
+| To...                                                                             | See                                                                                                                                                                                                              |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Report progress, send log messages, and handle cancellation in long-running tools | [streaming](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/streaming)                                                                                                                 |
+| Ask the user for input mid-call (elicitation)                                     | [elicitation](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/elicitation)                                                                                                             |
+| Notify subscribed clients when resources change                                   | [subscriptions](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/subscriptions)                                                                                                         |
+| Add OAuth login (authorization code flow)                                         | [oauth](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/oauth)                                                                                                                         |
+| Accept machine-to-machine OAuth (client credentials)                              | [oauth-client-credentials](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/oauth-client-credentials)                                                                                   |
+| Require different scopes for different tools                                      | [scoped-tools](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/scoped-tools)                                                                                                           |
+| Serve on Hono or another web-standard runtime                                     | [hono](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/hono), [bearer-auth-web](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/bearer-auth-web)             |
+| Run sessionful 2025-era HTTP deployments                                          | [standalone-get](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/standalone-get), [sse-polling](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/sse-polling) |
+| See every server feature in one reference server                                  | [todos-server](https://github.com/modelcontextprotocol/typescript-sdk/tree/main/examples/todos-server)                                                                                                           |
 
 ---
 
@@ -721,6 +804,7 @@ The codemod rewrites imports, `package.json`, registration calls, and handler co
 ## Quality Checklist
 
 ### Tool Design
+
 - [ ] Tools enable complete workflows, not just API endpoint wrappers
 - [ ] Tool names are snake_case with a service prefix
 - [ ] Every tool has a `title`, a `description` that says when to use it, and correct `annotations`
@@ -731,6 +815,7 @@ The codemod rewrites imports, `package.json`, registration calls, and handler co
 - [ ] Error messages say what went wrong and how to recover
 
 ### Implementation
+
 - [ ] `createServer()` returns a new `McpServer` on every call, with everything registered inside it; shared clients live at module scope
 - [ ] Upstream requests pass `ctx.mcpReq.signal` and have a timeout
 - [ ] Strict TypeScript; no `any`; upstream data validated where it feeds `structuredContent`
@@ -738,10 +823,12 @@ The codemod rewrites imports, `package.json`, registration calls, and handler co
 - [ ] HTTP servers keep Host/Origin validation, and add bearer auth when exposed beyond localhost
 
 ### Project
+
 - [ ] `package.json` depends on `@modelcontextprotocol/server` (not `@modelcontextprotocol/sdk`) and `zod` `^4.2.0` or later
 - [ ] No imports from `@modelcontextprotocol/sdk/...` or `zod/v3`
 - [ ] `bin` points at `dist/index.js`, and `src/index.ts` starts with `#!/usr/bin/env node`
 
 ### Verification
+
 - [ ] `npm run build` completes without errors
 - [ ] The self-check script passes against the built server

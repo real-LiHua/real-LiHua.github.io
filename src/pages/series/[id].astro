@@ -1,13 +1,15 @@
 ---
-import SiteLayout from "../../layouts/SiteLayout.astro";
-import Icon from "../../components/Icon.astro";
 import { getCollection } from "astro:content";
 import { assertUniqueSeriesPositions } from "../../lib/content-validation";
 import { getPostDates } from "../../lib/post-dates";
+import Icon from "../../components/Icon.astro";
+import SiteLayout from "../../layouts/SiteLayout.astro";
 
 export const prerender = true;
 
-export async function getStaticPaths() {
+export async function getStaticPaths(): Promise<
+  { params: { id: string }; props: { title: string } }[]
+> {
   const posts = await getCollection("posts");
   assertUniqueSeriesPositions(posts);
   const series = new Map(
@@ -18,23 +20,38 @@ export async function getStaticPaths() {
   return [...series].map(([id, title]) => ({ params: { id }, props: { title } }));
 }
 
-const { title } = Astro.props;
-const posts = (await getCollection("posts"))
-  .filter((post) => post.data.series?.id === Astro.params.id)
-  .sort((first, second) => first.data.series!.order - second.data.series!.order);
+const { title } = Astro.props,
+  allPosts = await getCollection("posts"),
+  posts = allPosts
+    .filter((post) => post.data.series?.id === Astro.params.id)
+    .toSorted((first, second) => {
+      const firstOrder = first.data.series?.order ?? 0;
+      const secondOrder = second.data.series?.order ?? 0;
+      return firstOrder - secondOrder;
+    });
 ---
 
 <SiteLayout title={title} image={`/open-graph/series/${Astro.params.id}.png`}>
   <section class="page-intro">
-    <p class="eyebrow"><a href="/series/" title="文章系列"><Icon name="arrowLeft" /><span class="sr-only">文章系列</span></a></p>
+    <p class="eyebrow">
+      <a href="/series/" title="文章系列">
+        <Icon name="arrowLeft" />
+        <span class="sr-only">文章系列</span>
+      </a>
+    </p>
     <h1>{title}</h1>
   </section>
   <ol class="post-list series-list">
     {posts.map((post) => (
       <li>
         <article>
-          <p class="post-meta">第 {post.data.series?.order} 篇 · {getPostDates(post).publishedAt.toISOString().slice(0, 10)}</p>
-          <h2><a href={`/posts/${post.id}/`}>{post.data.title}</a></h2>
+          <p class="post-meta">
+            第 {post.data.series?.order} 篇 ·{" "}
+            {getPostDates(post).publishedAt.toISOString().slice(0, 10)}
+          </p>
+          <h2>
+            <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+          </h2>
           <p>{post.data.description}</p>
         </article>
       </li>

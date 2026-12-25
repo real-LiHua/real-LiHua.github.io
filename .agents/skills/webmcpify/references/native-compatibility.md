@@ -37,12 +37,12 @@ Governor report: `/tmp/webmcpify-native-browser-governor-report.md`, run
 2026-10-05T05:31:43.012Z, Chrome 150.0.7871.186, headed with WebMCP and
 WebMCPTesting, temporary synthetic loopback fixture only:
 
-| Probe | Observed result |
-|---|---|
-| Callback options | Second argument absent; no execution signal received. |
-| Caller abort | Caller rejected with AbortError; delayed side effect still ran. |
+| Probe                               | Observed result                                                                              |
+| ----------------------------------- | -------------------------------------------------------------------------------------------- |
+| Callback options                    | Second argument absent; no execution signal received.                                        |
+| Caller abort                        | Caller rejected with AbortError; delayed side effect still ran.                              |
 | Registration abort during execution | Tool disappeared; caller rejected with UnknownError; callback continued and side effect ran. |
-| Omitted execute input | TypeError requiring two arguments; callback was not invoked. |
+| Omitted execute input               | TypeError requiring two arguments; callback was not invoked.                                 |
 
 These observations do not establish modern cancellation, omitted-input defaults,
 or current-draft result serialization in Chrome 150. Use the existing side-effect-free
@@ -55,13 +55,13 @@ Governor evidence: `/tmp/webmcpify-beta-governor-evidence.json`, run
 2026-10-05T05:38:51.840Z, Chrome Beta 156.0.8078.4, headless with WebMCP and
 WebMCPTesting, temporary synthetic loopback fixture only. All five probes pass:
 
-| Probe | Observed result |
-|---|---|
-| Input shape | Object input invoked the callback exactly once. |
-| Callback options | Second argument contained an AbortSignal. |
-| Caller abort | Started callback received the signal; caller rejected with AbortError; cooperative handler suppressed the delayed side effect. |
-| Registration abort during execution | Tool disappeared; already-started callback completed, side effect ran, and caller fulfilled. |
-| Omitted execute input | Callback invoked once with `{}`. |
+| Probe                               | Observed result                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Input shape                         | Object input invoked the callback exactly once.                                                                                |
+| Callback options                    | Second argument contained an AbortSignal.                                                                                      |
+| Caller abort                        | Started callback received the signal; caller rejected with AbortError; cooperative handler suppressed the delayed side effect. |
+| Registration abort during execution | Tool disappeared; already-started callback completed, side effect ran, and caller fulfilled.                                   |
+| Omitted execute input               | Callback invoked once with `{}`.                                                                                               |
 
 Successful imperative results arrived as serialized JSON strings: the callback
 object `{ accepted: true }` produced the string `{"accepted":true}`. `unregisterTool`

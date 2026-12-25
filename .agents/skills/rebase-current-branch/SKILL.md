@@ -1,6 +1,6 @@
 ---
 name: rebase-current-branch
-description: 'Rebase the currently checked out feature branch onto the latest upstream default branch. Use when asked to update a branch with main or master, rebase the current branch onto the default branch, or sync a feature branch before review. Detects whether the repository uses main or master and guides safe conflict handling.'
+description: "Rebase the currently checked out feature branch onto the latest upstream default branch. Use when asked to update a branch with main or master, rebase the current branch onto the default branch, or sync a feature branch before review. Detects whether the repository uses main or master and guides safe conflict handling."
 license: MIT
 allowed-tools: Bash
 ---
@@ -20,6 +20,7 @@ Update the active branch by replaying its commits on top of the latest default b
    ```
 
    Verify the fetched remote-tracking ref exists before continuing.
+
 4. **Rebase the active branch.** Tell the user which branch will be rebased onto which remote-tracking branch, then run:
 
    ```sh

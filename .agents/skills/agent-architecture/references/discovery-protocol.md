@@ -27,15 +27,15 @@ Connected example: “A corrected file must not run automatically. How does the 
 
 Maintain one compact map; documents and previous answers populate it without repeated questioning. For a material row: **basis → decision/constraint → knowledge status → who closes the gap and with what**. Do not replace SKILL.md knowledge statuses with a generic “discussed.” “Not applicable” needs a reason. There is no one-question-per-row requirement.
 
-| Area | Sufficient basis for a decision |
-|---|---|
-| Change and first scope | Current work, required result and recipient, why start now, included/deferred scope; observable success criterion |
+| Area                     | Sufficient basis for a decision                                                                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Change and first scope   | Current work, required result and recipient, why start now, included/deferred scope; observable success criterion                                             |
 | Working cases and method | For material task classes: trigger, concrete input, substantive decisions, actions, handoff, output, and validation; ordinary case and significant exceptions |
-| Data and authority | Sources of truth, access and prohibitions, whose identity acts, exact confirmation subject; unknown rights are not permission |
-| State and failure | What survives a run, state owner, retry/cancel/effect reconciliation, recovery and problem owner; as applicable |
-| Human work | Where tasks are assigned, queues/errors viewed, confirmation or correction and resumption occur; response deadlines and no-response behavior |
-| Feasibility | Desired pilot deadline, available implementers/support, existing environment, budget/load constraints; unknowns affecting first scope |
-| Selection and acceptance | Justified execution approach, capability/output contracts, significant alternatives, success/unacceptable-result checks, acceptance owner |
+| Data and authority       | Sources of truth, access and prohibitions, whose identity acts, exact confirmation subject; unknown rights are not permission                                 |
+| State and failure        | What survives a run, state owner, retry/cancel/effect reconciliation, recovery and problem owner; as applicable                                               |
+| Human work               | Where tasks are assigned, queues/errors viewed, confirmation or correction and resumption occur; response deadlines and no-response behavior                  |
+| Feasibility              | Desired pilot deadline, available implementers/support, existing environment, budget/load constraints; unknowns affecting first scope                         |
+| Selection and acceptance | Justified execution approach, capability/output contracts, significant alternatives, success/unacceptable-result checks, acceptance owner                     |
 
 One typical example does not cover different authority, user, or external-effect classes. Select additional cases by risk and diversity, explaining the selection. Do not design the entire deferred backlog for a “complete interview.”
 

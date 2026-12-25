@@ -5,7 +5,7 @@ description: Set up server-side conversion tracking so purchases are reported ac
 
 # Server-Side Conversion Tracking
 
-Browser pixels lose a large and unpredictable share of conversions to iOS tracking prevention, ad blockers, cookie lifetime limits and cross-domain hops. Server-side reporting fixes the *reporting*, which is what the ad platform's bidding model learns from. This skill covers the model, the setup order and how to verify it.
+Browser pixels lose a large and unpredictable share of conversions to iOS tracking prevention, ad blockers, cookie lifetime limits and cross-domain hops. Server-side reporting fixes the _reporting_, which is what the ad platform's bidding model learns from. This skill covers the model, the setup order and how to verify it.
 
 ## When to use
 
@@ -33,14 +33,14 @@ Skipping step 1-4 and only doing step 5 produces server events with no click id,
 
 ### Step 1-2: capture and persist
 
-| Platform | Click id parameter |
-|---|---|
-| Facebook / Instagram | `fbclid` |
-| TikTok | `ttclid` |
-| Google Ads | `gclid` (also `wbraid` / `gbraid` on iOS app-to-web) |
-| Microsoft / Bing | `msclkid` |
+| Platform             | Click id parameter                                   |
+| -------------------- | ---------------------------------------------------- |
+| Facebook / Instagram | `fbclid`                                             |
+| TikTok               | `ttclid`                                             |
+| Google Ads           | `gclid` (also `wbraid` / `gbraid` on iOS app-to-web) |
+| Microsoft / Bing     | `msclkid`                                            |
 
-Also capture, on the same first hit: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, the full landing URL, referrer, user agent, and the client IP as seen by the server. Facebook's CAPI matching quality depends on `client_ip_address` and `client_user_agent`, and they must be the *visitor's*, not your server's - behind a proxy or CDN, read them from the forwarded headers.
+Also capture, on the same first hit: `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, the full landing URL, referrer, user agent, and the client IP as seen by the server. Facebook's CAPI matching quality depends on `client_ip_address` and `client_user_agent`, and they must be the _visitor's_, not your server's - behind a proxy or CDN, read them from the forwarded headers.
 
 Store server-side, keyed to a first-party session. Do not rely on a client-side cookie surviving to checkout: on iOS, script-writable storage can be capped at 7 days or less, and a cross-domain hop breaks it entirely.
 
@@ -56,12 +56,12 @@ The order record must carry the click ids, UTMs and landing URL. This is what ma
 
 ### Step 5: report server-to-server
 
-| Platform | Endpoint / mechanism | Credentials needed |
-|---|---|---|
-| Facebook | Conversions API | Pixel ID + access token |
-| TikTok | Events API | Pixel code + access token |
-| Google Ads | Click conversion import (`gclid`-keyed) | Conversion action + developer/OAuth credentials |
-| Microsoft Bing | Conversions API | UET tag ID + CAPI token |
+| Platform       | Endpoint / mechanism                    | Credentials needed                              |
+| -------------- | --------------------------------------- | ----------------------------------------------- |
+| Facebook       | Conversions API                         | Pixel ID + access token                         |
+| TikTok         | Events API                              | Pixel code + access token                       |
+| Google Ads     | Click conversion import (`gclid`-keyed) | Conversion action + developer/OAuth credentials |
+| Microsoft Bing | Conversions API                         | UET tag ID + CAPI token                         |
 
 Send with the event: event name, event time, event id (for dedupe), order value + currency, the click id, and hashed customer identifiers (email, phone) using the platform's required normalization - lowercase, trimmed, SHA-256, and E.164 for phone numbers. Getting normalization wrong silently degrades match rate without any error.
 
@@ -76,7 +76,7 @@ If you fire both a browser pixel and a server event for the same purchase (recom
 Never assume the setup works because the code deployed. Check:
 
 1. **Platform event debugger** - Facebook Events Manager test events / TikTok event debug: does the event arrive, and what is the reported match quality?
-2. **Your own reconciliation** - for the last 7 days, count orders in your database vs conversions reported per platform. Expect platform numbers to differ from reality; what you are looking for is a *stable* ratio, not equality. A ratio that swings week to week means the pipeline is dropping events.
+2. **Your own reconciliation** - for the last 7 days, count orders in your database vs conversions reported per platform. Expect platform numbers to differ from reality; what you are looking for is a _stable_ ratio, not equality. A ratio that swings week to week means the pipeline is dropping events.
 3. **Click id coverage** - what share of paid orders have a click id attached? If it is well under the share of paid traffic, steps 1-4 are broken somewhere. This single number is the best health check in the whole system.
 4. **Attribution window awareness** - platforms report on click/view windows and attribute to the ad's click date, your database reports on order date. Cross-day comparisons will never tie exactly; compare over 7+ day windows.
 
@@ -84,7 +84,7 @@ Never assume the setup works because the code deployed. Check:
 
 Be explicit about this with stakeholders, because expectations here are usually wrong:
 
-- It does not restore *user-level* cross-site tracking. It improves conversion *reporting and matching*, not identity resolution.
+- It does not restore _user-level_ cross-site tracking. It improves conversion _reporting and matching_, not identity resolution.
 - It does not make platform numbers agree with each other. Each platform claims credit under its own attribution model, so the sum across platforms will exceed real orders. Only your own order table is ground truth.
 - It does not fix consent. Consent and regional privacy requirements still apply to server-side sending; hashed PII is still PII. Do not use server-side reporting as a way around a consent decision.
 

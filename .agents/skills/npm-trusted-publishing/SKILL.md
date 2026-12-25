@@ -25,7 +25,7 @@ Work through every item. Missing any one of them produces the errors above.
 6. **A trusted publisher exists on npm for each package** (npmjs.com → package → Settings → Trusted publishing), or with npm 11.15+:
    `npm trust github <pkg> --repo OWNER/REPO --file release.yml --allow-publish --yes`
    - The workflow **file name** must match exactly; it is case-sensitive and includes `.yml`.
-   - For a **reusable workflow**, use the *calling* workflow's file name, and grant `id-token: write` in the caller too.
+   - For a **reusable workflow**, use the _calling_ workflow's file name, and grant `id-token: write` in the caller too.
    - If the job uses `environment:`, set the same environment on the publisher.
    - A package that doesn't exist yet must be published once by hand first.
 7. **GitHub-hosted runner.** Self-hosted runners can't use trusted publishing.
@@ -38,12 +38,12 @@ Work through every item. Missing any one of them produces the errors above.
 
 ## Error Guide
 
-| Error | Usual cause |
-|---|---|
-| `ENEEDAUTH` | No `id-token: write`, npm older than 11.5.1, or a workflow file name that doesn't match the trusted publisher |
-| `404 Not Found - PUT https://registry.npmjs.org/<pkg>` | Same as above, a mismatched `environment`, no trusted publisher yet, or an expired token still being used |
-| `E422 ... repository.url` | `repository` is missing in `package.json` or names another repo |
-| Publish still uses the token | A token remains in env, `.npmrc` or `.yarnrc.yml` (checklist item 3) |
+| Error                                                  | Usual cause                                                                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `ENEEDAUTH`                                            | No `id-token: write`, npm older than 11.5.1, or a workflow file name that doesn't match the trusted publisher |
+| `404 Not Found - PUT https://registry.npmjs.org/<pkg>` | Same as above, a mismatched `environment`, no trusted publisher yet, or an expired token still being used     |
+| `E422 ... repository.url`                              | `repository` is missing in `package.json` or names another repo                                               |
+| Publish still uses the token                           | A token remains in env, `.npmrc` or `.yarnrc.yml` (checklist item 3)                                          |
 
 ## Example
 
@@ -61,12 +61,13 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
       - run: npm ci
-      - run: npm publish --access public   # no NODE_AUTH_TOKEN
+      - run: npm publish --access public # no NODE_AUTH_TOKEN
 ```
 
 ## Automating It
 
 [go-tokenless](https://github.com/Continuous-Actions/go-tokenless) (MIT) applies this checklist to an existing repository. Use it when the user wants the edits made for them.
+
 - `npx go-tokenless` prints a read-only diff of the workflow and `package.json` changes, plus the `npm trust` commands.
 - `npx go-tokenless apply` writes the changes.
 - It refuses the unsafe cases above instead of guessing.

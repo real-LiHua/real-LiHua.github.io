@@ -86,12 +86,12 @@ cat ~/code/ponder/skill/ponder/SKILL.md
 
 ## Subagents and fan-out
 
-| | Claude Code | Codex |
-|---|---|---|
-| In-process subagents | **Agent tool.** Multiple calls in one message run in parallel. Returns text to the parent. | None. |
-| Very large sweeps | **Workflow tool** - handles batching, retries and collection better than hand-rolled parallel agents. | None. |
-| Subprocess agents | possible, rarely worth it | **`codex exec`** - the primary mechanism |
-| Background | Bash tool `run_in_background`, plus Monitor to wait on a condition | `&` + `wait`, or `nohup … &` and poll the output file |
+|                      | Claude Code                                                                                           | Codex                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| In-process subagents | **Agent tool.** Multiple calls in one message run in parallel. Returns text to the parent.            | None.                                                 |
+| Very large sweeps    | **Workflow tool** - handles batching, retries and collection better than hand-rolled parallel agents. | None.                                                 |
+| Subprocess agents    | possible, rarely worth it                                                                             | **`codex exec`** - the primary mechanism              |
+| Background           | Bash tool `run_in_background`, plus Monitor to wait on a condition                                    | `&` + `wait`, or `nohup … &` and poll the output file |
 
 `codex exec` flags that matter for fan-out:
 
@@ -141,14 +141,14 @@ state: `units`, `predict`, `grade`, `deliberate`, `delta`, `judge`, `decide`, `a
 into it. `verify` is the only command whose locking depends on a flag, for the obvious reason: with
 `--repair` it rewrites the state files, without it it writes nothing at all.
 
-| | |
-|---|---|
-| Mechanism | `open(.ponder/<slug>/.lock, 'wx')` - atomic create-exclusive. The winner writes its pid and a timestamp into the file; the file's *existence* is the lock |
-| Contending command | polls every 60 ms (`Atomics.wait`, no CPU spin) for up to **10 seconds** |
-| Wait exhausted | exits **`1`**: `another ponder command is already working on <slug>.` - and names the lock file |
-| Stale reclaim | a `.lock` whose mtime is older than **120 seconds** is deleted and taken. This is what covers a `kill -9` |
-| Normal release | `unlink` when the command finishes, plus a process `exit` hook for `process.exit()` |
-| Unlockable store | if the lock cannot be created for any reason other than `EEXIST`, the command runs without one. A safety net must not become a new way to fail |
+|                    |                                                                                                                                                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mechanism          | `open(.ponder/<slug>/.lock, 'wx')` - atomic create-exclusive. The winner writes its pid and a timestamp into the file; the file's _existence_ is the lock |
+| Contending command | polls every 60 ms (`Atomics.wait`, no CPU spin) for up to **10 seconds**                                                                                  |
+| Wait exhausted     | exits **`1`**: `another ponder command is already working on <slug>.` - and names the lock file                                                           |
+| Stale reclaim      | a `.lock` whose mtime is older than **120 seconds** is deleted and taken. This is what covers a `kill -9`                                                 |
+| Normal release     | `unlink` when the command finishes, plus a process `exit` hook for `process.exit()`                                                                       |
+| Unlockable store   | if the lock cannot be created for any reason other than `EEXIST`, the command runs without one. A safety net must not become a new way to fail            |
 
 **What the loser of a real race sees.** Two `ponder delta` calls fired at the same pass, measured:
 
@@ -170,7 +170,7 @@ and 14 more in `concurrency: racing decisions and starts have one winner too`, r
 sessions because a lock-free engine only loses the race some of the time. Making `lockSession` a
 no-op fails both.
 
-**What this means for fan-out.** The rule is unchanged - *only the parent runs `ponder`* - but the
+**What this means for fan-out.** The rule is unchanged - _only the parent runs `ponder`_ - but the
 reason is sequencing, not corruption. A race has a winner and a loser, and **the loser's work is
 refused, not merged**. A subagent that calls `ponder delta` and does not check its exit code will
 report success while its entire batch went nowhere. So: batch agents write JSONL to disk and return a

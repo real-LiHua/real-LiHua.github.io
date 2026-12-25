@@ -39,12 +39,12 @@ cd REPO
 
 ## 📖 文档
 
-| 主题 | 位置 |
-|---|---|
-| API 参考 | `docs/api.md` |
-| 架构 | `docs/architecture.md` |
+| 主题     | 位置                               |
+| -------- | ---------------------------------- |
+| API 参考 | `docs/api.md`                      |
+| 架构     | `docs/architecture.md`             |
 | 贡献指南 | [CONTRIBUTING.md](CONTRIBUTING.md) |
-| 安全政策 | [SECURITY.md](SECURITY.md) |
+| 安全政策 | [SECURITY.md](SECURITY.md)         |
 
 ## 🧪 测试
 

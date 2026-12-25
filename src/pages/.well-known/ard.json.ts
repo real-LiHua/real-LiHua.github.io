@@ -1,14 +1,15 @@
 import type { APIRoute } from "astro";
+
 import { buildAiCatalog } from "../../lib/ai-catalog";
 import { loadInstalledSkills } from "../../lib/skills";
 
 export const prerender = true;
 
 // The ARD well-known manifest is a build-time snapshot of the bundled MCP
-// server cards and the vendored skills, so the build timestamp is the honest
+// Server cards and the vendored skills, so the build timestamp is the honest
 // "updatedAt" for every entry.
-const updatedAt = new Date().toISOString();
-const skills = loadInstalledSkills();
+const updatedAt = new Date().toISOString(),
+  skills = loadInstalledSkills();
 
 export const GET: APIRoute = ({ site }) => {
   if (!site) {

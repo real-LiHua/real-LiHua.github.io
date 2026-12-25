@@ -96,18 +96,18 @@ The resulting diff:
 ```diff
 @@ -1,23 +1,29 @@
  """Shopping cart total calculation."""
- 
+
 -import os  # unused on purpose
 -
  TAX_RATE = 0.09
- 
- 
+
+
  def subtotal(items):
 -    return sum(item["price"] * item["quantity"] for item in items)
 +    """Return the pre-tax subtotal for the given cart items."""
 +    return sum(float(item["price"]) * int(item.get("quantity", 1)) for item in items)
- 
- 
+
+
  def total(items, discount=0.0):
 -    """Return the cart total after discount and tax."""
 +    """Return the cart total after discount and tax.
@@ -120,8 +120,8 @@ The resulting diff:
 +        discount = discount / 100.0
 +    discounted_amount = amount * (1 - max(0.0, min(float(discount), 1.0)))
 +    return discounted_amount * (1 + TAX_RATE)
- 
- 
+
+
  def format_receipt(items):
      """Format a receipt for display."""
      lines = []
@@ -181,8 +181,8 @@ Final diff:
 -    return amount - discount + amount * TAX_RATE
 +    discounted_amount = amount * (1 - discount)
 +    return discounted_amount * (1 + TAX_RATE)
- 
- 
+
+
  def format_receipt(items):
 ```
 

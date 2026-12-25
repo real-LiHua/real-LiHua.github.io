@@ -8,10 +8,10 @@ Session: `70196521-4d41-458d-8dcc-40eb33cc4158`. The initial request ran 06:48:0
 
 The target consumer was **`skills@1.7.4`**, using historical output of `skills add findscripter/everything-skills --list`. The inputs contain source name/path/status projections, original marketplace JSON, full ordered discovery-name extracts, capture metadata, parser warnings, and line-numbered release-policy/consumer implementation excerpts. Discovery names were extracted from original terminal stdout and cross-checked against the historical `allDiscovered` records. No fresh installer run was performed.
 
-| Source revision | Intended active identities | Manifest paths | Captured discovery | Source to manifest | Source to discovery |
-| --- | ---: | ---: | ---: | --- | --- |
-| `3641911a4540686b02900c7c49a14d021286e3ee` | 1,093 | 1,093 | 1,076 | Exact; exit 0 | 38 missing, 21 unexpected; exit 1 |
-| `d696ae529a83ecdd83d2ae69d5a3a221b0209541` | 1,093 | 1,093 | 1,093 | Exact; exit 0 | Exact; exit 0 |
+| Source revision                            | Intended active identities | Manifest paths | Captured discovery | Source to manifest | Source to discovery               |
+| ------------------------------------------ | -------------------------: | -------------: | -----------------: | ------------------ | --------------------------------- |
+| `3641911a4540686b02900c7c49a14d021286e3ee` |                      1,093 |          1,093 |              1,076 | Exact; exit 0      | 38 missing, 21 unexpected; exit 1 |
+| `d696ae529a83ecdd83d2ae69d5a3a221b0209541` |                      1,093 |          1,093 |              1,093 | Exact; exit 0      | Exact; exit 0                     |
 
 Copilot derived the intended sets from the source policy, mapped manifest directory paths separately from discovery names, checked identity ambiguity, and ran the bundled comparison helper. There were no duplicate identities in these four comparisons. The 21 unexpected entries comprise 20 source-deprecated skills and one unindexed identity. The 39 historical YAML warnings cover the 38 missing active skills plus one deprecated skill. The report distinguishes these observations from inferred causes and treats marketplace publication and direct repository scanning as different channels.
 

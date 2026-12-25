@@ -5,7 +5,16 @@
   "description": "A machine-readable evidence receipt for a software bug fix.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "status", "problem", "baseline", "rootCause", "changes", "verification", "gaps"],
+  "required": [
+    "version",
+    "status",
+    "problem",
+    "baseline",
+    "rootCause",
+    "changes",
+    "verification",
+    "gaps"
+  ],
   "properties": {
     "version": { "enum": [1, 2] },
     "status": { "enum": ["verified", "partial", "blocked"] },
@@ -83,16 +92,29 @@
       "if": { "properties": { "status": { "const": "verified" } }, "required": ["status"] },
       "then": {
         "properties": {
-          "baseline": { "type": "object", "properties": { "result": { "enum": ["failed", "observed"] } } },
-          "rootCause": { "type": "object", "properties": { "evidence": { "type": "array", "minItems": 1 } } },
+          "baseline": {
+            "type": "object",
+            "properties": { "result": { "enum": ["failed", "observed"] } }
+          },
+          "rootCause": {
+            "type": "object",
+            "properties": { "evidence": { "type": "array", "minItems": 1 } }
+          },
           "changes": { "type": "array", "minItems": 1 },
-          "verification": { "type": "array", "minItems": 1, "items": { "type": "object", "properties": { "result": { "const": "passed" } } } },
+          "verification": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "object", "properties": { "result": { "const": "passed" } } }
+          },
           "gaps": { "type": "array", "maxItems": 0 }
         }
       }
     },
     {
-      "if": { "properties": { "status": { "enum": ["partial", "blocked"] } }, "required": ["status"] },
+      "if": {
+        "properties": { "status": { "enum": ["partial", "blocked"] } },
+        "required": ["status"]
+      },
       "then": { "properties": { "gaps": { "type": "array", "minItems": 1 } } }
     }
   ]

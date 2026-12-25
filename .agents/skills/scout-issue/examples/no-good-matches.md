@@ -1,8 +1,9 @@
 # Example: No Good Matches Found
 
-*Note: Issue counts and numbers below are illustrative examples.*
+_Note: Issue counts and numbers below are illustrative examples._
 
 ## User Request
+
 ```
 Find me a beginner-friendly Rust issue in the compiler subsystem. No active
 PRs (unclaimed work only), and it should have seen activity in the last 6 months.
@@ -55,6 +56,7 @@ Would you like me to search with different constraints?
 ```
 
 ## Key Points
+
 - Explains why no matches were found
 - Shows rejection reasoning for top candidates
 - Suggests alternative approaches

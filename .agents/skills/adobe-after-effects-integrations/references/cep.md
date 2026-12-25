@@ -6,13 +6,13 @@ After Effects 25.x and 26.x.
 
 ## Versions
 
-| After Effects | CEP |
-| --- | --- |
-| 16 and 17 | 9 |
-| 17.1.4 | 10 |
-| 18.4 | 11 |
-| 25.0 | 12 |
-| 26.0 | 12 (`CEPHtmlEngine.exe` 12.0.1 in the installation; no Adobe table lists it) |
+| After Effects | CEP                                                                          |
+| ------------- | ---------------------------------------------------------------------------- |
+| 16 and 17     | 9                                                                            |
+| 17.1.4        | 10                                                                           |
+| 18.4          | 11                                                                           |
+| 25.0          | 12                                                                           |
+| 26.0          | 12 (`CEPHtmlEngine.exe` 12.0.1 in the installation; no Adobe table lists it) |
 
 CEP 12 bundles Node.js 17.7.1, Chromium 99 and Node-WebKit 0.62.1. The CSXS
 key number in the debug settings below follows the CEP major version.
@@ -92,12 +92,12 @@ more, such as `<CEFCommandLine>` or a minimum size, from the cookbook's sample.
 ```js
 var csInterface = new CSInterface();
 csInterface.evalScript("acmeDescribeProject()", function (result) {
-    if (result === "EvalScript error.") {
-        showError("After Effects could not run the script.");
-        return;
-    }
-    var data = JSON.parse(result);   /* the panel side has JSON; ExtendScript does not */
-    render(data);
+  if (result === "EvalScript error.") {
+    showError("After Effects could not run the script.");
+    return;
+  }
+  var data = JSON.parse(result); /* the panel side has JSON; ExtendScript does not */
+  render(data);
 });
 ```
 
@@ -128,10 +128,10 @@ a `.debug` file instead.
 
 ## Install folders
 
-| Scope | Windows | macOS |
-| --- | --- | --- |
-| Per user | `C:\Users\<user>\AppData\Roaming\Adobe\CEP\extensions` | `~/Library/Application Support/Adobe/CEP/extensions` |
-| All users | `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions` and, since CEP 6.1, `C:\Program Files\Common Files\Adobe\CEP\extensions` | `/Library/Application Support/Adobe/CEP/extensions` |
+| Scope     | Windows                                                                                                                             | macOS                                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Per user  | `C:\Users\<user>\AppData\Roaming\Adobe\CEP\extensions`                                                                              | `~/Library/Application Support/Adobe/CEP/extensions` |
+| All users | `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions` and, since CEP 6.1, `C:\Program Files\Common Files\Adobe\CEP\extensions` | `/Library/Application Support/Adobe/CEP/extensions`  |
 
 CEP looks in the application's own folder, then the all-users folder, then
 the per-user folder. With two copies of one bundle ID, the higher version

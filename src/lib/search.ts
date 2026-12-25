@@ -1,6 +1,7 @@
 import { create, insertMultiple, save, type RawData } from "@orama/orama";
 import { toString } from "mdast-util-to-string";
 import { markdownToMdast } from "satteri";
+
 import { searchSchema } from "./search-config";
 import { createSearchTokenizer } from "./search-tokenizer";
 
@@ -22,10 +23,10 @@ export interface SearchDocument {
   url: string;
 }
 
-export function createSearchDatabase() {
+export function createSearchDatabase(): ReturnType<typeof create> {
   return create({
-    schema: searchSchema,
     components: { tokenizer: createSearchTokenizer() },
+    schema: searchSchema,
   });
 }
 
@@ -35,20 +36,18 @@ export function stripMarkdownForSearch(markdown: string): string {
     .trim();
 }
 
-export function buildSearchIndex(posts: SearchablePost[]): RawData {
+export async function buildSearchIndex(posts: SearchablePost[]): Promise<RawData> {
   const database = createSearchDatabase();
 
-  insertMultiple(
+  await insertMultiple(
     database,
-    posts.map(
-      (post): SearchDocument => ({
-        title: post.data.title,
-        description: post.data.description,
-        body: stripMarkdownForSearch(post.body ?? ""),
-        tags: post.data.tags.map((tag) => tag.name).join(" "),
-        url: `/posts/${post.id}/`,
-      }),
-    ),
+    posts.map((post): SearchDocument => ({
+      body: stripMarkdownForSearch(post.body ?? ""),
+      description: post.data.description,
+      tags: post.data.tags.map((tag) => tag.name).join(" "),
+      title: post.data.title,
+      url: `/posts/${post.id}/`,
+    })),
   );
 
   return save(database);

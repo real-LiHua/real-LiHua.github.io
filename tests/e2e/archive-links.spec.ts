@@ -1,11 +1,20 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
+
+async function expectNoArchiveLookup(page: Page, name: string): Promise<void> {
+  const link = page.getByRole("link", { exact: true, name });
+
+  await expect(link).toBeVisible();
+  await expect(
+    link.locator("xpath=..").getByRole("link", { name: "查看 Internet Archive 快照" }),
+  ).toHaveCount(0);
+}
 
 test("eligible external links open separately with an encoded Archive lookup", async ({ page }) => {
   await page.goto("/posts/first-reading/");
 
-  const original = page.getByRole("link", { name: "外部链接" });
-  const archive = page.getByRole("link", { name: "查看 Internet Archive 快照" });
-  const originalUrl = "https://example.com/article?from=blog&tag=a%2Fb";
+  const archive = page.getByRole("link", { name: "查看 Internet Archive 快照" }),
+    original = page.getByRole("link", { name: "外部链接" }),
+    originalUrl = "https://example.com/article?from=blog&tag=a%2Fb";
   const archiveUrl = `https://web.archive.org/web/*/${encodeURIComponent(originalUrl)}`;
 
   await expect(original).toHaveAttribute("href", originalUrl);
@@ -14,13 +23,9 @@ test("eligible external links open separately with an encoded Archive lookup", a
   await expect(archive).toHaveAttribute("href", archiveUrl);
   await expect(archive).toHaveAttribute("target", "_blank");
 
-  for (const name of ["内部链接", "邮件链接", "已有快照"]) {
-    const link = page.getByRole("link", { name, exact: true });
-    await expect(link).toBeVisible();
-    await expect(
-      link.locator("xpath=..").getByRole("link", { name: "查看 Internet Archive 快照" }),
-    ).toHaveCount(0);
-  }
+  await Promise.all(
+    ["内部链接", "邮件链接", "已有快照"].map(async (name) => expectNoArchiveLookup(page, name)),
+  );
 });
 
 test("archive lookups are user-initiated and do not retry or redirect the article", async ({
@@ -34,11 +39,14 @@ test("archive lookups are user-initiated and do not retry or redirect the articl
     }
   });
   await page.goto("/posts/first-reading/");
+
   expect(requests).toEqual([]);
 
-  await context.route("https://web.archive.org/**", (route) => route.abort());
+  await context.route("https://web.archive.org/**", async (route) => route.abort());
   const archive = page.getByRole("link", { name: "查看 Internet Archive 快照" });
+
   await expect(archive).toHaveCount(1);
+
   await archive.click();
 
   await expect.poll(() => requests).toHaveLength(1);

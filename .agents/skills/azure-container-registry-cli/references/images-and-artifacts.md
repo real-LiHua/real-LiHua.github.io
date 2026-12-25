@@ -1,6 +1,7 @@
 # Images & Artifacts
 
 ## Table of Contents
+
 - [Import Images (Server-Side Copy)](#import-images-server-side-copy)
 - [Repositories & Tags](#repositories--tags)
 - [Manifests](#manifests)

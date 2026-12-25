@@ -1,6 +1,6 @@
 # RBAC pre-flight
 
-Reference for the `foundry-agentic-loop` skill: the permission gate that runs **before any provisioning** in an agentic loop run, so missing role assignments are reported as one complete list *before* anything is created — never discovered one failure at a time, halfway through provisioning.
+Reference for the `foundry-agentic-loop` skill: the permission gate that runs **before any provisioning** in an agentic loop run, so missing role assignments are reported as one complete list _before_ anything is created — never discovered one failure at a time, halfway through provisioning.
 
 > **Why this exists.** An agentic loop run hit RBAC failures on the subscription, then the resource group, then the Foundry project. Each surfaced mid-provisioning, after partial resources already existed, and each had to be chased separately: request a grant, re-run, hit the next one. The whole set of missing assignments was knowable up front. This step makes it knowable up front.
 
@@ -20,12 +20,12 @@ Concretely:
 
 ### Scopes
 
-| Scope | Resolved from | Notes |
-| --- | --- | --- |
-| Subscription | `AZURE_SUBSCRIPTION_ID` / `--subscription` | Checked when no existing resource group is in play: the run creates the group. |
-| Resource group | `AZURE_RESOURCE_GROUP` / `--resource-group` | When the group **exists**, its rows replace the subscription rows; subscription grants still count through inheritance. A named group that does not exist yet falls back to the subscription rows. |
-| Foundry AI account | `AZURE_AI_ACCOUNT_ID` / `--ai-account` | Pass when the run creates model deployments or other account resources in an existing account. |
-| Foundry project | `AZURE_AI_PROJECT_ID` / `--ai-project` | Pass for every run against an existing project, such as rapid prototyping. |
+| Scope              | Resolved from                               | Notes                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Subscription       | `AZURE_SUBSCRIPTION_ID` / `--subscription`  | Checked when no existing resource group is in play: the run creates the group.                                                                                                                     |
+| Resource group     | `AZURE_RESOURCE_GROUP` / `--resource-group` | When the group **exists**, its rows replace the subscription rows; subscription grants still count through inheritance. A named group that does not exist yet falls back to the subscription rows. |
+| Foundry AI account | `AZURE_AI_ACCOUNT_ID` / `--ai-account`      | Pass when the run creates model deployments or other account resources in an existing account.                                                                                                     |
+| Foundry project    | `AZURE_AI_PROJECT_ID` / `--ai-project`      | Pass for every run against an existing project, such as rapid prototyping.                                                                                                                         |
 
 Greenfield SDD runs create the resource group, account and project, so only the subscription rows apply. Brownfield runs check the concrete scopes as well, which is where per-resource grants diverge from subscription-level ones.
 
@@ -35,16 +35,16 @@ Roles are matched by **built-in role definition ID**, not display name. The Azur
 
 A requirement is satisfied by an **equivalent-or-broader** assignment, so a fully-permissioned caller produces no findings rather than a wall of false positives:
 
-| Requirement | Satisfied by |
-| --- | --- |
-| Deploy resources (subscription or existing resource group) | Contributor, Owner |
-| Write role assignments (same scope) | Role Based Access Control Administrator, Owner, User Access Administrator |
-| Foundry account control plane | Foundry Account Owner, Foundry Owner, Owner, Contributor, Cognitive Services Contributor |
-| Foundry project: agents, skills, toolboxes, connections | Foundry Project Manager, Foundry Owner, or Foundry User (or Cognitive Services User) **plus** an account control-plane role |
+| Requirement                                                | Satisfied by                                                                                                                |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Deploy resources (subscription or existing resource group) | Contributor, Owner                                                                                                          |
+| Write role assignments (same scope)                        | Role Based Access Control Administrator, Owner, User Access Administrator                                                   |
+| Foundry account control plane                              | Foundry Account Owner, Foundry Owner, Owner, Contributor, Cognitive Services Contributor                                    |
+| Foundry project: agents, skills, toolboxes, connections    | Foundry Project Manager, Foundry Owner, or Foundry User (or Cognitive Services User) **plus** an account control-plane role |
 
 Assignments **inherited** from a broader scope also satisfy a narrower one: subscription Contributor satisfies the resource-group Contributor requirement.
 
-> **Control plane and data plane are separate.** Owner, Contributor, Foundry Account Owner and Cognitive Services Contributor grant `Microsoft.CognitiveServices/*` *actions* but no `dataActions`, so on their own they cannot create agents, skills or toolboxes. Foundry User grants the `dataActions` but no write actions, so on its own it cannot create project connections. A subscription Owner therefore still needs Foundry User on the project: the gap that surfaced *separately*, after the subscription and resource-group ones had already been fixed.
+> **Control plane and data plane are separate.** Owner, Contributor, Foundry Account Owner and Cognitive Services Contributor grant `Microsoft.CognitiveServices/*` _actions_ but no `dataActions`, so on their own they cannot create agents, skills or toolboxes. Foundry User grants the `dataActions` but no write actions, so on its own it cannot create project connections. A subscription Owner therefore still needs Foundry User on the project: the gap that surfaced _separately_, after the subscription and resource-group ones had already been fixed.
 
 ## Running it
 
@@ -63,11 +63,11 @@ Live mode shells out to the **Azure CLI** — `az ad signed-in-user show` to res
 
 ## Verdicts
 
-| Verdict | Exit code | Meaning |
-| --- | --- | --- |
-| `PASS` | `0` | Every required assignment is satisfied. **One** summary line is printed (`--quiet` prints nothing) — a fully-permissioned run adds no noise to the loop's output. |
-| `BLOCKED` | `2` | One or more required assignments are missing. The full list is printed. **Do not start provisioning.** |
-| `ERROR` | `1` | The check could not be evaluated (no caller identity, `az` unavailable, CLI failure). Resolve it rather than skipping the gate. |
+| Verdict   | Exit code | Meaning                                                                                                                                                           |
+| --------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PASS`    | `0`       | Every required assignment is satisfied. **One** summary line is printed (`--quiet` prints nothing) — a fully-permissioned run adds no noise to the loop's output. |
+| `BLOCKED` | `2`       | One or more required assignments are missing. The full list is printed. **Do not start provisioning.**                                                            |
+| `ERROR`   | `1`       | The check could not be evaluated (no caller identity, `az` unavailable, CLI failure). Resolve it rather than skipping the gate.                                   |
 
 `BLOCKED` is not a repair loop — unlike the [hosted integration checkpoint](hosted-integration-checkpoint.md#diagnostic-decision-tree), the loop cannot grant itself permissions. The correct response is to hand the report to someone who can, then re-run the pre-flight.
 

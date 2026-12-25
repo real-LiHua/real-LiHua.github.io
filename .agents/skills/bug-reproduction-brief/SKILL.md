@@ -1,6 +1,6 @@
 ---
 name: bug-reproduction-brief
-description: 'Turn a vague, intermittent, or environment-specific bug report into a minimal evidence-backed reproduction before proposing a fix.'
+description: "Turn a vague, intermittent, or environment-specific bug report into a minimal evidence-backed reproduction before proposing a fix."
 ---
 
 # Bug Reproduction Brief

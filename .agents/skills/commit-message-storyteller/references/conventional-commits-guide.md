@@ -154,10 +154,10 @@ Avoid:
 
 ## Commit Message Anti-Patterns
 
-| ❌ Bad | ✅ Better |
-| -------- | ---------- |
-| `fix bug` | `fix(cart): prevent duplicate items on rapid add-to-cart clicks` |
-| `updates` | `feat(profile): allow users to update display name` |
-| `WIP` | Don't commit WIP — stash it |
-| `misc changes` | Split into separate, meaningful commits |
-| `John's changes` | Describe what changed, not who changed it |
+| ❌ Bad           | ✅ Better                                                        |
+| ---------------- | ---------------------------------------------------------------- |
+| `fix bug`        | `fix(cart): prevent duplicate items on rapid add-to-cart clicks` |
+| `updates`        | `feat(profile): allow users to update display name`              |
+| `WIP`            | Don't commit WIP — stash it                                      |
+| `misc changes`   | Split into separate, meaningful commits                          |
+| `John's changes` | Describe what changed, not who changed it                        |

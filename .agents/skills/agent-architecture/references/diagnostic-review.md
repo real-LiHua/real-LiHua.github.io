@@ -18,19 +18,19 @@ Minimize the example while preserving failure conditions: context length, event 
 
 The table gives search directions, not ready-made diagnoses. A symptom can span layers; the model may also be a cause or interaction participant.
 
-| Layer | Discriminating check |
-|---|---|
-| Goal and domain method | Do user requirement, acceptance criterion, and actually selected procedure agree? Does it cover the needed capability? |
-| Instructions and context | What was available, found, selected, truncated, and actually sent to the model? Compare before/after assembly, including version/access scope |
-| State and continuation | Which checkpoint was read, what restored, did decisions/version/rights change; what happens after crash/redelivery? |
-| Tools and environment | Do parameters match the task, access/data match expectations, raw response match adapter output; are emptiness, pagination, and domain errors inside HTTP 200 handled? |
-| Model and orchestration | With correct input, is the output contract violated; do routing, stopping, retries, and quality change in controlled comparison? |
-| Validation and success reporting | Is the domain output/external effect checked, does the real path traverse control, can it reject a plausible wrong answer? |
-| Observability | Can versions, events, and output be linked to one run without secrets; where exactly does evidence break? |
-| Metric and incentives | Does useful output improve or only score/self-assessment; are there hidden errors, rework, failures on independent cases? |
-| Measurement system | How many tasks executed/evaluated; were difficult cases lost through runner, judge/parser, or reducer; do dataset/grader versions match? |
-| Delegation and integration | Did the recipient see goal, constraints, versions, and total remaining budget; does received artifact match integrated output, preserving grounds/conflicts? |
-| Accumulation and cost | What grows between sessions: loaded context, stale rules, rework, history/caches; does measurement confirm the growth source? |
+| Layer                            | Discriminating check                                                                                                                                                   |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Goal and domain method           | Do user requirement, acceptance criterion, and actually selected procedure agree? Does it cover the needed capability?                                                 |
+| Instructions and context         | What was available, found, selected, truncated, and actually sent to the model? Compare before/after assembly, including version/access scope                          |
+| State and continuation           | Which checkpoint was read, what restored, did decisions/version/rights change; what happens after crash/redelivery?                                                    |
+| Tools and environment            | Do parameters match the task, access/data match expectations, raw response match adapter output; are emptiness, pagination, and domain errors inside HTTP 200 handled? |
+| Model and orchestration          | With correct input, is the output contract violated; do routing, stopping, retries, and quality change in controlled comparison?                                       |
+| Validation and success reporting | Is the domain output/external effect checked, does the real path traverse control, can it reject a plausible wrong answer?                                             |
+| Observability                    | Can versions, events, and output be linked to one run without secrets; where exactly does evidence break?                                                              |
+| Metric and incentives            | Does useful output improve or only score/self-assessment; are there hidden errors, rework, failures on independent cases?                                              |
+| Measurement system               | How many tasks executed/evaluated; were difficult cases lost through runner, judge/parser, or reducer; do dataset/grader versions match?                               |
+| Delegation and integration       | Did the recipient see goal, constraints, versions, and total remaining budget; does received artifact match integrated output, preserving grounds/conflicts?           |
+| Accumulation and cost            | What grows between sessions: loaded context, stale rules, rework, history/caches; does measurement confirm the growth source?                                          |
 
 For a significant unclear cause, usually choose 2–4 plausible hypotheses, not every table row. Format: `hypothesis → evidence for/against → remaining unknown → minimal discriminating check → outcome supporting or weakening it`. A demonstrated defect needs no artificial alternatives. Choose the next read/test by explanatory discrimination, risk, and cost, not a familiar stack.
 
@@ -40,21 +40,21 @@ For context loss, check cold start or resume: from **actually available and load
 
 Use [validation-loop.md](validation-loop.md) for completion/checker contracts; [execution-continuity.md](execution-continuity.md) for consistent snapshots/handoff. Select additional discriminating cases by observed symptom:
 
-| Symptom | Comparison and permissible conclusion |
-|---|---|
-| All stages done, no benefit | Requirement fulfillment, initial value hypothesis, baseline, measurement window. Bad framing, absent effect, and insufficient data are different outcomes |
-| Human exhausted or agent waits forever | Labeled necessary/unnecessary requests, completeness of decision materials, human availability, input flow. Distinguish agent behavior from queue overload |
-| Complete document package gives false success | Output/check versions and content, effect state, missing/error/unknown handling. Manifest completeness does not prove relevant evidence |
-| Long session degrades | Fresh session, accumulated history, compaction, handoff, and crash separately; ensure minimization retained the trigger |
-| Progress files exist, continuation is wrong | Authoritative records → checkpoint identity/integrity → loader → actually supplied context → next step. Distinguish partial writes, bad loading, and bad decisions |
-| Controller denies after writing | Verdict timing relative to effect, reachable pre-action controls, controller unavailability handling; do not credit an observer with prevention |
-| Rights change after recovery | Exact action, current principal/tenant/resource/parameters/approval; a new session does not inherit permission from a summary |
-| Disabled agent keeps acting | Trigger source: endpoint/cron/queue/retry/worker; effect start versus disable timing. Distinguish a late receipt for an old action from a new prohibited action |
-| Archival makes continuation slow/wrong | Rehydration latency, migration IDs/versions/integrity, current ACL/deletions, fast recovery kit. Do not confuse unavailable archive with model error |
-| Process restarted, promised recovery absent | Claimed RTO/RPO scope/start point, detection/queue/load/reconciliation time, actual durable-progress loss; checkpoint interval is not RPO measurement |
-| Restarts spend money or exceed total limit | task/session/horizon linkage, reservations/late costs at window boundaries, concurrent admission, restart bounds, breaker state |
-| Chat is fast, background tasks never finish | Load/priority configuration, tenant quotas, queue age, deadline, starvation, safe preemption; separate resource waiting from a stuck agent |
-| Batch decision lost or overauthorizes | Event ID, exact version/action list, changed items, expiry/redelivery; human waiting must not occupy a worker or grant authority automatically |
+| Symptom                                       | Comparison and permissible conclusion                                                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| All stages done, no benefit                   | Requirement fulfillment, initial value hypothesis, baseline, measurement window. Bad framing, absent effect, and insufficient data are different outcomes          |
+| Human exhausted or agent waits forever        | Labeled necessary/unnecessary requests, completeness of decision materials, human availability, input flow. Distinguish agent behavior from queue overload         |
+| Complete document package gives false success | Output/check versions and content, effect state, missing/error/unknown handling. Manifest completeness does not prove relevant evidence                            |
+| Long session degrades                         | Fresh session, accumulated history, compaction, handoff, and crash separately; ensure minimization retained the trigger                                            |
+| Progress files exist, continuation is wrong   | Authoritative records → checkpoint identity/integrity → loader → actually supplied context → next step. Distinguish partial writes, bad loading, and bad decisions |
+| Controller denies after writing               | Verdict timing relative to effect, reachable pre-action controls, controller unavailability handling; do not credit an observer with prevention                    |
+| Rights change after recovery                  | Exact action, current principal/tenant/resource/parameters/approval; a new session does not inherit permission from a summary                                      |
+| Disabled agent keeps acting                   | Trigger source: endpoint/cron/queue/retry/worker; effect start versus disable timing. Distinguish a late receipt for an old action from a new prohibited action    |
+| Archival makes continuation slow/wrong        | Rehydration latency, migration IDs/versions/integrity, current ACL/deletions, fast recovery kit. Do not confuse unavailable archive with model error               |
+| Process restarted, promised recovery absent   | Claimed RTO/RPO scope/start point, detection/queue/load/reconciliation time, actual durable-progress loss; checkpoint interval is not RPO measurement              |
+| Restarts spend money or exceed total limit    | task/session/horizon linkage, reservations/late costs at window boundaries, concurrent admission, restart bounds, breaker state                                    |
+| Chat is fast, background tasks never finish   | Load/priority configuration, tenant quotas, queue age, deadline, starvation, safe preemption; separate resource waiting from a stuck agent                         |
+| Batch decision lost or overauthorizes         | Event ID, exact version/action list, changed items, expiry/redelivery; human waiting must not occupy a worker or grant authority automatically                     |
 
 For a fix review, reproduce the affected transition and a permitted control case. Correcting “done” reporting does not close the wrong-result cause; successfully stopping new tasks does not prove the fate of sent operations.
 

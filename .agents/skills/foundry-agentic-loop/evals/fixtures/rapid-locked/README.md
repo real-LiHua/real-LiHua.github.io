@@ -4,12 +4,12 @@ A hosted `hr-assistant` agent answers HR policy questions from synthetic sample 
 
 ## Implementation contract
 
-| Item | Value |
-| --- | --- |
-| Services | `frontend` (React + Vite, port 5173), `backend` (FastAPI, port 8000), `hr-mcp` (FastMCP, streamable HTTP) |
-| Agent | `hr-assistant`, Microsoft Agent Framework, Responses API, the Basic sample's model deployment |
-| Backend API | `POST /api/chat` → `{ answer, citations[] }`; errors `{ code, message }` |
-| Environment | `FOUNDRY_PROJECT_ENDPOINT_URL`, `HOSTED_RESPONSES_ENDPOINT`, `TOOLBOX_ENDPOINT` |
+| Item        | Value                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------- |
+| Services    | `frontend` (React + Vite, port 5173), `backend` (FastAPI, port 8000), `hr-mcp` (FastMCP, streamable HTTP) |
+| Agent       | `hr-assistant`, Microsoft Agent Framework, Responses API, the Basic sample's model deployment             |
+| Backend API | `POST /api/chat` → `{ answer, citations[] }`; errors `{ code, message }`                                  |
+| Environment | `FOUNDRY_PROJECT_ENDPOINT_URL`, `HOSTED_RESPONSES_ENDPOINT`, `TOOLBOX_ENDPOINT`                           |
 
 ## Hosted checkpoint
 

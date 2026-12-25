@@ -1,6 +1,6 @@
 ---
 name: desk-journal
-description: 'Write, append, or read desk journal entries. The journal is persistent memory — what survives session boundaries. A good entry has: what was done, current state, next step.'
+description: "Write, append, or read desk journal entries. The journal is persistent memory — what survives session boundaries. A good entry has: what was done, current state, next step."
 ---
 
 # Desk Journal
@@ -23,6 +23,7 @@ each `*-desks/` folder). Each entry is a section:
 
 ```markdown
 ## <date> — <short summary>
+
 - **Worked on:** <what was done this session>
 - **Current state:** <where things stand right now>
 - **Next step:** <what the next session should pick up>
@@ -49,6 +50,7 @@ the desk itself closing):
 
 ```markdown
 ## <date> — Desk closed
+
 - **Summary:** <what this desk accomplished overall>
 - **Artifacts:** <what's on the bench from this desk>
 - **Handoff:** <anything another desk or the operator needs to know>

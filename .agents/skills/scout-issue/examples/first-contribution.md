@@ -1,8 +1,9 @@
 # Example: Finding a First Contribution
 
-*Note: Issue counts and numbers below are illustrative examples.*
+_Note: Issue counts and numbers below are illustrative examples._
 
 ## User Request
+
 ```
 Find me a good first contribution in this repository.
 ```
@@ -64,3 +65,4 @@ Found 3 strong candidates from 23 issues matching the initial criteria.
 Best match: #1247
 
 It provides a good balance of simplicity, learning value, and realistic scope for a first contribution.
+```

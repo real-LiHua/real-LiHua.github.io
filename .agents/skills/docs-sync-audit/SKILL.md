@@ -120,18 +120,23 @@ No code changed. I compared <source/code/change scope> against <docs checked>. <
    Suggested update: <specific direction>.
 
 **Likely Docs To Update**
+
 - `<path>`: <why>
 
 **Surveyed But Not Deeply Inspected**
+
 - <For full-repo audits only: surfaces that were inventoried but not inspected deeply this pass, and which to run next. Omit this section entirely for scoped audits.>
 
 **Checks Run**
+
 - `<command>`: <result>
 
 **Not Tested**
+
 - <docs build, link check, generated-doc rebuild, or external-doc gaps and why; state residual risk when generated output was not rebuilt>
 
 **Assumptions**
+
 - <only include if useful>
 ```
 

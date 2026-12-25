@@ -10,6 +10,7 @@ mark what was verified, what is inferred, and what still needs investigation.
 **Action:** Provide a detailed contribution brief.
 
 **Output format:**
+
 ```
 🔍 ISSUE #[NUMBER] — DEEP INVESTIGATION
 
@@ -89,6 +90,7 @@ mark what was verified, what is inferred, and what still needs investigation.
 **Action:** Provide a step-by-step implementation plan.
 
 **Output format:**
+
 ```
 📋 IMPLEMENTATION PLAN
 

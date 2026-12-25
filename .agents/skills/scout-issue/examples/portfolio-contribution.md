@@ -1,6 +1,7 @@
 # Example: Finding Portfolio-Worthy Contributions
 
 ## User Request
+
 ```
 Find me an issue that would make a strong open-source contribution for my portfolio.
 ```
@@ -68,3 +69,4 @@ Found 3 strong candidates from 412 open issues.
 Best match: #2103
 
 This WebSocket implementation would be an impressive portfolio piece. It demonstrates full-stack skills, has clear requirements, and would be a significant feature contribution that the maintainer actually wants.
+```

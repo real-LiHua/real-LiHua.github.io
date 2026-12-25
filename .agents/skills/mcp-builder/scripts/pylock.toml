@@ -1,11 +1,11 @@
 lock-version = "1.0"
 created-by = "pnpm"
 environments = [
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_version == '3.12' and sys_platform == 'linux'",
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_version == '3.13' and sys_platform == 'linux'",
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.4' and python_version == '3.14' and sys_platform == 'linux'",
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.9' and python_version == '3.14' and sys_platform == 'linux'",
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.10' and python_version == '3.14' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_version == '3.12' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_version == '3.13' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.4' and python_version == '3.14' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.9' and python_version == '3.14' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.10' and python_version == '3.14' and sys_platform == 'linux'",
 ]
 
 [[packages]]
@@ -417,16 +417,7 @@ url = "https://files.pythonhosted.org/packages/52/10/be7ba43079ce8f0d73c4b33a084
 sha256 = "b43db6f4fd31710c256e4f026f06c04a3a299e41941894a5ceba3b96c137e374"
 
 [tool.pnpm]
-requirements = [
-    "anthropic>=0.39.0",
-    "mcp>=1.1.0",
-]
-python-versions = [
-    "3.12",
-    "3.13",
-    "3.14.4",
-    "3.14.9",
-    "3.14.10",
-]
+requirements = ["anthropic>=0.39.0", "mcp>=1.1.0"]
+python-versions = ["3.12", "3.13", "3.14.4", "3.14.9", "3.14.10"]
 index = "https://pypi.org/simple/"
 constraints = ["langchain-community<0.4"]

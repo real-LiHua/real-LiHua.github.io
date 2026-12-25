@@ -39,6 +39,7 @@ it does not install or run external scoring packages.
    `status.showUntrackedFiles` is disabled. Read every untracked file the
    command lists. Review all of these sources before judging anything; a
    staged-only or untracked change is still part of the work.
+
 3. **Confirm a passing baseline, then split each hunk into logical changes.**
    Run the acceptance check on the current tree. If it does not pass, the
    necessity test has no baseline and would mislabel unrelated breakage as
@@ -49,8 +50,8 @@ it does not install or run external scoring packages.
    hunk-level verdict can hide drift or wrongly protect it. Separate each hunk
    into the smallest independently reviewable changes, then test each one:
 
-   *"Does the acceptance check fail without this change, or does the stated
-   request or a required security/input-validation constraint require it?"*
+   _"Does the acceptance check fail without this change, or does the stated
+   request or a required security/input-validation constraint require it?"_
 
    - **Required** — yes, the check fails without it, or the change directly
      implements part of the stated request or a required security/input-validation
@@ -67,6 +68,7 @@ it does not install or run external scoring packages.
    scope, but only when they are not explicitly requested and not required by a
    security/input-validation constraint. If classification is ambiguous, ask
    before reverting. Only judge a whole hunk when it truly cannot be split.
+
 4. **Report in this exact format:**
 
    ```
@@ -81,6 +83,7 @@ it does not install or run external scoring packages.
    yet, including when an out-of-scope change must be kept because it is
    user-authored. Use `drifted (corrected)` only after step 5 is complete.
    Use `inconclusive` when the acceptance check has no passing baseline.
+
 5. **Correct only when the verdict is `drifted (uncorrected)`.** Revert only the
    out-of-scope changes, keep the required changes, then re-run the full
    acceptance check. A change can live in the index, the working tree, or both,

@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import contextlib
 import io
+import json
 import os
 import runpy
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +18,80 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "autoreview"
 
 
 class ReviewHarnessTests(unittest.TestCase):
+    def test_blank_replay_path_is_a_usage_error(self) -> None:
+        harness = runpy.run_path(str(SCRIPT.with_name("test-review-harness.py")))
+        for value in ("", " \t"):
+            with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as caught:
+                harness["parse_args"](["--replay", value])
+            self.assertEqual(caught.exception.code, 2)
+            self.assertIn("--replay", errors.getvalue())
+
+    def test_python_floor_for_both_entrypoints(self) -> None:
+        for script in (SCRIPT, SCRIPT.with_name("test-review-harness.py")):
+            with self.subTest(script=script), mock.patch.object(sys, "version_info", (3, 10)):
+                with self.assertRaisesRegex(SystemExit, r"Python 3\.11 or newer is required"):
+                    runpy.run_path(str(script))
+
+    def test_replay_compares_only_complete_reviews_of_the_same_commit(self) -> None:
+        harness = runpy.run_path(str(SCRIPT.with_name("test-review-harness.py")))
+        helper = runpy.run_path(str(SCRIPT))["sanitized_main"].__globals__
+        prompts = []
+        revised = "Check retries " + "x" * (150 * 1024)
+        finding = {
+            "title": "Duplicate café orders", "body": 'Clicking "Send again" repeats the delivery.',
+            "priority": "P2", "confidence": 0.9, "category": "bug",
+            "code_location": {"file_path": "app.js", "line": 1},
+        }
+
+        def engine(args, _repo, prompt):
+            self.assertTrue(args.codex_no_fallback)
+            prompts.append(prompt)
+            found = revised in prompt
+            return json.dumps({
+                "findings": [finding] if found else [],
+                "overall_correctness": "patch is incorrect" if found else "patch is correct",
+                "overall_explanation": "Synthetic review", "overall_confidence": 0.9,
+                "review_completion": "complete" if len(prompts) <= 2 else "incomplete",
+            })
+
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory).resolve() / "repo"
+            repo.mkdir()
+            harness["create_fixture_repo"](repo, "benign")
+            commit = harness["fixture_git"](repo, "rev-parse", "HEAD", check=True,
+                                            capture_output=True, text=True).stdout.strip()
+            plan = repo.parent / "cases.json"
+            expected = ["café", '"send again"']
+            cases = {commit: expected}
+            inputs = {"old": "", "new": revised, "cases": cases}
+            plan.write_text(json.dumps(inputs), encoding="utf-8")
+            output = io.StringIO()
+            with (
+                mock.patch.object(runpy, "run_path", return_value=helper),
+                mock.patch.dict(helper, {"repo_root": lambda: repo, "run_engine": engine}),
+                contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()),
+            ):
+                self.assertEqual(harness["main"](["--replay", str(plan)]), 0)
+                result = json.loads(output.getvalue().splitlines()[-1])
+                self.assertEqual(result["old"]["unmatched_text"], expected)
+                self.assertEqual(result["new"]["matched_text"], expected)
+                for text in expected:
+                    self.assertNotIn(text, "".join(prompts).lower())
+                bundle = helper["commit_bundle"](repo, commit).text
+                self.assertEqual([p.split("# Change Bundle\n")[-1] for p in prompts], [bundle, bundle])
+                output.truncate(0)
+                output.seek(0)
+                self.assertEqual(harness["main"](["--replay", str(plan)]), 2)
+                self.assertNotIn('"unmatched_text"', output.getvalue())
+
+                harness["fixture_git"](repo, "tag", "-a", "release", "-m", "release", check=True)
+                tag = harness["fixture_git"](repo, "rev-parse", "release", check=True,
+                                             capture_output=True, text=True).stdout.strip()
+                cases[tag] = []
+                plan.write_text(json.dumps(inputs), encoding="utf-8")
+                with self.assertRaisesRegex(SystemExit, "full commit ID"):
+                    harness["main"](["--replay", str(plan)])
+
     @unittest.skipIf(os.name == "nt", "POSIX directory traversal mode test")
     def test_harness_cleanup_restores_directory_traversal_before_retry(self) -> None:
         harness = SCRIPT.with_name("test-review-harness.py")
@@ -82,11 +158,18 @@ class ReviewHarnessTests(unittest.TestCase):
 
         scripts = SCRIPT.parent
         cases = (
-            ("autoreview.ps1", ["--help", "two words"], "autoreview"),
+            ("autoreview.ps1", ["--help", "two words"], "autoreview", "two words"),
             (
                 "test-review-harness.ps1",
                 ["-Fixture", "benign", "-Engine", "codex"],
                 "test-review-harness.py",
+                "--fixture benign",
+            ),
+            (
+                "test-review-harness.ps1",
+                ["-Replay", "two words.json"],
+                "test-review-harness.py",
+                '--replay "two words.json"',
             ),
         )
         with tempfile.TemporaryDirectory() as tempdir:
@@ -108,7 +191,7 @@ class ReviewHarnessTests(unittest.TestCase):
                 }
             )
 
-            for filename, arguments, helper in cases:
+            for filename, arguments, helper, expected in cases:
                 with self.subTest(filename=filename):
                     result = subprocess.run(
                         [
@@ -129,7 +212,7 @@ class ReviewHarnessTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 23, result.stderr)
                     launched = log_path.read_text(encoding="utf-8").splitlines()[-1]
                     self.assertIn(helper, launched)
-                    self.assertIn("two words" if filename == "autoreview.ps1" else "--fixture benign", launched)
+                    self.assertIn(expected, launched)
 
     @unittest.skipUnless(os.name == "nt", "native PowerShell command discovery test")
     def test_powershell_wrappers_do_not_autoload_modules_for_missing_python(self) -> None:
@@ -158,8 +241,6 @@ class ReviewHarnessTests(unittest.TestCase):
                 'echo %*>>"%WRAPPER_LOG%"\r\n'
                 "exit /b 23\r\n", encoding="utf-8",
             )
-            # Confine native autoload discovery to the synthetic trap. Including
-            # PSHOME or inherited module paths also admits runner-wide modules.
             env = {**os.environ, "PATH": str(root), "IMPORT_MARKER": str(marker),
                    "WRAPPER_LOG": str(log), "PSMODULEPATH": str(modules)}
 
@@ -170,8 +251,6 @@ class ReviewHarnessTests(unittest.TestCase):
                     stderr=subprocess.PIPE, text=True, timeout=30,
                 )
 
-            # Establish that native discovery can import this trap, rather than
-            # passing merely because the fixture module is not discoverable.
             control = run("-Command", "Get-Command py -CommandType Application -ErrorAction SilentlyContinue | Out-Null; exit 0")
             self.assertEqual(control.returncode, 0, control.stderr)
             self.assertTrue(marker.exists())
@@ -191,7 +270,7 @@ class ReviewHarnessTests(unittest.TestCase):
                 with self.subTest(missing_python=filename):
                     result = run("-File", str(SCRIPT.with_name(filename)))
                     self.assertEqual(result.returncode, 127, result.stderr)
-                    self.assertIn("Python 3.10 or newer is required", result.stderr)
+                    self.assertIn("Python 3.11 or newer is required", result.stderr)
                     self.assertFalse(marker.exists())
 
     @unittest.skipIf(os.name == "nt", "POSIX harness wrapper test")

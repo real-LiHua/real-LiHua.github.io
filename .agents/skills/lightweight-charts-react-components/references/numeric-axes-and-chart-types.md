@@ -220,10 +220,7 @@ function isTime(time: unknown): time is Time {
 }
 
 class QuarterBehavior extends DefaultTimeBehavior {
-  override formatTickmark(
-    mark: TickMark,
-    _localization: LocalizationOptions<Time>
-  ): string {
+  override formatTickmark(mark: TickMark, _localization: LocalizationOptions<Time>): string {
     // TickMark.originalTime is unknown; narrow it before formatting.
     return isTime(mark.originalTime)
       ? quarterLabel(mark.originalTime)

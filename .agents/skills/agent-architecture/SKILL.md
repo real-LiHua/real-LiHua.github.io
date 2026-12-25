@@ -1,6 +1,6 @@
 ---
 name: agent-architecture
-description: 'Design AI agent architectures through requirements discovery, or audit and diagnose architectural flaws in existing agents. Architecture only; excludes implementation and general code review.'
+description: "Design AI agent architectures through requirements discovery, or audit and diagnose architectural flaws in existing agents. Architecture only; excludes implementation and general code review."
 license: MIT
 ---
 
@@ -10,13 +10,13 @@ Help the user obtain a justified architecture for their task or an evidence-base
 
 ## Choose a route
 
-| Request | Route | Read |
-|---|---|---|
-| New agent, requirements are not yet clear | Design: working cases → early design → requirements and decision coverage → delivery | [design.md](references/design.md), [architecture-contract.md](references/architecture-contract.md) |
-| Architecture from an existing specification | Design: fill in what is known and clarify only gaps | The same files; do not restart the interview |
-| Review an agent already written | Audit: reconstruct actual paths → verify → deliver findings | [audit.md](references/audit.md), and [architecture-contract.md](references/architecture-contract.md) as criteria |
-| Agent makes mistakes, has degraded, or falsely reports “done” | Diagnosis within the audit: case → hypotheses → discriminating checks → correction and closure criterion | audit.md and [diagnostic-review.md](references/diagnostic-review.md) |
-| Review and redesign | Audit first; its demonstrated problems become design inputs | audit.md first, then design.md |
+| Request                                                       | Route                                                                                                    | Read                                                                                                             |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| New agent, requirements are not yet clear                     | Design: working cases → early design → requirements and decision coverage → delivery                     | [design.md](references/design.md), [architecture-contract.md](references/architecture-contract.md)               |
+| Architecture from an existing specification                   | Design: fill in what is known and clarify only gaps                                                      | The same files; do not restart the interview                                                                     |
+| Review an agent already written                               | Audit: reconstruct actual paths → verify → deliver findings                                              | [audit.md](references/audit.md), and [architecture-contract.md](references/architecture-contract.md) as criteria |
+| Agent makes mistakes, has degraded, or falsely reports “done” | Diagnosis within the audit: case → hypotheses → discriminating checks → correction and closure criterion | audit.md and [diagnostic-review.md](references/diagnostic-review.md)                                             |
+| Review and redesign                                           | Audit first; its demonstrated problems become design inputs                                              | audit.md first, then design.md                                                                                   |
 
 In either mode, read [source-map.md](references/source-map.md) once: it explains the origins of the principles and the textbook's limitations. The original PDF is not needed for ordinary skill use. [scenarios.md](references/scenarios.md) is needed only to test the skill itself.
 

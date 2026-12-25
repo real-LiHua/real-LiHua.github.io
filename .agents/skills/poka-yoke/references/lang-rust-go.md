@@ -33,7 +33,7 @@ impl Email {
 }
 ```
 
-A private field plus a fallible constructor means possessing an `Email` *is* proof of
+A private field plus a fallible constructor means possessing an `Email` _is_ proof of
 validation. This is the strongest form of parse-don't-validate available anywhere.
 
 ## Contact, enums make illegal states unrepresentable
@@ -84,11 +84,11 @@ bug. Then set the lints:
 ```toml
 [workspace.lints.clippy]
 unwrap_used = "deny"
-expect_used = "warn"          # allow in tests and startup with a reason
+expect_used = "warn" # allow in tests and startup with a reason
 panic = "deny"
-indexing_slicing = "deny"     # forces .get() and a real branch
+indexing_slicing = "deny" # forces .get() and a real branch
 float_cmp = "deny"
-arithmetic_side_effects = "warn"  # forces checked_/saturating_ where overflow matters
+arithmetic_side_effects = "warn" # forces checked_/saturating_ where overflow matters
 todo = "deny"
 dbg_macro = "deny"
 ```
@@ -167,14 +167,14 @@ version: "2"
 
 linters:
   enable:
-    - errcheck      # unchecked errors: the single most valuable Go linter
-    - exhaustive    # non-exhaustive switch over typed constants
-    - bodyclose     # unclosed HTTP response bodies
-    - rowserrcheck  # unchecked sql.Rows.Err
+    - errcheck # unchecked errors: the single most valuable Go linter
+    - exhaustive # non-exhaustive switch over typed constants
+    - bodyclose # unclosed HTTP response bodies
+    - rowserrcheck # unchecked sql.Rows.Err
     - sqlclosecheck
-    - contextcheck  # context not propagated
-    - nilerr        # returning nil after a non-nil error
-    - noctx         # HTTP requests without a context
+    - contextcheck # context not propagated
+    - nilerr # returning nil after a non-nil error
+    - noctx # HTTP requests without a context
     - gosec
   settings:
     exhaustive:

@@ -1,17 +1,17 @@
 ---
 name: power-platform-alm-review
-description: 'Review a source-controlled Microsoft Power Platform solution (Dataverse solution unpacked with pac CLI / SolutionPackager, Dataverse Git integration YAML, or an exported solution .zip) for ALM and deployment readiness. Finds problems with environment variables, connection references, missing and unmanaged dependencies, hard-coded environment URLs and IDs, solution layering, configuration separation, Dev/Test/Prod assumptions, deployment settings, CI/CD pipelines (Azure DevOps Power Platform Build Tools, GitHub powerplatform-actions, pac) and committed secrets. Produces a prioritized ALM REVIEW report with deployment blockers, environment-specific dependencies and remediation steps. Use when asked to review, audit or check a Power Apps, Power Automate, Copilot Studio or Dataverse solution, its pipeline or its deployment settings before promoting it to Test or Production.'
+description: "Review a source-controlled Microsoft Power Platform solution (Dataverse solution unpacked with pac CLI / SolutionPackager, Dataverse Git integration YAML, or an exported solution .zip) for ALM and deployment readiness. Finds problems with environment variables, connection references, missing and unmanaged dependencies, hard-coded environment URLs and IDs, solution layering, configuration separation, Dev/Test/Prod assumptions, deployment settings, CI/CD pipelines (Azure DevOps Power Platform Build Tools, GitHub powerplatform-actions, pac) and committed secrets. Produces a prioritized ALM REVIEW report with deployment blockers, environment-specific dependencies and remediation steps. Use when asked to review, audit or check a Power Apps, Power Automate, Copilot Studio or Dataverse solution, its pipeline or its deployment settings before promoting it to Test or Production."
 license: MIT
-argument-hint: '[path to a solution folder, exported .zip, or folder of .zip files]'
+argument-hint: "[path to a solution folder, exported .zip, or folder of .zip files]"
 metadata:
-  author: 'Dhaval Shah (https://www.linkedin.com/in/dhavalshah27/)'
-  version: '1.0.0'
+  author: "Dhaval Shah (https://www.linkedin.com/in/dhavalshah27/)"
+  version: "1.0.0"
 ---
 
 # Power Platform ALM Review
 
-Static, evidence-based review of a Power Platform solution in source control. It answers: *will this solution deploy cleanly to
-another environment, and will it behave correctly there?*
+Static, evidence-based review of a Power Platform solution in source control. It answers: _will this solution deploy cleanly to
+another environment, and will it behave correctly there?_
 
 The skill combines:
 
@@ -32,13 +32,13 @@ solution from scratch.
 
 ## Inputs the skill understands
 
-| Input | Recognized by |
-|---|---|
-| Classic unpacked solution (`pac solution unpack`, SolutionPackager) | `Other/Solution.xml` + `Other/Customizations.xml` |
-| YAML source (Dataverse Git integration, `pac solution clone`/`sync`) | `solutions/<name>/solution.yml` + `publishers/` |
-| Exported solution package | `.zip` with `solution.xml` + `customizations.xml` (or a folder of such `.zip` files) |
-| Deployment settings | JSON with `EnvironmentVariables` / `ConnectionReferences` arrays anywhere in the repository |
-| Pipelines | `.github/workflows/*`, Azure Pipelines YAML, PowerShell/shell scripts using Build Tools, powerplatform-actions or `pac` |
+| Input                                                                | Recognized by                                                                                                           |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Classic unpacked solution (`pac solution unpack`, SolutionPackager)  | `Other/Solution.xml` + `Other/Customizations.xml`                                                                       |
+| YAML source (Dataverse Git integration, `pac solution clone`/`sync`) | `solutions/<name>/solution.yml` + `publishers/`                                                                         |
+| Exported solution package                                            | `.zip` with `solution.xml` + `customizations.xml` (or a folder of such `.zip` files)                                    |
+| Deployment settings                                                  | JSON with `EnvironmentVariables` / `ConnectionReferences` arrays anywhere in the repository                             |
+| Pipelines                                                            | `.github/workflows/*`, Azure Pipelines YAML, PowerShell/shell scripts using Build Tools, powerplatform-actions or `pac` |
 
 See [references/solution-formats.md](references/solution-formats.md) for where every component lives in each format.
 
@@ -88,8 +88,8 @@ python "<skill-dir>/scripts/alm_scan.py" "./exports" --format json              
 Read `summary`, `complete`, `solutions` (inventory) and `findings` from the JSON. Each finding has `rule_id`, `severity`,
 `category`, `file`, `line`, `evidence`, `detail`, `why`, `remediation`, `reference` and `tags` (`deployment-blocker`,
 `environment-specific`, `security`). If `complete` is `false`, name the SCN-001 files in the report's limitations: they were
-not reviewed, so the verdict cannot be *Ready to promote* or *Deployable with fixes* (use *Incomplete review* unless a blocker
-already makes it *Not deployable as-is*).
+not reviewed, so the verdict cannot be _Ready to promote_ or _Deployable with fixes_ (use _Incomplete review_ unless a blocker
+already makes it _Not deployable as-is_).
 
 ### 3. Triage every Critical and Warning finding
 
@@ -151,11 +151,11 @@ Inventory, and Scope/limitations. Recount after triage; do not copy the scanner'
 
 ## Severity model
 
-| Severity | Meaning |
-|---|---|
-| Critical | Import fails, the solution is non-functional after import, or a credential is exposed |
-| Warning | Deploys, but behaves incorrectly or needs manual intervention in other environments, or breaks ALM practice |
-| Info | Hygiene and best-practice suggestions |
+| Severity | Meaning                                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------------------------- |
+| Critical | Import fails, the solution is non-functional after import, or a credential is exposed                       |
+| Warning  | Deploys, but behaves incorrectly or needs manual intervention in other environments, or breaks ALM practice |
+| Info     | Hygiene and best-practice suggestions                                                                       |
 
 **Deployment blocker** and **environment-specific** are tags that cut across severities. They drive the report's dedicated sections.
 
@@ -176,8 +176,8 @@ If the scanner cannot run, apply the same rules by reading the files:
 5. Compare each deployment settings file against the solution's connection references and environment variables, then review
    pipeline YAML for managed packaging, settings-file usage, solution checker, secrets and deprecated task versions.
 
-Without the scanner the coverage is not complete: use the verdict *Incomplete review* unless a verified blocker or Critical
-security finding makes it *Not deployable as-is*, and state under limitations that the automated checks were not run.
+Without the scanner the coverage is not complete: use the verdict _Incomplete review_ unless a verified blocker or Critical
+security finding makes it _Not deployable as-is_, and state under limitations that the automated checks were not run.
 
 ## Guardrails
 

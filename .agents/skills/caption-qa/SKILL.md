@@ -1,6 +1,6 @@
 ---
 name: caption-qa
-description: 'Check SRT or WebVTT captions and subtitles against published standards (Netflix English, BBC subtitle guidelines, DCMP Captioning Key) for reading speed, line length, line count, time on screen, gaps and overlaps, then fix failures by retiming before rewording. Use when asked to QA, lint or validate captions, check whether subtitles read too fast, prepare captions for Netflix, broadcast or educational delivery, or add a caption check to CI.'
+description: "Check SRT or WebVTT captions and subtitles against published standards (Netflix English, BBC subtitle guidelines, DCMP Captioning Key) for reading speed, line length, line count, time on screen, gaps and overlaps, then fix failures by retiming before rewording. Use when asked to QA, lint or validate captions, check whether subtitles read too fast, prepare captions for Netflix, broadcast or educational delivery, or add a caption check to CI."
 license: MIT
 ---
 
@@ -19,12 +19,12 @@ Captions fail delivery and accessibility review on numbers: characters a second,
 
 If the user names no target, use Netflix English (adult) and say that you did.
 
-| Standard | Reading speed | Line length | Lines | Time on screen | Gap between captions |
-|---|---|---|---|---|---|
-| Netflix English, adult | 20 characters a second | 42 characters | 2 | 5/6 s to 7 s | At least 2 frames; close gaps under 0.5 s to 2 frames |
-| Netflix English, children's | 17 characters a second | 42 characters | 2 | 5/6 s to 7 s | Same as adult |
-| BBC subtitle guidelines | 160-180 words a minute; aim for about 0.3 s a word | 37 characters (broadcast); online, 68% of the width of a 16:9 frame | 2 | - | If you leave a gap, at least 1 s, preferably 1.5 s |
-| DCMP Captioning Key (US educational media) | 130 / 140 / 160 words a minute for lower / middle / upper level | - | 2 (preferred) | 40 frames (1 s 10 frames) to 6 s | - |
+| Standard                                   | Reading speed                                                   | Line length                                                         | Lines         | Time on screen                   | Gap between captions                                  |
+| ------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------- | ------------- | -------------------------------- | ----------------------------------------------------- |
+| Netflix English, adult                     | 20 characters a second                                          | 42 characters                                                       | 2             | 5/6 s to 7 s                     | At least 2 frames; close gaps under 0.5 s to 2 frames |
+| Netflix English, children's                | 17 characters a second                                          | 42 characters                                                       | 2             | 5/6 s to 7 s                     | Same as adult                                         |
+| BBC subtitle guidelines                    | 160-180 words a minute; aim for about 0.3 s a word              | 37 characters (broadcast); online, 68% of the width of a 16:9 frame | 2             | -                                | If you leave a gap, at least 1 s, preferably 1.5 s    |
+| DCMP Captioning Key (US educational media) | 130 / 140 / 160 words a minute for lower / middle / upper level | -                                                                   | 2 (preferred) | 40 frames (1 s 10 frames) to 6 s | -                                                     |
 
 Sources: [Netflix English (USA) Timed Text Style Guide](https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide), [Netflix subtitle timing guidelines](https://partnerhelp.netflixstudios.com/hc/en-us/articles/360051554394-Timed-Text-Style-Guide-Subtitle-Timing-Guidelines), [BBC subtitle guidelines](https://www.bbc.co.uk/accessibility/forproducts/guides/subtitles/), [DCMP Captioning Key: text](https://dcmp.org/learn/597-captioning-key---text) and [presentation rate](https://dcmp.org/learn/601-captioning-key---presentation-rate). The BBC's per-word time and minimum gap are guidance, so report them as suggestions, not failures.
 

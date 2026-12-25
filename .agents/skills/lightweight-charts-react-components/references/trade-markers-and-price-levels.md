@@ -84,9 +84,9 @@ function PriceInput({
       type="number"
       step={tickSize}
       value={draft ?? price}
-      onChange={event => setDraft(event.target.value)}
+      onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
-      onKeyDown={event => {
+      onKeyDown={(event) => {
         if (event.key === "Enter") commit();
       }}
     />
@@ -113,14 +113,13 @@ export function TradeAnnotations({
 
   const markers = useMemo<SeriesMarker<UTCTimestamp>[]>(() => {
     if (!showExecutions) return [];
-    const loadedTimes = new Set(candles.map(bar => bar.time));
+    const loadedTimes = new Set(candles.map((bar) => bar.time));
     return executions
-      .filter(execution => loadedTimes.has(execution.barTime))
-      .map(execution => ({
+      .filter((execution) => loadedTimes.has(execution.barTime))
+      .map((execution) => ({
         id: execution.id,
         time: execution.barTime,
-        position:
-          execution.side === "buy" ? ("belowBar" as const) : ("aboveBar" as const),
+        position: execution.side === "buy" ? ("belowBar" as const) : ("aboveBar" as const),
         shape: execution.side === "buy" ? ("arrowUp" as const) : ("arrowDown" as const),
         color: execution.side === "buy" ? "#16a34a" : "#dc2626",
         text: `${execution.side.toUpperCase()} ${execution.quantity}`,
@@ -130,8 +129,7 @@ export function TradeAnnotations({
 
   const onClick = useCallback(
     (param: MouseEventParams) => {
-      if (!placing || !param.point || !(tickSize > 0) || !Number.isFinite(tickSize))
-        return;
+      if (!placing || !param.point || !(tickSize > 0) || !Number.isFinite(tickSize)) return;
       const series = seriesRef.current?.api();
       if (!series || param.paneIndex !== series.getPane().paneIndex()) return;
       // Convert from pane-local pixels using the target series' actual scale.
@@ -140,21 +138,18 @@ export function TradeAnnotations({
       if (rawPrice === null || !Number.isFinite(rawPrice)) return;
       const price = quantize(rawPrice, tickSize, precision);
       const id = crypto.randomUUID();
-      setLevels(previous => [
-        ...previous,
-        { id, price, title: "Alert", color: "#f59e0b" },
-      ]);
+      setLevels((previous) => [...previous, { id, price, title: "Alert", color: "#f59e0b" }]);
       setPlacing(false);
     },
-    [placing, tickSize, precision]
+    [placing, tickSize, precision],
   );
 
   return (
     <section>
-      <button onClick={() => setShowExecutions(value => !value)}>
+      <button onClick={() => setShowExecutions((value) => !value)}>
         {showExecutions ? "Hide executions" : "Show executions"}
       </button>
-      <button onClick={() => setPlacing(value => !value)}>
+      <button onClick={() => setPlacing((value) => !value)}>
         {placing ? "Cancel placement" : "Place alert level"}
       </button>
       <Chart
@@ -172,7 +167,7 @@ export function TradeAnnotations({
             }}
           >
             <Markers markers={markers} options={{ zOrder: "normal" }} />
-            {levels.map(level => (
+            {levels.map((level) => (
               <PriceLine
                 key={level.id}
                 price={level.price}
@@ -190,23 +185,21 @@ export function TradeAnnotations({
           <TimeScaleFitContentTrigger deps={[]} />
         </TimeScale>
       </Chart>
-      {levels.map(level => (
+      {levels.map((level) => (
         <label key={level.id} style={{ display: "block" }}>
           {level.title}
           <PriceInput
             price={level.price}
             tickSize={tickSize}
             precision={precision}
-            onCommit={price =>
-              setLevels(previous =>
-                previous.map(item => (item.id === level.id ? { ...item, price } : item))
+            onCommit={(price) =>
+              setLevels((previous) =>
+                previous.map((item) => (item.id === level.id ? { ...item, price } : item)),
               )
             }
           />
           <button
-            onClick={() =>
-              setLevels(previous => previous.filter(item => item.id !== level.id))
-            }
+            onClick={() => setLevels((previous) => previous.filter((item) => item.id !== level.id))}
           >
             Remove
           </button>

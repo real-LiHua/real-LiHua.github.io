@@ -1,6 +1,6 @@
 ---
 name: adobe-after-effects-integrations
-description: 'Build, package, install and debug components that run beside or inside Adobe After Effects, and choose between them. Covers CEP extension panels (CSXS/manifest.xml, CSInterface.evalScript, Node.js in a panel, .debug files, PlayerDebugMode, ZXP signing and UPIA installs, and CEP''s retirement schedule), UXP plugins (After Effects beta from 27.0), C++ effect, AEGP and AEIO plugins on the After Effects SDK (PiPL, entry points, Multi-Frame Rendering, SmartFX, GPU, AEGP_ExecuteScript, idle hooks), and MCP servers or other bridges that let an AI agent, a pipeline or another application drive After Effects (command-line scripts, file mailboxes polled with app.scheduleTask, loopback servers in a CEP panel, AEGP sockets). Use when deciding how an outside program reaches After Effects, or when building, installing or fixing one of these components. For the ExtendScript or expressions such a component runs inside After Effects, use adobe-after-effects-scripting.'
+description: "Build, package, install and debug components that run beside or inside Adobe After Effects, and choose between them. Covers CEP extension panels (CSXS/manifest.xml, CSInterface.evalScript, Node.js in a panel, .debug files, PlayerDebugMode, ZXP signing and UPIA installs, and CEP's retirement schedule), UXP plugins (After Effects beta from 27.0), C++ effect, AEGP and AEIO plugins on the After Effects SDK (PiPL, entry points, Multi-Frame Rendering, SmartFX, GPU, AEGP_ExecuteScript, idle hooks), and MCP servers or other bridges that let an AI agent, a pipeline or another application drive After Effects (command-line scripts, file mailboxes polled with app.scheduleTask, loopback servers in a CEP panel, AEGP sockets). Use when deciding how an outside program reaches After Effects, or when building, installing or fixing one of these components. For the ExtendScript or expressions such a component runs inside After Effects, use adobe-after-effects-scripting."
 ---
 
 # Adobe After Effects Integrations
@@ -10,27 +10,27 @@ plugins, and the bridges an outside program uses to drive it.
 
 ## Scope
 
-| This skill | adobe-after-effects-scripting |
-| --- | --- |
-| CEP and UXP panels: manifests, packaging, debugging, installing | The ExtendScript a panel sends with `evalScript` |
-| C++ effect, AEGP and AEIO plugins on the After Effects SDK | Scripts run by hand, from the Scripts folders, or with `AfterFX.exe -r` |
-| MCP servers and other bridges, and how they reach After Effects | The object model those bridges' scripts use |
-| Choosing which kind of component a job needs | Expressions, ScriptUI panels, `aerender` |
+| This skill                                                      | adobe-after-effects-scripting                                           |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| CEP and UXP panels: manifests, packaging, debugging, installing | The ExtendScript a panel sends with `evalScript`                        |
+| C++ effect, AEGP and AEIO plugins on the After Effects SDK      | Scripts run by hand, from the Scripts folders, or with `AfterFX.exe -r` |
+| MCP servers and other bridges, and how they reach After Effects | The object model those bridges' scripts use                             |
+| Choosing which kind of component a job needs                    | Expressions, ScriptUI panels, `aerender`                                |
 
 A bridge's process, protocol and security belong here. Every line of
 ExtendScript it runs inside After Effects belongs to the scripting skill.
 
 ## Choose the component
 
-| The job | Build |
-| --- | --- |
-| Run one automation from a terminal, scheduler or CI | No integration: a script with `AfterFX.exe -r`, or `aerender` to render. See the scripting skill. |
-| A panel of buttons and fields, ExtendScript only | A ScriptUI panel. See the scripting skill. |
-| A panel with HTML, CSS and Node.js | A CEP extension today; a UXP plugin once After Effects' UXP support leaves beta. See [CEP and UXP](#cep-and-uxp). |
-| A new effect that processes pixels or audio | A C++ effect plugin. See [The C++ SDK](#the-c-sdk). |
-| Menu commands, idle-time work, deep hooks, or running scripts from native code | An AEGP. |
-| Import or export a file format After Effects lacks | An AEIO. |
-| An AI agent, pipeline or web application driving After Effects | A bridge, often behind an MCP server. See [Bridges and MCP servers](#bridges-and-mcp-servers). |
+| The job                                                                        | Build                                                                                                             |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Run one automation from a terminal, scheduler or CI                            | No integration: a script with `AfterFX.exe -r`, or `aerender` to render. See the scripting skill.                 |
+| A panel of buttons and fields, ExtendScript only                               | A ScriptUI panel. See the scripting skill.                                                                        |
+| A panel with HTML, CSS and Node.js                                             | A CEP extension today; a UXP plugin once After Effects' UXP support leaves beta. See [CEP and UXP](#cep-and-uxp). |
+| A new effect that processes pixels or audio                                    | A C++ effect plugin. See [The C++ SDK](#the-c-sdk).                                                               |
+| Menu commands, idle-time work, deep hooks, or running scripts from native code | An AEGP.                                                                                                          |
+| Import or export a file format After Effects lacks                             | An AEIO.                                                                                                          |
+| An AI agent, pipeline or web application driving After Effects                 | A bridge, often behind an MCP server. See [Bridges and MCP servers](#bridges-and-mcp-servers).                    |
 
 ## Versions
 
@@ -145,12 +145,12 @@ Signatures, the thread-safety rules and build requirements are in
 After Effects has no network API. An outside program reaches it in one of four
 ways:
 
-| Bridge | How it works | Strengths | Costs |
-| --- | --- | --- | --- |
-| Command line | `AfterFX.exe -r` or `-s` on Windows, AppleScript `DoScriptFile` on macOS, runs a script in the running instance | Nothing to install inside After Effects | No return channel; results go through a file. macOS needs Automation permission. |
-| File mailbox | A ScriptUI panel or `Startup` script polls a folder with `app.scheduleTask` and writes results beside the commands | Pure ExtendScript, no ports | Latency of the polling interval; needs the file-access preference |
-| CEP panel server | Node.js in a CEP panel listens on loopback and calls `evalScript` per request | Immediate replies, rich panel | A listening socket to secure; tied to CEP's retirement |
-| AEGP | A native plugin accepts connections and runs work from its idle hook with `AEGP_ExecuteScript` | Fast, no panel needed | C++, per-platform builds, main-thread-only rules |
+| Bridge           | How it works                                                                                                       | Strengths                               | Costs                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | -------------------------------------------------------------------------------- |
+| Command line     | `AfterFX.exe -r` or `-s` on Windows, AppleScript `DoScriptFile` on macOS, runs a script in the running instance    | Nothing to install inside After Effects | No return channel; results go through a file. macOS needs Automation permission. |
+| File mailbox     | A ScriptUI panel or `Startup` script polls a folder with `app.scheduleTask` and writes results beside the commands | Pure ExtendScript, no ports             | Latency of the polling interval; needs the file-access preference                |
+| CEP panel server | Node.js in a CEP panel listens on loopback and calls `evalScript` per request                                      | Immediate replies, rich panel           | A listening socket to secure; tied to CEP's retirement                           |
+| AEGP             | A native plugin accepts connections and runs work from its idle hook with `AEGP_ExecuteScript`                     | Fast, no panel needed                   | C++, per-platform builds, main-thread-only rules                                 |
 
 An MCP server sits in front of one of these. The rules that keep it safe and
 reliable:

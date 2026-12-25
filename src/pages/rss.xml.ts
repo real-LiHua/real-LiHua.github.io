@@ -1,6 +1,6 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
 import type { APIRoute } from "astro";
+import { getCollection } from "astro:content";
 import { assertUniqueSeriesPositions } from "../lib/content-validation";
 import { createRssItems } from "../lib/rss-items";
 
@@ -19,9 +19,9 @@ export const GET: APIRoute = async (context) => {
   assertUniqueSeriesPositions(posts);
 
   return rss({
-    title: "文章订阅",
     description: "博客新文章 RSS 订阅",
-    site: context.site,
     items: createRssItems(posts, context.site),
+    site: context.site,
+    title: "文章订阅",
   });
 };

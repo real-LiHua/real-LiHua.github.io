@@ -1,37 +1,30 @@
-import {
-  byText,
-  type Facts,
-  type Goal,
-  type GoalId,
-  type LemmaGraph,
-  type ProofTree,
-  type Script,
-} from "../ir.ts";
+import { byText } from '../ir.ts';
+import type { Facts, Goal, GoalId, LemmaGraph, ProofTree, Script } from '../ir.ts';
 
 export function checkAxioms(input: { facts: Facts; graph: LemmaGraph }): void {
-  const { facts, graph } = input;
-  const drawn = new Set<string>();
-  const seen = new Set<string>();
-  const stack = [graph.target];
+  const { facts, graph } = input,
+   drawn = new Set<string>(),
+   seen = new Set<string>(),
+   stack = [graph.target];
 
   while (stack.length > 0) {
     const name = stack.pop()!;
-    if (seen.has(name)) continue;
+    if (seen.has(name)) {continue;}
     seen.add(name);
     const lemma = graph.lemmas.get(name);
-    if (!lemma) continue;
-    if (lemma.decl.kind === "axiom") drawn.add(lemma.decl.name);
-    for (const ax of lemma.axioms) drawn.add(ax);
-    for (const edge of lemma.to) stack.push(edge.name);
+    if (!lemma) {continue;}
+    if (lemma.decl.kind === "axiom") {drawn.add(lemma.decl.name);}
+    for (const ax of lemma.axioms) {drawn.add(ax);}
+    for (const edge of lemma.to) {stack.push(edge.name);}
   }
 
-  const expected = new Set(facts.axioms);
-  const missing = [...expected].filter((ax) => !drawn.has(ax)).sort(byText);
-  const extra = [...drawn].filter((ax) => !expected.has(ax)).sort(byText);
+  const expected = new Set(facts.axioms),
+   missing = [...expected].filter((ax) => !drawn.has(ax)).sort(byText),
+   extra = [...drawn].filter((ax) => !expected.has(ax)).sort(byText);
   if (missing.length > 0 || extra.length > 0) {
     const parts: string[] = [];
-    if (missing.length > 0) parts.push(`missing [${missing.join(", ")}]`);
-    if (extra.length > 0) parts.push(`extra [${extra.join(", ")}]`);
+    if (missing.length > 0) {parts.push(`missing [${missing.join(", ")}]`);}
+    if (extra.length > 0) {parts.push(`extra [${extra.join(", ")}]`);}
     throw new Error(
       `Axiom check failed for ${facts.target}: drawn lemma graph disagrees with Lean.collectAxioms (${parts.join("; ")}).`,
     );
@@ -39,16 +32,16 @@ export function checkAxioms(input: { facts: Facts; graph: LemmaGraph }): void {
 }
 
 export function checkTree(input: { script: Script; tree: ProofTree }): void {
-  const { script, tree } = input;
-  const goalById = new Map<GoalId, Goal>();
-  for (const g of script.goals) goalById.set(g.id, g);
+  const { script, tree } = input,
+   goalById = new Map<GoalId, Goal>();
+  for (const g of script.goals) {goalById.set(g.id, g);}
 
-  const parentOf = new Map<GoalId, GoalId | "root">();
-  const visiting = new Set<GoalId>();
+  const parentOf = new Map<GoalId, GoalId | "root">(),
+   visiting = new Set<GoalId>(),
 
-  const walk = (gid: GoalId, parent: GoalId | "root"): void => {
+   walk = (gid: GoalId, parent: GoalId | "root"): void => {
     const goal = goalById.get(gid);
-    if (!goal) throw new Error(`Proof tree check failed: unknown goal ${gid}.`);
+    if (!goal) {throw new Error(`Proof tree check failed: unknown goal ${gid}.`);}
     if (goal.final === "gone") {
       throw new Error(
         `Proof tree check failed: reachable goal ${gid} is gone in the root MetavarContext.`,
@@ -73,7 +66,7 @@ export function checkTree(input: { script: Script; tree: ProofTree }): void {
         );
       }
       visiting.add(gid);
-      for (const child of close.opens) walk(child, gid);
+      for (const child of close.opens) {walk(child, gid);}
       visiting.delete(gid);
     } else if (goal.final === "assigned" && goal.closedBy === "proof") {
       throw new Error(
@@ -82,5 +75,5 @@ export function checkTree(input: { script: Script; tree: ProofTree }): void {
     }
   };
 
-  for (const root of tree.roots) walk(root.goal, "root");
+  for (const root of tree.roots) {walk(root.goal, "root");}
 }

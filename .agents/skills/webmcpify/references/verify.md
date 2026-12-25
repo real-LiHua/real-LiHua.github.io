@@ -33,7 +33,8 @@ In the page context, probe the current production surface:
 
 ```js
 const mc = document.modelContext;
-if (!window.isSecureContext || !mc) throw new Error('insecure origin or unsupported test environment');
+if (!window.isSecureContext || !mc)
+  throw new Error("insecure origin or unsupported test environment");
 const tools = await mc.getTools();
 ```
 
@@ -80,7 +81,7 @@ When an LLM agent loop consumes `getTools` -> OpenAI-compatible `tools` -> `exec
 - Missing `tools` with `tool_choice:none` surfaces as `tool_use_failed` — don't force `tool_choice`; use `disable_tool_validation: true` only when needed.
 - Result may be stringified JSON (`"{\"ok\":true}"`) on native or object on stub — `typeof r === "string" ? try{JSON.parse(r)}catch{ r } : r` and `resultOk` helpers must handle both.
 
-For **declarative** tools also verify the *synthesized* schema: the form-control →
+For **declarative** tools also verify the _synthesized_ schema: the form-control →
 schema mapping is only partially specified, so check each annotated control appears
 as the expected property in the actual target Chrome build.
 
@@ -91,7 +92,7 @@ as the expected property in the actual target Chrome build.
 2. Valid example executes: assert the result per `expect` — `expect.result` as a
    substring of the resolved string, plus `expect.navigation` when a declarative
    submit navigates or an imperative tool defers the app's existing route action —
-   **and** the `expect.ui` state as a **delta** (capture the relevant state *before* executing; mere
+   **and** the `expect.ui` state as a **delta** (capture the relevant state _before_ executing; mere
    visibility of something already on screen proves nothing). A tool that reports
    success without the UI changing is a **fail** (UI-settled rule). Because
    executions can navigate, restore the manifest `route` in `beforeEach`, not
@@ -178,7 +179,7 @@ authorizing a mutation.
 
 ## Agent evals (recommended; required evidence for SaaS-scale readiness claims)
 
-Schema-level verification proves tools *work*, not that an LLM *picks* them or
+Schema-level verification proves tools _work_, not that an LLM _picks_ them or
 completes a journey. Keep the layers distinct:
 
 Before executing an eval runner, use a reviewed exact version from the target
@@ -229,7 +230,7 @@ Runner reference: [Google WebMCP Evals](https://github.com/GoogleChromeLabs/webm
 - DevTools → **Application → WebMCP pane**: live tool list, invocation log,
   "Run tool" with editable params.
 - **Model Context Tool Inspector** Chrome extension (by Google's François
-  Beaufort): natural-language smoke tests of tool *selection*.
+  Beaufort): natural-language smoke tests of tool _selection_.
 - Chrome's WebMCP audits flag missing `toolname`/`toolparamdescription`/
   `label[for]`/`name` on declarative forms.
 - Third-party inspectors also grade pages with a compliance **score** mixing spec

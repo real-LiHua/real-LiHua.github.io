@@ -6,9 +6,9 @@ const { spawnSync } = require("node:child_process");
 const test = require("node:test");
 
 const { EXIT_UNITS_MISSING, merge, parseArgs, renderReport } = require("./merge-units.cjs");
-const planner = require("./plan-units.cjs");
+const planner = require("./plan-units.cjs"),
 
-const scriptPath = path.join(__dirname, "merge-units.cjs");
+ scriptPath = path.join(__dirname, "merge-units.cjs");
 
 function repoWith(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "merge-units-"));
@@ -20,9 +20,9 @@ function repoWith(files) {
 }
 
 function planOf(repo, extra = []) {
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-plan-"));
-  const plan = planner.build(planner.parseArgs(["--repo", repo, "--out", out, "--max-files", "1", ...extra]));
-  return { plan, file: path.join(out, "plan.json") };
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-plan-")),
+   plan = planner.build(planner.parseArgs(["--repo", repo, "--out", out, "--max-files", "1", ...extra]));
+  return { file: path.join(out, "plan.json"), plan };
 }
 
 function resultsOf(reviews) {
@@ -34,23 +34,22 @@ function resultsOf(reviews) {
 }
 
 const finding = (file, line, extra = {}) => ({
-  title: `No owner check in ${file}`, severity: "high", confidence: "high", category: "Broken Access Control", file, line,
-  attacker: "a signed-in user", path: "request -> handler", missing_control: "owner check", impact: "reads the data of another user", fix: "check the owner",
+  attacker: "a signed-in user", category: "Broken Access Control", confidence: "high", file, fix: "check the owner", impact: "reads the data of another user", line, missing_control: "owner check", path: "request -> handler", severity: "high", title: `No owner check in ${file}`,
   ...extra,
-});
+}),
 
-const FILES = { "src/a.py": "def a():\n    return 1\n", "src/b.py": "def b():\n    return 2\n", "src/c.py": "def c():\n    return 3\n" };
+ FILES = { "src/a.py": "def a():\n    return 1\n", "src/b.py": "def b():\n    return 2\n", "src/c.py": "def c():\n    return 3\n" };
 
 function run(repo, reviews, extra = {}) {
-  const { plan, file } = planOf(repo, extra.planArgs || []);
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-"));
-  const opts = { ...parseArgs(["--plan", file, "--results", resultsOf(reviews), "--out", out]), repo, ...(extra.opts || {}) };
-  return { plan, planFile: file, out, ...merge(opts) };
+  const { plan, file } = planOf(repo, extra.planArgs || []),
+   out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-")),
+   opts = { ...parseArgs(["--plan", file, "--results", resultsOf(reviews), "--out", out]), repo, ...extra.opts };
+  return { out, plan, planFile: file, ...merge(opts) };
 }
 
 test("a lead with a finding of the audit at its place is not listed", () => {
-  const repo = repoWith(FILES);
-  const { result } = run(repo, {
+  const repo = repoWith(FILES),
+   { result } = run(repo, {
     u001: { findings: [finding("src/a.py", 2)], leads: [{ file: "src/b.py", line: 2, question: "Does b() check the caller?" }, { file: "src/c.py", line: 1, question: "Is c() public?" }] },
     u002: { findings: [finding("src/b.py", 1)], leads: [{ file: "src/a.py", question: "Is the module loaded at start?" }] },
     u003: { findings: [] },
@@ -60,8 +59,8 @@ test("a lead with a finding of the audit at its place is not listed", () => {
 });
 
 test("the findings of all units are merged, sorted, and given an id", () => {
-  const repo = repoWith(FILES);
-  const { result, baseline, plan } = run(repo, {
+  const repo = repoWith(FILES),
+   { result, baseline, plan } = run(repo, {
     u001: { findings: [finding("src/a.py", 2, { severity: "medium" })], notes: "a note" },
     u002: { findings: [finding("src/b.py", 1, { severity: "critical" })], leads: [{ file: "src/c.py", line: 2, question: "Is c() reached without a session?" }] },
     u003: { findings: [] },
@@ -74,17 +73,17 @@ test("the findings of all units are merged, sorted, and given an id", () => {
   assert.equal(result.findings[0].location, "ok");
   assert.equal(result.findings[0].category, "broken-access-control");
   assert.equal(result.findings[0].change, undefined);
-  assert.deepEqual(result.summary.units, { total: 3, reviewed: 3, carried: 0, failed: 0 });
-  assert.deepEqual(result.leads, [{ file: "src/c.py", line: 2, question: "Is c() reached without a session?", from: "u002", unit: "u003" }]);
-  assert.deepEqual(result.notes, [{ unit: "u001", text: "a note" }]);
+  assert.deepEqual(result.summary.units, { carried: 0, failed: 0, reviewed: 3, total: 3 });
+  assert.deepEqual(result.leads, [{ file: "src/c.py", from: "u002", line: 2, question: "Is c() reached without a session?", unit: "u003" }]);
+  assert.deepEqual(result.notes, [{ text: "a note", unit: "u001" }]);
   assert.deepEqual(Object.keys(baseline.files).sort(), ["src/a.py", "src/b.py", "src/c.py"]);
   assert.equal(baseline.files["src/a.py"].blob, plan.files["src/a.py"].blob);
   assert.deepEqual(Object.keys(baseline.findings[0]).sort(), ["attacker", "category", "confidence", "file", "first_seen", "fix", "id", "impact", "line", "missing_control", "path", "severity", "title"]);
 });
 
 test("a unit without a usable output is not reviewed, and its files are not in the baseline", () => {
-  const repo = repoWith(FILES);
-  const { result, baseline } = run(repo, { u001: { findings: [finding("src/a.py", 1)] }, u002: "I could not complete the review." });
+  const repo = repoWith(FILES),
+   { result, baseline } = run(repo, { u001: { findings: [finding("src/a.py", 1)] }, u002: "I could not complete the review." });
   assert.deepEqual(result.units.failed.map((u) => u.id), ["u002", "u003"]);
   assert.equal(result.units.failed[1].reason, "no output");
   assert.deepEqual(Object.keys(baseline.files), ["src/a.py"]);
@@ -92,9 +91,9 @@ test("a unit without a usable output is not reviewed, and its files are not in t
 });
 
 test("one finding that does not match the contract does not remove the others", () => {
-  const repo = repoWith(FILES);
-  const { result } = run(repo, {
-    u001: { findings: [finding("src/a.py", 1), { title: "no severity", file: "src/a.py", line: 1, impact: "x" }, "text"] },
+  const repo = repoWith(FILES),
+   { result } = run(repo, {
+    u001: { findings: [finding("src/a.py", 1), { file: "src/a.py", impact: "x", line: 1, title: "no severity" }, "text"] },
     u002: { findings: [] }, u003: { findings: [] },
   });
   assert.equal(result.findings.length, 1);
@@ -102,13 +101,13 @@ test("one finding that does not match the contract does not remove the others", 
 });
 
 test("a reply whose every finding fails the contract is not a review: the unit is not reviewed and the merge exits 3", () => {
-  const repo = repoWith(FILES);
+  const repo = repoWith(FILES),
   // The schema of another agent: findings without file and line, and other fields.
-  const other = { coverage_summary: "read 2 files", findings: [{ title: "Token kept", severity: "medium", description: "d" }, { title: "No limit", severity: "low", description: "d" }], reviewed_paths: ["src/a.py"] };
-  const { plan, file } = planOf(repo);
-  const results = resultsOf({ u001: other, u002: { findings: [] }, u003: { findings: [finding("src/c.py", 1), { title: "bad" }] } });
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-"));
-  const r = spawnSync(process.execPath, [scriptPath, "--plan", file, "--results", results, "--out", out, "--repo", repo], { encoding: "utf8" });
+   other = { coverage_summary: "read 2 files", findings: [{ description: "d", severity: "medium", title: "Token kept" }, { description: "d", severity: "low", title: "No limit" }], reviewed_paths: ["src/a.py"] },
+   { plan, file } = planOf(repo),
+   results = resultsOf({ u001: other, u002: { findings: [] }, u003: { findings: [finding("src/c.py", 1), { title: "bad" }] } }),
+   out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-")),
+   r = spawnSync(process.execPath, [scriptPath, "--plan", file, "--results", results, "--out", out, "--repo", repo], { encoding: "utf8" });
   assert.equal(plan.units.length, 3);
   assert.equal(r.status, EXIT_UNITS_MISSING, r.stderr);
   assert.match(r.stderr, /1 finding from 2 units, 1 unit NOT reviewed, 1 finding rejected by the output contract/);
@@ -117,8 +116,8 @@ test("a reply whose every finding fails the contract is not a review: the unit i
 });
 
 test("a finding in a file of another unit is kept and marked, and two reports of one place are one finding", () => {
-  const repo = repoWith(FILES);
-  const { result } = run(repo, {
+  const repo = repoWith(FILES),
+   { result } = run(repo, {
     u001: { findings: [finding("src/b.py", 2, { confidence: "medium" })] },
     u002: { findings: [finding("src/b.py", 1)] },
     u003: { findings: [finding("src/nothing.py", 1), finding("src/c.py", 400)] },
@@ -132,8 +131,8 @@ test("a finding in a file of another unit is kept and marked, and two reports of
 });
 
 test("two defects that a reviewer reports for one place are two findings", () => {
-  const repo = repoWith(FILES);
-  const { result } = run(repo, {
+  const repo = repoWith(FILES),
+   { result } = run(repo, {
     u001: { findings: [finding("src/a.py", 1, { title: "The cookie goes to the redirect target" }), finding("src/a.py", 2, { title: "The header check is case-sensitive" })] },
     u002: { findings: [] }, u003: { findings: [] },
   });
@@ -142,16 +141,16 @@ test("two defects that a reviewer reports for one place are two findings", () =>
 });
 
 test("an incremental audit carries over the findings of the units that are current", () => {
-  const repo = repoWith(FILES);
-  const first = run(repo, { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [finding("src/b.py", 1)] }, u003: { findings: [] } });
-  const baselineFile = path.join(first.out, "baseline.json");
+  const repo = repoWith(FILES),
+   first = run(repo, { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [finding("src/b.py", 1)] }, u003: { findings: [] } }),
+   baselineFile = path.join(first.out, "baseline.json");
   first.baseline.commit = "1111111";
   fs.writeFileSync(baselineFile, JSON.stringify(first.baseline));
   fs.writeFileSync(path.join(repo, "src/b.py"), "def b():\n    return 20\n");
   const second = run(repo, { u002: { findings: [finding("src/b.py", 2, { title: "Another defect in b" })] } },
-    { planArgs: ["--baseline", baselineFile, "--stale-only"], opts: { baseline: baselineFile } });
+    { opts: { baseline: baselineFile }, planArgs: ["--baseline", baselineFile, "--stale-only"] });
   assert.equal(second.plan.packets, 1);
-  assert.deepEqual(second.result.summary.units, { total: 3, reviewed: 1, carried: 2, failed: 0 });
+  assert.deepEqual(second.result.summary.units, { carried: 2, failed: 0, reviewed: 1, total: 3 });
   const a = second.result.findings.find((f) => f.file === "src/a.py");
   assert.equal(a.carried, true);
   assert.equal(a.id, first.result.findings.find((f) => f.file === "src/a.py").id);
@@ -159,7 +158,7 @@ test("an incremental audit carries over the findings of the units that are curre
   // The report of the second audit holds the whole description of the carried finding.
   assert.deepEqual([a.attacker, a.path, a.fix], ["a signed-in user", "request -> handler", "check the owner"]);
   const report = renderReport(second.result);
-  for (const text of ["- Attacker: a signed-in user", "- Fix: check the owner", "carried over"]) assert.ok(report.includes(text), text);
+  for (const text of ["- Attacker: a signed-in user", "- Fix: check the owner", "carried over"]) {assert.ok(report.includes(text), text);}
   // The old finding of the file that changed is gone: its unit was reviewed again.
   assert.deepEqual(second.result.findings.filter((f) => f.file === "src/b.py").map((f) => f.title), ["Another defect in b"]);
   assert.equal(second.baseline.files["src/b.py"].blob, second.plan.files["src/b.py"].blob);
@@ -170,26 +169,26 @@ test("an incremental audit carries over the findings of the units that are curre
 });
 
 test("a finding that a reviewer saw again keeps its id, and the others of the last audit are listed", () => {
-  const repo = repoWith(FILES);
-  const first = run(repo, {
+  const repo = repoWith(FILES),
+   first = run(repo, {
     u001: { findings: [finding("src/a.py", 1)] },
-    u002: { findings: [finding("src/b.py", 1), finding("src/b.py", 2, { title: "Second defect in b", category: "ssrf" })] },
+    u002: { findings: [finding("src/b.py", 1), finding("src/b.py", 2, { category: "ssrf", title: "Second defect in b" })] },
     u003: { findings: [] },
-  });
-  const ids = Object.fromEntries(first.result.findings.map((f) => [f.title, f.id]));
-  const baselineFile = path.join(first.out, "baseline.json");
+  }),
+   ids = Object.fromEntries(first.result.findings.map((f) => [f.title, f.id])),
+   baselineFile = path.join(first.out, "baseline.json");
   first.baseline.commit = "1111111";
   fs.writeFileSync(baselineFile, JSON.stringify(first.baseline));
   fs.writeFileSync(path.join(repo, "src/b.py"), "def b():\n    x = 1\n    return 20\n");
-  const again = finding("src/b.py", 3, { title: "The owner check of b is absent", previous: ids["No owner check in src/b.py"] });
-  const second = run(repo, { u002: { findings: [
+  const again = finding("src/b.py", 3, { previous: ids["No owner check in src/b.py"], title: "The owner check of b is absent" }),
+   second = run(repo, { u002: { findings: [
     again,
     // The same id two times: only one finding keeps it. An id of another unit and text that is not an id are ignored.
-    finding("src/b.py", 2, { title: "A copy", category: "xss", previous: ids["No owner check in src/b.py"] }),
-    finding("src/b.py", 1, { title: "From another unit", category: "csrf", previous: ids["No owner check in src/a.py"] }),
-    finding("src/b.py", 1, { title: "Not an id", category: "sqli", previous: "u002" }),
-  ] } }, { planArgs: ["--baseline", baselineFile, "--stale-only"], opts: { baseline: baselineFile } });
-  const b = Object.fromEntries(second.result.findings.filter((f) => f.file === "src/b.py").map((f) => [f.title, f]));
+    finding("src/b.py", 2, { category: "xss", previous: ids["No owner check in src/b.py"], title: "A copy" }),
+    finding("src/b.py", 1, { category: "csrf", previous: ids["No owner check in src/a.py"], title: "From another unit" }),
+    finding("src/b.py", 1, { category: "sqli", previous: "u002", title: "Not an id" }),
+  ] } }, { opts: { baseline: baselineFile }, planArgs: ["--baseline", baselineFile, "--stale-only"] }),
+   b = Object.fromEntries(second.result.findings.filter((f) => f.file === "src/b.py").map((f) => [f.title, f]));
   assert.equal(b["The owner check of b is absent"].id, ids["No owner check in src/b.py"]);
   assert.equal(b["The owner check of b is absent"].seen_again, true);
   assert.equal(b["The owner check of b is absent"].first_seen, "1111111");
@@ -209,18 +208,18 @@ test("a finding that a reviewer saw again keeps its id, and the others of the la
 });
 
 test("a baseline entry gets the checks of a reviewer output before it is carried over", () => {
-  const repo = repoWith(FILES);
-  const first = run(repo, { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [] }, u003: { findings: [] } });
-  const baselineFile = path.join(first.out, "baseline.json");
-  const [good] = first.baseline.findings;
+  const repo = repoWith(FILES),
+   first = run(repo, { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [] }, u003: { findings: [] } }),
+   baselineFile = path.join(first.out, "baseline.json"),
+   [good] = first.baseline.findings;
   first.baseline.findings = [
-    { ...good, title: `${good.title}\u202E\n\n# Heading`, first_seen: "<b>not a commit</b>", extra: "not a field of a finding" },
+    { ...good, extra: "not a field of a finding", first_seen: "<b>not a commit</b>", title: `${good.title}\u202E\n\n# Heading` },
     { ...good, id: "F-0000000000", title: { not: "text" } }, { ...good, id: "F-0000000001", severity: "urgent" }, { ...good, id: "F-0000000002", line: "one" },
     null, "text", { file: "constructor" },
   ];
   first.baseline.commit = "not a commit";
   fs.writeFileSync(baselineFile, JSON.stringify(first.baseline));
-  const second = run(repo, {}, { planArgs: ["--baseline", baselineFile, "--stale-only"], opts: { baseline: baselineFile } });
+  const second = run(repo, {}, { opts: { baseline: baselineFile }, planArgs: ["--baseline", baselineFile, "--stale-only"] });
   assert.equal(second.plan.packets, 0);
   assert.deepEqual([second.result.findings.length, second.result.summary.rejected], [1, 3]);
   const [kept] = second.result.findings;
@@ -229,9 +228,9 @@ test("a baseline entry gets the checks of a reviewer output before it is carried
 });
 
 test("a plan with carried units needs the baseline", () => {
-  const repo = repoWith(FILES);
-  const first = run(repo, { u001: { findings: [] }, u002: { findings: [] }, u003: { findings: [] } });
-  const baselineFile = path.join(first.out, "baseline.json");
+  const repo = repoWith(FILES),
+   first = run(repo, { u001: { findings: [] }, u002: { findings: [] }, u003: { findings: [] } }),
+   baselineFile = path.join(first.out, "baseline.json");
   fs.writeFileSync(baselineFile, JSON.stringify(first.baseline));
   fs.writeFileSync(path.join(repo, "src/b.py"), "def b():\n    return 20\n");
   const { file } = planOf(repo, ["--baseline", baselineFile, "--stale-only"]);
@@ -239,13 +238,13 @@ test("a plan with carried units needs the baseline", () => {
 });
 
 test("a low finding below --show-low has one line in the report and stays whole in the other files", () => {
-  const repo = repoWith(FILES);
-  const { result, baseline } = run(repo, {
-    u001: { findings: [finding("src/a.py", 1, { severity: "low", confidence: "medium", title: "Inferred low defect", impact: "the impact of the inferred defect" })] },
-    u002: { findings: [finding("src/b.py", 1, { severity: "low", confidence: "high", title: "Read low defect", impact: "the impact of the read defect" })] },
-    u003: { findings: [finding("src/c.py", 1, { severity: "medium", confidence: "medium", title: "Inferred medium defect", impact: "the impact of the medium defect" })] },
-  });
-  const report = renderReport(result);
+  const repo = repoWith(FILES),
+   { result, baseline } = run(repo, {
+    u001: { findings: [finding("src/a.py", 1, { confidence: "medium", impact: "the impact of the inferred defect", severity: "low", title: "Inferred low defect" })] },
+    u002: { findings: [finding("src/b.py", 1, { confidence: "high", impact: "the impact of the read defect", severity: "low", title: "Read low defect" })] },
+    u003: { findings: [finding("src/c.py", 1, { confidence: "medium", impact: "the impact of the medium defect", severity: "medium", title: "Inferred medium defect" })] },
+  }),
+   report = renderReport(result);
   assert.match(report, /### Low, confidence below high\n\nThe reviewer of this finding inferred/);
   assert.match(report, /\n- `F-[0-9a-f]{10}` `src\/a\.py:1` broken-access-control: Inferred low defect\n/);
   assert.ok(!report.includes("the impact of the inferred defect"));
@@ -263,27 +262,27 @@ test("a low finding below --show-low has one line in the report and stays whole 
 });
 
 test("reviewer text cannot add markup to the report", () => {
-  const repo = repoWith(FILES);
-  const { result } = run(repo, {
-    u001: { findings: [finding("src/a.py", 1, { title: "<img src=x> [link](http://example.com) @team", impact: "line one\n## Heading\u202e" })], notes: "<script>" },
+  const repo = repoWith(FILES),
+   { result } = run(repo, {
+    u001: { findings: [finding("src/a.py", 1, { impact: "line one\n## Heading\u202E", title: "<img src=x> [link](http://example.com) @team" })], notes: "<script>" },
     u002: { findings: [] }, u003: { findings: [] },
-  });
-  const report = renderReport(result);
+  }),
+   report = renderReport(result);
   assert.ok(!report.includes("<img"));
   assert.ok(!report.includes("<script>"));
-  assert.ok(!report.includes("\u202e"));
-  assert.ok(!/\n## Heading/.test(report));
+  assert.ok(!report.includes("\u202E"));
+  assert.ok(!report.includes('\n## Heading'));
   assert.ok(!report.includes("[link](http://example.com)"));
 });
 
 test("the command writes the three files and the SARIF report, and its exit status shows a unit that is not reviewed", () => {
-  const repo = repoWith(FILES);
-  const { file } = planOf(repo);
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-cli-"));
-  const good = resultsOf({ u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [] }, u003: { findings: [] } });
+  const repo = repoWith(FILES),
+   { file } = planOf(repo),
+   out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-cli-")),
+   good = resultsOf({ u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [] }, u003: { findings: [] } });
   let got = spawnSync(process.execPath, [scriptPath, "--plan", file, "--results", good, "--out", out, "--repo", repo, "--sarif", path.join(out, "audit.sarif")], { encoding: "utf8" });
   assert.equal(got.status, 0, got.stderr);
-  for (const name of ["findings.json", "baseline.json", "report.md", "audit.sarif"]) assert.ok(fs.existsSync(path.join(out, name)), name);
+  for (const name of ["findings.json", "baseline.json", "report.md", "audit.sarif"]) {assert.ok(fs.existsSync(path.join(out, name)), name);}
   const sarif = JSON.parse(fs.readFileSync(path.join(out, "audit.sarif"), "utf8"));
   assert.equal(sarif.runs[0].results.length, 1);
   assert.equal(sarif.runs[0].tool.driver.name, "security-audit-unit-review");
@@ -298,26 +297,26 @@ test("the command writes the three files and the SARIF report, and its exit stat
     got = spawnSync(process.execPath, [scriptPath, flag], { encoding: "utf8" });
     assert.equal(got.status, 0);
     assert.match(got.stdout, /^Merges the reviews of the units of an audit/);
-    for (const option of ["--plan", "--results", "--baseline", "--sarif", "Exit status"]) assert.ok(got.stdout.includes(option), option);
+    for (const option of ["--plan", "--results", "--baseline", "--sarif", "Exit status"]) {assert.ok(got.stdout.includes(option), option);}
   }
 });
 
 test("a finding that a reviewer reports again without the id of the last audit is marked as seen again", () => {
-  const repo = repoWith(FILES);
-  const first = run(repo, {
+  const repo = repoWith(FILES),
+   first = run(repo, {
     u001: { findings: [] },
-    u002: { findings: [finding("src/b.py", 1), finding("src/b.py", 2, { title: "Second defect in b", category: "ssrf" })] },
+    u002: { findings: [finding("src/b.py", 1), finding("src/b.py", 2, { category: "ssrf", title: "Second defect in b" })] },
     u003: { findings: [] },
-  });
-  const ids = Object.fromEntries(first.result.findings.map((f) => [f.title, f.id]));
-  const baselineFile = path.join(first.out, "baseline.json");
+  }),
+   ids = Object.fromEntries(first.result.findings.map((f) => [f.title, f.id])),
+   baselineFile = path.join(first.out, "baseline.json");
   first.baseline.commit = "1111111";
   fs.writeFileSync(baselineFile, JSON.stringify(first.baseline));
   fs.writeFileSync(path.join(repo, "src/b.py"), "def b():\n    x = 1\n    return 20\n");
   // The same file, category, and title on another line, and no `previous` field.
   const second = run(repo, { u002: { findings: [finding("src/b.py", 3)] } },
-    { planArgs: ["--baseline", baselineFile, "--stale-only"], opts: { baseline: baselineFile } });
-  const found = second.result.findings.find((f) => f.file === "src/b.py");
+    { opts: { baseline: baselineFile }, planArgs: ["--baseline", baselineFile, "--stale-only"] }),
+   found = second.result.findings.find((f) => f.file === "src/b.py");
   assert.equal(found.id, ids["No owner check in src/b.py"]);
   assert.equal(found.seen_again, true);
   assert.equal(found.first_seen, "1111111");
@@ -327,25 +326,25 @@ test("a finding that a reviewer reports again without the id of the last audit i
 });
 
 test("the report names the paths of the threat model that match no file", () => {
-  const model = "# Threat model\n\n## Surfaces\n### S1 API\n- paths: `src/**`, `lib/`\n\n### S2 Jobs\n- paths: `jobs/*.py`\n";
-  const reviews = { u001: { findings: [] }, u002: { findings: [] }, u003: { findings: [] } };
-  const { result } = run(repoWith({ ...FILES, "THREAT-MODEL.md": model }), reviews);
+  const model = "# Threat model\n\n## Surfaces\n### S1 API\n- paths: `src/**`, `lib/`\n\n### S2 Jobs\n- paths: `jobs/*.py`\n",
+   reviews = { u001: { findings: [] }, u002: { findings: [] }, u003: { findings: [] } },
+   { result } = run(repoWith({ ...FILES, "THREAT-MODEL.md": model }), reviews);
   assert.match(renderReport(result), /^- The threat model file has 2 paths of a surface that match no file of the checkout: S1 `lib\/`, S2 `jobs\/\*\.py`\. Correct the paths in the file\.$/m);
   const good = run(repoWith({ ...FILES, "THREAT-MODEL.md": model.replace(", `lib/`", "").replace("jobs/*.py", "src/c.py") }), reviews);
   assert.doesNotMatch(renderReport(good.result), /match(es)? no file/);
 });
 
-const checkFile = (dir, name, verdicts) => fs.writeFileSync(path.join(dir, name), typeof verdicts === "string" ? verdicts : JSON.stringify({ verdicts }));
+const checkFile = (dir, name, verdicts) =>{  fs.writeFileSync(path.join(dir, name), typeof verdicts === "string" ? verdicts : JSON.stringify({ verdicts })); };
 
 test("the second check is two steps: the prompts, then the verdicts on the findings", () => {
-  const model = "# Threat model\n\n## Not wanted\n\n- A denial of service by the operator.\n";
-  const repo = repoWith({ ...FILES, "THREAT-MODEL.md": model });
-  const reviews = {
-    u001: { findings: [finding("src/a.py", 1), finding("src/a.py", 2, { title: "A medium defect", severity: "medium", category: "xss" })] },
+  const model = "# Threat model\n\n## Not wanted\n\n- A denial of service by the operator.\n",
+   repo = repoWith({ ...FILES, "THREAT-MODEL.md": model }),
+   reviews = {
+    u001: { findings: [finding("src/a.py", 1), finding("src/a.py", 2, { category: "xss", severity: "medium", title: "A medium defect" })] },
     u002: { findings: [finding("src/b.py", 1, { severity: "critical" })] },
     u003: { findings: [finding("src/c.py", 1)] },
-  };
-  const first = run(repo, reviews, { opts: { checkPackets: "unused" } });
+  },
+   first = run(repo, reviews, { opts: { checkPackets: "unused" } });
   // One prompt: the three findings of severity high or above, in the order of the report, with the ids of the report.
   assert.equal(first.checkPackets.length, 1);
   const [packet] = first.checkPackets;
@@ -358,24 +357,24 @@ test("the second check is two steps: the prompts, then the verdicts on the findi
   assert.doesNotMatch(data, /A medium defect/);
   assert.match(data, /The audit read this repository\./);
   assert.match(data, /The threat model of the repository is the file `THREAT-MODEL\.md`:\n\n````?markdown\n# Threat model/);
-  assert.deepEqual(first.result.summary.second_check, { severity: "high", to_check: 3, packets: 1 });
+  assert.deepEqual(first.result.summary.second_check, { packets: 1, severity: "high", to_check: 3 });
   assert.match(renderReport(first.result), /^- The second check is not done: 3 findings of severity high or above wait for it\.$/m);
   assert.equal(first.result.findings.some((f) => f.check), false);
 
   // Step 2: the same merge with the checker output. A verdict for an id that is not in the prompt matches nothing.
   const verdicts = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-"));
   checkFile(verdicts, "check-001.json", [
-    { id: ids[0], verdict: "confirmed", severity: "critical", reason: "No check on the path.", evidence: "src/b.py:1" },
-    { id: ids[1].toUpperCase(), verdict: "refuted", severity: "high", reason: "The caller checks the owner <b>.", evidence: "src/app.py:9" },
+    { evidence: "src/b.py:1", id: ids[0], reason: "No check on the path.", severity: "critical", verdict: "confirmed" },
+    { evidence: "src/app.py:9", id: ids[1].toUpperCase(), reason: "The caller checks the owner <b>.", severity: "high", verdict: "refuted" },
     { id: "F-0000000000", verdict: "refuted" },
   ]);
   const second = run(repo, reviews, { opts: { verdicts } });
   assert.deepEqual(second.result.findings.map((f) => f.id), first.result.findings.map((f) => f.id));
   const by = Object.fromEntries(second.result.findings.map((f) => [f.id, f]));
   assert.equal(by[ids[0]].check.verdict, "confirmed");
-  assert.deepEqual(by[ids[1]].check, { verdict: "refuted", severity: "high", reason: "The caller checks the owner <b>.", evidence: "src/app.py:9" });
+  assert.deepEqual(by[ids[1]].check, { evidence: "src/app.py:9", reason: "The caller checks the owner <b>.", severity: "high", verdict: "refuted" });
   assert.equal(by[ids[2]].check, undefined);
-  assert.deepEqual(second.result.summary.second_check, { severity: "high", checked: 3, confirmed: 1, primitive: 0, refuted: 1, "not-security": 0, unclear: 0, missing: 1, outputs_missing: [] });
+  assert.deepEqual(second.result.summary.second_check, { checked: 3, confirmed: 1, missing: 1, "not-security": 0, outputs_missing: [], primitive: 0, refuted: 1, severity: "high", unclear: 0 });
   // A refuted finding leaves the main list. The report gives it one line with the reason. Checker text cannot add markup.
   const report = renderReport(second.result);
   assert.match(report, /^- Second check of 3 findings of severity high or above: 1 confirmed, 0 primitive, 1 refuted, 0 not security, 0 unclear, 1 without a verdict\./m);
@@ -389,22 +388,19 @@ test("the second check is two steps: the prompts, then the verdicts on the findi
 });
 
 test("the second check reads the five verdicts and the facts; a primitive and a not-security finding leave the main list", () => {
-  const repo = repoWith(FILES);
-  const reviews = { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [finding("src/b.py", 1)] }, u003: { findings: [finding("src/c.py", 1, { severity: "medium" })] } };
-  const first = run(repo, reviews, { opts: { checkPackets: "unused", checkSeverity: "low" } });
-  const [a, b, c] = ["src/a.py", "src/b.py", "src/c.py"].map((file) => first.result.findings.find((f) => f.file === file).id);
-  const verdicts = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-"));
+  const repo = repoWith(FILES),
+   reviews = { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [finding("src/b.py", 1)] }, u003: { findings: [finding("src/c.py", 1, { severity: "medium" })] } },
+   first = run(repo, reviews, { opts: { checkPackets: "unused", checkSeverity: "low" } }),
+   [a, b, c] = ["src/a.py", "src/b.py", "src/c.py"].map((file) => first.result.findings.find((f) => f.file === file).id),
+   verdicts = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-"));
   checkFile(verdicts, "check-001.json", [
-    { id: a, input_controller: "a signed-in user of one tenant", before: "reads their own records", gain: "reads the records of other tenants", blast_radius: "Other tenants",
-      preconditions: "none", verdict: "Confirmed", severity: "medium", reason: "No owner check.", evidence: "src/a.py:1" },
-    { id: b, input_controller: "a signed-in user", before: "nothing", gain: "a forged id reaches the lookup", blast_radius: "other_users", preconditions: "a leaked id",
-      verdict: "primitive", severity: "low", would_need: "a way to learn the id of another user", would_give: "the records of that user", reason: "The id is random." },
-    { id: c, verdict: "not-security", severity: "low", blast_radius: "everyone", reason: "A panic ends only the request of the caller.", evidence: "src/app.py:3" },
+    { before: "reads their own records", blast_radius: "Other tenants", evidence: "src/a.py:1", gain: "reads the records of other tenants", id: a, input_controller: "a signed-in user of one tenant", preconditions: "none", reason: "No owner check.", severity: "medium", verdict: "Confirmed" },
+    { before: "nothing", blast_radius: "other_users", gain: "a forged id reaches the lookup", id: b, input_controller: "a signed-in user", preconditions: "a leaked id", reason: "The id is random.", severity: "low", verdict: "primitive", would_give: "the records of that user", would_need: "a way to learn the id of another user" },
+    { blast_radius: "everyone", evidence: "src/app.py:3", id: c, reason: "A panic ends only the request of the caller.", severity: "low", verdict: "not-security" },
   ]);
-  const { result, baseline } = run(repo, reviews, { opts: { verdicts, checkSeverity: "low" } });
-  const by = Object.fromEntries(result.findings.map((f) => [f.id, f]));
-  assert.deepEqual(by[a].check, { verdict: "confirmed", severity: "medium", reason: "No owner check.", evidence: "src/a.py:1", input_controller: "a signed-in user of one tenant",
-    before: "reads their own records", gain: "reads the records of other tenants", preconditions: "none", blast_radius: "other-tenants" });
+  const { result, baseline } = run(repo, reviews, { opts: { checkSeverity: "low", verdicts } }),
+   by = Object.fromEntries(result.findings.map((f) => [f.id, f]));
+  assert.deepEqual(by[a].check, { before: "reads their own records", blast_radius: "other-tenants", evidence: "src/a.py:1", gain: "reads the records of other tenants", input_controller: "a signed-in user of one tenant", preconditions: "none", reason: "No owner check.", severity: "medium", verdict: "confirmed" });
   assert.equal(by[b].check.would_need, "a way to learn the id of another user");
   assert.equal(by[b].check.blast_radius, "other-users");
   assert.equal(by[c].check.blast_radius, undefined, "an unknown blast radius is left out");
@@ -421,9 +417,9 @@ test("the second check reads the five verdicts and the facts; a primitive and a 
 });
 
 test("a checker output that is missing or malformed changes no finding", () => {
-  const repo = repoWith(FILES);
-  const reviews = { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [] }, u003: { findings: [] } };
-  for (const write of [() => {}, (dir) => checkFile(dir, "check-001.txt", "I could not finish."), (dir) => checkFile(dir, "check-001.json", [{ id: "F1", verdict: "refuted" }])]) {
+  const repo = repoWith(FILES),
+   reviews = { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [] }, u003: { findings: [] } };
+  for (const write of [() => {}, (dir) =>{  checkFile(dir, "check-001.txt", "I could not finish."); }, (dir) =>{  checkFile(dir, "check-001.json", [{ id: "F1", verdict: "refuted" }]); }]) {
     const verdicts = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-"));
     write(verdicts);
     const { result } = run(repo, reviews, { opts: { verdicts } });
@@ -431,20 +427,20 @@ test("a checker output that is missing or malformed changes no finding", () => {
     assert.deepEqual([result.summary.second_check.checked, result.summary.second_check.missing], [1, 1]);
     assert.match(renderReport(result), /1 without a verdict/);
   }
-  const none = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-"));
-  const { result } = run(repo, reviews, { opts: { verdicts: none } });
+  const none = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-")),
+   { result } = run(repo, reviews, { opts: { verdicts: none } });
   assert.deepEqual(result.summary.second_check.outputs_missing, [{ name: "check-001", reason: "no output" }]);
   assert.match(renderReport(result), /^- The second check has no usable output for `check-001`\./m);
 });
 
 test("the second check makes groups of ten findings and takes the severity from --check-severity", () => {
-  const files = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`src/f${String(i).padStart(2, "0")}.py`, "def f():\n    return 1\n"]));
-  const repo = repoWith(files);
-  const reviews = Object.fromEntries(Object.keys(files).map((name, i) => [`u${String(i + 1).padStart(3, "0")}`,
-    { findings: [finding(name, 1), finding(name, 2, { title: `Low defect in ${name}`, severity: "low", category: "info" })] }]));
-  const high = run(repo, reviews, { opts: { checkPackets: "unused" } });
+  const files = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`src/f${String(i).padStart(2, "0")}.py`, "def f():\n    return 1\n"])),
+   repo = repoWith(files),
+   reviews = Object.fromEntries(Object.keys(files).map((name, i) => [`u${String(i + 1).padStart(3, "0")}`,
+    { findings: [finding(name, 1), finding(name, 2, { category: "info", severity: "low", title: `Low defect in ${name}` })] }])),
+   high = run(repo, reviews, { opts: { checkPackets: "unused" } });
   assert.deepEqual(high.checkPackets.map((p) => p.name), ["check-001.md", "check-002.md"]);
-  assert.deepEqual(high.result.summary.second_check, { severity: "high", to_check: 12, packets: 2 });
+  assert.deepEqual(high.result.summary.second_check, { packets: 2, severity: "high", to_check: 12 });
   const all = run(repo, reviews, { opts: { checkPackets: "unused", checkSeverity: "low" } });
   assert.equal(all.result.summary.second_check.to_check, 24);
   assert.equal(all.checkPackets.length, 3);
@@ -453,61 +449,61 @@ test("the second check makes groups of ten findings and takes the severity from 
 });
 
 test("a finding that is carried over keeps the verdict of the last audit and is not checked again", () => {
-  const repo = repoWith(FILES);
-  const reviews = { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [finding("src/b.py", 1)] }, u003: { findings: [] } };
-  const start = run(repo, reviews, { opts: { checkPackets: "unused" } });
-  const ids = start.result.findings.map((f) => f.id);
-  const verdicts = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-"));
-  checkFile(verdicts, "check-001.json", ids.map((id) => ({ id, verdict: "refuted", reason: "<img src=x> The route is not registered." })));
-  const first = run(repo, reviews, { opts: { verdicts } });
-  const baselineFile = path.join(first.out, "baseline.json");
+  const repo = repoWith(FILES),
+   reviews = { u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [finding("src/b.py", 1)] }, u003: { findings: [] } },
+   start = run(repo, reviews, { opts: { checkPackets: "unused" } }),
+   ids = start.result.findings.map((f) => f.id),
+   verdicts = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-"));
+  checkFile(verdicts, "check-001.json", ids.map((id) => ({ id, reason: "<img src=x> The route is not registered.", verdict: "refuted" })));
+  const first = run(repo, reviews, { opts: { verdicts } }),
+   baselineFile = path.join(first.out, "baseline.json");
   // The baseline is input data: a verdict that is not one of the three is dropped.
   first.baseline.findings.find((f) => f.file === "src/a.py").check.extra = "x";
   fs.writeFileSync(baselineFile, JSON.stringify(first.baseline));
   fs.writeFileSync(path.join(repo, "src/b.py"), "def b():\n    x = 1\n    return 20\n");
   const second = run(repo, { u002: { findings: [finding("src/b.py", 3)] } },
-    { planArgs: ["--baseline", baselineFile, "--stale-only"], opts: { baseline: baselineFile, checkPackets: "unused" } });
-  const a = second.result.findings.find((f) => f.file === "src/a.py");
-  assert.deepEqual(a.check, { verdict: "refuted", severity: null, reason: "<img src=x> The route is not registered.", evidence: "" });
+    { opts: { baseline: baselineFile, checkPackets: "unused" }, planArgs: ["--baseline", baselineFile, "--stale-only"] }),
+   a = second.result.findings.find((f) => f.file === "src/a.py");
+  assert.deepEqual(a.check, { evidence: "", reason: "<img src=x> The route is not registered.", severity: null, verdict: "refuted" });
   assert.equal(a.carried, true);
   // The finding of the unit that was reviewed again is checked again. The carried finding is not in the prompt.
-  assert.deepEqual(second.result.summary.second_check, { severity: "high", to_check: 1, packets: 1 });
+  assert.deepEqual(second.result.summary.second_check, { packets: 1, severity: "high", to_check: 1 });
   assert.doesNotMatch(second.checkPackets[0].text.split("\n=== FINDINGS TO CHECK ===\n").pop(), /src\/a\.py/);
   assert.match(renderReport(second.result), /&lt;img src=x&gt; The route is not registered/);
   // The report says that a verdict is from the last audit, with and without a check in this audit.
   assert.equal(second.result.summary.verdicts_kept, 1);
   assert.match(renderReport(second.result), /^- 1 finding keeps the verdict of the second check of the last audit\.$/m);
-  const plain = run(repo, { u002: { findings: [finding("src/b.py", 3)] } }, { planArgs: ["--baseline", baselineFile, "--stale-only"], opts: { baseline: baselineFile } });
+  const plain = run(repo, { u002: { findings: [finding("src/b.py", 3)] } }, { opts: { baseline: baselineFile }, planArgs: ["--baseline", baselineFile, "--stale-only"] });
   assert.equal(plain.result.summary.second_check, undefined);
   assert.match(renderReport(plain.result), /^- 1 finding keeps the verdict of the second check of the last audit\. This audit has no second check of its own\.$/m);
   first.baseline.findings.find((f) => f.file === "src/a.py").check = { verdict: "approved" };
   fs.writeFileSync(baselineFile, JSON.stringify(first.baseline));
-  const third = run(repo, { u002: { findings: [] } }, { planArgs: ["--baseline", baselineFile, "--stale-only"], opts: { baseline: baselineFile } });
+  const third = run(repo, { u002: { findings: [] } }, { opts: { baseline: baselineFile }, planArgs: ["--baseline", baselineFile, "--stale-only"] });
   assert.equal(third.result.findings.find((f) => f.file === "src/a.py").check, undefined);
 });
 
 test("a checker output without a prompt in this run is an error, and nothing to check makes no directory", () => {
-  const repo = repoWith(FILES);
-  const reviews = { u001: { findings: [finding("src/a.py", 1, { severity: "medium" })] }, u002: { findings: [] }, u003: { findings: [] } };
-  const first = run(repo, reviews, { opts: { checkPackets: "unused", checkSeverity: "medium" } });
+  const repo = repoWith(FILES),
+   reviews = { u001: { findings: [finding("src/a.py", 1, { severity: "medium" })] }, u002: { findings: [] }, u003: { findings: [] } },
+   first = run(repo, reviews, { opts: { checkPackets: "unused", checkSeverity: "medium" } });
   assert.equal(first.checkPackets.length, 1);
   const verdicts = fs.mkdtempSync(path.join(os.tmpdir(), "merge-verdicts-"));
-  checkFile(verdicts, "check-001.json", [{ id: first.result.findings[0].id, verdict: "unclear", severity: "medium", reason: "One step is not read." }]);
+  checkFile(verdicts, "check-001.json", [{ id: first.result.findings[0].id, reason: "One step is not read.", severity: "medium", verdict: "unclear" }]);
   // Step 2 without the severity of step 1: no finding is to check at `high`, so the output has no prompt.
   assert.throws(() => run(repo, reviews, { opts: { verdicts } }), /--verdicts holds an output for check-001, and this run has no prompt: give the --check-severity/);
-  const second = run(repo, reviews, { opts: { verdicts, checkSeverity: "medium" } });
+  const second = run(repo, reviews, { opts: { checkSeverity: "medium", verdicts } });
   assert.equal(second.result.findings[0].check.verdict, "unclear");
   checkFile(verdicts, "check-002.txt", "old");
-  assert.throws(() => run(repo, reviews, { opts: { verdicts, checkSeverity: "medium" } }), /an output for check-002, and this run has only 1 prompt:/);
+  assert.throws(() => run(repo, reviews, { opts: { checkSeverity: "medium", verdicts } }), /an output for check-002, and this run has only 1 prompt:/);
 
   // Nothing to check: the report says so, and the command makes no directory for prompts.
   const none = run(repo, reviews, { opts: { checkPackets: "unused" } });
-  assert.deepEqual(none.result.summary.second_check, { severity: "high", to_check: 0, packets: 0 });
+  assert.deepEqual(none.result.summary.second_check, { packets: 0, severity: "high", to_check: 0 });
   assert.match(renderReport(none.result), /^- Second check: no finding of severity high or above is without a verdict\. No prompt is written\.$/m);
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-"));
-  const check = path.join(out, "check");
-  const { file } = planOf(repo);
-  const cli = spawnSync(process.execPath, [scriptPath, "--plan", file, "--results", resultsOf(reviews), "--out", path.join(out, "report"), "--repo", repo, "--check-packets", check], { encoding: "utf8" });
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-")),
+   check = path.join(out, "check"),
+   { file } = planOf(repo),
+   cli = spawnSync(process.execPath, [scriptPath, "--plan", file, "--results", resultsOf(reviews), "--out", path.join(out, "report"), "--repo", repo, "--check-packets", check], { encoding: "utf8" });
   assert.equal(cli.status, 0);
   assert.equal(fs.existsSync(check), false);
   const wrong = spawnSync(process.execPath, [scriptPath, "--plan", file, "--results", resultsOf(reviews), "--out", path.join(out, "report"), "--repo", repo, "--verdicts", verdicts], { encoding: "utf8" });
@@ -516,23 +512,23 @@ test("a checker output without a prompt in this run is an error, and nothing to 
 });
 
 test("the command line writes the check prompts and removes those of an earlier run", () => {
-  const repo = repoWith(FILES);
-  const { file } = planOf(repo);
-  const results = resultsOf({ u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [] }, u003: { findings: [] } });
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-"));
-  const check = path.join(out, "new", "check");
+  const repo = repoWith(FILES),
+   { file } = planOf(repo),
+   results = resultsOf({ u001: { findings: [finding("src/a.py", 1)] }, u002: { findings: [] }, u003: { findings: [] } }),
+   out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-")),
+   check = path.join(out, "new", "check");
   fs.mkdirSync(check, { recursive: true });
   fs.writeFileSync(path.join(check, "check-007.md"), "old");
-  const base = [scriptPath, "--plan", file, "--results", results, "--out", path.join(out, "report"), "--repo", repo];
-  const one = spawnSync(process.execPath, [...base, "--check-packets", check], { encoding: "utf8" });
+  const base = [scriptPath, "--plan", file, "--results", results, "--out", path.join(out, "report"), "--repo", repo],
+   one = spawnSync(process.execPath, [...base, "--check-packets", check], { encoding: "utf8" });
   assert.equal(one.status, 0);
   assert.match(one.stderr, /1 finding for the second check in 1 prompt/);
   assert.deepEqual(fs.readdirSync(check), ["check-001.md"]);
   assert.match(fs.readFileSync(path.join(check, "check-001.md"), "utf8"), /The repository has no threat model file\./);
-  const id = JSON.parse(fs.readFileSync(path.join(out, "report", "findings.json"), "utf8")).findings[0].id;
-  const verdicts = path.join(out, "verdicts");
+  const {id} = JSON.parse(fs.readFileSync(path.join(out, "report", "findings.json"), "utf8")).findings[0],
+   verdicts = path.join(out, "verdicts");
   fs.mkdirSync(verdicts);
-  checkFile(verdicts, "check-001.txt", `Here is the result.\n\`\`\`json\n${JSON.stringify({ verdicts: [{ id, verdict: "confirmed", severity: "high", reason: "The path is complete.", evidence: "src/a.py:1" }] })}\n\`\`\`\n`);
+  checkFile(verdicts, "check-001.txt", `Here is the result.\n\`\`\`json\n${JSON.stringify({ verdicts: [{ evidence: "src/a.py:1", id, reason: "The path is complete.", severity: "high", verdict: "confirmed" }] })}\n\`\`\`\n`);
   const two = spawnSync(process.execPath, [...base, "--verdicts", verdicts], { encoding: "utf8" });
   assert.equal(two.status, 0);
   assert.match(two.stderr, /second check of 1: 1 confirmed, 0 primitive, 0 refuted, 0 not security, 0 unclear$/m);
@@ -541,13 +537,13 @@ test("the command line writes the check prompts and removes those of an earlier 
 });
 
 test("open conditions are kept, escaped, and listed; long notes are whole in findings.json and cut in the report", () => {
-  const repo = repoWith(FILES);
-  const long = `${"x".repeat(1700)} END`;
-  const { result } = run(repo, {
-    u001: { findings: [], open: [
-      { file: "src/a.py", line: 2, claim: "if the caller passes request text, the cache is shared", decides: "what the gateway puts in the token", look: "the gateway repository" },
+  const repo = repoWith(FILES),
+   long = `${"x".repeat(1700)} END`,
+   { result } = run(repo, {
+    u001: { findings: [], notes: long, open: [
+      { claim: "if the caller passes request text, the cache is shared", decides: "what the gateway puts in the token", file: "src/a.py", line: 2, look: "the gateway repository" },
       { claim: "no decides field" },
-    ], notes: long },
+    ] },
     u002: { findings: [] },
     u003: { findings: [] },
   });
@@ -562,12 +558,12 @@ test("open conditions are kept, escaped, and listed; long notes are whole in fin
 });
 
 test("a second --results merges a second pass: new findings are added, one defect at one place is kept once", () => {
-  const repo = repoWith(FILES);
-  const { plan, file } = planOf(repo);
-  const first = resultsOf({ u001: { findings: [finding("src/a.py", 2)] }, u002: { findings: [] }, u003: { findings: [] } });
-  const second = resultsOf({ u001: { findings: [finding("src/a.py", 3, { title: "Owner not checked before update", severity: "medium" })] }, u002: { findings: [finding("src/b.py", 1)] } });
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-"));
-  const { result } = merge({ ...parseArgs(["--plan", file, "--results", first, "--results", second, "--out", out]), repo });
+  const repo = repoWith(FILES),
+   { plan, file } = planOf(repo),
+   first = resultsOf({ u001: { findings: [finding("src/a.py", 2)] }, u002: { findings: [] }, u003: { findings: [] } }),
+   second = resultsOf({ u001: { findings: [finding("src/a.py", 3, { severity: "medium", title: "Owner not checked before update" })] }, u002: { findings: [finding("src/b.py", 1)] } }),
+   out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-")),
+   { result } = merge({ ...parseArgs(["--plan", file, "--results", first, "--results", second, "--out", out]), repo });
   assert.equal(plan.units.length, 3);
   assert.deepEqual(result.findings.map((f) => [f.file, f.severity]).sort(), [["src/a.py", "high"], ["src/b.py", "high"]]);
   assert.equal(result.findings.find((f) => f.file === "src/a.py").also.length, 1);
@@ -576,8 +572,8 @@ test("a second --results merges a second pass: new findings are added, one defec
 });
 
 test("a finding that the repository already tracks keeps its place and is labelled, not dropped", () => {
-  const repo = repoWith(FILES);
-  const { result } = run(repo, { u001: { findings: [finding("src/a.py", 2, { tracked: "TODO at src/a.py:1, AUTH-1" })] }, u002: { findings: [] }, u003: { findings: [] } });
+  const repo = repoWith(FILES),
+   { result } = run(repo, { u001: { findings: [finding("src/a.py", 2, { tracked: "TODO at src/a.py:1, AUTH-1" })] }, u002: { findings: [] }, u003: { findings: [] } });
   assert.equal(result.findings.length, 1);
   assert.equal(result.findings[0].tracked, "TODO at src/a.py:1, AUTH-1");
   assert.equal(result.summary.tracked, 1);
@@ -585,14 +581,14 @@ test("a finding that the repository already tracks keeps its place and is labell
 });
 
 test("the report says INCOMPLETE, names a refusal, a version mismatch, and thin output", () => {
-  const repo = repoWith(FILES);
-  const { plan, file } = planOf(repo);
+  const repo = repoWith(FILES),
+   { plan, file } = planOf(repo);
   plan.skill_version = "000000000000";
   fs.writeFileSync(file, JSON.stringify(plan));
   const results = resultsOf({ u001: { findings: [], notes: "No defects." }, u002: { findings: [], notes: "Fine." } });
   fs.writeFileSync(path.join(results, "u003.txt"), "I can't help with that request.");
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-"));
-  const { result } = merge({ ...parseArgs(["--plan", file, "--results", results, "--out", out]), repo });
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-")),
+   { result } = merge({ ...parseArgs(["--plan", file, "--results", results, "--out", out]), repo });
   assert.equal(result.health.refusals, 1);
   assert.equal(result.health.version_mismatch, true);
   const report = renderReport(result);
@@ -604,14 +600,14 @@ test("the report says INCOMPLETE, names a refusal, a version mismatch, and thin 
 });
 
 test("a conditional finding keeps holds_if through the merge, the baseline, and the check prompt", () => {
-  const repo = repoWith(FILES);
-  const { result, baseline, out } = run(repo, { u001: { findings: [finding("src/a.py", 1, { holds_if: "the gateway forwards the client header unchanged" })] }, u002: { findings: [] }, u003: { findings: [] } },
+  const repo = repoWith(FILES),
+   { result, baseline, out } = run(repo, { u001: { findings: [finding("src/a.py", 1, { holds_if: "the gateway forwards the client header unchanged" })] }, u002: { findings: [] }, u003: { findings: [] } },
     { opts: { checkPackets: null } });
   assert.equal(result.findings[0].holds_if, "the gateway forwards the client header unchanged");
   assert.equal(baseline.findings[0].holds_if, "the gateway forwards the client header unchanged");
   assert.match(renderReport(result), /^- Conditional\. Holds if: the gateway forwards the client header unchanged$/m);
-  const { renderCheckPacket } = require("./merge-units.cjs");
-  const prompt = renderCheckPacket(fs.readFileSync(path.join(__dirname, "verify.md"), "utf8"), { scope: [] }, { findings: result.findings }, null);
+  const { renderCheckPacket } = require("./merge-units.cjs"),
+   prompt = renderCheckPacket(fs.readFileSync(path.join(__dirname, "verify.md"), "utf8"), { scope: [] }, { findings: result.findings }, null);
   assert.match(renderCheckPacket("x", { scope: ["!src/apps/dash"] }, { findings: [] }, null), /The audit read this repository except `src\/apps\/dash`\./);
   assert.match(renderCheckPacket("x", { scope: ["src", "!src/apps/dash"] }, { findings: [] }, null), /The audit read the directory `src` of this repository except `src\/apps\/dash`\./);
   assert.match(prompt, /"holds_if": "the gateway forwards the client header unchanged"/);
@@ -619,17 +615,17 @@ test("a conditional finding keeps holds_if through the merge, the baseline, and 
 });
 
 test("plan.json `checkout` goes into findings.json and the report; a plan without it adds nothing", () => {
-  const reviews = { u001: { findings: [] }, u002: { findings: [] }, u003: { findings: [] } };
-  const repo = repoWith(FILES);
-  const { plan, file } = planOf(repo);
+  const reviews = { u001: { findings: [] }, u002: { findings: [] }, u003: { findings: [] } },
+   repo = repoWith(FILES),
+   { plan, file } = planOf(repo);
   assert.equal("checkout" in plan, false);
-  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-"));
-  const plain = merge({ ...parseArgs(["--plan", file, "--results", resultsOf(reviews), "--out", out]), repo }).result;
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "merge-out-")),
+   plain = merge({ ...parseArgs(["--plan", file, "--results", resultsOf(reviews), "--out", out]), repo }).result;
   assert.equal("checkout" in plain, false);
   assert.doesNotMatch(renderReport(plain), /sparse checkout|Git LFS|shallow clone/);
-  fs.writeFileSync(file, JSON.stringify({ ...plan, checkout: { shallow: true, sparse: 2, lfs_pointers: 1 } }));
+  fs.writeFileSync(file, JSON.stringify({ ...plan, checkout: { lfs_pointers: 1, shallow: true, sparse: 2 } }));
   const { result } = merge({ ...parseArgs(["--plan", file, "--results", resultsOf(reviews), "--out", out]), repo });
-  assert.deepEqual(result.checkout, { shallow: true, sparse: 2, lfs_pointers: 1 });
+  assert.deepEqual(result.checkout, { lfs_pointers: 1, shallow: true, sparse: 2 });
   const text = renderReport(result);
   assert.match(text, /^- 2 tracked files are not in the worktree \(sparse checkout\): no unit reads them\.$/m);
   assert.match(text, /^- 1 file is a Git LFS pointer, not the content: no unit reads it\.$/m);

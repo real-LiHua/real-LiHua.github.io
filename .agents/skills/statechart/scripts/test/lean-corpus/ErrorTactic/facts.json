@@ -10,9 +10,7 @@
     "endLine": 6,
     "endColumn": 18
   },
-  "axioms": [
-    "sorryAx"
-  ],
+  "axioms": ["sorryAx"],
   "decls": [
     {
       "name": "ErrorTactic.main",
@@ -23,9 +21,7 @@
       "module": "ErrorTactic",
       "line": 3,
       "statement": "∀ (b : Bool) (n : Nat), n + 1 = 0",
-      "group": [
-        "ErrorTactic.main"
-      ],
+      "group": ["ErrorTactic.main"],
       "uses": [
         "Bool",
         "Eq",
@@ -64,9 +60,7 @@
       "name": "sorryAx",
       "kind": "axiom",
       "home": "Init.Prelude",
-      "axioms": [
-        "sorryAx"
-      ]
+      "axioms": ["sorryAx"]
     }
   ],
   "script": {
@@ -80,10 +74,7 @@
     "goals": [
       {
         "id": 0,
-        "hyps": [
-          0,
-          1
-        ],
+        "hyps": [0, 1],
         "target": "n + 1 = 0",
         "final": "assigned",
         "closedBy": "proof"
@@ -91,9 +82,7 @@
       {
         "id": 1,
         "tag": "true",
-        "hyps": [
-          1
-        ],
+        "hyps": [1],
         "target": "n + 1 = 0",
         "final": "assigned",
         "closedBy": "error"
@@ -101,9 +90,7 @@
       {
         "id": 2,
         "tag": "false",
-        "hyps": [
-          1
-        ],
+        "hyps": [1],
         "target": "n + 1 = 0",
         "final": "assigned",
         "closedBy": "error"
@@ -130,11 +117,7 @@
           "endLine": 6,
           "endColumn": 18
         },
-        "names": [
-          "sorryAx",
-          "Bool.false",
-          "Bool.true"
-        ]
+        "names": ["sorryAx", "Bool.false", "Bool.true"]
       },
       {
         "id": 1,
@@ -164,45 +147,20 @@
     "events": [
       {
         "step": 0,
-        "before": [
-          0
-        ],
+        "before": [0],
         "after": [],
-        "assigned": [
-          0,
-          1,
-          2
-        ],
-        "declared": [
-          1,
-          2
-        ],
+        "assigned": [0, 1, 2],
+        "declared": [1, 2],
         "reach": [
-          [
-            0,
-            [
-              2,
-              1
-            ]
-          ],
-          [
-            1,
-            []
-          ],
-          [
-            2,
-            []
-          ]
+          [0, [2, 1]],
+          [1, []],
+          [2, []]
         ],
         "children": [
           {
             "step": 1,
-            "before": [
-              1
-            ],
-            "after": [
-              1
-            ],
+            "before": [1],
+            "after": [1],
             "assigned": [],
             "declared": [],
             "reach": [],
@@ -210,20 +168,11 @@
           },
           {
             "step": 2,
-            "before": [
-              2
-            ],
+            "before": [2],
             "after": [],
-            "assigned": [
-              2
-            ],
+            "assigned": [2],
             "declared": [],
-            "reach": [
-              [
-                2,
-                []
-              ]
-            ],
+            "reach": [[2, []]],
             "children": []
           }
         ]

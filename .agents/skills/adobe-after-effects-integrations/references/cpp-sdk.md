@@ -6,22 +6,22 @@ Developer Console, linked from <https://developer.adobe.com/after-effects/>.
 
 ## Releases
 
-| SDK | Date | Note |
-| --- | --- | --- |
-| 25.2 | February 2025 | |
-| 25.6 | September 2025 | Windows on Arm |
-| 26.5 | September 2026 | |
-| 27.0 update | October 2026 | For the After Effects beta only |
+| SDK         | Date           | Note                            |
+| ----------- | -------------- | ------------------------------- |
+| 25.2        | February 2025  |                                 |
+| 25.6        | September 2025 | Windows on Arm                  |
+| 26.5        | September 2026 |                                 |
+| 27.0 update | October 2026   | For the After Effects beta only |
 
 ## Plugin types
 
-| Type | For |
-| --- | --- |
-| Effect | Processing pixels (and audio) as an effect in the Effects menu |
+| Type                                | For                                                              |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| Effect                              | Processing pixels (and audio) as an effect in the Effects menu   |
 | AEGP (After Effects General Plugin) | Menu commands, hooks, idle-time work, scripting from native code |
-| AEIO | Importing and exporting file formats |
-| Artisan | 3D rendering |
-| BlitHook | Output to external hardware |
+| AEIO                                | Importing and exporting file formats                             |
+| Artisan                             | 3D rendering                                                     |
+| BlitHook                            | Output to external hardware                                      |
 
 ## Entry points
 

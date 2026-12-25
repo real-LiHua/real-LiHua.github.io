@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { type ChildProcess, spawn } from "node:child_process";
+import { spawn } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -30,10 +31,10 @@ tool/check error, 130 or 143 on SIGINT or SIGTERM. Only exits 0 and 1 write outp
 let stop: NodeJS.Signals | undefined;
 const stopped = new Promise<void>((resolve) => {
   for (const name of ["SIGINT", "SIGTERM"] as const)
-    process.on(name, () => {
+    {process.on(name, () => {
       stop ??= name;
       resolve();
-    });
+    });}
 });
 
 type ParsedCommand =
@@ -53,7 +54,7 @@ type ParsedCommand =
       out: string;
     };
 
-const sanitizeDirName = (name: string) => name.replace(/[^A-Za-z0-9._-]+/g, "_");
+const sanitizeDirName = (name: string) => name.replaceAll(/[^A-Za-z0-9._-]+/g, "_");
 
 let command: ParsedCommand;
 try {
@@ -61,36 +62,36 @@ try {
     allowPositionals: true,
     options: {
       config: { type: "string" },
-      view: { type: "string" },
       out: { type: "string" },
       tactics: { type: "boolean" },
+      view: { type: "string" },
     },
-  });
-  const flags = args.values;
-  const first = args.positionals[0];
-  const isLean = first !== undefined && first.endsWith(".lean");
+  }),
+   flags = args.values,
+   first = args.positionals[0],
+   isLean = first !== undefined && first.endsWith(".lean");
   if (isLean) {
-    if (flags.config !== undefined) throw new Error("--config applies only to TLA+ specs.");
-    if (args.positionals.length !== 2) throw new Error("Give FILE.lean and THEOREM.");
-    const [leanFile, theorem] = args.positionals;
-    const out =
+    if (flags.config !== undefined) {throw new Error("--config applies only to TLA+ specs.");}
+    if (args.positionals.length !== 2) {throw new Error("Give FILE.lean and THEOREM.");}
+    const [leanFile, theorem] = args.positionals,
+     out =
       flags.out ??
       path.join(path.dirname(leanFile), `${sanitizeDirName(shortName(theorem))}-proof`);
     command = {
-      mode: "lean",
       leanFile,
+      mode: "lean",
+      out,
+      tactics: flags.tactics === true,
       theorem,
       viewFile: flags.view,
-      tactics: flags.tactics === true,
-      out,
     };
   } else {
-    if (flags.tactics === true) throw new Error("--tactics applies only to Lean files.");
-    if (args.positionals.length !== 1) throw new Error("Give one SPEC.tla.");
-    const [specFile] = args.positionals;
-    const configFile = flags.config ?? specFile.replace(/\.tla$/, ".cfg");
-    const out = flags.out ?? specFile.replace(/\.tla$/, "-chart");
-    command = { mode: "tla", specFile, configFile, viewFile: flags.view, out };
+    if (flags.tactics === true) {throw new Error("--tactics applies only to Lean files.");}
+    if (args.positionals.length !== 1) {throw new Error("Give one SPEC.tla.");}
+    const [specFile] = args.positionals,
+     configFile = flags.config ?? specFile.replace(/\.tla$/, ".cfg"),
+     out = flags.out ?? specFile.replace(/\.tla$/, "-chart");
+    command = { configFile, mode: "tla", out, specFile, viewFile: flags.view };
   }
 } catch (error) {
   console.error(`${messageOf(error)}\n\n${USAGE}`);
@@ -102,47 +103,47 @@ const codeOf = (error: unknown) =>
 
 try {
   if (command.mode === "tla" && !fs.existsSync(command.configFile))
-    throw new Error(`Cannot find the TLC config ${command.configFile}. Pass --config FILE.`);
+    {throw new Error(`Cannot find the TLC config ${command.configFile}. Pass --config FILE.`);}
   if (
     command.mode === "lean" &&
     !process.env.STATECHART_LEAN_REPLAY &&
     !fs.existsSync(command.leanFile)
   )
-    throw new Error(`Cannot find Lean file ${command.leanFile}.`);
+    {throw new Error(`Cannot find Lean file ${command.leanFile}.`);}
   if (command.mode === "lean" && command.viewFile && !fs.existsSync(command.viewFile))
-    throw new Error(`Cannot find the view file ${command.viewFile}.`);
+    {throw new Error(`Cannot find the view file ${command.viewFile}.`);}
 
   const { out } = command;
-  let entries: string[] = [];
-  let dest: string;
+  let entries: string[] = [],
+   dest: string;
   try {
     entries = fs.readdirSync(out);
     dest = fs.realpathSync(out);
   } catch (error) {
     if (codeOf(error) !== "ENOENT")
-      throw new Error(
+      {throw new Error(
         `${out} cannot be the output folder. ${messageOf(error)}. Pass --out with a new folder.`,
         { cause: error },
-      );
+      );}
     if (fs.lstatSync(out, { throwIfNoEntry: false }))
-      throw new Error(
+      {throw new Error(
         `${out} cannot be the output folder. It is a broken link. Pass --out with a new folder.`,
         { cause: error },
-      );
+      );}
     dest = path.resolve(out);
   }
-  if (entries.length)
-    throw new Error(
+  if (entries.length > 0)
+    {throw new Error(
       `${out} is not empty. It has ${entries.sort()[0]}. The command writes only to a new or empty folder. Pass --out with a new folder.`,
-    );
+    );}
 
   let base = path.dirname(dest);
-  while (!fs.existsSync(base)) base = path.dirname(base);
-  const stage = fs.mkdtempSync(path.join(base, `.${path.basename(dest)}.statechart-`));
-  const done = path.join(stage, "done");
-  let tmp: string | undefined;
-  let janitor: ChildProcess | undefined;
-  let exitCode: number;
+  while (!fs.existsSync(base)) {base = path.dirname(base);}
+  const stage = fs.mkdtempSync(path.join(base, `.${path.basename(dest)}.statechart-`)),
+   done = path.join(stage, "done");
+  let exitCode: number,
+   janitor: ChildProcess | undefined,
+   tmp: string | undefined;
   try {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-"));
     const runtime = process.versions.deno
@@ -155,8 +156,8 @@ try {
           "--allow-run",
           "--allow-env",
         ]
-      : process.execArgv;
-    const workerArgs =
+      : process.execArgv,
+     workerArgs =
       command.mode === "lean"
         ? [
             "lean",
@@ -172,14 +173,14 @@ try {
             command.specFile,
             command.configFile,
             ...(command.viewFile ? [command.viewFile] : []),
-          ];
-    const worker = spawn(
+          ],
+     worker = spawn(
       process.execPath,
       [...runtime, path.join(import.meta.dirname, "worker.ts"), ...workerArgs],
       {
         detached: true,
+        env: { ...process.env, TEMP: tmp, TMP: tmp, TMPDIR: tmp },
         stdio: ["ignore", "inherit", "inherit"],
-        env: { ...process.env, TMPDIR: tmp, TEMP: tmp, TMP: tmp },
       },
     );
     janitor = spawn(
@@ -196,9 +197,9 @@ try {
       }),
     );
     await Promise.race([stopped, exited]);
-    const running = worker.exitCode === null && worker.signalCode === null;
-    const groupOutlivesWorker = process.platform !== "win32";
-    if (worker.pid !== undefined && (running || groupOutlivesWorker)) await killGroup(worker.pid);
+    const running = worker.exitCode === null && worker.signalCode === null,
+     groupOutlivesWorker = process.platform !== "win32";
+    if (worker.pid !== undefined && (running || groupOutlivesWorker)) {await killGroup(worker.pid);}
     const verdict = await exited;
     if (stop) {
       console.error(`${stop} stopped the check, so the command wrote nothing.`);
@@ -211,7 +212,7 @@ try {
       try {
         fs.renameSync(done, dest);
       } catch (error) {
-        if (codeOf(error) !== "ENOTEMPTY" && codeOf(error) !== "EEXIST") throw error;
+        if (codeOf(error) !== "ENOTEMPTY" && codeOf(error) !== "EEXIST") {throw error;}
         throw new Error(
           `${path.join(out, fs.readdirSync(dest).sort()[0])} appeared while the check ran, so the command wrote nothing. Pass --out with a new folder.`,
           { cause: error },
@@ -220,10 +221,10 @@ try {
       process.stdout.write(fs.readFileSync(path.join(dest, "report.md")));
       console.log(`\nWrote ${out}`);
       exitCode = verdict;
-    } else exitCode = 2;
+    } else {exitCode = 2;}
   } finally {
-    fs.rmSync(stage, { recursive: true, force: true });
-    if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
+    fs.rmSync(stage, { force: true, recursive: true });
+    if (tmp) {fs.rmSync(tmp, { force: true, recursive: true });}
     janitor?.kill("SIGKILL");
   }
   process.exit(exitCode);

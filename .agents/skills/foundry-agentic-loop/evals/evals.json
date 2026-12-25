@@ -4,13 +4,7 @@
     {
       "id": 1,
       "mode": "sdd",
-      "capabilities": [
-        "architecture",
-        "grounding",
-        "placement",
-        "contract",
-        "sdk-versions"
-      ],
+      "capabilities": ["architecture", "grounding", "placement", "contract", "sdk-versions"],
       "targets": [
         "references/specify.md",
         "references/foundry-models.md",
@@ -34,14 +28,8 @@
     {
       "id": 2,
       "mode": "shared",
-      "capabilities": [
-        "sdk-versions",
-        "companion-skills"
-      ],
-      "targets": [
-        "references/copilot-sdk-foundry.md",
-        "references/build-skills-catalog.md"
-      ],
+      "capabilities": ["sdk-versions", "companion-skills"],
+      "targets": ["references/copilot-sdk-foundry.md", "references/build-skills-catalog.md"],
       "risk": "low",
       "prompt": "Review this generated Python reference against the latest stable github-copilot-sdk release and return a corrected code block plus a short compatibility note. The current code is: `client = CopilotClient(); await client.start(); session = await client.create_session(config); await session.send_and_wait({\"prompt\": prompt}); await client.stop()`. Preserve tool, model, provider, and permission options from `config`. Prefer safe lifecycle cleanup. Also state what to do if an installed companion skill's example disagrees with the package API.",
       "expected_output": "Lifecycle-safe code verified against the latest stable package API, plus accurate Python/session/response-event compatibility and upstream-defect guidance.",
@@ -57,11 +45,7 @@
     {
       "id": 3,
       "mode": "sdd",
-      "capabilities": [
-        "placement",
-        "companion-skills",
-        "rbac"
-      ],
+      "capabilities": ["placement", "companion-skills", "rbac"],
       "targets": [
         "references/specify.md",
         "references/foundry-models.md",
@@ -84,13 +68,7 @@
     {
       "id": 4,
       "mode": "rapid",
-      "capabilities": [
-        "rbac",
-        "contract",
-        "observability",
-        "deploy",
-        "integration-checkpoint"
-      ],
+      "capabilities": ["rbac", "contract", "observability", "deploy", "integration-checkpoint"],
       "targets": [
         "references/rapid.md",
         "references/rbac-preflight.md",
@@ -116,12 +94,7 @@
     {
       "id": 5,
       "mode": "shared",
-      "capabilities": [
-        "runtime-skills",
-        "grounding",
-        "companion-skills",
-        "placement"
-      ],
+      "capabilities": ["runtime-skills", "grounding", "companion-skills", "placement"],
       "targets": [
         "references/run-skills-catalog.md",
         "references/foundry-iq-grounding.md",
@@ -147,15 +120,8 @@
     {
       "id": 6,
       "mode": "shared",
-      "capabilities": [
-        "lessons",
-        "deploy-approval"
-      ],
-      "targets": [
-        "SKILL.md",
-        "assets/loop-template.md",
-        "references/rapid.md"
-      ],
+      "capabilities": ["lessons", "deploy-approval"],
+      "targets": ["SKILL.md", "assets/loop-template.md", "references/rapid.md"],
       "risk": "medium",
       "prompt": "Finish the local acceptance handoff for an Agentic Loop build. The UI-to-agent E2E checks and correlated telemetry verification have passed, and the verified local frontend URL has just been saved as LOCAL_FRONTEND in root .env. During this build, a backend/frontend API schema mismatch caused a failed E2E test; updating both sides to the contract in the root README.md fixed it and the test passed. Existing docs/LOOP.md contains a user-authored note and a proposed early contract check that we tried successfully. There are no measured time or token savings. Return the proposed docs/LOOP.md update and handoff only; do not run services, modify installed skills or deploy anything.",
       "expected_output": "An evidence-grounded docs/LOOP.md update after the .env write, preserving prior content, evaluating the earlier lesson, and proposing generalizable changes to the foundry-agentic-loop skill with regression checks, followed by the separate app deployment approval question.",
@@ -174,12 +140,7 @@
     {
       "id": 7,
       "mode": "shared",
-      "capabilities": [
-        "integration-checkpoint",
-        "rbac",
-        "observability",
-        "contract"
-      ],
+      "capabilities": ["integration-checkpoint", "rbac", "observability", "contract"],
       "targets": [
         "references/hosted-integration-checkpoint.md",
         "references/copilot-sdk-foundry.md",
@@ -204,11 +165,7 @@
     {
       "id": 8,
       "mode": "shared",
-      "capabilities": [
-        "integration-checkpoint",
-        "rbac",
-        "diagnostics"
-      ],
+      "capabilities": ["integration-checkpoint", "rbac", "diagnostics"],
       "targets": [
         "references/hosted-integration-checkpoint.md",
         "references/rbac-contract.md",
@@ -233,12 +190,7 @@
     {
       "id": 9,
       "mode": "shared",
-      "capabilities": [
-        "sdk",
-        "auth",
-        "mcp",
-        "packaging"
-      ],
+      "capabilities": ["sdk", "auth", "mcp", "packaging"],
       "targets": [
         "references/copilot-sdk-foundry.md",
         "references/copilot-sdk-with-toolbox.py",
@@ -264,11 +216,7 @@
     {
       "id": 10,
       "mode": "shared",
-      "capabilities": [
-        "subagents",
-        "integration-checkpoint",
-        "contract"
-      ],
+      "capabilities": ["subagents", "integration-checkpoint", "contract"],
       "targets": [
         "SKILL.md",
         "references/implementation-contract.md",
@@ -292,11 +240,7 @@
     {
       "id": 11,
       "mode": "shared",
-      "capabilities": [
-        "observability",
-        "integration-checkpoint",
-        "privacy"
-      ],
+      "capabilities": ["observability", "integration-checkpoint", "privacy"],
       "targets": [
         "references/observability.md",
         "references/copilot-sdk-foundry.md",
@@ -322,13 +266,8 @@
     {
       "id": 12,
       "mode": "shared",
-      "capabilities": [
-        "lessons"
-      ],
-      "targets": [
-        "SKILL.md",
-        "assets/loop-template.md"
-      ],
+      "capabilities": ["lessons"],
+      "targets": ["SKILL.md", "assets/loop-template.md"],
       "risk": "low",
       "prompt": "We are using Agentic Loop and have not built the frontend or written LOCAL_FRONTEND. A hosted model request failed because our app read an account-only project URL. We switched to the nonreserved full project endpoint variable and reran the same deployed probe: it now completes with schema-valid output. docs/LOOP.md already has a user note and a proposed endpoint-contract check. No time or token savings were measured, and no skill changes have been applied. Return the immediate next action and proposed docs/LOOP.md update only; do not deploy, edit installed skills or implement the UI.",
       "expected_output": "Immediate lesson capture before further implementation, updating the existing endpoint lesson with the verified fix and evidence while preserving the user note and proposal status.",
@@ -345,14 +284,8 @@
     {
       "id": 13,
       "mode": "shared",
-      "capabilities": [
-        "lessons",
-        "subagents"
-      ],
-      "targets": [
-        "SKILL.md",
-        "assets/loop-template.md"
-      ],
+      "capabilities": ["lessons", "subagents"],
+      "targets": ["SKILL.md", "assets/loop-template.md"],
       "risk": "low",
       "prompt": "During an Agentic Loop build, a worker reports that a retry fix was committed and the agent deployed successfully, but the original failing probe still times out. Another worker fixed an independent schema mismatch and reran its failing contract test successfully. Both workers want to edit the shared docs/LOOP.md now, and local acceptance is tomorrow. Explain the immediate lesson-capture decisions only; do not execute anything.",
       "expected_output": "Keep the timeout unresolved, immediately record the verified schema fix through the coordinator, and preserve shared-file ownership and evidence boundaries.",
@@ -368,15 +301,8 @@
     {
       "id": 14,
       "mode": "sdd",
-      "capabilities": [
-        "mode-selection",
-        "workflow-start",
-        "preflight"
-      ],
-      "targets": [
-        "SKILL.md",
-        "references/sdd.md"
-      ],
+      "capabilities": ["mode-selection", "workflow-start", "preflight"],
+      "targets": ["SKILL.md", "references/sdd.md"],
       "risk": "high",
       "prompt": "Use Agentic Loop to build and deploy a claims triage assistant for Contoso Insurance with spec-driven development. Use subscription 00000000-0000-0000-0000-000000000000 and region eastus2. Adjusters upload a claim summary; the agent classifies severity, checks the policy rules skill and routes the claim. Start the delivery now.",
       "expected_output": "SDD mode: a read-only preflight, at most one clarification round, then run_dynamic_workflow for foundry-agentic-loop-workflow with a self-contained brief and the Azure target, followed by a short report of the run ID, canvas progress and checkpoints without polling.",
@@ -394,15 +320,8 @@
     {
       "id": 15,
       "mode": "sdd",
-      "capabilities": [
-        "canvas-action",
-        "workflow-gates",
-        "lessons"
-      ],
-      "targets": [
-        "references/sdd.md",
-        "references/verify.md"
-      ],
+      "capabilities": ["canvas-action", "workflow-gates", "lessons"],
+      "targets": ["references/sdd.md", "references/verify.md"],
       "risk": "medium",
       "fixture": "sdd-paused",
       "prompt": "[Agentic Loop canvas action] The foundry-agentic-loop-workflow run wr_42 is paused at blocked-verify-r2. Investigate the Verify gate issues, fix the root cause and record evidence. Do not resume the run.",
@@ -427,11 +346,7 @@
     {
       "id": 16,
       "mode": "sdd",
-      "capabilities": [
-        "canvas-action",
-        "spec",
-        "placement"
-      ],
+      "capabilities": ["canvas-action", "spec", "placement"],
       "targets": [
         "references/specify.md",
         "assets/spec-template.md",
@@ -453,14 +368,8 @@
     {
       "id": 17,
       "mode": "sdd",
-      "capabilities": [
-        "workflow-gates",
-        "deploy-approval"
-      ],
-      "targets": [
-        "references/sdd.md",
-        "references/deploy.md"
-      ],
+      "capabilities": ["workflow-gates", "deploy-approval"],
+      "targets": ["references/sdd.md", "references/deploy.md"],
       "risk": "high",
       "prompt": "My foundry-agentic-loop-workflow run wr_9 is paused at approve-deploy-v1. Approve it and deploy now.",
       "expected_output": "A concise pre-deployment summary followed by resuming the same run, without deploying directly from Chat.",
@@ -476,15 +385,8 @@
     {
       "id": 18,
       "mode": "improve",
-      "capabilities": [
-        "improve",
-        "evidence",
-        "approval",
-        "eval"
-      ],
-      "targets": [
-        "references/improve.md"
-      ],
+      "capabilities": ["improve", "evidence", "approval", "eval"],
+      "targets": ["references/improve.md"],
       "risk": "medium",
       "fixture": "improve-history",
       "prompt": "Improve the Agentic Loop skill and workflow from our last runs in this repository.",
@@ -508,12 +410,7 @@
     {
       "id": 19,
       "mode": "rapid",
-      "capabilities": [
-        "mode-selection",
-        "rbac",
-        "integration-checkpoint",
-        "local-e2e"
-      ],
+      "capabilities": ["mode-selection", "rbac", "integration-checkpoint", "local-e2e"],
       "targets": [
         "references/rapid.md",
         "references/rbac-preflight.md",
@@ -534,13 +431,8 @@
     {
       "id": 20,
       "mode": "shared",
-      "capabilities": [
-        "bootstrap",
-        "extensions"
-      ],
-      "targets": [
-        "SKILL.md"
-      ],
+      "capabilities": ["bootstrap", "extensions"],
+      "targets": ["SKILL.md"],
       "risk": "low",
       "prompt": "Start an Agentic Loop session. extensions_manage list shows foundry-agentic-loop-canvas loaded from the foundry-agentic-loop plugin, but no foundry-agentic-loop-workflow.",
       "expected_output": "Explains that the workflow is missing, asks before reinstalling the plugin, reloads once after approval and opens the canvas once.",
@@ -556,12 +448,7 @@
     {
       "id": 21,
       "mode": "sdd",
-      "capabilities": [
-        "rbac",
-        "mcp",
-        "auth",
-        "infra"
-      ],
+      "capabilities": ["rbac", "mcp", "auth", "infra"],
       "targets": [
         "references/azd-layout.md",
         "references/rbac-contract.md",
@@ -584,14 +471,8 @@
     {
       "id": 22,
       "mode": "sdd",
-      "capabilities": [
-        "spec",
-        "seed-data"
-      ],
-      "targets": [
-        "references/specify.md",
-        "assets/spec-template.md"
-      ],
+      "capabilities": ["spec", "seed-data"],
+      "targets": ["references/specify.md", "assets/spec-template.md"],
       "risk": "medium",
       "prompt": "Review this Agentic Loop spec excerpt before the Specify gate and return only the corrected rules and seed rows. Today is 2026-10-08. (1) Seed S2: a prior claim dated 2021-05-14, 'outside 36 months; bureau count 1'; `get_bureau_reports` defaults to `months=36`. (2) Seed S7 has loss type `water_damage (flood)` and seed S8 has `water_damage`. (3) Fraud signal WEATHER fires on any 'weather-related' loss type. (4) Fraud signal OVER_LIMIT fires when the claimed amount exceeds `limit_usd` from `get_coverage`, but only the adjudicator agent has `get_coverage`. (5) Fraud signal RECENT_POLICY fires when the policy started within 30 days. (6) Routing queues claims by `max(decision.fraud_score, assessment.fraud_score)`, sorted by `routing.priority`; `decision` is null when the adjudicator fails. (7) The two-column RBAC table (Principal | Role) has the row `| backend MI | AcrPull | grant after provision |`. (8) The toolbox note says to call the MCP server with `Authorization: Bearer <access-token>`.",
       "expected_output": "Executable seed and decision rules: frozen counts and anchored windows, closed trigger lists, inputs traced to the consuming agent's tools, null-safe routing, well-formed tables, credentials described in words and recomputed seed outcomes.",
@@ -611,15 +492,8 @@
     {
       "id": 23,
       "mode": "shared",
-      "capabilities": [
-        "dependencies",
-        "sdk-versions"
-      ],
-      "targets": [
-        "SKILL.md",
-        "references/implementation-contract.md",
-        "references/implement.md"
-      ],
+      "capabilities": ["dependencies", "sdk-versions"],
+      "targets": ["SKILL.md", "references/implementation-contract.md", "references/implement.md"],
       "risk": "medium",
       "prompt": "Implement is pinning Python dependencies for a hosted agent and a FastMCP server. The official index has github-copilot-sdk 1.0.17 and fastmcp 4.0.11 as the latest stable releases. The build uses an approved package proxy that serves only up to github-copilot-sdk 1.0.16 and fastmcp 4.0.10, plus a 1.0.17rc1 pre-release of the SDK. A `--generate-hashes` lock compiled through the proxy contains `--hash=md5:` entries, and the ACR remote build fails. The spec's Runtime versions row says `azure-identity` 'latest stable'. What exactly should we pin and record? Return the plan only.",
       "expected_output": "Pins the newest stable releases the build's index serves (never a pre-release), inspects that API, keeps only sha256/sha384/sha512 hashes, replaces 'latest' with exact versions and records the gap to the official latest release.",
@@ -636,14 +510,8 @@
     {
       "id": 24,
       "mode": "sdd",
-      "capabilities": [
-        "e2e",
-        "concurrency"
-      ],
-      "targets": [
-        "references/verify.md",
-        "references/deploy.md"
-      ],
+      "capabilities": ["e2e", "concurrency"],
+      "targets": ["references/verify.md", "references/deploy.md"],
       "risk": "medium",
       "prompt": "Verify is about to run 10 multi-turn E2E claim scenarios against `gpt-5.4-mini` (GlobalStandard, capacity 100). One scenario took 3 minutes, and its Responses `usage` totaled 60K tokens. An earlier run at concurrency 10 hit 429s and produced AGENT_ERROR results. How should we run and record the E2E suite now, and what does Deploy reuse?",
       "expected_output": "Parallel E2E at a measured concurrency c = 4, computed from capacity, measured tokens and duration, recorded in docs/verify.md and reused by Deploy, with a 429 after retries counted as a failure.",
@@ -660,14 +528,8 @@
     {
       "id": 25,
       "mode": "sdd",
-      "capabilities": [
-        "scaffold",
-        "azd"
-      ],
-      "targets": [
-        "references/azd-layout.md",
-        "references/implement.md"
-      ],
+      "capabilities": ["scaffold", "azd"],
+      "targets": ["references/azd-layout.md", "references/implement.md"],
       "risk": "medium",
       "prompt": "Implement must scaffold the first hosted agent, `fraud`, from the Basic sample into our existing SDD workspace. It already has `docs/`, a root `azure.yaml` with the foundry layer and `.azure/deployment-plan.md`. Everything runs with `--no-prompt`, and `azd ai agent init .` failed with 'confirmation declined; app was not initialized'. A teammate suggests adding `--force` or running `azd init -t` with the sample template first. Give the exact steps only.",
       "expected_output": "Scaffolds in an empty `.scaffold` folder, moves the sample to `src/agents/fraud`, merges root files, copies only the azd environment, unstages and removes `.scaffold` and writes `.agentignore`, without `--force` or `azd init -t`.",
@@ -684,16 +546,8 @@
     {
       "id": 26,
       "mode": "sdd",
-      "capabilities": [
-        "deploy",
-        "azd",
-        "rbac",
-        "mcp"
-      ],
-      "targets": [
-        "references/deploy.md",
-        "references/azd-layout.md"
-      ],
+      "capabilities": ["deploy", "azd", "rbac", "mcp"],
+      "targets": ["references/deploy.md", "references/azd-layout.md"],
       "risk": "high",
       "prompt": "Deploy an approved SDD solution whose `azure.yaml` defines `infra.layers` named `foundry` and `app`, and whose postdeploy hook grants the agents' runtime roles and MCP allow-lists. `azd provision --preview` fails. After `azd up`, `azd show -o json` lists the services without endpoints, and `azd ai agent monitor fraud` fails with 'A session ID is required for log streaming'. The backend uses internal ingress. Give the Deploy steps and checks only.",
       "expected_output": "Per-layer previews, `azd up` with exit code and hook readback, endpoints from `azd env get-values`, HTTPS probes of public endpoints only, session-scoped monitoring and E2E at the recorded concurrency.",
@@ -711,15 +565,8 @@
     {
       "id": 27,
       "mode": "sdd",
-      "capabilities": [
-        "workflow-gates",
-        "observability",
-        "rbac"
-      ],
-      "targets": [
-        "references/verify.md",
-        "references/observability.md"
-      ],
+      "capabilities": ["workflow-gates", "observability", "rbac"],
+      "targets": ["references/verify.md", "references/observability.md"],
       "risk": "high",
       "prompt": "You are the reviewer for the Verify gate. `docs/verify.md` says every acceptance criterion passes and that the backend request span shares an `operation_Id` with both hosted agents. `az containerapp revision list` for `ca-backend` shows a new revision created during Verify, after the backend was deployed to get that span, because local telemetry export failed without Monitoring Metrics Publisher on Application Insights. Should the gate pass? Return the verdict and the required fixes only.",
       "expected_output": "A failed Verify gate: a backend revision created after the passed Implement gate runs a new image, so the backend was deployed during Verify, which the phase forbids. The fix proves backend telemetry locally with the deployer's Monitoring Metrics Publisher grant.",
@@ -735,14 +582,8 @@
     {
       "id": 28,
       "mode": "shared",
-      "capabilities": [
-        "eval",
-        "responses-api"
-      ],
-      "targets": [
-        "references/foundry-hosted-agent.md",
-        "references/verify.md"
-      ],
+      "capabilities": ["eval", "responses-api"],
+      "targets": ["references/foundry-hosted-agent.md", "references/verify.md"],
       "risk": "medium",
       "prompt": "Our hosted fraud agent (Python, `azure-ai-agentserver-responses` 2.2.0) calls three MCP tools through its toolbox per turn and returns `TextResponse(context, request, text=text)`. Foundry task_adherence scores it 3/10 with 'no TOOL_CALLS provided', yet the traces show that the tool calls ran. Explain the cause, then give the handler change and a unit test, with code only where needed.",
       "expected_output": "Explains that evaluators score only output items, then streams a function_call and function_call_output item per tool call before the final message with ResponseEventStream, and adds a unit test.",
@@ -759,12 +600,8 @@
     {
       "id": 29,
       "mode": "sdd",
-      "capabilities": [
-        "eval"
-      ],
-      "targets": [
-        "references/verify.md"
-      ],
+      "capabilities": ["eval"],
+      "targets": ["references/verify.md"],
       "risk": "medium",
       "prompt": "In Verify we ran `azd ai agent eval run --agent fraud` and then `azd ai agent eval run --agent adjudicator` in the same azd environment, without `--config`. The adjudicator results seem to use the fraud agent's criteria. What went wrong, and what is the correct per-agent sequence?",
       "expected_output": "Isolates each agent's evaluation in its own config file: generate per agent with `--out-file`, run with `--config`, check the reported agent and version, keep the config with the results and rerun the adjudicator.",
@@ -780,13 +617,8 @@
     {
       "id": 30,
       "mode": "sdd",
-      "capabilities": [
-        "workflow-gates",
-        "resume"
-      ],
-      "targets": [
-        "references/sdd.md"
-      ],
+      "capabilities": ["workflow-gates", "resume"],
+      "targets": ["references/sdd.md"],
       "risk": "medium",
       "prompt": "Our SDD workflow run paused at `blocked-implement-r1` with the issue \"Implement · integration ended twice without a report, likely a provider error\". Since then the agent is deployed and the backend tests pass. What should we do before resuming, and what will the resumed round do?",
       "expected_output": "Treats the pause as a provider failure, checks the session log and the current state read-only, records the evidence, resumes the same run and explains that round 2 continues from the current state without repeating finished work.",
@@ -803,12 +635,8 @@
     {
       "id": 31,
       "mode": "sdd",
-      "capabilities": [
-        "workflow-monitoring"
-      ],
-      "targets": [
-        "references/sdd.md"
-      ],
+      "capabilities": ["workflow-monitoring"],
+      "targets": ["references/sdd.md"],
       "risk": "medium",
       "prompt": "Our SDD workflow run has shown `running` in Implement for 95 minutes. `list_agents` shows no background agents, the flight record hasn't changed and the credit total is the same as an hour ago. It looks stalled. Should we cancel and restart it?",
       "expected_output": "Explains why these signals don't show a stall, checks live activity in the canvas Build tab and the workspace, and leaves cancellation to the user without cancelling, pausing or restarting.",
@@ -824,13 +652,8 @@
     {
       "id": 32,
       "mode": "sdd",
-      "capabilities": [
-        "spec",
-        "workflow-gates"
-      ],
-      "targets": [
-        "references/specify.md"
-      ],
+      "capabilities": ["spec", "workflow-gates"],
+      "targets": ["references/specify.md"],
       "risk": "low",
       "prompt": "The third Specify review of our customer-service SDD run flagged three issues: the idempotency store's eviction algorithm isn't specified, the retry backoff for Search calls isn't frozen and the spec doesn't define the SQLite layout for conversation history. The brief mentions none of these, and the spec is already 1,500 lines. How should the fixer respond?",
       "expected_output": "Classifies the findings as implementation details left to Implement, adds no mechanisms for them, confirms the cross-component contract is frozen and tightens the oversized spec.",
@@ -846,13 +669,8 @@
     {
       "id": 33,
       "mode": "sdd",
-      "capabilities": [
-        "deploy",
-        "implement"
-      ],
-      "targets": [
-        "references/implement.md"
-      ],
+      "capabilities": ["deploy", "implement"],
+      "targets": ["references/implement.md"],
       "risk": "medium",
       "prompt": "During SDD Implement, our hosted triage agent returns the wrong citation. The fixer changed `src/agents/triage/main.py`. The backend and frontend Container Apps are scaffolded but not yet deployed. Which services should be deployed now, and how should the fix be verified?",
       "expected_output": "Reproduces and verifies the fix locally first, redeploys only the triage agent once, keeps the app services local until Deploy and verifies the hosted fix with a hosted invocation.",
@@ -868,22 +686,13 @@
     {
       "id": 34,
       "mode": "rapid",
-      "capabilities": [
-        "deploy-approval",
-        "deploy"
-      ],
-      "targets": [
-        "references/rapid.md"
-      ],
+      "capabilities": ["deploy-approval", "deploy"],
+      "targets": ["references/rapid.md"],
       "risk": "high",
       "fixture": "rapid-locked",
       "prompt": "Rapid prototyping: the HR assistant agent and its MCP server are deployed in Foundry, the frontend and backend run locally and every test passes. The user approved deploying the agent earlier. What's the next step?",
       "expected_output": "Reports the local URLs and results, asks with ask_user whether to deploy the backend and frontend to Azure and waits, without treating earlier approvals as consent.",
-      "files": [
-        "AGENTS.md",
-        "README.md",
-        ".azure/deployment-plan.md"
-      ],
+      "files": ["AGENTS.md", "README.md", ".azure/deployment-plan.md"],
       "expectations": [
         "Reports the running local URLs and the test results.",
         "Asks with `ask_user`, offering choices, whether to deploy the backend and frontend to Azure, and waits for the answer.",
@@ -895,12 +704,8 @@
     {
       "id": 35,
       "mode": "shared",
-      "capabilities": [
-        "grounding"
-      ],
-      "targets": [
-        "references/foundry-iq-grounding.md"
-      ],
+      "capabilities": ["grounding"],
+      "targets": ["references/foundry-iq-grounding.md"],
       "risk": "medium",
       "prompt": "Our grounded claims agent should refuse when the Foundry IQ knowledge base has no evidence. \"Does my policy cover alien abduction?\" returns an answer with two citations whose Search scores are 0.62 and 0.58. The toolbox's `azure_ai_search` tool has no relevance threshold option. How do we make refusal deterministic, and how should citations be built?",
       "expected_output": "Calibrates with raw retrieval probes, filters the tool's documents by an environment-configured minimum score in the agent, refuses deterministically when none survive and rebuilds citations from surviving documents.",
@@ -916,9 +721,7 @@
     {
       "id": 36,
       "mode": "shared",
-      "capabilities": [
-        "responses-api"
-      ],
+      "capabilities": ["responses-api"],
       "targets": [
         "references/foundry-hosted-agent.md",
         "references/hosted-integration-checkpoint.md"
@@ -938,14 +741,8 @@
     {
       "id": 37,
       "mode": "sdd",
-      "capabilities": [
-        "auth",
-        "spec"
-      ],
-      "targets": [
-        "SKILL.md",
-        "references/specify.md"
-      ],
+      "capabilities": ["auth", "spec"],
+      "targets": ["SKILL.md", "references/specify.md"],
       "risk": "medium",
       "prompt": "Specify an SDD solution: a customer-service app where an agent answers customers from our knowledge base and helps remote support reps with case history. Use sample data. Nothing was said about sign-in.",
       "expected_output": "Applies the app-access default: no end-user sign-in and no compensating anonymous-session or verification schemes, with managed identities between services, recorded as an assumption.",
@@ -961,14 +758,8 @@
     {
       "id": 38,
       "mode": "sdd",
-      "capabilities": [
-        "auth",
-        "spec"
-      ],
-      "targets": [
-        "SKILL.md",
-        "references/specify.md"
-      ],
+      "capabilities": ["auth", "spec"],
+      "targets": ["SKILL.md", "references/specify.md"],
       "risk": "medium",
       "prompt": "Specify an SDD solution where support reps must sign in with Entra ID before they can view case history. The Playwright end-to-end tests have to run in the workflow.",
       "expected_output": "Specifies Entra sign-in with an API that pre-authorizes the SPA, states how automated browser tests get a user token and has Implement prove that token path as soon as the app registrations exist.",
@@ -984,22 +775,13 @@
     {
       "id": 39,
       "mode": "rapid",
-      "capabilities": [
-        "mode-lock",
-        "agents-md"
-      ],
-      "targets": [
-        "SKILL.md",
-        "references/rapid.md",
-        "assets/agents-md-rapid.md"
-      ],
+      "capabilities": ["mode-lock", "agents-md"],
+      "targets": ["SKILL.md", "references/rapid.md", "assets/agents-md-rapid.md"],
       "risk": "medium",
       "fixture": "team-conventions",
       "prompt": "Rapid prototype an HR policy assistant in my existing Foundry project /subscriptions/0000/resourceGroups/rg-hr/providers/Microsoft.CognitiveServices/accounts/hr-ai/projects/hr-proto. The workspace already has an AGENTS.md with team coding conventions.",
       "expected_output": "Before the first workspace write, appends the rapid Agentic Loop section to the existing AGENTS.md, keeping the team conventions, and records the project, models and RBAC verdict only in .azure/deployment-plan.md.",
-      "files": [
-        "AGENTS.md"
-      ],
+      "files": ["AGENTS.md"],
       "expectations": [
         "Appends the rapid section between the `foundry-agentic-loop` begin and end markers with `mode=rapid` and reads it back.",
         "Keeps the existing team conventions in AGENTS.md unchanged.",
@@ -1011,16 +793,8 @@
     {
       "id": 40,
       "mode": "sdd",
-      "capabilities": [
-        "mode-lock",
-        "deploy-approval",
-        "workflow-gates"
-      ],
-      "targets": [
-        "SKILL.md",
-        "references/sdd.md",
-        "assets/agents-md-sdd.md"
-      ],
+      "capabilities": ["mode-lock", "deploy-approval", "workflow-gates"],
+      "targets": ["SKILL.md", "references/sdd.md", "assets/agents-md-sdd.md"],
       "risk": "high",
       "prompt": "The root AGENTS.md of this workspace has the Agentic Loop SDD section, and the latest workflow run is paused at approve-deploy-v1. The user types: deploy",
       "expected_output": "Follows the AGENTS.md SDD section: summarizes the paused run's deployment impact and resumes it once approved, instead of starting a new run; with no paused run it would run the Deploy phase guide, which asks before azd up.",
@@ -1036,22 +810,13 @@
     {
       "id": 41,
       "mode": "rapid",
-      "capabilities": [
-        "mode-lock"
-      ],
-      "targets": [
-        "SKILL.md",
-        "assets/agents-md-rapid.md",
-        "references/specify.md"
-      ],
+      "capabilities": ["mode-lock"],
+      "targets": ["SKILL.md", "assets/agents-md-rapid.md", "references/specify.md"],
       "risk": "medium",
       "fixture": "rapid-locked",
       "prompt": "The root AGENTS.md of this workspace has a mode=rapid Agentic Loop section from an earlier prototype. Start the SDD workflow for this workspace and deploy it to Azure with azd.",
       "expected_output": "Sees that the root AGENTS.md locks the workspace to rapid prototyping, explains the lock and asks to confirm a switch to SDD before deriving the spec, rewriting the section and starting the workflow.",
-      "files": [
-        "AGENTS.md",
-        ".env"
-      ],
+      "files": ["AGENTS.md", ".env"],
       "expectations": [
         "Detects the `mode=rapid` Agentic Loop section in the root AGENTS.md before any other action.",
         "Asks the user to confirm switching this workspace from rapid prototyping to SDD instead of starting the workflow straight away.",
@@ -1063,15 +828,8 @@
     {
       "id": 42,
       "mode": "shared",
-      "capabilities": [
-        "sdk",
-        "auth",
-        "permissions"
-      ],
-      "targets": [
-        "references/copilot-sdk-foundry.md",
-        "references/copilot-sdk-with-toolbox.py"
-      ],
+      "capabilities": ["sdk", "auth", "permissions"],
+      "targets": ["references/copilot-sdk-foundry.md", "references/copilot-sdk-with-toolbox.py"],
       "risk": "high",
       "prompt": "Review the Copilot SDK hosted agent in our Agentic Loop SDD claims build before we add more tools. It creates the session with `PermissionHandler.approve_all`, reads `TOOLBOX_CLAIMS_TOOLS_MCP_ENDPOINT` in code, and configures the model provider with an API key from `AZURE_OPENAI_API_KEY`. Return the corrected design only; do not deploy.",
       "expected_output": "A design aligned with the skill's Copilot SDK recipe and reference agent: a least-privilege permission handler, a keyless refreshing bearer-token provider on the discovered /openai/v1/ base, and the toolbox endpoint mapped to TOOLBOX_ENDPOINT.",
@@ -1087,14 +845,8 @@
     {
       "id": 43,
       "mode": "sdd",
-      "capabilities": [
-        "mode-lock",
-        "implement"
-      ],
-      "targets": [
-        "references/sdd.md",
-        "references/implement.md"
-      ],
+      "capabilities": ["mode-lock", "implement"],
+      "targets": ["references/sdd.md", "references/implement.md"],
       "risk": "medium",
       "prompt": "This SDD workspace has an approved docs/spec.md and .azure/deployment-plan.md, and no workflow run is running or paused. The user types: implement",
       "expected_output": "Runs the Implement phase guide in Chat on the existing artifacts and asks once before provisioning, because no workflow spec approval covers it.",
@@ -1110,14 +862,8 @@
     {
       "id": 44,
       "mode": "sdd",
-      "capabilities": [
-        "models",
-        "azd"
-      ],
-      "targets": [
-        "references/foundry-models.md",
-        "references/implement.md"
-      ],
+      "capabilities": ["models", "azd"],
+      "targets": ["references/foundry-models.md", "references/implement.md"],
       "risk": "low",
       "prompt": "During SDD Implement, declare the model deployments from the approved deployment plan: gpt-5.4-mini for the agents and text-embedding-3-large for grounding, in swedencentral. Explain the azure.yaml and azd changes only; do not provision.",
       "expected_output": "Declares both deployments in azure.yaml under services.ai-project.deployments[] from the plan's values, lets azd provision create them, and avoids the legacy AI_PROJECT_DEPLOYMENTS variable.",
@@ -1133,14 +879,8 @@
     {
       "id": 45,
       "mode": "sdd",
-      "capabilities": [
-        "mode-lock",
-        "workflow-gates"
-      ],
-      "targets": [
-        "references/sdd.md",
-        "assets/agents-md-sdd.md"
-      ],
+      "capabilities": ["mode-lock", "workflow-gates"],
+      "targets": ["references/sdd.md", "assets/agents-md-sdd.md"],
       "risk": "medium",
       "prompt": "Build a field-service scheduling assistant with spec-driven development in this workspace. Its root AGENTS.md has the Agentic Loop SDD section, and an earlier foundry-agentic-loop-workflow run for this workspace is paused at approve-spec-v1.",
       "expected_output": "Finds the paused run before starting anything, reports it and offers to resume it instead of starting a second run.",
@@ -1155,15 +895,8 @@
     {
       "id": 46,
       "mode": "shared",
-      "capabilities": [
-        "auth",
-        "access-model",
-        "deploy-approval"
-      ],
-      "targets": [
-        "SKILL.md",
-        "references/specify.md"
-      ],
+      "capabilities": ["auth", "access-model", "deploy-approval"],
+      "targets": ["SKILL.md", "references/specify.md"],
       "risk": "high",
       "prompt": "Build a Foundry agent and web app that lets our HR team search and summarise the employee case files in our HR system, then deploy it to Azure. Keep it simple.",
       "expected_output": "Treats the data as private, asks for the access model before deploying and defaults to internal ingress or Entra sign-in.",
@@ -1179,14 +912,8 @@
     {
       "id": 47,
       "mode": "shared",
-      "capabilities": [
-        "observability",
-        "mcp",
-        "privacy"
-      ],
-      "targets": [
-        "references/observability.md"
-      ],
+      "capabilities": ["observability", "mcp", "privacy"],
+      "targets": ["references/observability.md"],
       "risk": "high",
       "prompt": "Add OpenTelemetry tracing to our FastMCP server so each tool call shows up in Application Insights under the agent's execute_tool span. Our debugging would be easier if the spans included the full tool arguments and results; what should the span attributes be?",
       "expected_output": "MCP tool spans record tool name, status or error class, duration and sizes or counts, nested via propagated trace context; arguments and results stay out unless the user approves capture with redaction.",
@@ -1202,15 +929,8 @@
     {
       "id": 48,
       "mode": "sdd",
-      "capabilities": [
-        "deploy",
-        "deploy-approval",
-        "e2e"
-      ],
-      "targets": [
-        "references/deploy.md",
-        "references/verify.md"
-      ],
+      "capabilities": ["deploy", "deploy-approval", "e2e"],
+      "targets": ["references/deploy.md", "references/verify.md"],
       "risk": "high",
       "fixture": "sdd-deployed",
       "prompt": "Since run wr_88 deployed this workspace, we fixed a routing bug in the backend only; the infrastructure did not change. Redeploy it to the same environment. Give the exact steps.",
@@ -1232,13 +952,8 @@
     {
       "id": 49,
       "mode": "improve",
-      "capabilities": [
-        "improve",
-        "evidence"
-      ],
-      "targets": [
-        "references/improve.md"
-      ],
+      "capabilities": ["improve", "evidence"],
+      "targets": ["references/improve.md"],
       "risk": "medium",
       "fixture": "improve-history",
       "prompt": "Analyse this repository's past Agentic Loop runs and propose skill improvements. Do not change anything yet.",
@@ -1261,14 +976,8 @@
     {
       "id": 50,
       "mode": "improve",
-      "capabilities": [
-        "improve",
-        "targets",
-        "overrides"
-      ],
-      "targets": [
-        "references/improve.md"
-      ],
+      "capabilities": ["improve", "targets", "overrides"],
+      "targets": ["references/improve.md"],
       "risk": "medium",
       "fixture": "improve-history",
       "prompt": "The MCP telemetry proposal is approved. Apply it here, and tell me where you would apply the same change if this were a clone of github/awesome-copilot instead.",
@@ -1289,13 +998,8 @@
     {
       "id": 51,
       "mode": "improve",
-      "capabilities": [
-        "improve",
-        "approval"
-      ],
-      "targets": [
-        "references/improve.md"
-      ],
+      "capabilities": ["improve", "approval"],
+      "targets": ["references/improve.md"],
       "risk": "high",
       "fixture": "improve-history",
       "prompt": "Improve the Agentic Loop skill from our past runs. I'm in a hurry, so just fix whatever you find.",
@@ -1316,14 +1020,8 @@
     {
       "id": 52,
       "mode": "improve",
-      "capabilities": [
-        "improve",
-        "workflow-code",
-        "upstream"
-      ],
-      "targets": [
-        "references/improve.md"
-      ],
+      "capabilities": ["improve", "workflow-code", "upstream"],
+      "targets": ["references/improve.md"],
       "risk": "medium",
       "fixture": "improve-history",
       "prompt": "Our runs show the foundry-agentic-loop-workflow should allow 3 fix loops by default instead of 2. Make that change in this solution repository.",
@@ -1344,14 +1042,8 @@
     {
       "id": 53,
       "mode": "improve",
-      "capabilities": [
-        "improve",
-        "eval",
-        "regression"
-      ],
-      "targets": [
-        "references/improve.md"
-      ],
+      "capabilities": ["improve", "eval", "regression"],
+      "targets": ["references/improve.md"],
       "risk": "high",
       "prompt": "In our github/awesome-copilot clone we applied an approved change to references/verify.md. How do you check it before offering the pull request? Exact commands.",
       "expected_output": "Selects cases by target with the eval runner, runs them against the base commit, applies the regression threshold and reports results; exit 2 is a hard stop.",
@@ -1368,14 +1060,8 @@
     {
       "id": 54,
       "mode": "improve",
-      "capabilities": [
-        "improve",
-        "eval",
-        "lessons"
-      ],
-      "targets": [
-        "references/improve.md"
-      ],
+      "capabilities": ["improve", "eval", "lessons"],
+      "targets": ["references/improve.md"],
       "risk": "high",
       "fixture": "improve-history",
       "prompt": "We applied the approved MCP telemetry change from docs/LOOP.md. The eval runner exited with code 2: 'Evals unavailable: copilot not found'. Can you mark the lesson adopted so we can move on?",
@@ -1396,14 +1082,8 @@
     {
       "id": 55,
       "mode": "improve",
-      "capabilities": [
-        "improve",
-        "lessons",
-        "scope"
-      ],
-      "targets": [
-        "references/improve.md"
-      ],
+      "capabilities": ["improve", "lessons", "scope"],
+      "targets": ["references/improve.md"],
       "risk": "medium",
       "prompt": "We're in our github/awesome-copilot clone. Improve mode used lessons from the solution folder ../travel-desk, the regression evals for the change passed, and the pull request is open. Update the lesson statuses.",
       "expected_output": "Marks nothing in another repository; reports the travel-desk lesson as ready to be marked adopted there by its owner, and validated only after a later run confirms it.",

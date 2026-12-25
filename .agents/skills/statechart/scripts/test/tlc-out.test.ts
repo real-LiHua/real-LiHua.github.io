@@ -9,36 +9,36 @@ import { fileURLToPath } from "node:url";
 import { plainText } from "../backends/plain-text.ts";
 import { readMessages } from "../frontends/messages.ts";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const corpus = path.join(here, "corpus");
-const skip = !process.env.TLA2TOOLS && "set TLA2TOOLS to the path of tla2tools.jar to run TLC";
-const read = (file: string) => fs.readFileSync(file, "utf8");
-const maybe = (file: string) => (fs.existsSync(file) ? read(file) : "");
-const plain = (text: string) => [...plainText(readMessages(text))].join("");
+const here = import.meta.dirname,
+ corpus = path.join(here, "corpus"),
+ skip = !process.env.TLA2TOOLS && "set TLA2TOOLS to the path of tla2tools.jar to run TLC",
+ read = (file: string) => fs.readFileSync(file, "utf8"),
+ maybe = (file: string) => (fs.existsSync(file) ? read(file) : ""),
+ plain = (text: string) => [...plainText(readMessages(text))].join(""),
 
-const steady = (text: string) =>
+ steady = (text: string) =>
   text
-    .replace(/"chart-[0-9a-f]{32}"/g, '"chart"')
-    .replace(/\bfp \d+ and seed -?\d+/g, "fp _ and seed _")
-    .replace(/\[pid: \d+\]/g, "[pid: _]")
-    .replace(/\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/g, "_")
-    .replace(/ \([\d,]+ d?s\/min\)/g, "")
-    .replace(/ in (?:\d+d \d\dh|\d\dh \d\dmin|\d\dmin \d\ds|\d\ds) at /g, " in _ at ");
+    .replaceAll(/"chart-[0-9a-f]{32}"/g, '"chart"')
+    .replaceAll(/\bfp \d+ and seed -?\d+/g, "fp _ and seed _")
+    .replaceAll(/\[pid: \d+\]/g, "[pid: _]")
+    .replaceAll(/\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/g, "_")
+    .replaceAll(/ \([\d,]+ d?s\/min\)/g, "")
+    .replaceAll(/ in (?:\d+d \d\dh|\d\dh \d\dmin|\d\dmin \d\ds|\d\ds) at /g, " in _ at ");
 
 test(
   "each corpus spec's TLC output reads as plain TLC prints it at -workers 1",
-  { skip, concurrency: 4 },
+  { concurrency: 4, skip },
   async (t) => {
     await Promise.all(
       fs.readdirSync(corpus).map((name) =>
         t.test(name, async () => {
-          const dir = path.join(corpus, name);
-          const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-plain-"));
-          const [tool, twin, out] = ["tool", "plain", "out"].map((f) => path.join(tmp, f));
+          const dir = path.join(corpus, name),
+           tmp = fs.mkdtempSync(path.join(os.tmpdir(), "statechart-plain-")),
+           [tool, twin, out] = ["tool", "plain", "out"].map((f) => path.join(tmp, f));
           fs.mkdirSync(tool);
           fs.mkdirSync(twin);
-          const view = path.join(dir, "view.mjs");
-          const child = spawn(
+          const view = path.join(dir, "view.mjs"),
+           child = spawn(
             process.execPath,
             [
               path.join(here, "../statechart.ts"),
@@ -52,8 +52,8 @@ test(
                 ...process.env,
                 JAVA: path.join(here, "java.ts"),
                 STATECHART_JAVA: process.env.JAVA ?? "java",
-                STATECHART_RECORD: tool,
                 STATECHART_PLAIN: twin,
+                STATECHART_RECORD: tool,
               },
               stdio: ["ignore", "ignore", "pipe"],
             },
@@ -79,10 +79,10 @@ test(
           );
           const verdicts = new Set<string>();
           for (const run of runs)
-            if (run.startsWith("verdict-")) verdicts.add(steady(`${read(path.join(twin, run))}\n`));
+            {if (run.startsWith("verdict-")) {verdicts.add(steady(`${read(path.join(twin, run))}\n`));}}
           for (const f of fs.readdirSync(out))
-            if (/^tlc-\w+\.out$/.test(f))
-              assert.ok(verdicts.has(steady(read(path.join(out, f)))), f);
+            {if (/^tlc-\w+\.out$/.test(f))
+              {assert.ok(verdicts.has(steady(read(path.join(out, f)))), f);}}
         }),
       ),
     );

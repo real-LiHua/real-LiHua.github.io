@@ -4,16 +4,16 @@ Read when choosing or revisiting the execution approach. Apply delegation and lo
 
 ## 1. Choose by task properties
 
-| Property | Selection consequence |
-|---|---|
-| Inputs and rules are defined | Ordinary automation may suffice; an LLM is needed only for ambiguous interpretation |
-| All data is available before answering | Consider one call with output validation |
-| Order and permitted transitions are known | A predefined workflow with necessary LLM steps |
-| New observations determine the next step | A bounded agent loop; identify the uncertainty it resolves |
-| Independent workstreams or required context/permission isolation exist | Compare one agent with delegation; sequential dependencies limit parallelism's benefit |
-| Shared mutable state and external effects exist | Assign change and integration owners; more workers increase coordination cost |
-| Long work, pauses, events, or streams | An interaction and recovery contract is needed, not automatically another agent |
-| Team, environment, or model capabilities are constrained | Account for the existing runtime, available tools, and support; demonstrate model suitability on the task |
+| Property                                                               | Selection consequence                                                                                     |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Inputs and rules are defined                                           | Ordinary automation may suffice; an LLM is needed only for ambiguous interpretation                       |
+| All data is available before answering                                 | Consider one call with output validation                                                                  |
+| Order and permitted transitions are known                              | A predefined workflow with necessary LLM steps                                                            |
+| New observations determine the next step                               | A bounded agent loop; identify the uncertainty it resolves                                                |
+| Independent workstreams or required context/permission isolation exist | Compare one agent with delegation; sequential dependencies limit parallelism's benefit                    |
+| Shared mutable state and external effects exist                        | Assign change and integration owners; more workers increase coordination cost                             |
+| Long work, pauses, events, or streams                                  | An interaction and recovery contract is needed, not automatically another agent                           |
+| Team, environment, or model capabilities are constrained               | Account for the existing runtime, available tools, and support; demonstrate model suitability on the task |
 
 For a material decision, compare the baseline and one or two plausible alternatives: `option → requirements covered → expected benefit → cost/risks → why selected or rejected → check → reconsideration trigger`. An obvious small task needs only a brief rationale, without an artificial table. If the user specified a topology as a requirement, preserve it and show tradeoffs.
 
@@ -23,13 +23,13 @@ Compare topologies on the same tasks, data access, criteria, and **aggregate** b
 
 First derive functions from working cases, with input, output, method, state, owner, and permissions. Then choose an execution form, and only afterward boundaries of persistent components. A profession name or separate API does not itself create an agent boundary.
 
-| Form | Sufficient selection rationale |
-|---|---|
-| Deterministic process | Rules define transitions; an individual LLM step does not require model control of the whole process |
-| Tool | A bounded operation with a contract and permissions; its caller owns the goal and result acceptance |
-| Skill/instruction | A repeatable domain method with specified input, context, steps, and verifiable result; an instruction alone does not require a separate runtime |
-| Temporary subagent | A bounded subtask; separate context, parallelism, or permissions provide a verifiable benefit; the parent accepts and integrates the result |
-| Persistent agent/profile | Independent responsibility and a justified execution boundary; explicit state and lifecycle owners, reason for isolation, and coordination cost |
+| Form                     | Sufficient selection rationale                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Deterministic process    | Rules define transitions; an individual LLM step does not require model control of the whole process                                             |
+| Tool                     | A bounded operation with a contract and permissions; its caller owns the goal and result acceptance                                              |
+| Skill/instruction        | A repeatable domain method with specified input, context, steps, and verifiable result; an instruction alone does not require a separate runtime |
+| Temporary subagent       | A bounded subtask; separate context, parallelism, or permissions provide a verifiable benefit; the parent accepts and integrates the result      |
+| Persistent agent/profile | Independent responsibility and a justified execution boundary; explicit state and lifecycle owners, reason for isolation, and coordination cost  |
 
 For a persistent component, check a stable output/decision class, state between runs, independent start/pause/recovery, and separation rationale: permissions, data, context, load, or failure domain. These are decision factors, not a universal formula: isolation or scaling can justify a stateless worker, and a shared owning service may own state. Unknowns do not prove complexity necessary. Identify a simpler alternative and a condition for merging components again.
 

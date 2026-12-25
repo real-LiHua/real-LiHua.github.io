@@ -1,130 +1,226 @@
-import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import test from "node:test";
+import type { AstroIntegrationLogger } from "astro";
 import {
   fetchTelegramSdk,
   telegramSdkFallbackUrl,
   telegramSdkIntegration,
   telegramSdkUrl,
 } from "../../src/lib/telegram-sdk";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-const read = (path: string) => readFile(new URL(path, import.meta.url), "utf8");
+const read = async (filePath: string): Promise<string> =>
+  readFile(new URL(filePath, import.meta.url), "utf8");
 const validSdk = "window.Telegram.WebApp = {};";
-const response = (status: number, body: string) => ({
+const response = (
+  status: number,
+  body: string,
+): {
+  ok: boolean;
+  status: number;
+  text: () => string;
+} => ({
   ok: status >= 200 && status < 300,
   status,
   text: () => body,
 });
 
-test("the Astro build hook fetches the pinned SDK into the public asset", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "telegram-sdk-test-"));
-  const outputPath = join(directory, "nested", "telegram-web-app.js");
-  const calls: [string, RequestInit][] = [];
-  try {
-    const integration = telegramSdkIntegration({
-      fetchImpl: (url, options) => {
-        calls.push([url, options]);
-        return response(200, validSdk);
-      },
-      outputPath,
-    });
-    const hook = integration.hooks["astro:build:start"];
-    assert.ok(hook);
-    await hook({
-      logger: { info() {} },
-      setPrerenderer() {},
-    } as unknown as Parameters<typeof hook>[0]);
+const createLogger = (): AstroIntegrationLogger => ({
+  close: vi.fn<() => void>(),
+  debug: vi.fn<() => void>(),
+  error: vi.fn<() => void>(),
+  flush: vi.fn<() => void>(),
+  fork: (): AstroIntegrationLogger => createLogger(),
+  info: vi.fn<() => void>(),
+  label: "test",
+  options: { destination: { write: vi.fn<() => void>() }, level: "info" },
+  warn: vi.fn<() => void>(),
+});
 
-    assert.deepEqual(calls, [
-      [telegramSdkUrl, { credentials: "omit", referrerPolicy: "no-referrer" }],
-    ]);
-    assert.equal(await readFile(outputPath, "utf8"), validSdk);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
+const makeNetworkFallbackFetch =
+  (urls: string[]): ((url: string) => ReturnType<typeof response>) =>
+  (url: string) => {
+    urls.push(url);
+    if (url === telegramSdkUrl) {
+      throw new Error("network down");
+    }
+    return response(200, validSdk);
+  };
+
+const makeStatusFallbackFetch = (url: string): ReturnType<typeof response> =>
+  url === telegramSdkUrl ? response(503, validSdk) : response(200, validSdk);
+
+const makeDoubleFailureFetch = (url: string): ReturnType<typeof response> =>
+  response(url === telegramSdkUrl ? 503 : 404, validSdk);
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const readPackageJson = async (filePath: string): Promise<Record<string, unknown>> => {
+  const parsed: unknown = JSON.parse(await read(filePath));
+  if (!isRecord(parsed)) {
+    throw new Error(`${filePath} is not a JSON object`);
   }
-});
+  return parsed;
+};
 
-test("falls back to the mirror when the pinned URL fails", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "telegram-sdk-fallback-"));
-  const outputPath = join(directory, "telegram-web-app.js");
-  const urls: string[] = [];
-  try {
-    await fetchTelegramSdk({
-      fetchImpl: (url) => {
-        urls.push(url);
-        if (url === telegramSdkUrl) {
-          throw new Error("network down");
-        }
-        return response(200, validSdk);
-      },
-      outputPath,
-    });
-
-    assert.deepEqual(urls, [telegramSdkUrl, telegramSdkFallbackUrl]);
-    assert.equal(await readFile(outputPath, "utf8"), validSdk);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
+const readScripts = async (filePath: string): Promise<Record<string, string | undefined>> => {
+  const parsed = await readPackageJson(filePath);
+  const { scripts } = parsed;
+  if (!isRecord(scripts)) {
+    return {};
   }
-});
-
-test("falls back to the mirror when the pinned URL returns an error", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "telegram-sdk-fallback-"));
-  const outputPath = join(directory, "telegram-web-app.js");
-  try {
-    await fetchTelegramSdk({
-      fetchImpl: (url) =>
-        url === telegramSdkUrl ? response(503, validSdk) : response(200, validSdk),
-      outputPath,
-    });
-
-    assert.equal(await readFile(outputPath, "utf8"), validSdk);
-  } finally {
-    await rm(directory, { recursive: true, force: true });
+  const entries: Record<string, string | undefined> = {};
+  for (const [name, value] of Object.entries(scripts)) {
+    entries[name] = typeof value === "string" ? value : undefined;
   }
+  return entries;
+};
+
+describe("telegram-sdk hook", () => {
+  it("the Astro build hook fetches the pinned SDK into the public asset", async () => {
+    expect.hasAssertions();
+
+    const directory = await mkdtemp(path.join(tmpdir(), "telegram-sdk-test-")),
+      outputPath = path.join(directory, "nested", "telegram-web-app.js"),
+      calls: [string, RequestInit][] = [];
+    try {
+      const integration = telegramSdkIntegration({
+          fetchImpl: (url, options) => {
+            calls.push([url, options]);
+            return response(200, validSdk);
+          },
+          outputPath,
+        }),
+        hook = integration.hooks["astro:build:start"];
+
+      expect(hook).toBeDefined();
+
+      await hook!({
+        logger: createLogger(),
+        setPrerenderer: vi.fn<() => void>(),
+      });
+
+      expect(calls).toStrictEqual([
+        [telegramSdkUrl, { credentials: "omit", referrerPolicy: "no-referrer" }],
+      ]);
+      await expect(readFile(outputPath, "utf8")).resolves.toBe(validSdk);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  }, 10_000);
 });
 
-test("reports both failures when the pin and the mirror fail", async () => {
-  const outputPath = join(tmpdir(), `telegram-sdk-double-error-${process.pid}.js`);
-  const pending = fetchTelegramSdk({
-    fetchImpl: (url) => response(url === telegramSdkUrl ? 503 : 404, validSdk),
-    outputPath,
-  });
-  await assert.rejects(pending, /Telegram SDK \(503\).*Telegram SDK \(404\)/u);
+describe("telegram-sdk fetch", () => {
+  it("falls back to the mirror when the pinned URL fails", async () => {
+    expect.hasAssertions();
+
+    const directory = await mkdtemp(path.join(tmpdir(), "telegram-sdk-fallback-")),
+      outputPath = path.join(directory, "telegram-web-app.js"),
+      urls: string[] = [];
+    try {
+      await fetchTelegramSdk({
+        fetchImpl: makeNetworkFallbackFetch(urls),
+        outputPath,
+      });
+
+      expect(urls).toStrictEqual([telegramSdkUrl, telegramSdkFallbackUrl]);
+      await expect(readFile(outputPath, "utf8")).resolves.toBe(validSdk);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  }, 10_000);
+
+  it("falls back to the mirror when the pinned URL returns an error", async () => {
+    expect.hasAssertions();
+
+    const directory = await mkdtemp(path.join(tmpdir(), "telegram-sdk-fallback-")),
+      outputPath = path.join(directory, "telegram-web-app.js");
+    try {
+      await fetchTelegramSdk({
+        fetchImpl: makeStatusFallbackFetch,
+        outputPath,
+      });
+
+      await expect(readFile(outputPath, "utf8")).resolves.toBe(validSdk);
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  }, 10_000);
 });
 
-test("rejects an unsuccessful Telegram SDK response", async () => {
-  const outputPath = join(tmpdir(), `telegram-sdk-error-${process.pid}.js`);
-  const pending = fetchTelegramSdk({
-    fetchImpl: () => response(503, validSdk),
-    outputPath,
-  });
-  await assert.rejects(pending, /Telegram SDK \(503\)/u);
+describe("telegram-sdk errors", () => {
+  it("reports both failures when the pin and the mirror fail", async () => {
+    expect.hasAssertions();
+
+    const outputPath = path.join(tmpdir(), `telegram-sdk-double-error-${process.pid}.js`),
+      pending = fetchTelegramSdk({
+        fetchImpl: makeDoubleFailureFetch,
+        outputPath,
+      });
+
+    await expect(pending).rejects.toThrow(/Telegram SDK \(503\).*Telegram SDK \(404\)/u);
+  }, 10_000);
+
+  it("rejects an unsuccessful Telegram SDK response", async () => {
+    expect.hasAssertions();
+
+    const outputPath = path.join(tmpdir(), `telegram-sdk-error-${process.pid}.js`),
+      pending = fetchTelegramSdk({
+        fetchImpl: () => response(503, validSdk),
+        outputPath,
+      });
+
+    await expect(pending).rejects.toThrow(/Telegram SDK \(503\)/u);
+  }, 10_000);
+
+  it("rejects a response that is not the Telegram SDK", async () => {
+    expect.hasAssertions();
+
+    const outputPath = path.join(tmpdir(), `telegram-sdk-invalid-${process.pid}.js`),
+      pending = fetchTelegramSdk({
+        fetchImpl: () => response(200, "<html>not the SDK</html>"),
+        outputPath,
+      });
+
+    await expect(pending).rejects.toThrow(/not the Telegram SDK/u);
+  }, 10_000);
 });
 
-test("rejects a response that is not the Telegram SDK", async () => {
-  const outputPath = join(tmpdir(), `telegram-sdk-invalid-${process.pid}.js`);
-  const pending = fetchTelegramSdk({
-    fetchImpl: () => response(200, "<html>not the SDK</html>"),
-    outputPath,
-  });
-  await assert.rejects(pending, /not the Telegram SDK/u);
-});
+describe("telegram-sdk static deployment", () => {
+  it("no node script fetches the SDK and the site loads the local asset", async () => {
+    expect.hasAssertions();
 
-test("no node script fetches the SDK and the site loads the local asset", async () => {
-  const packageJson = JSON.parse(await read("../../package.json"));
-  assert.equal(packageJson.scripts.build, "astro build");
-  assert.equal(packageJson.scripts["test:sdk"], undefined);
+    const scripts = await readScripts("../../package.json");
 
-  const config = await read("../../astro.config.ts");
-  assert.match(config, /telegramSdkIntegration\(\)/u);
-  assert.doesNotMatch(config, /fetch-telegram-sdk\.mjs/u);
+    expect(scripts.build).toBe("astro build");
+    expect(scripts["test:sdk"]).toBeUndefined();
 
-  const integration = await read("../../src/lib/telegram-sdk.ts");
-  assert.match(integration, /"astro:build:start"/u);
+    const config = await read("../../astro.config.ts");
 
-  const layout = await read("../../src/layouts/SiteLayout.astro");
-  assert.match(layout, /sdk\.src = "\/telegram-web-app\.js"/u);
-  assert.doesNotMatch(layout, /https:\/\/telegram\.org\/js\/telegram-web-app\.js/u);
+    expect(config).toMatch(/telegramSdkIntegration\(\)/u);
+    expect(config).not.toMatch(/fetch-telegram-sdk\.mjs/u);
+  }, 10_000);
+
+  it("build hook and layout load the local SDK", async () => {
+    expect.hasAssertions();
+
+    const integration = await read("../../src/lib/telegram-sdk.ts");
+
+    expect(integration).toMatch(/"astro:build:start"/u);
+
+    const layout = await read("../../src/layouts/SiteLayout.astro");
+
+    expect(layout).toMatch(/sdk\.src = "\/telegram-web-app\.js"/u);
+    expect(layout).not.toMatch(/https:\/\/telegram\.org\/js\/telegram-web-app\.js/u);
+  }, 10_000);
+
+  it("build script is astro build", async () => {
+    expect.hasAssertions();
+
+    const scripts = await readScripts("../../package.json");
+
+    expect(scripts.build).toBe("astro build");
+  }, 10_000);
 });

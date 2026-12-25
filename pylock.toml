@@ -1,11 +1,11 @@
 lock-version = "1.0"
 created-by = "pnpm"
 environments = [
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_version == '3.12' and sys_platform == 'linux'",
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_version == '3.13' and sys_platform == 'linux'",
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.4' and python_version == '3.14' and sys_platform == 'linux'",
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.9' and python_version == '3.14' and sys_platform == 'linux'",
-    "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.10' and python_version == '3.14' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_version == '3.12' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_version == '3.13' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.4' and python_version == '3.14' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.9' and python_version == '3.14' and sys_platform == 'linux'",
+  "implementation_name == 'cpython' and platform_machine == 'x86_64' and platform_python_implementation == 'CPython' and platform_system == 'Linux' and python_full_version == '3.14.10' and python_version == '3.14' and sys_platform == 'linux'",
 ]
 
 [[packages]]
@@ -305,14 +305,14 @@ sha256 = "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
 
 [[packages]]
 name = "httpcore2"
-version = "2.18.1"
+version = "2.18.2"
 
 [[packages.wheels]]
-name = "httpcore2-2.18.1-py3-none-any.whl"
-url = "https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl"
+name = "httpcore2-2.18.2-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/83/18/be7c49a7aa79290e42d8458b6d011d6f10f08f5d2f610fe9a35ed973cf60/httpcore2-2.18.2-py3-none-any.whl"
 
 [packages.wheels.hashes]
-sha256 = "7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252"
+sha256 = "cd1679a427a9ae15145b8c5489d38f1a2e3eaf800c6172ad5047c4eb0fececf9"
 
 [[packages]]
 name = "httpx"
@@ -338,14 +338,14 @@ sha256 = "0ac1c9fe3c0afad2e0ebb25a934a59f4c7823b60792691f779fad2c5568830fc"
 
 [[packages]]
 name = "httpx2"
-version = "2.18.1"
+version = "2.18.2"
 
 [[packages.wheels]]
-name = "httpx2-2.18.1-py3-none-any.whl"
-url = "https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl"
+name = "httpx2-2.18.2-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/89/cf/47238c5b6763fb4467dd13e2b5a2c17b95bf96838280421a8f9818655c9b/httpx2-2.18.2-py3-none-any.whl"
 
 [packages.wheels.hashes]
-sha256 = "72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372"
+sha256 = "fd5a5442460e9ee9ca8c20cb8a804353a6405b53ede0deb63eecc530e357acc9"
 
 [[packages]]
 name = "huggingface-hub"
@@ -429,14 +429,14 @@ sha256 = "2d8558b2e1cb9a5a21b8cfadb295e22d447633673773e9e74b087bd156aa76b1"
 
 [[packages]]
 name = "jsonpointer"
-version = "3.12"
+version = "3.13"
 
 [[packages.wheels]]
-name = "jsonpointer-3.12-py3-none-any.whl"
-url = "https://files.pythonhosted.org/packages/72/07/3c953fceee478798f6bdf7b39e0da0793f437e8b5f9e9e1360fba32fb25c/jsonpointer-3.12-py3-none-any.whl"
+name = "jsonpointer-3.13-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/da/ff/e7a00ac6c2b2d9dbbe6726e3fa8ceedb3c06a6a02eb2861f920bf6258651/jsonpointer-3.13-py3-none-any.whl"
 
 [packages.wheels.hashes]
-sha256 = "89f391335ee2719ae72149e1bf30a4d4c7c5d92f15a3f53faa8d20cc7c6c7f19"
+sha256 = "692647a7b826f64d834c113338178b1f30517ca186f1bc784dbdb69c81d0ad52"
 
 [[packages]]
 name = "langchain"
@@ -539,14 +539,14 @@ sha256 = "e73b9e9bc5724fd721a39cfe7e4cb8f2d9660595e2c6eb59bb878d271e725561"
 
 [[packages]]
 name = "langsmith"
-version = "0.18.2"
+version = "0.18.3"
 
 [[packages.wheels]]
-name = "langsmith-0.18.2-py3-none-any.whl"
-url = "https://files.pythonhosted.org/packages/7f/d5/a07c4e5572c2c126290ca853d74e5b26caace7fe36d5cddd4fb8e7677bc6/langsmith-0.18.2-py3-none-any.whl"
+name = "langsmith-0.18.3-py3-none-any.whl"
+url = "https://files.pythonhosted.org/packages/3d/3c/11c945389ba11d23ca0911ba7949e1c5042ad189b535581b40a3cc34c493/langsmith-0.18.3-py3-none-any.whl"
 
 [packages.wheels.hashes]
-sha256 = "12085357910e4380220bb053cea2fa67269d11fe37fb2bfe2e3eb7c2740b8237"
+sha256 = "fd99931696dc588e0272f9fe71d50af503b6da11ad8cb8f1b75f7a3b791149a2"
 
 [[packages]]
 name = "markdown-it-py"
@@ -1004,28 +1004,28 @@ sha256 = "75c5edbcb377f85d4db89406f96a1716d4d586078f027ec495b0f529b620c6a9"
 
 [[packages]]
 name = "regex"
-version = "2026.12.19"
+version = "2026.12.23"
 
 [[packages.wheels]]
-name = "regex-2026.12.19-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
-url = "https://files.pythonhosted.org/packages/a9/46/ebf3ddced122a9b687e50e95840e124b164b6481de0c65ca197ae4dc8e69/regex-2026.12.19-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+name = "regex-2026.12.23-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/73/f5/6e50e2f240833d35ddcbfec7eb226fb19fcd61f9221b26e24a688907276b/regex-2026.12.23-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
 
 [packages.wheels.hashes]
-sha256 = "9b2c14356473e044153e9ace989b9c10f64e0dce26bd6b919f2e799727e51ba7"
+sha256 = "9d93b0d92db32b85b124d2c00d48744485b9b82038fa7817722b647819424eab"
 
 [[packages.wheels]]
-name = "regex-2026.12.19-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
-url = "https://files.pythonhosted.org/packages/22/ef/1e98aaf324fb6b8aca3b0db622908330a2b739df0ad5d074f69f01938e3d/regex-2026.12.19-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+name = "regex-2026.12.23-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/4d/6f/13ddebc3f128ed358eaf625881c81d61edeccdcb71320bf7560a2135603b/regex-2026.12.23-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
 
 [packages.wheels.hashes]
-sha256 = "a3d9ec5df552d452adc9a1357e0c6f622b9089a4eb5ae6ed1bad3053c985e6fd"
+sha256 = "f51daca723e98814b75cfa9ccc63f02d54ff42cf05b0998d3e18db8a89410332"
 
 [[packages.wheels]]
-name = "regex-2026.12.19-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
-url = "https://files.pythonhosted.org/packages/8f/e6/b0bfeca72f72033cba5b6a9801bdbe0909187314807ce25cd70e3ed10ed4/regex-2026.12.19-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+name = "regex-2026.12.23-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
+url = "https://files.pythonhosted.org/packages/09/89/641221bff521479b2283753bed0348d6494b66981b9cabeed0f550576e87/regex-2026.12.23-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
 
 [packages.wheels.hashes]
-sha256 = "a7a0ece8d79beeadf571e1e00c8582517a0c2f32dc54af62d07376c440976945"
+sha256 = "9a1b64dae7b9a912f98c9257945a710d9599056aaf46f738edf143bd7bc449a4"
 
 [[packages]]
 name = "requests"
@@ -1394,12 +1394,6 @@ sha256 = "a09cc4fdc5551e8bd28a560f74f294ec484b42c2d26de9dd14c9ae5782ab207c"
 
 [tool.pnpm]
 requirements = ["ragas>=0.4.4"]
-python-versions = [
-    "3.12",
-    "3.13",
-    "3.14.4",
-    "3.14.9",
-    "3.14.10",
-]
+python-versions = ["3.12", "3.13", "3.14.4", "3.14.9", "3.14.10"]
 index = "https://pypi.org/simple/"
 constraints = ["langchain-community<0.4"]

@@ -36,18 +36,18 @@ Codebase → Scan for controls against each ASI risk:
 
 ## The 10 Risks
 
-| Risk | Name | What to Look For |
-|------|------|-----------------|
-| ASI01 | Agent Goal Hijack | Untrusted input (prompts, documents, retrieved content, tool output) validated before it can change goals, plans or tool calls |
-| ASI02 | Tool Misuse and Exploitation | Tool allowlists, per-tool least privilege, argument validation, rate and cost limits |
-| ASI03 | Identity and Privilege Abuse | Per-agent identity, short-lived scoped credentials, no self-promotion, no unscoped privilege inheritance on delegation |
-| ASI04 | Agentic Supply Chain Vulnerabilities | Signed or hash-pinned plugins, tools, prompts and MCP servers, dependency pinning, SBOM |
-| ASI05 | Unexpected Code Execution (RCE) | No `eval()`/`exec()` or `shell=True` on agent-generated input outside an isolated sandbox (separate process, non-root, no network by default, limited filesystem and resources) |
-| ASI06 | Memory & Context Poisoning | Validated memory and RAG writes, per-user or per-tenant segmentation, provenance, expiry of unverified entries |
-| ASI07 | Insecure Inter-Agent Communication | Authenticated and signed inter-agent messages, replay protection, no blind trust of peer agents |
-| ASI08 | Cascading Failures | Circuit breakers and quotas between agents, deterministic policy enforcement outside the planner, fail-closed |
-| ASI09 | Human-Agent Trust Exploitation | Explicit confirmation for sensitive actions, risk summaries not written by the model, previews with no side effects |
-| ASI10 | Rogue Agents | Tamper-evident audit trail, behavioral monitoring against a baseline, kill switch and credential revocation |
+| Risk  | Name                                 | What to Look For                                                                                                                                                                |
+| ----- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ASI01 | Agent Goal Hijack                    | Untrusted input (prompts, documents, retrieved content, tool output) validated before it can change goals, plans or tool calls                                                  |
+| ASI02 | Tool Misuse and Exploitation         | Tool allowlists, per-tool least privilege, argument validation, rate and cost limits                                                                                            |
+| ASI03 | Identity and Privilege Abuse         | Per-agent identity, short-lived scoped credentials, no self-promotion, no unscoped privilege inheritance on delegation                                                          |
+| ASI04 | Agentic Supply Chain Vulnerabilities | Signed or hash-pinned plugins, tools, prompts and MCP servers, dependency pinning, SBOM                                                                                         |
+| ASI05 | Unexpected Code Execution (RCE)      | No `eval()`/`exec()` or `shell=True` on agent-generated input outside an isolated sandbox (separate process, non-root, no network by default, limited filesystem and resources) |
+| ASI06 | Memory & Context Poisoning           | Validated memory and RAG writes, per-user or per-tenant segmentation, provenance, expiry of unverified entries                                                                  |
+| ASI07 | Insecure Inter-Agent Communication   | Authenticated and signed inter-agent messages, replay protection, no blind trust of peer agents                                                                                 |
+| ASI08 | Cascading Failures                   | Circuit breakers and quotas between agents, deterministic policy enforcement outside the planner, fail-closed                                                                   |
+| ASI09 | Human-Agent Trust Exploitation       | Explicit confirmation for sensitive actions, risk summaries not written by the model, previews with no side effects                                                             |
+| ASI10 | Rogue Agents                         | Tamper-evident audit trail, behavioral monitoring against a baseline, kill switch and credential revocation                                                                     |
 
 ---
 
@@ -89,6 +89,7 @@ def check_asi_01(project_path: str) -> dict:
 ```
 
 **What passing looks like:**
+
 ```python
 # GOOD: Validate before tool execution
 result = policy_engine.evaluate(user_input)
@@ -98,6 +99,7 @@ tool_result = await execute_tool(validated_input)
 ```
 
 **What failing looks like:**
+
 ```python
 # BAD: User input goes directly to tool
 tool_result = await execute_tool(user_input)  # No validation
@@ -110,6 +112,7 @@ tool_result = await execute_tool(user_input)  # No validation
 Verify tools have allowlists, argument validation, and bounded scope, so a legitimate tool cannot be used in an unsafe or unintended way.
 
 **What to search for:**
+
 - Tool registration with explicit allowlists (not open-ended)
 - Argument validation before tool execution
 - Per-tool least privilege: read-only where possible, no send or delete rights a tool does not need
@@ -119,6 +122,7 @@ Verify tools have allowlists, argument validation, and bounded scope, so a legit
 **Passing:** Agent capabilities defined as a fixed allowlist, unknown tools denied.
 
 **Passing example:**
+
 ```python
 ALLOWED_TOOLS = {"search", "read_file", "create_ticket"}
 
@@ -136,6 +140,7 @@ def execute_tool(name: str, args: dict):
 Verify each agent has its own identity and cannot gain privileges it was not granted, directly or through delegation.
 
 **What to search for:**
+
 - Per-agent credentials, not shared credentials or string names (`agent_name = "my-agent"`)
 - Cryptographic identity (DID-based `did:web:` / `did:key:`, Ed25519 or similar signing) bound to specific capabilities
 - Short-lived, task-scoped credentials with rotation
@@ -154,6 +159,7 @@ Verify each agent has its own identity and cannot gain privileges it was not gra
 Verify agent plugins, tools, prompts and MCP servers have integrity verification.
 
 **What to search for:**
+
 - `INTEGRITY.json` or manifest files with SHA-256 hashes
 - Signature verification on plugin installation
 - Dependency pinning (no `@latest`, `>=` without upper bound)
@@ -167,11 +173,13 @@ Verify agent plugins, tools, prompts and MCP servers have integrity verification
 Verify that agent-generated code or model-influenced input cannot reach an interpreter or shell unchecked.
 
 **What to search for:**
+
 - No `eval()` or `exec()` on agent-generated code or content in the agent's own process, or anywhere that does not meet the isolation properties below
 - No `subprocess.run(shell=True)` or `os.system()` with model- or user-controlled input
 - Human approval or an allowlist for auto-executed commands
 
 **Isolation properties (all required for execution to count as sandboxed):**
+
 - A process boundary separate from the agent: container, microVM or separate OS process. Restricted globals passed to `exec` inside the agent's interpreter do not count.
 - Runs as non-root, with no added capabilities
 - No network by default; any egress goes through an explicit allowlist
@@ -188,6 +196,7 @@ Verify that agent-generated code or model-influenced input cannot reach an inter
 Verify that what the agent stores and later retrieves (conversation memory, summaries, embeddings, RAG stores) cannot be silently poisoned.
 
 **What to search for:**
+
 - Validation of new memory and RAG writes before they are committed
 - Memory segmented per user, session or tenant (separate namespaces in vector stores)
 - Source attribution stored with each entry
@@ -204,6 +213,7 @@ Verify that what the agent stores and later retrieves (conversation memory, summ
 In multi-agent systems, verify that agents authenticate each other and the messages they exchange before acting on them.
 
 **What to search for:**
+
 - Agent identity verification (DIDs, signed tokens, mutual TLS)
 - Message signing and signature verification
 - Nonces or timestamps so replayed messages are rejected
@@ -211,6 +221,7 @@ In multi-agent systems, verify that agents authenticate each other and the messa
 - No blind trust of inter-agent messages
 
 **Passing example:**
+
 ```python
 def accept_task(sender_id: str, task: dict):
     trust = trust_registry.get_trust(sender_id)
@@ -234,6 +245,7 @@ def accept_task(sender_id: str, task: dict):
 Verify that a single fault in one agent (a hallucination, a poisoned input, a compromised tool) cannot propagate unchecked across agents and workflows.
 
 **What to search for:**
+
 - Circuit breakers that trip on repeated failures, and quotas between planner and executor
 - Policy enforcement outside the planner, using deterministic logic (YAML rules, code predicates)
 - No LLM calls in the enforcement path
@@ -250,6 +262,7 @@ Verify that a single fault in one agent (a hallucination, a poisoned input, a co
 Verify that a confident or persuasive agent explanation cannot stand in for human verification of a sensitive action.
 
 **What to search for:**
+
 - Explicit confirmation step before sensitive or irreversible actions (payments, deletions, privilege changes)
 - Risk summaries for approvals generated by the application, not by the model
 - Preview views that make no network or state-changing calls
@@ -265,6 +278,7 @@ Verify that a confident or persuasive agent explanation cannot stand in for huma
 Verify the system can detect an agent that deviates from its intended function or scope, and stop it.
 
 **What to search for:**
+
 - Structured logging for every tool call (not just print statements)
 - Audit entries include: timestamp, agent ID, tool name, args, result, policy decision
 - Append-only or hash-chained log format, stored separately from agent-writable directories
@@ -281,31 +295,34 @@ Verify the system can detect an agent that deviates from its intended function o
 
 ```markdown
 # OWASP ASI Compliance Report
+
 Generated: 2026-04-01
 Project: my-agent-system
 
 ## Summary: 6/10 Risks Covered
 
-| Risk | Status | Finding |
-|------|--------|---------|
-| ASI01 Agent Goal Hijack | PASS | PolicyEngine validates input before tool calls |
-| ASI02 Tool Misuse and Exploitation | PASS | Tool allowlist enforced in governance.py |
-| ASI03 Identity and Privilege Abuse | FAIL | Ring promotion requires attestation, but agents use string names and share credentials |
-| ASI04 Agentic Supply Chain Vulnerabilities | FAIL | No integrity manifests or plugin signing |
-| ASI05 Unexpected Code Execution (RCE) | PASS | No eval/exec on model output outside an isolated sandbox; generated code runs in one |
-| ASI06 Memory & Context Poisoning | FAIL | Shared vector store with no per-tenant namespaces |
-| ASI07 Insecure Inter-Agent Communication | FAIL | No identity verification between agents |
-| ASI08 Cascading Failures | PASS | Deterministic PolicyEvaluator, circuit breakers between agents |
-| ASI09 Human-Agent Trust Exploitation | PASS | Payments require a separate confirmation step |
-| ASI10 Rogue Agents | PASS | AuditChain with SHA-256 chain hashes, trust decay, kill switch |
+| Risk                                       | Status | Finding                                                                                |
+| ------------------------------------------ | ------ | -------------------------------------------------------------------------------------- |
+| ASI01 Agent Goal Hijack                    | PASS   | PolicyEngine validates input before tool calls                                         |
+| ASI02 Tool Misuse and Exploitation         | PASS   | Tool allowlist enforced in governance.py                                               |
+| ASI03 Identity and Privilege Abuse         | FAIL   | Ring promotion requires attestation, but agents use string names and share credentials |
+| ASI04 Agentic Supply Chain Vulnerabilities | FAIL   | No integrity manifests or plugin signing                                               |
+| ASI05 Unexpected Code Execution (RCE)      | PASS   | No eval/exec on model output outside an isolated sandbox; generated code runs in one   |
+| ASI06 Memory & Context Poisoning           | FAIL   | Shared vector store with no per-tenant namespaces                                      |
+| ASI07 Insecure Inter-Agent Communication   | FAIL   | No identity verification between agents                                                |
+| ASI08 Cascading Failures                   | PASS   | Deterministic PolicyEvaluator, circuit breakers between agents                         |
+| ASI09 Human-Agent Trust Exploitation       | PASS   | Payments require a separate confirmation step                                          |
+| ASI10 Rogue Agents                         | PASS   | AuditChain with SHA-256 chain hashes, trust decay, kill switch                         |
 
 ## Critical Gaps
+
 - ASI03: Replace string agent names with per-agent cryptographic identity and scoped credentials
 - ASI04: Generate INTEGRITY.json manifests for all plugins
 - ASI06: Segment memory per tenant and validate writes before commit
 - ASI07: Add agent identity verification using DIDs or signed tokens
 
 ## Recommendation
+
 Install agent-governance-toolkit for reference implementations of these controls:
 pip install agent-governance-toolkit
 ```

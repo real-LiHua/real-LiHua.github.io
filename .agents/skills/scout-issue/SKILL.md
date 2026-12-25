@@ -35,6 +35,7 @@ recognize a request to discover and rank contribution opportunities. If
 detected, activate this pipeline instead of normal chat.
 
 **Examples:**
+
 - `/scout-issue`
 - `/scout-issue rust`
 - `/scout-issue beginner-friendly`
@@ -72,6 +73,7 @@ re-ask after a clarification. If the user gives no special requirements, do not
 filter on assignment or linked-PR status.
 
 **Output:**
+
 ```
 Experience: [level]
 Languages: [list]
@@ -130,11 +132,13 @@ gh issue list --state open --label "good first issue" --limit 50
 Only apply filters that match the user's explicit preferences.
 
 Remove issues that:
+
 - Are assigned, **only** when special requirements include "No active PRs
   (unclaimed work only)".
 - Are clearly outside the user's stated skill set.
 
 Keep these for Phase 3 as weighted evidence, not automatic rejection:
+
 - Issues with linked PRs (an **open** linked PR is competing work; closed or
   reverted PRs are evidence only).
 - Inactive issues (no activity for 6+ months) unless there is evidence of
@@ -152,6 +156,7 @@ Keep these for Phase 3 as weighted evidence, not automatic rejection:
 **Goal:** Apply eligibility gates, score candidates, and rank them.
 
 For each candidate:
+
 ```bash
 gh issue view ISSUE_NUM
 gh issue view ISSUE_NUM --comments
@@ -161,6 +166,7 @@ find . -name "*test*" -type f | head -5
 ```
 
 **Eligibility gates (all must pass before scoring):**
+
 - The issue is open and still matches the user's hard constraints.
 - When the user requested unclaimed work, the issue is unassigned and has no
   open linked PR.
@@ -197,6 +203,7 @@ the issue-only candidate pool size and any issues excluded for competing PRs,
 assignments, or hard constraints.
 
 **Rules:**
+
 - Show top 5 issues maximum.
 - Explain why each issue matches and note concerns.
 - Separate evidence from inference; never claim an issue "will definitely be

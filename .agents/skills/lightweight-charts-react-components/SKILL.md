@@ -53,10 +53,7 @@ import {
 export function SimpleLineChart({ data }: { data: LineData<UTCTimestamp>[] }) {
   return (
     // autoSize follows the container, which needs a nonzero height.
-    <Chart
-      options={{ autoSize: true }}
-      containerProps={{ style: { height: 300, width: "100%" } }}
-    >
+    <Chart options={{ autoSize: true }} containerProps={{ style: { height: 300, width: "100%" } }}>
       <LineSeries data={data} />
       <TimeScale>
         <TimeScaleFitContentTrigger deps={[]} />

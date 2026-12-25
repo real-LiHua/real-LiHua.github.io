@@ -1,6 +1,6 @@
 ---
 name: x-twitter-scraper
-description: 'Build GitHub Copilot workflows with Xquik X API SDKs, REST endpoints, hosted Apify Actor runs, MCP tools, TweetClaw OpenClaw plugin installs, signed webhooks, tweet search, user lookup, follower exports, media actions, and agent automation.'
+description: "Build GitHub Copilot workflows with Xquik X API SDKs, REST endpoints, hosted Apify Actor runs, MCP tools, TweetClaw OpenClaw plugin installs, signed webhooks, tweet search, user lookup, follower exports, media actions, and agent automation."
 ---
 
 # X Twitter Scraper
@@ -72,10 +72,10 @@ Do not treat an extraction-backed follower export as a free public read. Direct,
 
 Use the Apify path when a workflow needs hosted runs, datasets, schedules, or Apify-native orchestration.
 
-| Need | Actor | REST ID |
-|---|---|---|
-| Tweets, search, timelines, lists, articles, replies, quotes, threads, retweeters, or best-effort favoriters | `xquik/x-tweet-scraper` | `xquik~x-tweet-scraper` |
-| Followers, following, verified followers, list members, list subscribers, or community members | `xquik/x-follower-scraper` | `xquik~x-follower-scraper` |
+| Need                                                                                                        | Actor                      | REST ID                    |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------- |
+| Tweets, search, timelines, lists, articles, replies, quotes, threads, retweeters, or best-effort favoriters | `xquik/x-tweet-scraper`    | `xquik~x-tweet-scraper`    |
+| Followers, following, verified followers, list members, list subscribers, or community members              | `xquik/x-follower-scraper` | `xquik~x-follower-scraper` |
 
 Authenticate with an Apify API token. Keep it in `APIFY_API_TOKEN`. Fetch the current input schema from the relevant Actor page before selecting fields.
 

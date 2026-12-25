@@ -15,6 +15,7 @@ test("reader pages do not request fonts from external providers", async ({ page 
   });
 
   await page.goto("/");
+
   await expect(page.getByRole("heading", { name: "最近的文章" })).toBeVisible();
   expect(externalFontRequests).toEqual([]);
 });

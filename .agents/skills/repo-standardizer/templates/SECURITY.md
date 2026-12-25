@@ -17,9 +17,9 @@ You should receive a response within 7 days. Please include:
 
 ## Supported versions
 
-| Version | Supported |
-|---------|-----------|
-| latest  | ✅ |
+| Version | Supported        |
+| ------- | ---------------- |
+| latest  | ✅               |
 | older   | ❌ (best effort) |
 
 ## Disclosure

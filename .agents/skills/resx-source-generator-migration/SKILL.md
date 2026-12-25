@@ -1,6 +1,6 @@
 ---
 name: resx-source-generator-migration
-description: 'Migrates a project that uses checked-in .designer.cs files behind .resx to using a source-generator instead'
+description: "Migrates a project that uses checked-in .designer.cs files behind .resx to using a source-generator instead"
 disable-model-invocation: true
 ---
 
@@ -116,6 +116,7 @@ It would become:
 **Before starting the migration, present these options to the user:**
 
 1. **PREFERRED:** Drop the `CustomToolNamespace` metadata and accept the default generated namespace and class name. This may require fixups to source code that referenced the old generated code-behind file. Without `ClassName` metadata, the source-generated class will be in the `<RootNamespace>.<RelativeFolderPath>` namespace and named after the resx filename. Consider adding a using alias to affected files:
+
    ```csharp
    using SomeResourceFile = FullNamespace.TypeName;
    ```
@@ -125,6 +126,7 @@ It would become:
 ### Resolving namespace/type conflicts
 
 When the compiler emits an error about a type and namespace sharing the same name (where the identifier matches a directory name containing a .resx file):
+
 - Move the .resx file outside that folder to remove the conflicting namespace declaration, OR
 - Fully qualify the type reference to resolve the build break.
 

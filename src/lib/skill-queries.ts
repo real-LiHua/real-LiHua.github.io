@@ -120,29 +120,24 @@ export const SKILL_QUERIES: Record<string, readonly string[]> = {
     "Set up Husky pre-commit hooks",
     "Add lint-staged and type checking on commit",
   ],
+  "setup-ts-deep-modules": [
+    "Set up TypeScript deep modules",
+    "Configure module resolution for deep imports",
+  ],
   shadcn: [
     "Add a shadcn component to my app",
     "Switch this project to a shadcn preset",
     "Build a design system with shadcn/ui",
-  ],
-  "to-tickets": ["Break this plan into tickets", "Turn this spec into tracer-bullet tickets"],
-  "transitions-dev": [
-    "Add a dropdown transition",
-    "Animate the modal opening",
-    "Make the toast stack animate in",
-  ],
-  "transitions-polish": [
-    "Polish my transitions",
-    "Tighten the durations and easing on these animations",
   ],
   "skill-creator": [
     "Create a new agent skill from scratch",
     "Optimize a skill's description for better triggering",
     "Benchmark skill performance with evals",
   ],
-  "setup-ts-deep-modules": [
-    "Set up TypeScript deep modules",
-    "Configure module resolution for deep imports",
+  tdd: [
+    "Write a failing test first",
+    "Implement the feature to make the test pass",
+    "Refactor with tests as safety net",
   ],
   teach: [
     "Create a learning mission for this codebase",
@@ -154,10 +149,15 @@ export const SKILL_QUERIES: Record<string, readonly string[]> = {
     "Generate a decision questionnaire from a proposal",
   ],
   "to-spec": ["Convert this idea into a spec", "Write a spec from these requirements"],
-  tdd: [
-    "Write a failing test first",
-    "Implement the feature to make the test pass",
-    "Refactor with tests as safety net",
+  "to-tickets": ["Break this plan into tickets", "Turn this spec into tracer-bullet tickets"],
+  "transitions-dev": [
+    "Add a dropdown transition",
+    "Animate the modal opening",
+    "Make the toast stack animate in",
+  ],
+  "transitions-polish": [
+    "Polish my transitions",
+    "Tighten the durations and easing on these animations",
   ],
   triage: ["Triage this issue", "Move this pull request through triage states"],
   unslop: ["Unslop this UI", "This page looks AI-generated, redesign it"],

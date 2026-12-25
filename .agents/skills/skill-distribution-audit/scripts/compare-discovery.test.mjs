@@ -26,7 +26,8 @@ test("duplicates on either side invalidate otherwise equal sets", () => {
   assert.deepEqual(result.unexpected, []);
   assert.equal(result.match, false);
   assert.deepEqual(result.duplicates, {
-    expected: [{ id: "a", count: 2 }], observed: [{ id: "b", count: 2 }],
+    expected: [{ id: "a", count: 2 }],
+    observed: [{ id: "b", count: 2 }],
   });
 });
 
@@ -45,7 +46,7 @@ test("malformed identity collections are rejected instead of coerced", () => {
   }
 });
 
-test("CLI reports exit codes, preserves inputs, and handles invalid JSON and missing files", t => {
+test("CLI reports exit codes, preserves inputs, and handles invalid JSON and missing files", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-discovery-test-"));
   // Remove only this test's newly created temporary directory.
   t.after(() => {
@@ -58,7 +59,8 @@ test("CLI reports exit codes, preserves inputs, and handles invalid JSON and mis
   const observed = path.join(root, "observed.json");
   fs.writeFileSync(expected, '["active-a","active-b"]\n');
   const original = fs.readFileSync(expected);
-  const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8", windowsHide: true });
+  const run = (...args) =>
+    spawnSync(process.execPath, [script, ...args], { encoding: "utf8", windowsHide: true });
   for (const [input, status] of [
     ['["active-b","active-a"]', 0],
     ['["active-a","template"]', 1],
@@ -79,7 +81,7 @@ test("CLI reports exit codes, preserves inputs, and handles invalid JSON and mis
   assert.deepEqual(fs.readdirSync(root).sort(), ["expected.json", "observed.json"]);
 });
 
-test("CLI works through a linked installation directory", t => {
+test("CLI works through a linked installation directory", (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-discovery-test-"));
   const installed = path.join(root, "installed");
   t.after(() => {
@@ -103,11 +105,22 @@ test("CLI works through a linked installation directory", t => {
   const observed = path.join(root, "observed.json");
   fs.writeFileSync(expected, '["active"]');
   const script = path.join(installed, "compare-discovery.mjs");
-  for (const [input, status] of [['["active"]', 0], ['["template"]', 1]]) {
+  for (const [input, status] of [
+    ['["active"]', 0],
+    ['["template"]', 1],
+  ]) {
     fs.writeFileSync(observed, input);
-    const result = spawnSync(process.execPath, [script, expected, observed], { encoding: "utf8", windowsHide: true });
+    const result = spawnSync(process.execPath, [script, expected, observed], {
+      encoding: "utf8",
+      windowsHide: true,
+    });
     assert.equal(result.status, status, result.stderr);
     assert.equal(JSON.parse(result.stdout).match, status === 0);
   }
-  assert.equal(spawnSync(process.execPath, [script, expected, path.join(root, "absent.json")], { windowsHide: true }).status, 2);
+  assert.equal(
+    spawnSync(process.execPath, [script, expected, path.join(root, "absent.json")], {
+      windowsHide: true,
+    }).status,
+    2,
+  );
 });

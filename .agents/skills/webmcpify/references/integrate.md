@@ -13,18 +13,27 @@ Applies to plain HTML, SSG-emitted, server-rendered, and framework-rendered
 Annotate the existing form; do not restructure it.
 
 ```html
-<form toolname="request_quote"
-      tooldescription="Requests a project quote. A team member replies within one business day."
-      action="/contact" method="post">
+<form
+  toolname="request_quote"
+  tooldescription="Requests a project quote. A team member replies within one business day."
+  action="/contact"
+  method="post"
+>
   <label for="email">Email</label>
-  <input type="email" id="email" name="email" required
-         toolparamdescription="Email address for the reply">
+  <input
+    type="email"
+    id="email"
+    name="email"
+    required
+    toolparamdescription="Email address for the reply"
+  />
   <!-- …existing fields, each with label[for] + name + toolparamdescription… -->
   <button type="submit">Request quote</button>
 </form>
 ```
 
 Rules:
+
 - The browser derives the JSON Schema from the controls — every control needs
   `name`, a resolvable description (`toolparamdescription` → `label[for]` text →
   `aria-description`), and correct HTML constraints. Radio groups: description on
@@ -35,10 +44,11 @@ Rules:
   agent — the most common integration bug is a swallowed submit:
 
 ```js
-form.addEventListener('submit', (e) => {
+form.addEventListener("submit", (e) => {
   e.preventDefault();
-  const result = doSubmit(new FormData(e.target))
-    .then(() => 'Request received. Reply within one business day.');
+  const result = doSubmit(new FormData(e.target)).then(
+    () => "Request received. Reply within one business day.",
+  );
   if (e.agentInvoked) e.respondWith(result); // pass the PROMISE, not a value
 });
 ```
@@ -66,8 +76,12 @@ form.addEventListener('submit', (e) => {
 
   ```tsx
   const native = e.nativeEvent as SubmitEvent;
-  if (native.agentInvoked) native.respondWith?.(doSubmit(new FormData(e.currentTarget))
-    .then(() => 'Request received. Reply within one business day.'));
+  if (native.agentInvoked)
+    native.respondWith?.(
+      doSubmit(new FormData(e.currentTarget)).then(
+        () => "Request received. Reply within one business day.",
+      ),
+    );
   ```
 
   Pass the PROMISE of the result string, not an already-resolved value.
@@ -78,24 +92,26 @@ Use the vendored runtime (`runtime.md`). Tools live in a dedicated module per ap
 (e.g. `src/webmcp/tools.ts`), decoupled from components:
 
 ```ts
-import { createToolScope, dispatchAndWait, singleFlight } from './webmcpify';
+import { createToolScope, dispatchAndWait, singleFlight } from "./webmcpify";
 
 export const searchTicketsTool = {
-  name: 'search_tickets',
-  description: 'Searches tickets in the currently open project and shows results on screen.',
+  name: "search_tickets",
+  description: "Searches tickets in the currently open project and shows results on screen.",
   inputSchema: {
-    type: 'object',
+    type: "object",
     properties: {
-      query: { type: 'string', description: 'Search terms, exactly as the user phrased them.' },
+      query: { type: "string", description: "Search terms, exactly as the user phrased them." },
     },
-    required: ['query'],
+    required: ["query"],
   },
   annotations: { readOnlyHint: true, untrustedContentHint: true, consequentialHint: false },
-  execute: singleFlight(async (input: Record<string, unknown>, options?: ToolExecuteCallbackOptions) => {
-    const q = String(input.query ?? '').trim();
-    if (!q) return 'ERROR: `query` must be a non-empty string.';
-    return dispatchAndWait('webmcp:search_tickets', { query: q }, 10000, options?.signal);
-  }),
+  execute: singleFlight(
+    async (input: Record<string, unknown>, options?: ToolExecuteCallbackOptions) => {
+      const q = String(input.query ?? "").trim();
+      if (!q) return "ERROR: `query` must be a non-empty string.";
+      return dispatchAndWait("webmcp:search_tickets", { query: q }, 10000, options?.signal);
+    },
+  ),
 };
 ```
 
@@ -108,6 +124,7 @@ and never automatically retry an application tool. See [dated compatibility](nat
 > **Native I/O compat** — `getTools()` may return `inputSchema` as a string on older Chrome or an object on current implementations — handle both (`typeof === 'string' ? JSON.parse : id`). Current `executeTool` takes an object; Chrome 150 needs `JSON.stringify(args)`, so use the capability-probe adapter from the verification template rather than retrying a real tool. For `validate:true`, register with `inputSchema` only. Runner LLM envelope: `const raw=t.inputSchema; const schema=typeof raw==='string'?JSON.parse(raw):raw??{type:'object',properties:{}}; const llmTool={function:{parameters:schema}}` — never pass `parameters` through WebMCP.
 
 Key rules:
+
 - **Annotations describe risk; they do not enforce it.** Use
   `consequentialHint: true` only for significant real-world or non-reversible
   effects, and retain the app's real confirmation, authorization, idempotency,
@@ -135,17 +152,18 @@ Key rules:
   ```ts
   execute: async (input) => {
     const route = validateProjectDraft(input); // throws/returns an error before acting
-    const result = { opened: true, surface: 'project-create', route, prefilled: false };
+    const result = { opened: true, surface: "project-create", route, prefilled: false };
     setTimeout(() => {
       openProjectCreation(route); // the same path the visible UI uses
       disposeRouteTools();
     }, 0);
     return result;
-  }
+  };
   ```
 
   `null` remains a browser-owned outcome for a navigating **declarative form**;
   application `execute()` handlers must not manufacture it.
+
 - Validate strictly in code, loosely in schema — and keep **parity with the
   form's native HTML constraints**: when a tool wraps a form, probe the real
   constraints on a detached clone instead of re-implementing them —

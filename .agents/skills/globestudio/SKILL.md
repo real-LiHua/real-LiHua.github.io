@@ -75,29 +75,29 @@ Three cities joined by arcs, on `/looks/topographic`:
 
 Dot color: kept shows `dotColor` and `dotGradient` as set, changed shifts them, ignored paints the look's own ink or palette, and no dots means solid land, colored by `worldFill`.
 
-| id | Name | Feel | Dot color |
-|---|---|---|---|
-| `default` | Default | Clean cartography | kept |
-| `halftone` | Halftone | Newspaper print, browser-rendered | ignored |
-| `risograph` | Risograph | Pink + cyan ink, misregistered on purpose | changed |
-| `newsprint` | Newsprint | CMYK, four plates, rotated like the pros | ignored |
-| `aurora` | Aurora | Northern-lights bands across the planet | changed |
-| `pixel` | Pixel | An 8-bit world atlas | kept |
-| `bayer` | Bayer | Classic-Mac threshold dither | kept |
-| `atkinson` | Atkinson | Atkinson dither, sparser than Bayer | kept |
-| `wireframe` | Wireframe | Edge-traced, like a hand pulled print | ignored |
-| `crt` | CRT | Cathode-ray phosphor glow | kept |
-| `glitch` | Glitch | Signal break, RGB split | kept |
-| `badtv` | Bad TV | Analog tape decay | kept |
-| `bloom` | Bloom | Atmosphere on fire | no dots |
-| `metal` | Metal | Liquid chrome, soft reflections | ignored |
-| `iridescent` | Iridescent | Holographic foil sticker | changed |
-| `pencil` | Pencil | Pencil-traced continents | ignored |
-| `corrupt` | Corrupt | Datamosh corruption, on purpose | changed |
-| `toon` | Toon | Cel-shaded pop-art world | ignored |
-| `threshold` | Threshold | Pure two-tone binary | ignored |
-| `vapor` | Vapor | Synthwave horizon, pastel split | kept |
-| `topographic` | Sonar | Rings on a sonar screen | kept |
+| id            | Name       | Feel                                      | Dot color |
+| ------------- | ---------- | ----------------------------------------- | --------- |
+| `default`     | Default    | Clean cartography                         | kept      |
+| `halftone`    | Halftone   | Newspaper print, browser-rendered         | ignored   |
+| `risograph`   | Risograph  | Pink + cyan ink, misregistered on purpose | changed   |
+| `newsprint`   | Newsprint  | CMYK, four plates, rotated like the pros  | ignored   |
+| `aurora`      | Aurora     | Northern-lights bands across the planet   | changed   |
+| `pixel`       | Pixel      | An 8-bit world atlas                      | kept      |
+| `bayer`       | Bayer      | Classic-Mac threshold dither              | kept      |
+| `atkinson`    | Atkinson   | Atkinson dither, sparser than Bayer       | kept      |
+| `wireframe`   | Wireframe  | Edge-traced, like a hand pulled print     | ignored   |
+| `crt`         | CRT        | Cathode-ray phosphor glow                 | kept      |
+| `glitch`      | Glitch     | Signal break, RGB split                   | kept      |
+| `badtv`       | Bad TV     | Analog tape decay                         | kept      |
+| `bloom`       | Bloom      | Atmosphere on fire                        | no dots   |
+| `metal`       | Metal      | Liquid chrome, soft reflections           | ignored   |
+| `iridescent`  | Iridescent | Holographic foil sticker                  | changed   |
+| `pencil`      | Pencil     | Pencil-traced continents                  | ignored   |
+| `corrupt`     | Corrupt    | Datamosh corruption, on purpose           | changed   |
+| `toon`        | Toon       | Cel-shaded pop-art world                  | ignored   |
+| `threshold`   | Threshold  | Pure two-tone binary                      | ignored   |
+| `vapor`       | Vapor      | Synthwave horizon, pastel split           | kept      |
+| `topographic` | Sonar      | Rings on a sonar screen                   | kept      |
 
 ## Gotchas
 
@@ -154,7 +154,12 @@ import { Globe } from "@globestudio/react";
 const HERO_GLOBE = { v: 3, selection: "continent:Europe", dotColor: "#7dd3fc" };
 
 export const Hero = () => (
-  <Globe look="crt" config={JSON.stringify(HERO_GLOBE)} height={520} title="Dotted globe of Europe" />
+  <Globe
+    look="crt"
+    config={JSON.stringify(HERO_GLOBE)}
+    height={520}
+    title="Dotted globe of Europe"
+  />
 );
 ```
 

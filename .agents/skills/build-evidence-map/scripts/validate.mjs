@@ -4,11 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  canonicalJson,
-  inspectMapContract,
-  receiptPayload,
-} from "./contract.mjs";
+import { canonicalJson, inspectMapContract, receiptPayload } from "./contract.mjs";
 
 function receiptFor(map) {
   const sourceSnapshots = map.sources.map((source) => ({
@@ -36,11 +32,13 @@ export async function validateMapFile(file) {
     map = JSON.parse(await readFile(input, "utf8"));
   } catch (error) {
     return {
-      findings: [{
-        path: "$",
-        rule: "invalid-json",
-        message: `Could not parse JSON: ${error.message}`,
-      }],
+      findings: [
+        {
+          path: "$",
+          rule: "invalid-json",
+          message: `Could not parse JSON: ${error.message}`,
+        },
+      ],
       metrics: { claims: 0, contradictions: 0, evidence: 0, sources: 0, unknowns: 0 },
       receipt: null,
       valid: false,

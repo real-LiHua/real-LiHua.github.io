@@ -29,22 +29,22 @@ Check the installed versions with `azd ext list`. Upgrade only with approval, us
 
 ```yaml
 requiredVersions:
-  azd: '>=1.32.0'
+  azd: ">=1.32.0"
   extensions:
-    azure.ai.agents: '>=1.0.0-beta.17'
-    azure.ai.connections: '>=1.0.0-beta.8'
-    azure.ai.toolboxes: '>=1.0.0-beta.8'
-    azure.ai.skills: '>=1.0.0-beta.1'
+    azure.ai.agents: ">=1.0.0-beta.17"
+    azure.ai.connections: ">=1.0.0-beta.8"
+    azure.ai.toolboxes: ">=1.0.0-beta.8"
+    azure.ai.skills: ">=1.0.0-beta.1"
 name: claims-triage
 services:
-  ai-project:                          # from the scaffold; models live here
+  ai-project: # from the scaffold; models live here
     host: azure.ai.project
     deployments: [...]
-  claims-policy:                       # Foundry skill: folder with SKILL.md
+  claims-policy: # Foundry skill: folder with SKILL.md
     host: azure.ai.skill
     uses: [ai-project]
     archive: skills/claims-policy
-  claims-mcp:                          # FastMCP on Container Apps
+  claims-mcp: # FastMCP on Container Apps
     host: containerapp
     project: src/mcp/claims
     language: python
@@ -54,12 +54,12 @@ services:
     uses: [ai-project, claims-mcp]
     category: RemoteTool
     target: ${MCP_CLAIMS_URL}
-    authType: AgenticIdentityToken     # see "MCP auth"
+    authType: AgenticIdentityToken # see "MCP auth"
     audience: ${MCP_CLAIMS_AUDIENCE}
     env:
       MCP_CLAIMS_URL: ${MCP_CLAIMS_URL}
       MCP_CLAIMS_AUDIENCE: ${MCP_CLAIMS_AUDIENCE}
-  claims-tools:                        # writes TOOLBOX_CLAIMS_TOOLS_MCP_ENDPOINT
+  claims-tools: # writes TOOLBOX_CLAIMS_TOOLS_MCP_ENDPOINT
     host: azure.ai.toolbox
     uses: [ai-project, claims-policy, claims-mcp-conn]
     skills: [{ name: claims-policy }]
@@ -69,7 +69,7 @@ services:
         server_url: ${MCP_CLAIMS_URL}
         connection: claims-mcp-conn
         require_approval: never
-    env: { MCP_CLAIMS_URL: ${MCP_CLAIMS_URL} }
+    env: { MCP_CLAIMS_URL: $, { MCP_CLAIMS_URL } }
   triage-agent:
     host: azure.ai.agent
     project: src/agents/triage-agent
@@ -77,7 +77,7 @@ services:
     # keep kind, name, codeConfiguration, protocols and container from the scaffold
     env:
       AZURE_AI_MODEL_DEPLOYMENT_NAME: ${AZURE_AI_MODEL_DEPLOYMENT_NAME}
-      MODEL_API_BASE_URL: ${MODEL_API_BASE_URL}   # Copilot SDK agents; set after provision
+      MODEL_API_BASE_URL: ${MODEL_API_BASE_URL} # Copilot SDK agents; set after provision
       TOOLBOX_ENDPOINT: ${TOOLBOX_CLAIMS_TOOLS_MCP_ENDPOINT}
   backend:
     host: containerapp
@@ -93,7 +93,7 @@ infra:
   layers:
     - name: foundry
       provider: microsoft.foundry
-      path: infra/foundry              # README.md only
+      path: infra/foundry # README.md only
     - name: app
       provider: bicep
       path: infra/app
@@ -109,6 +109,7 @@ infra:
   3. `azd ai toolbox create <name> --from-file <file>`
 
   See [foundry-toolbox.md](foundry-toolbox.md).
+
 - **MCP auth:** the agent identity calls MCP tools through the connection ([rbac-contract.md](rbac-contract.md)).
   - **Keyless (default):** use `AgenticIdentityToken` with the MCP server's Entra app ID URI as the audience. The MCP server validates the token with Container Apps authentication, which must allow the agents' client IDs ([grants after deploy](#grants-after-deploy)). This needs an Entra app registration, which the deployer creates or which comes from the Microsoft Graph Bicep extension; record each one's display name and app ID in `docs/implementation.md` for teardown. If the tenant blocks app registrations, report the gate as `blocked`.
   - **No auth:** use `authType: None` only for read-only tools over synthetic or public data, with explicit approval. Record it as an assumption in the spec.
@@ -119,15 +120,15 @@ infra:
 
 Pin each AVM module to its latest version. Find it at `https://mcr.microsoft.com/v2/bicep/avm/res/<path>/tags/list`.
 
-| Module or resource | Purpose |
-| --- | --- |
-| `managed-identity/user-assigned-identity` | One identity per app; pass its `AZURE_CLIENT_ID` to the app |
-| `operational-insights/workspace`, `insights/component` | Log Analytics and Application Insights |
+| Module or resource                                                             | Purpose                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `managed-identity/user-assigned-identity`                                      | One identity per app; pass its `AZURE_CLIENT_ID` to the app                                                                                                                                                                                                           |
+| `operational-insights/workspace`, `insights/component`                         | Log Analytics and Application Insights                                                                                                                                                                                                                                |
 | `Microsoft.CognitiveServices/accounts/projects/connections@2025-04-01-preview` | Connects App Insights to the existing project. Set `category: 'AppInsights'`, `target` to the component ID, `authType: 'ApiKey'`, `isSharedToAll: true`, `credentials.key` to the connection string and `metadata: { ApiType: 'Azure', ResourceId: <component ID> }`. |
-| `container-registry/registry` | Basic SKU with the admin user disabled; grant AcrPull to every app identity |
-| `app/managed-environment` | Consumption profile, logs sent to the workspace |
-| `app/container-app` ×n | See [Container app settings](#container-app-settings) |
-| `Microsoft.Authorization/roleAssignments` | One per [RBAC contract](rbac-contract.md) row, such as backend → Foundry User on the account and apps → Monitoring Metrics Publisher. Reference roles by definition ID. |
+| `container-registry/registry`                                                  | Basic SKU with the admin user disabled; grant AcrPull to every app identity                                                                                                                                                                                           |
+| `app/managed-environment`                                                      | Consumption profile, logs sent to the workspace                                                                                                                                                                                                                       |
+| `app/container-app` ×n                                                         | See [Container app settings](#container-app-settings)                                                                                                                                                                                                                 |
+| `Microsoft.Authorization/roleAssignments`                                      | One per [RBAC contract](rbac-contract.md) row, such as backend → Foundry User on the account and apps → Monitoring Metrics Publisher. Reference roles by definition ID.                                                                                               |
 
 ### Container app settings
 

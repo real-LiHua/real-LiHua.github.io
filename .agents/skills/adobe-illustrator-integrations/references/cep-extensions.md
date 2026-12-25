@@ -88,12 +88,12 @@ function drawGrid(settings) {
   // JSON.stringify output is a valid ES3 object literal; escape U+2028 and U+2029,
   // which are legal in JSON strings but not in ES3 string literals.
   const literal = JSON.stringify(settings)
-    .replace(/\u2028/g, '\\u2028')
-    .replace(/\u2029/g, '\\u2029');
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
   return new Promise((resolve) => {
     cs.evalScript(`gridTool.draw(${literal})`, (result) => {
-      if (result === 'EvalScript error.') {
-        resolve({ ok: false, message: 'Host script error. Check jsx/host.jsx for ES3 syntax.' });
+      if (result === "EvalScript error.") {
+        resolve({ ok: false, message: "Host script error. Check jsx/host.jsx for ES3 syntax." });
         return;
       }
       resolve(parseHostResult(result));
@@ -117,42 +117,56 @@ function parseHostResult(text) {
 var gridTool = (function () {
   // JSON string literal: escapes backslash, quote, and every control character.
   function quote(value) {
-    return '"' + String(value).replace(/[\\"\u0000-\u001f]/g, function (ch) {
-      if (ch === '\\' || ch === '"') { return '\\' + ch; }
-      return '\\u' + ('000' + ch.charCodeAt(0).toString(16)).slice(-4);
-    }) + '"';
+    return (
+      '"' +
+      String(value).replace(/[\\"\u0000-\u001f]/g, function (ch) {
+        if (ch === "\\" || ch === '"') {
+          return "\\" + ch;
+        }
+        return "\\u" + ("000" + ch.charCodeAt(0).toString(16)).slice(-4);
+      }) +
+      '"'
+    );
   }
 
   function result(ok, message) {
-    return '{"ok":' + (ok ? 'true' : 'false') + ',"message":' + quote(message) + '}';
+    return '{"ok":' + (ok ? "true" : "false") + ',"message":' + quote(message) + "}";
   }
 
   function toInt(value, min, max) {
-    if (typeof value !== 'number' && typeof value !== 'string') { return null; }
+    if (typeof value !== "number" && typeof value !== "string") {
+      return null;
+    }
     var n = Number(value);
-    if (!isFinite(n) || Math.floor(n) !== n || n < min || n > max) { return null; }
+    if (!isFinite(n) || Math.floor(n) !== n || n < min || n > max) {
+      return null;
+    }
     return n;
   }
 
   function draw(settings) {
     try {
-      if (!settings) { return result(false, 'No settings received.'); }
+      if (!settings) {
+        return result(false, "No settings received.");
+      }
       var rows = toInt(settings.rows, 1, 20);
       var cols = toInt(settings.cols, 1, 10);
-      if (rows === null || cols === null) { return result(false, 'Rows must be 1 to 20 and columns 1 to 10.'); }
+      if (rows === null || cols === null) {
+        return result(false, "Rows must be 1 to 20 and columns 1 to 10.");
+      }
 
       var doc = app.documents.length ? app.activeDocument : app.documents.add();
       var layer = doc.layers.add();
-      layer.name = 'Grid Tool';
+      layer.name = "Grid Tool";
       // Drawing code goes here (see the adobe-illustrator-scripting skill).
-      return result(true, 'Drew ' + rows + ' x ' + cols + '.');
+      return result(true, "Drew " + rows + " x " + cols + ".");
     } catch (e) {
-      return result(false, 'Line ' + e.line + ': ' + e.message);
+      return result(false, "Line " + e.line + ": " + e.message);
     }
   }
 
   return { draw: draw };
-}());
+})();
 ```
 
 Rules that prevent most panel bugs:
@@ -182,10 +196,10 @@ Restart Illustrator afterwards (on macOS, log out and back in if the setting doe
 
 ## Install Folders
 
-| Scope | Windows | macOS |
-| --- | --- | --- |
-| Current user | `C:\Users\<user>\AppData\Roaming\Adobe\CEP\extensions\` | `~/Library/Application Support/Adobe/CEP/extensions/` |
-| All users | `C:\Program Files\Common Files\Adobe\CEP\extensions\` (also `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\`) | `/Library/Application Support/Adobe/CEP/extensions/` |
+| Scope        | Windows                                                                                                                  | macOS                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Current user | `C:\Users\<user>\AppData\Roaming\Adobe\CEP\extensions\`                                                                  | `~/Library/Application Support/Adobe/CEP/extensions/` |
+| All users    | `C:\Program Files\Common Files\Adobe\CEP\extensions\` (also `C:\Program Files (x86)\Common Files\Adobe\CEP\extensions\`) | `/Library/Application Support/Adobe/CEP/extensions/`  |
 
 During development, copy or link the extension folder into the per-user folder. Writing to the all-users folders needs administrator rights.
 
@@ -246,10 +260,10 @@ Extension Manager CC and `ExManCmd` are end of life; use UPIA or the Adobe Marke
 
 ## Common Problems
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
+| Symptom                                | Likely cause                                                                               | Fix                                                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Panel missing from Window > Extensions | Host range excludes this Illustrator version, or the folder is not in an extensions folder | Widen `Host Version`, check the folder path and `ExtensionBundleId` (in Photoshop, CEP panels are under Window > Extensions (Legacy)) |
-| Panel is blank or will not load | Unsigned and `PlayerDebugMode` not set for this CSXS version | Set it under the right `CSXS.<n>` key, or sign the ZXP |
-| `EvalScript error.` | Host `.jsx` syntax error (often ES5+ syntax) or an uncaught throw | Run `host.jsx` alone, keep it ES3, wrap entry points in `try` |
-| Host returns `undefined` | Function name wrong, or `ScriptPath` not loaded | Check `ScriptPath`, call `$.evalFile` on load as a fallback |
-| ZXP installs but panel is blank | Signature problem (symlinks, signed on the other OS) | Re-sign on the target OS without symlinks |
+| Panel is blank or will not load        | Unsigned and `PlayerDebugMode` not set for this CSXS version                               | Set it under the right `CSXS.<n>` key, or sign the ZXP                                                                                |
+| `EvalScript error.`                    | Host `.jsx` syntax error (often ES5+ syntax) or an uncaught throw                          | Run `host.jsx` alone, keep it ES3, wrap entry points in `try`                                                                         |
+| Host returns `undefined`               | Function name wrong, or `ScriptPath` not loaded                                            | Check `ScriptPath`, call `$.evalFile` on load as a fallback                                                                           |
+| ZXP installs but panel is blank        | Signature problem (symlinks, signed on the other OS)                                       | Re-sign on the target OS without symlinks                                                                                             |

@@ -112,6 +112,7 @@ print(f"Generated manifest: {manifest['file_count']} files, "
 ```
 
 **Output (`INTEGRITY.json`):**
+
 ```json
 {
   "plugin_name": "my-plugin",
@@ -181,6 +182,7 @@ else:
 ```
 
 **Output on tampered plugin:**
+
 ```
 FAILED: 3 issue(s)
   MODIFIED: skills/search/SKILL.md
@@ -345,14 +347,14 @@ Run Python in isolated mode from the trusted tools directory. The explicit candi
 
 ## Best Practices
 
-| Practice | Rationale |
-|----------|-----------|
-| **Generate manifest after code review** | Ensures reviewed code matches production code |
-| **Include manifest in the PR** | Reviewers can verify what was hashed |
-| **Verify in CI before deploy** | Catches post-review modifications |
-| **Chain hash for tamper evidence** | Single hash represents entire plugin state |
-| **Hash the assembled package** | Include the agents and skills added during packaging. Keep local caches and repository metadata out of the package. |
-| **Pin all dependency versions** | Unpinned deps = different code on every install |
+| Practice                                | Rationale                                                                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Generate manifest after code review** | Ensures reviewed code matches production code                                                                       |
+| **Include manifest in the PR**          | Reviewers can verify what was hashed                                                                                |
+| **Verify in CI before deploy**          | Catches post-review modifications                                                                                   |
+| **Chain hash for tamper evidence**      | Single hash represents entire plugin state                                                                          |
+| **Hash the assembled package**          | Include the agents and skills added during packaging. Keep local caches and repository metadata out of the package. |
+| **Pin all dependency versions**         | Unpinned deps = different code on every install                                                                     |
 
 ---
 

@@ -32,9 +32,9 @@
  * (empirically verified). Vendor both files side by side in React TSX projects.
  */
 
-import 'react';
+import "react";
 
-declare module 'react' {
+declare module "react" {
   interface FormHTMLAttributes<T> {
     toolname?: string;
     tooldescription?: string;

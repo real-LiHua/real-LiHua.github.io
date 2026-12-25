@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import path from "node:path";
 
 export interface GitTimes {
   createdAt: Date;
@@ -9,29 +9,38 @@ export interface GitTimes {
 const gitTimesCache = new Map<string, GitTimes | null>();
 
 // `git log` lists commits newest first, so the first usable date is the last
-// change and the last usable date is the first commit that touched the file.
+// Change and the last usable date is the first commit that touched the file.
 export const parseGitLogDates = (output: string): GitTimes | null => {
-  const dates = output
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
-    .map((line) => new Date(line))
-    .filter((date) => !Number.isNaN(date.valueOf()));
+  const MIN_LINE_LENGTH = 0,
+    LAST_INDEX = -1,
+    FIRST_INDEX = 0,
+    dates = output
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > MIN_LINE_LENGTH)
+      .map((line) => new Date(line))
+      .filter((date) => !Number.isNaN(date.valueOf()));
 
-  if (dates.length === 0) {
+  if (dates.length === MIN_LINE_LENGTH) {
+    return null;
+  }
+
+  const createdAt = dates.at(LAST_INDEX),
+    updatedAt = dates.at(FIRST_INDEX);
+  if (createdAt === undefined || updatedAt === undefined) {
     return null;
   }
 
   return {
-    createdAt: dates.at(-1)!,
-    updatedAt: dates.at(0)!,
+    createdAt,
+    updatedAt,
   };
 };
 
 export const getGitTimes = (filePath: string, cwd = process.cwd()): GitTimes | null => {
-  const absolutePath = resolve(cwd, filePath);
-  const cacheKey = `${cwd}\0${absolutePath}`;
-  const cached = gitTimesCache.get(cacheKey);
+  const absolutePath = path.resolve(cwd, filePath),
+    cacheKey = `${cwd}\0${absolutePath}`,
+    cached = gitTimesCache.get(cacheKey);
   if (cached !== undefined) {
     return cached;
   }
@@ -48,7 +57,7 @@ export const getGitTimes = (filePath: string, cwd = process.cwd()): GitTimes | n
     times = parseGitLogDates(output);
   } catch {
     // Git may be unavailable, or the file may be untracked. Callers fall back
-    // to the frontmatter publication date.
+    // To the frontmatter publication date.
     times = null;
   }
 

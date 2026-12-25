@@ -10,13 +10,13 @@ const {
   collect,
   collectSchemaErrors,
   validateDocument,
-} = require("./validate-findings.cjs");
+} = require("./validate-findings.cjs"),
 
-const validatorPath = path.join(__dirname, "validate-findings.cjs");
-const CLI_TIMEOUT_MS = 5000;
-const HOSTILE_CLI_TIMEOUT_MS = 15000;
+ validatorPath = path.join(__dirname, "validate-findings.cjs"),
+ CLI_TIMEOUT_MS = 5000,
+ HOSTILE_CLI_TIMEOUT_MS = 15_000;
 // Preload source that hides O_NOFOLLOW and O_NONBLOCK from the validator and
-// reports the given process.platform, as on a platform that does not define them.
+// Reports the given process.platform, as on a platform that does not define them.
 const hideOpenFlagsPreload = (platform) => `
 Object.defineProperty(process, "platform", { value: ${JSON.stringify(platform)} });
 const Module = require("node:module");
@@ -30,81 +30,81 @@ const load = Module._load;
 Module._load = function (request, ...rest) {
   return request === "fs" || request === "node:fs" ? limitedFs : load.call(this, request, ...rest);
 };
-`;
-const UNSAFE_OPEN_ENV = "SECURITY_AUDIT_UNSAFE_OPEN";
-const NO_FOLLOW_REFUSAL = "input: this platform cannot open files without following links (no O_NOFOLLOW). Run in Docker or WSL2, or pass --unsafe-open (SECURITY_AUDIT_UNSAFE_OPEN=1) to use a weaker check at your own risk.";
-const TERMINAL_CONTROL_PAYLOAD = "\u001b\u0007\u0085\u202e\u034f\ufe0f";
+`,
+ NO_FOLLOW_REFUSAL = "input: this platform cannot open files without following links (no O_NOFOLLOW). Run in Docker or WSL2, or pass --unsafe-open (SECURITY_AUDIT_UNSAFE_OPEN=1) to use a weaker check at your own risk.",
+ TERMINAL_CONTROL_PAYLOAD = "\u001B\u0007\u0085\u202E\u034F\uFE0F",
+ UNSAFE_OPEN_ENV = "SECURITY_AUDIT_UNSAFE_OPEN";
 const TERMINAL_CONTROL_BYTES = [
-  Buffer.from([0x1b]),
+  Buffer.from([0x1B]),
   Buffer.from([0x07]),
   Buffer.from("\u0085"),
-  Buffer.from("\u202e"),
-  Buffer.from("\u034f"),
-  Buffer.from("\ufe0f"),
+  Buffer.from("\u202E"),
+  Buffer.from("\u034F"),
+  Buffer.from("\uFE0F"),
 ];
 
 function source(kind = "entrypoint", file = "src/handler.c", line = 10) {
-  return { kind, file, line, scope: "handle", description: "Attacker data reaches the operation." };
+  return { description: "Attacker data reaches the operation.", file, kind, line, scope: "handle" };
 }
 
 function evidence(file = "src/handler.c", line = 10) {
-  return { file, line, description: "The source performs the operation without the required check." };
+  return { description: "The source performs the operation without the required check.", file, line };
 }
 
 function confirmed() {
   return {
-    verdict: "confirmed",
-    fingerprint: "src-handler-missing-check",
-    title: "Missing ownership check",
-    description: "An attacker can reach an operation without the intended ownership check.",
-    root_cause: "handle omits the ownership check before changing the object.",
-    intended_behavior: "Only the object's owner can change it.",
-    trace: [source("entrypoint"), source("propagation", "src/model.c", 20), source("sink", "src/store.c", 30)],
-    evidence: [evidence()],
     conditions: [],
+    confidence: { reason: "The source path and result were reproduced.", score: "high" },
+    description: "An attacker can reach an operation without the intended ownership check.",
+    evidence: [evidence()],
     execution: {
       attacker_perspective: "An unprivileged remote user with their own account.",
-      payloads: ["An object identifier owned by another user."],
       instructions: ["Submit the identifier through the public operation."],
       observed_result: "The other user's object changes.",
+      payloads: ["An object identifier owned by another user."],
     },
+    fingerprint: "src-handler-missing-check",
+    intended_behavior: "Only the object's owner can change it.",
     remediation: { strategy: "Check ownership before the state change." },
+    root_cause: "handle omits the ownership check before changing the object.",
     severity: {
-      likelihood: { score: "medium", reason: "The operation is directly reachable." },
-      impact: { score: "medium", reason: "The attacker changes one protected object." },
+      impact: { reason: "The attacker changes one protected object.", score: "medium" },
+      likelihood: { reason: "The operation is directly reachable.", score: "medium" },
       overall_severity: "medium",
     },
-    confidence: { score: "high", reason: "The source path and result were reproduced." },
+    title: "Missing ownership check",
+    trace: [source("entrypoint"), source("propagation", "src/model.c", 20), source("sink", "src/store.c", 30)],
+    verdict: "confirmed",
   };
 }
 
 function needsValidation() {
   return {
-    verdict: "needs_validation",
+    blockers: ["The generated parser source is absent from this checkout."],
+    claimed_root_cause: "parse_size may pass an unbounded value to allocate.",
+    description: "A parsed size may reach an allocation without a limit.",
+    evidence: [evidence()],
     fingerprint: "src-parser-size-hypothesis",
     title: "Unchecked parsed size",
-    description: "A parsed size may reach an allocation without a limit.",
-    claimed_root_cause: "parse_size may pass an unbounded value to allocate.",
     trace: [source()],
-    evidence: [evidence()],
-    blockers: ["The generated parser source is absent from this checkout."],
     validation_plan: {
-      local: "Generate the parser and submit the smallest input that exceeds the documented limit.",
       deployment: "In an approved test deployment, confirm the request reaches the generated parser and record the bounded observable result.",
+      local: "Generate the parser and submit the smallest input that exceeds the documented limit.",
     },
+    verdict: "needs_validation",
   };
 }
 
 function rejected() {
   return {
-    verdict: "rejected",
-    fingerprint: "src-router-auth-bypass",
-    title: "Authorization bypass in router",
-    description: "The candidate claimed a route bypassed authorization.",
     claimed_root_cause: "dispatch was claimed to skip the authorization wrapper.",
-    trace: [source("sink")],
+    description: "The candidate claimed a route bypassed authorization.",
     evidence: [evidence()],
+    fingerprint: "src-router-auth-bypass",
     reason: "All routes pass through the authorization wrapper before dispatch.",
+    title: "Authorization bypass in router",
+    trace: [source("sink")],
+    verdict: "rejected",
   };
 }
 
@@ -120,9 +120,9 @@ function childEnv(extra = {}) {
 }
 
 function runCli(contents, options = {}) {
-  const { args = [], nodeArgs = [], env = {}, timeout = CLI_TIMEOUT_MS } = options;
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "validate-findings-"));
-  const findingsPath = path.join(directory, "findings.json");
+  const { args = [], nodeArgs = [], env = {}, timeout = CLI_TIMEOUT_MS } = options,
+   directory = fs.mkdtempSync(path.join(os.tmpdir(), "validate-findings-")),
+   findingsPath = path.join(directory, "findings.json");
   try {
     fs.writeFileSync(findingsPath, contents);
     return spawnSync(process.execPath, [...nodeArgs, validatorPath, ...args, findingsPath], {
@@ -131,7 +131,7 @@ function runCli(contents, options = {}) {
       timeout,
     });
   } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(directory, { force: true, recursive: true });
   }
 }
 
@@ -149,7 +149,7 @@ function withTemporaryDirectory(prefix, callback) {
   try {
     return callback(directory);
   } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(directory, { force: true, recursive: true });
   }
 }
 
@@ -226,10 +226,10 @@ function assertNoInjectedControlBytes(output) {
 function producerShapedFindings() {
   const demonstrated = confirmed();
   demonstrated.conditions = [{
-    kind: "authentication_level",
     description: "The attacker needs a normal account.",
+    kind: "authentication_level",
   }];
-  demonstrated.execution.payloads = ["", " \t\r\n", "\u0000\u001f\u007f", "\u034f", "\ufe0f", "\ud800", "\udc00", "[{,}]\\\""];
+  demonstrated.execution.payloads = ["", " \t\r\n", "\u0000\u001F\u007F", "\u034F", "\uFE0F", "\uD800", "\uDC00", String.raw`[{,}]\"`];
   demonstrated.remediation.code_changes = [{
     file_name: "src/handler.c",
     fixed_code: "",
@@ -286,7 +286,7 @@ test("allows a one-line finding trace", () => {
 test("bounds source line numbers from above", () => {
   // The schema only bounds `line` from below, and Number.isInteger is true for
   // 1e21 and 1e308, so without an upper bound a finding can claim a line no
-  // file has and JSON re-serializes it in exponential form.
+  // File has and JSON re-serializes it in exponential form.
   for (const line of [LIMITS.sourceLine + 1, Number.MAX_SAFE_INTEGER, 1e21, 1e308]) {
     rejectMutation(confirmed, (finding) => { finding.trace[0].line = line; });
     rejectMutation(confirmed, (finding) => { finding.evidence[0].line = line; });
@@ -324,14 +324,14 @@ test("rejects empty required content", () => {
     [needsValidation, (finding) => { finding.validation_plan = { local: " " }; }],
     [rejected, (finding) => { finding.claimed_root_cause = ""; }],
   ];
-  for (const [factory, mutate] of cases) rejectMutation(factory, mutate);
+  for (const [factory, mutate] of cases) {rejectMutation(factory, mutate);}
 });
 
 test("preserves exact payload and replacement-code strings", () => {
-  const finding = confirmed();
-  const payloads = ["", " \t\r\n", "\u0000\u001f\u007f", "\u034f", "\ufe0f", "\ud800", "\udc00"];
-  const fixedCode = "\u0000 \t\r\n\u001f\u007f\u034f\ufe0f\ud800x\udc00";
-  finding.execution.payloads = payloads.slice();
+  const finding = confirmed(),
+   payloads = ["", " \t\r\n", "\u0000\u001F\u007F", "\u034F", "\uFE0F", "\uD800", "\uDC00"],
+   fixedCode = "\u0000 \t\r\n\u001F\u007F\u034F\uFE0F\uD800x\uDC00";
+  finding.execution.payloads = [...payloads];
   finding.remediation.code_changes = [{ file_name: "src/handler.c", fixed_code: fixedCode }];
 
   assert.deepEqual(errorsFor([finding]), []);
@@ -340,7 +340,7 @@ test("preserves exact payload and replacement-code strings", () => {
 });
 
 test("rejects invalid scalars and whitespace, control, format, or default-ignorable prose", () => {
-  for (const invisible of ["\u0000\t\r\n\u001f\u007f\u200b", "\u034f", "\ufe0f", "\ud800", "\udc00", "visible\ud800"]) {
+  for (const invisible of ["\u0000\t\r\n\u001F\u007F\u200B", "\u034F", "\uFE0F", "\uD800", "\uDC00", "visible\uD800"]) {
     const cases = [
       [confirmed, (finding) => { finding.title = invisible; }],
       [confirmed, (finding) => { finding.trace[0].scope = invisible; }],
@@ -353,7 +353,7 @@ test("rejects invalid scalars and whitespace, control, format, or default-ignora
       [needsValidation, (finding) => { finding.validation_plan = { local: invisible }; }],
       [rejected, (finding) => { finding.reason = invisible; }],
     ];
-    for (const [factory, mutate] of cases) rejectMutation(factory, mutate);
+    for (const [factory, mutate] of cases) {rejectMutation(factory, mutate);}
   }
 });
 
@@ -369,7 +369,7 @@ test("quotes input-derived controls in direct validation values and paths", () =
     ...collect(cyclic, { type: "object" }, "$input"),
   ].join("\n");
 
-  for (const escaped of ["\\u001b", "\\u0007", "\\u0085", "\\u202e", "\\u034f", "\\ufe0f"]) {
+  for (const escaped of [String.raw`\u001b`, String.raw`\u0007`, String.raw`\u0085`, String.raw`\u202e`, String.raw`\u034f`, String.raw`\ufe0f`]) {
     assert(output.includes(escaped), `missing escaped diagnostic ${escaped}`);
   }
   assertNoInjectedControlBytes(output);
@@ -385,10 +385,10 @@ test("does not treat inherited or Object-prototype properties as schema properti
   const inherited = Object.create({ verdict: "confirmed" });
   assert(errorsFor([inherited]).some((error) => error.includes("exactly one")));
   assert(collect(Object.create({ constructor: "inherited" }), {
-    type: "object",
+    additionalProperties: false,
     properties: { constructor: { type: "string" } },
     required: ["constructor"],
-    additionalProperties: false,
+    type: "object",
   }).some((error) => error.includes("missing required")));
 });
 
@@ -427,8 +427,8 @@ test("names the verdict when a record matches no verdict branch", () => {
 });
 
 test("rejects duplicate fingerprints and unique array entries", () => {
-  const first = confirmed();
-  const second = rejected();
+  const first = confirmed(),
+   second = rejected();
   second.fingerprint = first.fingerprint;
   assert(errorsFor([first, second]).some((error) => error.includes("duplicate of")));
   rejectMutation(needsValidation, (finding) => { finding.blockers = [finding.blockers[0], finding.blockers[0]]; });
@@ -439,7 +439,7 @@ test("uses canonical Set uniqueness for structured entries at the array limit", 
   assert.deepEqual(collect(entries, { type: "array", uniqueItems: true }), []);
 
   const duplicate = entries.slice(0, -1);
-  duplicate.push({ label: "0", id: 0 });
+  duplicate.push({ id: 0, label: "0" });
   assert(collect(duplicate, { type: "array", uniqueItems: true })
     .some((error) => error.includes(`duplicate at index ${LIMITS.arrayItems - 1}`)));
 });
@@ -449,8 +449,8 @@ test("bounds canonical uniqueness keys and Set storage", () => {
   assert(collect([oversizedKey], { type: "array", uniqueItems: true })
     .some((error) => error.includes("canonical key exceeds")));
 
-  const itemLength = Math.floor(LIMITS.uniqueSetBytes / 6);
-  const largeUniqueItems = Array.from({ length: 6 }, (_, index) => `${index}${"x".repeat(itemLength)}`);
+  const itemLength = Math.floor(LIMITS.uniqueSetBytes / 6),
+   largeUniqueItems = Array.from({ length: 6 }, (_, index) => `${index}${"x".repeat(itemLength)}`);
   assert(collect(largeUniqueItems, { type: "array", uniqueItems: true })
     .some((error) => error.includes("canonical uniqueness set exceeds")));
 });
@@ -462,8 +462,8 @@ test("rejects an oversized object in the parsed document", () => {
 });
 
 test("requires findings to be sorted by fingerprint", () => {
-  const first = confirmed();
-  const second = rejected();
+  const first = confirmed(),
+   second = rejected();
   assert(errorsFor([second, first]).some((error) => error.includes("sorted lexicographically")));
 });
 
@@ -480,19 +480,19 @@ test("rejects unsafe source paths", () => {
     "../src/file.c",
     "src/../file.c",
     "src//file.c",
-    "C:\\src\\file.c",
+    String.raw`C:\src\file.c`,
     "src/file:name.c",
     "src/file\nname.c",
     "src/file\u0001name.c",
     "src/file\u0085name.c",
     "src/file\u2028name.c",
-    "src/file\u202ename.c",
+    "src/file\u202Ename.c",
     "src/file\u2066name.c",
-    "src/file\u200dname.c",
-    "src/file\u034fname.c",
-    "src/file\ufe0fname.c",
-    "src/file\ud800name.c",
-    "src/file\udc00name.c",
+    "src/file\u200Dname.c",
+    "src/file\u034Fname.c",
+    "src/file\uFE0Fname.c",
+    "src/file\uD800name.c",
+    "src/file\uDC00name.c",
     "CON",
     "src/con.txt",
     "src/PRN",
@@ -503,8 +503,8 @@ test("rejects unsafe source paths", () => {
     "src/CONIN$",
     "src/CONOUT$.txt",
     "src/CLOCK$.txt",
-    "src/COM\u00b9.log",
-    "src/LPT\u00b2.log",
+    "src/COM\u00B9.log",
+    "src/LPT\u00B2.log",
     "src /file.c",
     "src./file.c",
     "src/file.c ",
@@ -521,8 +521,8 @@ test("rejects unsafe source paths", () => {
 
 test("accepts legitimate Unicode source paths and prose", () => {
   const finding = confirmed();
-  finding.title = "Finding \ud83d\ude00 cafe\u0301";
-  finding.trace[0].file = "src/日本語/cafe\u0301-\ud83d\ude00.ts";
+  finding.title = "Finding \uD83D\uDE00 cafe\u0301";
+  finding.trace[0].file = "src/日本語/cafe\u0301-\uD83D\uDE00.ts";
   finding.evidence[0].file = "src/mañana/файл.ts";
   finding.remediation.code_changes = [{
     file_name: "src/修正/éxito.ts",
@@ -532,8 +532,8 @@ test("accepts legitimate Unicode source paths and prose", () => {
 });
 
 test("CLI rejects input above the byte limit without an exception trace", () => {
-  const result = runCli(Buffer.alloc(LIMITS.inputBytes + 1, 0x20));
-  const output = cliOutput(result);
+  const result = runCli(Buffer.alloc(LIMITS.inputBytes + 1, 0x20)),
+   output = cliOutput(result);
   assert.equal(result.status, 1, output);
   assert.match(output, new RegExp(`input exceeds ${LIMITS.inputBytes} byte limit`));
   assert.doesNotMatch(output, /RangeError|Maximum call stack|heap out of memory/i);
@@ -542,18 +542,18 @@ test("CLI rejects input above the byte limit without an exception trace", () => 
 test("CLI rejects invalid UTF-8 without replacement or an exception trace", () => {
   const findings = producerShapedFindings();
   findings[0].execution.payloads = ["INVALID_UTF8"];
-  const encoded = Buffer.from(JSON.stringify(findings));
-  const marker = Buffer.from("INVALID_UTF8");
-  const markerOffset = encoded.indexOf(marker);
+  const encoded = Buffer.from(JSON.stringify(findings)),
+   marker = Buffer.from("INVALID_UTF8"),
+   markerOffset = encoded.indexOf(marker);
   assert.notEqual(markerOffset, -1);
   const malformed = Buffer.concat([
     encoded.subarray(0, markerOffset),
     Buffer.from([0x80]),
     encoded.subarray(markerOffset + marker.length),
-  ]);
+  ]),
 
-  const result = runCli(malformed);
-  const output = cliOutput(result);
+   result = runCli(malformed),
+   output = cliOutput(result);
   assert.equal(result.status, 1, output);
   assert.match(output, /input is not valid UTF-8/);
   assert.doesNotMatch(output, /TypeError|stack|at validate-findings/i);
@@ -577,8 +577,8 @@ test("returns a generic syntax error without parser-supplied controls", () => {
     Buffer.from("["),
     Buffer.from(TERMINAL_CONTROL_PAYLOAD),
     Buffer.from("]"),
-  ]);
-  const result = runCli(malformed);
+  ]),
+   result = runCli(malformed);
 
   assert.equal(result.status, 1, cliOutput(result));
   assert.equal(result.stderr, "Failed to parse findings JSON: invalid JSON syntax\n");
@@ -586,8 +586,8 @@ test("returns a generic syntax error without parser-supplied controls", () => {
 });
 
 test("does not reflect controls from a failed CLI input path", () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "validate-findings-path-"));
-  const missingPath = path.join(directory, `missing-${TERMINAL_CONTROL_PAYLOAD}.json`);
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "validate-findings-path-")),
+   missingPath = path.join(directory, `missing-${TERMINAL_CONTROL_PAYLOAD}.json`);
   try {
     const result = spawnSync(process.execPath, [validatorPath, missingPath], {
       encoding: "utf8",
@@ -597,15 +597,15 @@ test("does not reflect controls from a failed CLI input path", () => {
     assert.match(result.stderr, /Failed to read findings JSON:/);
     assertNoInjectedControlBytes(result.stderr);
   } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(directory, { force: true, recursive: true });
   }
 });
 
 test("CLI rejects lone-surrogate prose without changing payload semantics", () => {
   const findings = producerShapedFindings();
-  findings[0].title = "\ud800";
-  const result = runCli(JSON.stringify(findings));
-  const output = cliOutput(result);
+  findings[0].title = "\uD800";
+  const result = runCli(JSON.stringify(findings)),
+   output = cliOutput(result);
   assert.equal(result.status, 1, output);
   assert.match(output, /must contain only valid Unicode scalar values/);
   assert.doesNotMatch(output, /stack|at validate-findings/i);
@@ -613,58 +613,58 @@ test("CLI rejects lone-surrogate prose without changing payload semantics", () =
 
 test("CLI rejects Unicode format controls in source paths", () => {
   const findings = producerShapedFindings();
-  findings[0].trace[0].file = "src/file\u202ename.c";
-  const result = runCli(JSON.stringify(findings));
-  const output = cliOutput(result);
+  findings[0].trace[0].file = "src/file\u202Ename.c";
+  const result = runCli(JSON.stringify(findings)),
+   output = cliOutput(result);
   assert.equal(result.status, 1, output);
   assert.match(output, /must be a safe repository-relative source path/);
   assert.doesNotMatch(output, /stack|at validate-findings/i);
 });
 
 test("CLI rejects a FIFO without blocking", (t) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "validate-findings-fifo-"));
-  const fifoPath = path.join(directory, "findings.json");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "validate-findings-fifo-")),
+   fifoPath = path.join(directory, "findings.json");
   try {
-    if (!fifoOrSkip(t, fifoPath)) return;
+    if (!fifoOrSkip(t, fifoPath)) {return;}
 
     const result = spawnSync(process.execPath, [validatorPath, fifoPath], {
       encoding: "utf8",
       timeout: CLI_TIMEOUT_MS,
-    });
-    const output = cliOutput(result);
-    assert.notEqual(result.error && result.error.code, "ETIMEDOUT", output);
+    }),
+     output = cliOutput(result);
+    assert.notEqual(result.error?.code, "ETIMEDOUT", output);
     assert.equal(result.status, 1, output);
     assert.match(output, /input must be a regular file/);
     assert.doesNotMatch(output, /stack|at validate-findings/i);
   } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(directory, { force: true, recursive: true });
   }
 });
 
 test("CLI rejects a symlink without following it", (t) => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "validate-findings-symlink-"));
-  const targetPath = path.join(directory, "target.json");
-  const symlinkPath = path.join(directory, "findings.json");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "validate-findings-symlink-")),
+   targetPath = path.join(directory, "target.json"),
+   symlinkPath = path.join(directory, "findings.json");
   try {
     fs.writeFileSync(targetPath, JSON.stringify(producerShapedFindings()));
-    if (!symlinkOrSkip(t, targetPath, symlinkPath)) return;
-    const result = runValidator([symlinkPath]);
-    const output = cliOutput(result);
-    assert.notEqual(result.error && result.error.code, "ETIMEDOUT", output);
+    if (!symlinkOrSkip(t, targetPath, symlinkPath)) {return;}
+    const result = runValidator([symlinkPath]),
+     output = cliOutput(result);
+    assert.notEqual(result.error?.code, "ETIMEDOUT", output);
     assert.equal(result.status, 1, output);
     assert.match(output, /input must not be a symlink; use --unsafe-open \(SECURITY_AUDIT_UNSAFE_OPEN=1\)/);
     assert.doesNotMatch(output, /PASS|stack|at validate-findings/i);
   } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(directory, { force: true, recursive: true });
   }
 });
 
 test("CLI reads a symlink target only with the unsafe-open opt-in", (t) => {
   withTemporaryDirectory("validate-findings-symlink-", (directory) => {
-    const targetPath = path.join(directory, "target.json");
-    const symlinkPath = path.join(directory, "findings.json");
+    const targetPath = path.join(directory, "target.json"),
+     symlinkPath = path.join(directory, "findings.json");
     fs.writeFileSync(targetPath, JSON.stringify(producerShapedFindings()));
-    if (!symlinkOrSkip(t, targetPath, symlinkPath)) return;
+    if (!symlinkOrSkip(t, targetPath, symlinkPath)) {return;}
     const resolved = JSON.stringify(fs.realpathSync(targetPath));
     for (const options of [{ args: ["--unsafe-open", symlinkPath] }, { args: [symlinkPath], env: { [UNSAFE_OPEN_ENV]: "1" } }]) {
       const result = runValidator(options.args, options);
@@ -680,14 +680,14 @@ test("CLI reads a symlink target only with the unsafe-open opt-in", (t) => {
 
 test("CLI rejects a FIFO even with the unsafe-open opt-in", (t) => {
   withTemporaryDirectory("validate-findings-fifo-", (directory) => {
-    const fifoPath = path.join(directory, "findings.json");
-    const linkPath = path.join(directory, "link.json");
-    if (!fifoOrSkip(t, fifoPath)) return;
+    const fifoPath = path.join(directory, "findings.json"),
+     linkPath = path.join(directory, "link.json");
+    if (!fifoOrSkip(t, fifoPath)) {return;}
     fs.symlinkSync(fifoPath, linkPath);
     for (const target of [fifoPath, linkPath]) {
-      const result = runValidator(["--unsafe-open", target]);
-      const output = cliOutput(result);
-      assert.notEqual(result.error && result.error.code, "ETIMEDOUT", output);
+      const result = runValidator(["--unsafe-open", target]),
+       output = cliOutput(result);
+      assert.notEqual(result.error?.code, "ETIMEDOUT", output);
       assert.equal(result.status, 1, output);
       assert.match(output, /input must be a regular file/);
     }
@@ -696,8 +696,8 @@ test("CLI rejects a FIFO even with the unsafe-open opt-in", (t) => {
 
 test("CLI rejects an argument list that is not one input path", () => {
   withTemporaryDirectory("validate-findings-args-", (directory) => {
-    const validPath = path.join(directory, "valid.json");
-    const invalidPath = path.join(directory, "invalid.json");
+    const validPath = path.join(directory, "valid.json"),
+     invalidPath = path.join(directory, "invalid.json");
     fs.writeFileSync(validPath, JSON.stringify(producerShapedFindings()));
     fs.writeFileSync(invalidPath, JSON.stringify([{ verdict: "confirmed" }]));
 
@@ -716,7 +716,7 @@ test("CLI rejects an argument list that is not one input path", () => {
       ["--unknown", validPath],
       [validPath, "--unknown"],
       ["-r", directory, validPath],
-      ["--repo=" + directory, validPath],
+      [`--repo=${  directory}`, validPath],
       ["--", validPath],
       ["--repo", directory],
       [validPath, "--repo"],
@@ -732,6 +732,16 @@ test("CLI rejects an argument list that is not one input path", () => {
       assert.equal(result.stdout, "", JSON.stringify(args));
     }
   });
+});
+
+test("a unit-review findings.json gets a clear error; another object stays a type error; the usage names six-phase files", () => {
+  const unitReview = { commit: "abc", findings: [], summary: { units: { failed: 0, reviewed: 1, total: 1 } } };
+  assert.deepEqual(validateDocument(unitReview, schema), ["$: this is a unit-review findings.json (an object); the validators check the files of a six-phase audit (findings.json is a top-level array)"]);
+  const result = runCli(JSON.stringify(unitReview));
+  assert.equal(result.status, 1, cliOutput(result));
+  assert.match(result.stderr, /^ERROR: \$: this is a unit-review findings\.json/m);
+  assert.deepEqual(validateDocument({ findings: [] }, schema), ["$: expected array, got object"]);
+  assert.match(runValidator([]).stderr, /six-phase audit: a top-level array\. The\nfindings\.json of a unit review is an object/);
 });
 
 test("--repo accepts locations that exist in the repository", () => {
@@ -755,8 +765,8 @@ test("--repo accepts locations that exist in the repository", () => {
 
 test("the source location checks run only with --repo", () => {
   withRepository({}, (repository) => {
-    const contents = JSON.stringify(producerShapedFindings());
-    const without = runCli(contents);
+    const contents = JSON.stringify(producerShapedFindings()),
+     without = runCli(contents);
     assert.equal(without.status, 0, cliOutput(without));
     const withRepo = runCli(contents, { args: ["--repo", repository] });
     assert.equal(withRepo.status, 1, cliOutput(withRepo));
@@ -806,8 +816,8 @@ test("--repo rejects a line past the last line of the file", () => {
       ]);
     }
 
-    const result = runCli(JSON.stringify([confirmed()]), { args: ["--repo", repository] });
-    const output = cliOutput(result);
+    const result = runCli(JSON.stringify([confirmed()]), { args: ["--repo", repository] }),
+     output = cliOutput(result);
     assert.equal(result.status, 1, output);
     assert.match(result.stderr, /ERROR: \$\[0\]\.trace\[2\]\.line: 30 is past the last line of source file "src\/store\.c"/);
     assert.match(result.stderr, /FAIL: 1 validation error\(s\)/);
@@ -842,12 +852,12 @@ test("--repo rejects a missing file and a file that is not regular", () => {
 
 test("--repo rejects a FIFO in the repository without blocking", (t) => {
   withRepository(sourceFiles(), (repository) => {
-    if (!fifoOrSkip(t, path.join(repository, "src", "pipe.c"))) return;
+    if (!fifoOrSkip(t, path.join(repository, "src", "pipe.c"))) {return;}
     const finding = rejected();
     finding.evidence = [evidence("src/pipe.c", 1)];
-    const result = runCli(JSON.stringify([finding]), { args: ["--repo", repository] });
-    const output = cliOutput(result);
-    assert.notEqual(result.error && result.error.code, "ETIMEDOUT", output);
+    const result = runCli(JSON.stringify([finding]), { args: ["--repo", repository] }),
+     output = cliOutput(result);
+    assert.notEqual(result.error?.code, "ETIMEDOUT", output);
     assert.equal(result.status, 1, output);
     assert.match(output, /source file "src\/pipe\.c" must be a regular file/);
   });
@@ -879,7 +889,7 @@ test("--repo rejects a path that leaves the repository directory", (t) => {
     const result = runCli(JSON.stringify([dotDot]), { args: ["--repo", repository] });
     assert.equal(result.status, 1, cliOutput(result));
 
-    if (!symlinkOrSkip(t, path.join(directory, "outside"), path.join(repository, "linked"))) return;
+    if (!symlinkOrSkip(t, path.join(directory, "outside"), path.join(repository, "linked"))) {return;}
     fs.symlinkSync(path.join(directory, "outside", "secret.c"), path.join(repository, "src", "leaf.c"));
     fs.symlinkSync("handler.c", path.join(repository, "src", "alias.c"));
     fs.symlinkSync("absent.c", path.join(repository, "src", "dangling.c"));
@@ -933,13 +943,13 @@ test("--repo caps reported location errors", () => {
 
 test("fails closed without O_NOFOLLOW and O_NONBLOCK unless the user opts in", () => {
   withTemporaryDirectory("validate-findings-fallback-", (directory) => {
-    const nodeArgs = writeHideOpenFlagsPreload(directory);
-    const repository = path.join(directory, "repo");
+    const nodeArgs = writeHideOpenFlagsPreload(directory),
+     repository = path.join(directory, "repo");
     writeFiles(repository, sourceFiles());
     const contents = JSON.stringify(producerShapedFindings());
 
     for (const args of [[], ["--repo", repository]]) {
-      const refused = runCli(contents, { nodeArgs, args });
+      const refused = runCli(contents, { args, nodeArgs });
       assert.equal(refused.status, 1, cliOutput(refused));
       assert.equal(refused.stderr, `Failed to read findings JSON: ${NO_FOLLOW_REFUSAL}\n`);
       assert.equal(refused.stdout, "");
@@ -956,28 +966,28 @@ test("fails closed without O_NOFOLLOW and O_NONBLOCK unless the user opts in", (
 
 test("reads input without O_NOFOLLOW and O_NONBLOCK with the unsafe-open opt-in", () => {
   withTemporaryDirectory("validate-findings-fallback-", (directory) => {
-    const nodeArgs = writeHideOpenFlagsPreload(directory);
-    const repository = path.join(directory, "repo");
+    const nodeArgs = writeHideOpenFlagsPreload(directory),
+     repository = path.join(directory, "repo");
     writeFiles(repository, sourceFiles());
-    const optIn = ["--unsafe-open"];
+    const optIn = ["--unsafe-open"],
 
     // The source files that --repo reads are opened with the same check; one warning covers them all.
-    const withRepo = runCli(JSON.stringify(producerShapedFindings()), { nodeArgs, args: [...optIn, "--repo", repository] });
+     withRepo = runCli(JSON.stringify(producerShapedFindings()), { args: [...optIn, "--repo", repository], nodeArgs });
     assert.equal(withRepo.status, 0, cliOutput(withRepo));
     assert.equal(withRepo.stderr.match(/^warning:/gm).length, 1, cliOutput(withRepo));
 
     const pastEnd = confirmed();
     pastEnd.trace[2].line = 31;
-    const rejectedLine = runCli(JSON.stringify([pastEnd]), { nodeArgs, args: [...optIn, "--repo", repository] });
+    const rejectedLine = runCli(JSON.stringify([pastEnd]), { args: [...optIn, "--repo", repository], nodeArgs });
     assert.equal(rejectedLine.status, 1, cliOutput(rejectedLine));
     assert.match(rejectedLine.stderr, /\$\[0\]\.trace\[2\]\.line: 31 is past the last line/);
 
-    const invalid = runCli(JSON.stringify([{ verdict: "confirmed" }]), { nodeArgs, args: optIn });
+    const invalid = runCli(JSON.stringify([{ verdict: "confirmed" }]), { args: optIn, nodeArgs });
     assert.equal(invalid.status, 1, cliOutput(invalid));
     assert.match(invalid.stderr, /FAIL: \d+ validation error\(s\)/);
 
     // The size limit holds with the opt-in.
-    const oversized = runCli(Buffer.alloc(LIMITS.inputBytes + 1, 0x20), { nodeArgs, args: optIn });
+    const oversized = runCli(Buffer.alloc(LIMITS.inputBytes + 1, 0x20), { args: optIn, nodeArgs });
     assert.equal(oversized.status, 1, cliOutput(oversized));
     assert.match(oversized.stderr, new RegExp(`input exceeds ${LIMITS.inputBytes} byte limit`));
 
@@ -993,11 +1003,11 @@ test("reads input without O_NOFOLLOW and O_NONBLOCK with the unsafe-open opt-in"
 
 test("reads a symlink target without O_NOFOLLOW and O_NONBLOCK only with the unsafe-open opt-in", (t) => {
   withTemporaryDirectory("validate-findings-fallback-", (directory) => {
-    const nodeArgs = writeHideOpenFlagsPreload(directory);
-    const targetPath = path.join(directory, "target.json");
-    const symlinkPath = path.join(directory, "findings.json");
+    const nodeArgs = writeHideOpenFlagsPreload(directory),
+     targetPath = path.join(directory, "target.json"),
+     symlinkPath = path.join(directory, "findings.json");
     fs.writeFileSync(targetPath, JSON.stringify(producerShapedFindings()));
-    if (!symlinkOrSkip(t, targetPath, symlinkPath)) return;
+    if (!symlinkOrSkip(t, targetPath, symlinkPath)) {return;}
 
     const refused = runValidator([symlinkPath], { nodeArgs });
     assert.equal(refused.status, 1, cliOutput(refused));
@@ -1011,13 +1021,13 @@ test("reads a symlink target without O_NOFOLLOW and O_NONBLOCK only with the uns
 
 test("rejects a FIFO without O_NOFOLLOW and O_NONBLOCK even with the unsafe-open opt-in", (t) => {
   withTemporaryDirectory("validate-findings-fallback-", (directory) => {
-    const nodeArgs = writeHideOpenFlagsPreload(directory);
-    const fifoPath = path.join(directory, "findings.json");
-    if (!fifoOrSkip(t, fifoPath)) return;
+    const nodeArgs = writeHideOpenFlagsPreload(directory),
+     fifoPath = path.join(directory, "findings.json");
+    if (!fifoOrSkip(t, fifoPath)) {return;}
 
-    const result = runValidator(["--unsafe-open", fifoPath], { nodeArgs });
-    const output = cliOutput(result);
-    assert.notEqual(result.error && result.error.code, "ETIMEDOUT", output);
+    const result = runValidator(["--unsafe-open", fifoPath], { nodeArgs }),
+     output = cliOutput(result);
+    assert.notEqual(result.error?.code, "ETIMEDOUT", output);
     assert.equal(result.status, 1, output);
     assert.match(output, /input must be a regular file/);
     assert.doesNotMatch(output, /PASS|stack|at validate-findings/i);
@@ -1026,16 +1036,16 @@ test("rejects a FIFO without O_NOFOLLOW and O_NONBLOCK even with the unsafe-open
 
 test("reads input on Windows without the unsafe-open opt-in", () => {
   withTemporaryDirectory("validate-findings-windows-", (directory) => {
-    const nodeArgs = writeHideOpenFlagsPreload(directory, "win32");
-    const repository = path.join(directory, "repo");
+    const nodeArgs = writeHideOpenFlagsPreload(directory, "win32"),
+     repository = path.join(directory, "repo");
     writeFiles(repository, sourceFiles());
 
-    const accepted = runCli(JSON.stringify(producerShapedFindings()), { nodeArgs, args: ["--repo", repository] });
+    const accepted = runCli(JSON.stringify(producerShapedFindings()), { args: ["--repo", repository], nodeArgs });
     assert.equal(accepted.status, 0, cliOutput(accepted));
     assert.match(accepted.stdout, /PASS: 3 findings valid/);
     assert.equal(accepted.stderr, "");
 
-    const oversized = runCli(Buffer.alloc(LIMITS.inputBytes + 1, 0x20), { nodeArgs, args: ["--unsafe-open"] });
+    const oversized = runCli(Buffer.alloc(LIMITS.inputBytes + 1, 0x20), { args: ["--unsafe-open"], nodeArgs });
     assert.equal(oversized.status, 1, cliOutput(oversized));
     assert.match(oversized.stderr, new RegExp(`input exceeds ${LIMITS.inputBytes} byte limit`));
 
@@ -1046,26 +1056,26 @@ test("reads input on Windows without the unsafe-open opt-in", () => {
 });
 
 test("CLI rejects input above the nesting-depth limit without an exception trace", () => {
-  const levels = LIMITS.nestingDepth + 1;
-  const result = runCli(`${"[".repeat(levels)}0${"]".repeat(levels)}`);
-  const output = cliOutput(result);
+  const levels = LIMITS.nestingDepth + 1,
+   result = runCli(`${"[".repeat(levels)}0${"]".repeat(levels)}`),
+   output = cliOutput(result);
   assert.equal(result.status, 1, output);
   assert.match(output, new RegExp(`${LIMITS.nestingDepth} level nesting depth limit`));
   assert.doesNotMatch(output, /RangeError|Maximum call stack|heap out of memory/i);
 });
 
 test("CLI rejects an oversized array without an exception trace", () => {
-  const result = runCli(JSON.stringify(Array(LIMITS.arrayItems + 1).fill(null)));
-  const output = cliOutput(result);
+  const result = runCli(JSON.stringify(Array(LIMITS.arrayItems + 1).fill(null))),
+   output = cliOutput(result);
   assert.equal(result.status, 1, output);
   assert.match(output, new RegExp(`${LIMITS.arrayItems} item array limit`));
   assert.doesNotMatch(output, /RangeError|Maximum call stack|heap out of memory/i);
 });
 
 test("CLI rejects an oversized object without an exception trace", () => {
-  const fields = Array.from({ length: LIMITS.objectFields + 1 }, (_, index) => `"field${index}":null`);
-  const result = runCli(`[{${fields.join(",")}}]`);
-  const output = cliOutput(result);
+  const fields = Array.from({ length: LIMITS.objectFields + 1 }, (_, index) => `"field${index}":null`),
+   result = runCli(`[{${fields.join(",")}}]`),
+   output = cliOutput(result);
   assert.equal(result.status, 1, output);
   assert.match(output, new RegExp(`${LIMITS.objectFields} field object limit`));
   assert.doesNotMatch(output, /RangeError|Maximum call stack|heap out of memory/i);
@@ -1075,9 +1085,9 @@ test("CLI boundary object at the field limit reaches schema validation", () => {
   const fields = [
     "\"verdict\":\"confirmed\"",
     ...Array.from({ length: LIMITS.objectFields - 1 }, (_, index) => `"field${index}":null`),
-  ];
-  const result = runCli(`[{${fields.join(",")}}]`);
-  const output = cliOutput(result);
+  ],
+   result = runCli(`[{${fields.join(",")}}]`),
+   output = cliOutput(result);
   assert.equal(result.status, 1, output);
   assert.match(output, /unexpected field/);
   assert.doesNotMatch(output, /field object limit/);
@@ -1089,7 +1099,7 @@ test("CLI rejects duplicate object keys instead of keeping the last one", () => 
 
   for (const duplicate of [
     "\"verdict\":\"needs_validation\",\"verdict\":",
-    "\"verd\\u0069ct\":\"needs_validation\",\"verdict\":",
+    String.raw`"verd\u0069ct":"needs_validation","verdict":`,
   ]) {
     const result = runCli(valid.replace("\"verdict\":", duplicate));
     assert.equal(result.status, 1, cliOutput(result));
@@ -1109,14 +1119,14 @@ test("CLI rejects duplicate object keys instead of keeping the last one", () => 
 test("CLI keeps distinct decoded keys and identical keys in separate objects", () => {
   const finding = confirmed();
   finding.execution.payloads = [{}];
-  const separateObjects = JSON.stringify([finding]);
-  const result = runCli(separateObjects.replace("[{}]", "[{\"a\":1,\"A\":1,\"\\u00e9\":1,\"e\\u0301\":1}]"));
+  const separateObjects = JSON.stringify([finding]),
+   result = runCli(separateObjects.replace("[{}]", String.raw`[{"a":1,"A":1,"\u00e9":1,"e\u0301":1}]`));
   assert.equal(result.status, 1, cliOutput(result));
   assert.doesNotMatch(result.stderr, /duplicate object key/);
   assert.match(result.stderr, /payloads\[0\]: expected string/);
 
-  const findings = [rejected(), { ...rejected(), fingerprint: "src-router-auth-bypass-2" }];
-  const sameKeys = runCli(JSON.stringify(findings));
+  const findings = [rejected(), { ...rejected(), fingerprint: "src-router-auth-bypass-2" }],
+   sameKeys = runCli(JSON.stringify(findings));
   assert.equal(sameKeys.status, 0, cliOutput(sameKeys));
 });
 
@@ -1128,44 +1138,44 @@ test("checks pattern and branch invariants", () => {
 });
 
 test("rejects unsupported and malformed schema keywords", () => {
-  assert(collectSchemaErrors({ type: "string", format: "uuid" }).some((error) => error.includes("format")));
-  assert(collectSchemaErrors({ type: "string", pattern: "[" }).some((error) => error.includes("regular expression")));
+  assert(collectSchemaErrors({ format: "uuid", type: "string" }).some((error) => error.includes("format")));
+  assert(collectSchemaErrors({ pattern: "[", type: "string" }).some((error) => error.includes("regular expression")));
   assert(collectSchemaErrors({ type: "string", visibleContent: "yes" }).some((error) => error.includes("expected boolean")));
   assert(collectSchemaErrors({ type: "array", visibleContent: true }).some((error) => error.includes("requires type")));
-  assert.notEqual(validateDocument([], { type: "array", maxItems: 1 }).length, 0);
+  assert.notEqual(validateDocument([], { maxItems: 1, type: "array" }).length, 0);
 });
 
 test("caps malformed 1000-finding validation output", () => {
   assert.equal(errorsFor(Array.from({ length: LIMITS.arrayItems }, () => null)).length, LIMITS.validationErrors);
 
-  const result = runCli(JSON.stringify(Array.from({ length: LIMITS.arrayItems }, () => null)));
-  const output = cliOutput(result);
-  assert.notEqual(result.error && result.error.code, "ETIMEDOUT", output);
+  const result = runCli(JSON.stringify(Array.from({ length: LIMITS.arrayItems }, () => null))),
+   output = cliOutput(result);
+  assert.notEqual(result.error?.code, "ETIMEDOUT", output);
   assert.equal(result.status, 1, output);
   assert.match(output, /output capped at 100/);
-  assert(output.length < 20000, `unexpected output length ${output.length}`);
+  assert(output.length < 20_000, `unexpected output length ${output.length}`);
   assert.doesNotMatch(output, /RangeError|Maximum call stack|stack|at validate-findings/i);
 });
 
 test("caps amplified in-limit findings output under a constrained Node heap", () => {
   const findings = Array.from({ length: 750 }, () => ({
-    verdict: "confirmed",
-    trace: Array.from({ length: LIMITS.arrayItems }, () => 0),
     evidence: Array.from({ length: LIMITS.arrayItems }, () => 0),
-  }));
-  const contents = JSON.stringify(findings);
+    trace: Array.from({ length: LIMITS.arrayItems }, () => 0),
+    verdict: "confirmed",
+  })),
+   contents = JSON.stringify(findings);
   assert(contents.length > 3 * 1000 * 1000, `hostile input too small: ${contents.length}`);
   assert(contents.length <= LIMITS.inputBytes, `hostile input over limit: ${contents.length}`);
 
   const result = runCli(contents, {
     nodeArgs: ["--max-old-space-size=64"],
     timeout: HOSTILE_CLI_TIMEOUT_MS,
-  });
-  const output = cliOutput(result);
-  assert.notEqual(result.error && result.error.code, "ETIMEDOUT", output);
+  }),
+   output = cliOutput(result);
+  assert.notEqual(result.error?.code, "ETIMEDOUT", output);
   assert.equal(result.status, 1, output);
   assert.match(output, /output capped at 100/);
-  assert(output.length < 20000, `unexpected output length ${output.length}`);
+  assert(output.length < 20_000, `unexpected output length ${output.length}`);
   assert.doesNotMatch(output, /heap out of memory|allocation failed|RangeError|Maximum call stack/i);
 });
 
@@ -1184,7 +1194,7 @@ test("keeps shared helpers aligned with the coverage-ledger validator", () => {
   }
 
   const sharedLimitKeys = Object.keys(findingsModule.LIMITS)
-    .filter((key) => Object.prototype.hasOwnProperty.call(ledgerModule.LIMITS, key))
+    .filter((key) => Object.hasOwn(ledgerModule.LIMITS, key))
     .sort();
   assert.deepEqual(sharedLimitKeys, ["inputBytes", "nestingDepth", "objectFields", "validationErrors"]);
   for (const key of sharedLimitKeys) {
@@ -1193,30 +1203,30 @@ test("keeps shared helpers aligned with the coverage-ledger validator", () => {
 
   const pathCorpus = [
     "src/handler.js",
-    "src/caf\u00e9/handler.js",
-    "src/\u65e5\u672c\u8a9e/\u0444\u0430\u0439\u043b.ts",
-    "src/cloc\u212a$.txt",
+    "src/caf\u00E9/handler.js",
+    "src/\u65E5\u672C\u8A9E/\u0444\u0430\u0439\u043B.ts",
+    "src/cloc\u212A$.txt",
     "src/CLOCK$.txt",
     "src/con.txt",
     "CON",
-    "src/COM\u00b9.log",
-    "src/lpt\u00b3",
+    "src/COM\u00B9.log",
+    "src/lpt\u00B3",
     "/etc/passwd",
     "../src/file.c",
     "src/../file.c",
     "src//file.c",
-    "src\\file.c",
+    String.raw`src\file.c`,
     "src/file:name.c",
     "~home/file.c",
     "C:/file.c",
     "src/file.c ",
     "src/file.c.",
-    "src/file\u202ename.c",
-    "src/file\u200b.js",
-    "src/file\u034f.js",
-    "src/file\ufe0f.js",
-    "src/file\ud800name.c",
-    "src/file\udc00name.c",
+    "src/file\u202Ename.c",
+    "src/file\u200B.js",
+    "src/file\u034F.js",
+    "src/file\uFE0F.js",
+    "src/file\uD800name.c",
+    "src/file\uDC00name.c",
   ];
   for (const value of pathCorpus) {
     assert.equal(
@@ -1225,20 +1235,20 @@ test("keeps shared helpers aligned with the coverage-ledger validator", () => {
       `path verdict diverges for ${JSON.stringify(value)}`,
     );
   }
-  assert.equal(findingsModule.isSafeRelativeSourcePath("src/cloc\u212a$.txt"), false);
-  assert.equal(ledgerModule.isSafeRelativePath("src/cloc\u212a$.txt"), false);
+  assert.equal(findingsModule.isSafeRelativeSourcePath("src/cloc\u212A$.txt"), false);
+  assert.equal(ledgerModule.isSafeRelativePath("src/cloc\u212A$.txt"), false);
 
   const proseCorpus = [
     "Valid prose.",
-    "caf\u00e9",
+    "caf\u00E9",
     "",
     " \t\r\n",
-    "\u200b",
-    "\u034f",
-    "\ufe0f",
-    "\ud800",
-    "\udc00",
-    "visible\ud800",
+    "\u200B",
+    "\u034F",
+    "\uFE0F",
+    "\uD800",
+    "\uDC00",
+    "visible\uD800",
   ];
   for (const value of proseCorpus) {
     assert.equal(

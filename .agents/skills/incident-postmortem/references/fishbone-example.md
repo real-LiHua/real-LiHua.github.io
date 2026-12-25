@@ -31,18 +31,18 @@ Checkout API returned HTTP 500 for 47 minutes
 
 ## Fishbone as a table
 
-| Category | Cause | Status | Evidence |
-|----------|-------|--------|----------|
-| Code & Change | v2.14.1 loads full result sets into memory | Confirmed | PR link, heap profile |
-| Code & Change | No feature flag for the new query | Confirmed | Deploy config |
-| Infrastructure & Platform | 512Mi memory limit without headroom | Confirmed | Pod spec, OOMKilled events |
-| Infrastructure & Platform | Node pressure | Ruled out | Node dashboards |
-| Configuration & Data | A few accounts hold 10x the typical order count | Suspected | Needs a data query |
-| Monitoring & Detection | Memory alert at 90% never fired before crash | Confirmed | Alert history |
-| Monitoring & Detection | No alert on pod restart rate | Confirmed | Alert rule inventory |
-| Process & Tooling | Load tests cover only p50 account size | Confirmed | Test suite |
-| Process & Tooling | No OOM runbook | Confirmed | Runbook index |
-| Dependencies & External | Payment provider latency | Ruled out | Provider status page |
+| Category                  | Cause                                           | Status    | Evidence                   |
+| ------------------------- | ----------------------------------------------- | --------- | -------------------------- |
+| Code & Change             | v2.14.1 loads full result sets into memory      | Confirmed | PR link, heap profile      |
+| Code & Change             | No feature flag for the new query               | Confirmed | Deploy config              |
+| Infrastructure & Platform | 512Mi memory limit without headroom             | Confirmed | Pod spec, OOMKilled events |
+| Infrastructure & Platform | Node pressure                                   | Ruled out | Node dashboards            |
+| Configuration & Data      | A few accounts hold 10x the typical order count | Suspected | Needs a data query         |
+| Monitoring & Detection    | Memory alert at 90% never fired before crash    | Confirmed | Alert history              |
+| Monitoring & Detection    | No alert on pod restart rate                    | Confirmed | Alert rule inventory       |
+| Process & Tooling         | Load tests cover only p50 account size          | Confirmed | Test suite                 |
+| Process & Tooling         | No OOM runbook                                  | Confirmed | Runbook index              |
+| Dependencies & External   | Payment provider latency                        | Ruled out | Provider status page       |
 
 ## Selecting branches for 5 Whys
 
@@ -73,9 +73,9 @@ Drill the confirmed branches that best explain the impact and the duration:
 
 ## Resulting action items (typed)
 
-| # | Action | Type | Owner |
-|---|--------|------|-------|
-| 1 | Add load-test fixtures for accounts > 10k orders and require them in the release checklist | Prevent | @person |
-| 2 | Add an alert on pod restart rate > 3 in 5 min for the checkout service | Detect | @person |
-| 3 | Put the new query behind a feature flag with documented rollback | Mitigate | @person |
-| 4 | Write an OOM-killed-pod runbook and link it from the alert | Mitigate | @person |
+| #   | Action                                                                                     | Type     | Owner   |
+| --- | ------------------------------------------------------------------------------------------ | -------- | ------- |
+| 1   | Add load-test fixtures for accounts > 10k orders and require them in the release checklist | Prevent  | @person |
+| 2   | Add an alert on pod restart rate > 3 in 5 min for the checkout service                     | Detect   | @person |
+| 3   | Put the new query behind a feature flag with documented rollback                           | Mitigate | @person |
+| 4   | Write an OOM-killed-pod runbook and link it from the alert                                 | Mitigate | @person |
