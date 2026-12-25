@@ -1,5 +1,5 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { prepareMapleFont, selectFontEntry } from "./prepare-maple-font.mjs";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { extractMapleFont, prepareMapleFont, selectFontEntry } from "./prepare-maple-font.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -123,4 +123,33 @@ test("extraction falls back to the first matching font entry", () => {
 
 test("extraction returns undefined when the archive has no usable font", () => {
   assert.equal(selectFontEntry(["readme.md"]), undefined);
+});
+
+test("extraction resolves relative archive paths before delegating to extractZip", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
+    outputDir = path.join(directory, "fonts");
+  let receivedPath;
+  try {
+    await extractMapleFont(
+      path.join(".cache", "maple-font", "v7.9", "MapleMonoNormal-NF-CN.zip"),
+      outputDir,
+      {
+        extractZip: async (archivePath) => {
+          receivedPath = archivePath;
+          const extractedDir = path.join(directory, "extracted");
+          await mkdir(extractedDir, { recursive: true });
+          await writeFile(path.join(extractedDir, "MapleMonoNormal-NF-CN-Regular.ttf"), "font");
+          return extractedDir;
+        },
+      },
+    );
+    assert.equal(path.isAbsolute(receivedPath), true);
+    assert.equal(path.basename(receivedPath), "MapleMonoNormal-NF-CN.zip");
+    assert.equal(
+      await readFile(path.join(outputDir, "MapleMonoNormal-NF-CN-Regular.ttf"), "utf8"),
+      "font",
+    );
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
 });

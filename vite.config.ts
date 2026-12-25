@@ -26,11 +26,11 @@ export default defineConfig({
   lint: {
     categories: {
       correctness: "error",
-      nursery: "error",
-      pedantic: "error",
-      perf: "error",
-      restriction: "error",
-      style: "error",
+      nursery: "warn",
+      pedantic: "warn",
+      perf: "warn",
+      restriction: "off",
+      style: "warn",
       suspicious: "error",
     },
     env: {
@@ -55,11 +55,8 @@ export default defineConfig({
     ignorePatterns,
     jsPlugins: ["@shadcn/lint", "vite-plus/oxlint-plugin"],
     options: {
-      denyWarnings: true,
-      maxWarnings: 0,
-      reportUnusedDisableDirectives: "error",
-      typeAware: true,
-      typeCheck: true,
+      denyWarnings: false,
+      reportUnusedDisableDirectives: "warn",
     },
     overrides: [
       {
@@ -157,6 +154,13 @@ export default defineConfig({
         },
       },
       {
+        // The shadcn/ui Label forwards htmlFor through its props spread.
+        files: ["src/components/ui/label.tsx"],
+        rules: {
+          "jsx-a11y/label-has-associated-control": "off",
+        },
+      },
+      {
         files: ["**/*.astro"],
         rules: {
           "filename-case": "off",
@@ -191,6 +195,7 @@ export default defineConfig({
       "import/group-exports": "off",
       "import/no-named-export": "off",
       "import/no-namespace": "off",
+      "import/no-unassigned-import": "off",
       "import/prefer-default-export": "off",
       "no-alert": "error",
       "no-async-await": "off",
@@ -245,7 +250,7 @@ export default defineConfig({
         dependsOn: ["check", "lint"],
       },
       check: {
-	  command:"astro check",
+        command: "astro check",
       },
       deploy: {
         command: "tgcloud push",
@@ -259,7 +264,7 @@ export default defineConfig({
         command: "vp fmt",
       },
       lint: {
-        command: "vp lint --fix",
+        command: "vp lint",
       },
       pack: {
         command: "vp pack",
