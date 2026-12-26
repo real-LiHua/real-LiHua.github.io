@@ -1320,7 +1320,9 @@ const { slug } = Astro.props,
     // 回复表单提交（事件委托在 list 上）
     list.addEventListener("submit", async (event) => {
       const formEl = event.target as HTMLFormElement;
-      if (!formEl.dataset.replyForm) {
+      // 用 hasAttribute 判断：dataset 值为空字符串时为 falsy，会误判成非回复表单，
+      // 导致表单原生提交并整页刷新。
+      if (!formEl.hasAttribute("data-reply-form")) {
         return;
       }
       event.preventDefault();

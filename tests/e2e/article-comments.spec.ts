@@ -408,14 +408,16 @@ test("Telegram comment edit flow calls commentsEdit endpoint", async ({ page }) 
   const telegram = page.locator("[data-telegram-comments]");
   await expect(telegram).toBeVisible();
 
-  const editBtn = telegram.getByRole("button", { name: "编辑" });
+  const editBtn = telegram.getByRole("button", { name: "编辑", exact: true });
   await expect(editBtn).toBeVisible();
 
   // 点击编辑：出现 textarea
   await editBtn.click();
   const textarea = telegram.locator("textarea[data-edit-body]");
   await expect(textarea).toBeVisible();
-  await expect(telegram.getByRole("button", { name: "编辑" })).toHaveCount(0);
+  await expect(
+    telegram.getByRole("button", { name: "编辑", exact: true }),
+  ).toHaveCount(0);
 
   // 修改内容并保存
   await textarea.fill("updated body");
@@ -427,4 +429,51 @@ test("Telegram comment edit flow calls commentsEdit endpoint", async ({ page }) 
 
   // 验证编辑模式已关闭（textarea 消失）
   await expect(telegram.locator("textarea[data-edit-body]")).toHaveCount(0);
+});
+
+test("replying to a comment does not reload the page", async ({ page }) => {
+  await page.addInitScript(telegramLaunchMockInitScript, {
+    comments: [
+      {
+        authorLogin: "Root",
+        body: "root comment",
+        createdAt: 1_700_000_000,
+        id: 1,
+        slug: "/posts/first-reading/",
+        tgUserId: 7,
+      },
+    ],
+  });
+
+  const navigations: string[] = [];
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame()) {
+      navigations.push(frame.url());
+    }
+  });
+
+  const launch = new URLSearchParams({
+    tgWebAppData: "user=%7B%22id%22%3A42%7D&auth_date=1700000000&hash=abc",
+    tgWebAppPlatform: "ios",
+  });
+  await page.goto(`/posts/first-reading/#${launch.toString()}`);
+
+  const telegram = page.locator("[data-telegram-comments]");
+  await expect(telegram.locator("[data-comment-body]")).toHaveText("root comment");
+
+  await telegram.locator('li[data-comment-id="1"] [data-action="reply"]').click();
+  const replyForm = telegram.locator('li[data-comment-id="1"] [data-reply-form]');
+  await expect(replyForm.locator("textarea")).toBeVisible();
+  await replyForm.locator("textarea").fill("this is a reply");
+  await replyForm.getByRole("button", { name: "发送回复" }).click();
+
+  await expect(
+    telegram.locator('[data-comment-body][data-body="this is a reply"]'),
+  ).toBeVisible();
+  await expect.poll(() => navigations.length).toBe(1);
+
+  const calls = await page.evaluate(() => (window as { __calls?: string[] }).__calls ?? []);
+  expect(calls).toContain("commentsAdd");
+  // 原生表单提交会把 reply-body 拼到 URL 并整页加载；修复后不应出现。
+  await expect(page).not.toHaveURL(/reply-body=/);
 });
