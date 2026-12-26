@@ -69,11 +69,10 @@ export default async function commentsEdit(
     throw new EndpointError("Not allowed to edit this comment", { code: "FORBIDDEN" });
   }
 
-  const item = await (db as any)
-    .update(comments)
-    .set({ body })
-    .where(eq(comments.id, id))
-    .returning({
+  await db.update(comments).set({ body }).where(eq(comments.id, id));
+
+  const [item] = await db
+    .select({
       authorLogin: comments.authorLogin,
       avatarUrl: comments.avatarUrl,
       body: comments.body,
@@ -82,7 +81,9 @@ export default async function commentsEdit(
       slug: comments.slug,
       tgUserId: comments.tgUserId,
     })
-    .get();
+    .from(comments)
+    .where(eq(comments.id, id))
+    .all();
 
   if (!item) {
     throw new EndpointError("Comment not found", { code: "NOT_FOUND" });

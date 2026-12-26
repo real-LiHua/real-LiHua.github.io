@@ -70,8 +70,9 @@ declare module "sdk/db" {
     get: () => Promise<Row<PProjection> | undefined>;
   }
 
-  export interface InsertReturningBuilder<RColumns extends Record<string, Column>> {
-    get: () => Promise<Row<RColumns> | undefined>;
+  export interface InsertReturningBuilder<RColumns extends Record<string, Column>> extends Promise<
+    Row<RColumns>[]
+  > {
     all: () => Promise<Row<RColumns>[]>;
     run: () => Promise<unknown>;
   }
@@ -85,6 +86,17 @@ declare module "sdk/db" {
     run: () => Promise<unknown>;
   }
 
+  export interface UpdateBuilder<TSchema extends Record<string, Column>> {
+    set: (values: Partial<Row<TSchema>>) => UpdateBuilder<TSchema>;
+    where: (expression: Expression) => UpdateBuilder<TSchema>;
+    run: () => Promise<unknown>;
+  }
+
+  export interface DeleteBuilder<TSchema extends Record<string, Column>> {
+    where: (expression: Expression) => DeleteBuilder<TSchema>;
+    run: () => Promise<unknown>;
+  }
+
   export interface Db {
     select: <PProjection extends Record<string, Column>>(
       projection: PProjection,
@@ -92,6 +104,12 @@ declare module "sdk/db" {
     insert: <TSchema extends Record<string, Column>>(
       table: Table<TSchema>,
     ) => InsertBuilder<TSchema>;
+    update: <TSchema extends Record<string, Column>>(
+      table: Table<TSchema>,
+    ) => UpdateBuilder<TSchema>;
+    delete: <TSchema extends Record<string, Column>>(
+      table: Table<TSchema>,
+    ) => DeleteBuilder<TSchema>;
   }
 
   export const db: Db;

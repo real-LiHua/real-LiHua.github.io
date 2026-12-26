@@ -91,7 +91,7 @@ async function insertComment(input: {
   tgUserId: number;
 }): Promise<CommentRow | undefined> {
   const { authorLogin, avatarUrl, body, createdAt, slug, tgUserId } = input;
-  return db
+  const [item] = await db
     .insert(comments)
     .values({ authorLogin, avatarUrl, body, createdAt, nickname: authorLogin, slug, tgUserId })
     .returning({
@@ -101,8 +101,8 @@ async function insertComment(input: {
       createdAt: comments.createdAt,
       id: comments.id,
       slug: comments.slug,
-    })
-    .get();
+    });
+  return item;
 }
 
 export default async function commentsAdd(
