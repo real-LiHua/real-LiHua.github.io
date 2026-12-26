@@ -150,22 +150,14 @@ jobs:
             exit 1
           fi
 
-      - run: vp run build
+      - name: Deploy tgcloud
         env:
           MAPLE_FONT_RELEASE_TAG: ${{ steps.maple-font.outputs.tag }}
           # Telegram Mini App is hosted at app<app_id>.tgcloud.ai.
           SITE_URL: ${{ steps.telegram-site.outputs.url }}
           TELEGRAM_BUILD: "true"
-
-      - run: pnpm run check:font-output
-
-      - name: Deploy tgcloud
-        env:
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        # CI is stateless (no .tgcloud sync state), so tgcloud refuses to push
-        # over a bot revision this workspace has never synced. The repo is the
-        # source of truth for deployments, so overwrite the bot with it.
-        run: pnpm exec tgcloud push --force
+        run: vp run deploy
 
   codeberg:
     name: codeberg

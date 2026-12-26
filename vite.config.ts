@@ -254,7 +254,7 @@ export default defineConfig({
       },
       deploy: {
         cache: false,
-        command: "tgcloud push",
+        command: "tgcloud push --force",
         dependsOn: ["build", "pack", "test"],
       },
       dev: {
