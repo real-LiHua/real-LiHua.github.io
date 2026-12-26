@@ -24,7 +24,7 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
   },
   webServer: {
-    command: `vpr build && HOST=0.0.0.0 PORT=${port} node ./dist/server/entry.mjs`,
+    command: `sh -c 'if [ ! -f ./dist/server/entry.mjs ]; then vpr build; fi; exec env HOST=0.0.0.0 PORT=${port} node ./dist/server/entry.mjs'`,
     reuseExistingServer: (process.env.CI ?? "") === "",
     timeout: 120_000,
     url: `http://localhost:${port}`,

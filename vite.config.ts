@@ -254,8 +254,8 @@ export default defineConfig({
       },
       deploy: {
         cache: false,
-        command: "tgcloud push --force",
-        dependsOn: ["build", "pack", "test"],
+        command: "vpr test && tgcloud push --force",
+        dependsOn: ["build", "pack"],
       },
       dev: {
         command: "astro dev",
