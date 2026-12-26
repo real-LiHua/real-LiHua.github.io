@@ -57,9 +57,8 @@ src/posts/drafts/
 .agents/reports/
 !.agents/scripts/
 
-# Vendored ai-catalog-cli skill: only SKILL.md is kept
-.agents/skills/ai-catalog-cli/*
-!.agents/skills/ai-catalog-cli/SKILL.md
+# Agent skills: restored via `skills install` git hook on clone
+.agents/skills/
 
 # Misc
 *.tgz
@@ -102,8 +101,17 @@ src/posts/drafts/
 **/.gemini/skills/
 **/.kilo/skills/
 **/.opencode/skills/
+**/.pi/skills/
 **/.qwen/skills/
 **/.roo/skills/
 **/.windsurf/skills/
+**/.codebuddy/skills/
+**/.devin/skills/
+**/.dsh/skills/
+**/.github/skills/
+**/.jazz/skills/
+
+# OpenSpec-generated opsx commands: restored via `openspec init` git hook on clone
+**/*opsx*
 
 __pycache__/
