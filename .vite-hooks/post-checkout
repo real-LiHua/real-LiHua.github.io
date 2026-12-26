@@ -1,3 +1,9 @@
 #!/usr/bin/env sh
-yes | skills install || true
-yes | openspec init || true
+# $1 = previous HEAD, $2 = new HEAD, $3 = 1|0 (file|branch checkout)
+# git clone 首次 checkout 时 $1 为全零
+case "$1" in
+  0000000000000000000000000000000000000000)
+    yes | timeout 60 skills install >/tmp/opencode/skills-install.log 2>&1 || true
+    yes | timeout 120 openspec init >/tmp/opencode/openspec-init.log 2>&1 || true
+    ;;
+esac
