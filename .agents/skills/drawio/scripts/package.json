@@ -1,8 +1,0 @@
-{
-  "private": true,
-  "description": "Dependencies for the draw.io diagram export skill",
-  "type": "module",
-  "dependencies": {
-    "puppeteer-core": "^24.39.1"
-  }
-}
