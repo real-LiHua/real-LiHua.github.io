@@ -165,7 +165,7 @@ function renderMarkdown(body: string, container: HTMLElement): void {
     el.removeAttribute("onerror");
     el.removeAttribute("onload");
   }
-  for (const a of tmp.querySelectorAll("a[href]")) {
+  for (const a of tmp.querySelectorAll<HTMLAnchorElement>("a[href]")) {
     const href = a.getAttribute("href") ?? "";
     if (/^javascript:/i.test(href)) {
       a.removeAttribute("href");
@@ -341,7 +341,7 @@ function buildCommentItem(
   replyInput.className = "telegram-comment-reply-input";
   replyInput.name = "reply-body";
   replyInput.rows = 2;
-  replyInput.maxlength = 1000;
+  replyInput.maxLength = 1000;
   replyInput.required = true;
   replyInput.placeholder = "写回复…";
 
@@ -356,7 +356,7 @@ function buildCommentItem(
   // Event delegation within this comment
   li.addEventListener("click", async (event) => {
     const target = event.target as HTMLElement;
-    const btn = target.closest<HTMLElement>("[data-action]");
+    const btn = target.closest<HTMLButtonElement>("[data-action]");
     if (!btn) return;
 
     const action = btn.dataset.action ?? "";
@@ -447,11 +447,12 @@ async function initializeRoot(root: HTMLElement): Promise<void> {
   if (!elements) return;
   const { slug: rootSlug, status, list, form, input, submit } = elements;
 
-  const tg = await waitForTelegram();
-  if (!tg) {
+  const maybeTg = await waitForTelegram();
+  if (!maybeTg) {
     root.hidden = true;
     return;
   }
+  const tg: ServerlessWebApp = maybeTg;
 
   const currentUser = tg.initDataUnsafe?.user;
   const currentUserId = typeof currentUser?.id === "number" ? currentUser.id : null;
@@ -528,10 +529,10 @@ async function initializeRoot(root: HTMLElement): Promise<void> {
           onReply: (id) => {
             replyingToId = id;
             const li = list.querySelector(`li[data-comment-id="${id}"]`);
-            const form = li?.querySelector<HTMLFormElement>("[data-reply-form]");
-            if (form) {
-              form.hidden = false;
-              (form.querySelector("textarea") as HTMLTextAreaElement)?.focus();
+            const replyForm = li?.querySelector<HTMLFormElement>("[data-reply-form]");
+            if (replyForm) {
+              replyForm.hidden = false;
+              (replyForm.querySelector("textarea") as HTMLTextAreaElement)?.focus();
             }
           },
           onReact: (commentId, reaction) => {
@@ -602,7 +603,7 @@ async function initializeRoot(root: HTMLElement): Promise<void> {
 
   list.addEventListener("click", async (event) => {
     const target = event.target as HTMLElement;
-    const btn = target.closest<HTMLElement>("[data-action]");
+    const btn = target.closest<HTMLButtonElement>("[data-action]");
     if (!btn) return;
 
     const action = btn.dataset.action ?? "";
