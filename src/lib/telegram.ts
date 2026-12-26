@@ -4,6 +4,10 @@
  */
 
 export interface TelegramWebApp {
+  initDataUnsafe?: {
+    start_param?: string;
+    user?: { id?: number; first_name?: string; last_name?: string; username?: string };
+  };
   platform: string;
   version: string;
   initData: string;
@@ -148,6 +152,26 @@ function initChrome(tg: TelegramWebApp): void {
   persistLaunch(tg);
 }
 
+const START_PARAM_KEY = "tg-start-param-handled";
+
+export const handleTelegramStartParam = (tg: TelegramWebApp): void => {
+  try {
+    const startParam = tg.initDataUnsafe?.start_param;
+    if (!startParam) {return;}
+    if (sessionStorage.getItem(START_PARAM_KEY) === startParam) {return;}
+    sessionStorage.setItem(START_PARAM_KEY, startParam);
+    // Base64url 解码
+    const base64 = startParam.replaceAll('-', "+").replaceAll('_', "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const slug = atob(padded);
+    if (slug && slug.startsWith("/")) {
+      window.location.href = slug;
+    }
+  } catch {
+    // 解码失败时忽略
+  }
+};
+
 export const initTelegram = (): TelegramWebApp | null => {
   if (initialized) {
     return getTelegram();
@@ -163,6 +187,8 @@ export const initTelegram = (): TelegramWebApp | null => {
   tg.onEvent("themeChanged", () => {
     handleThemeChanged(tg);
   });
+
+  handleTelegramStartParam(tg);
 
   return tg;
 };
