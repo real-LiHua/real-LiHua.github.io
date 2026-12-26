@@ -111,7 +111,7 @@ async function insertComment(input: {
       body,
       createdAt,
       nickname: authorLogin,
-      parentId: parentId ?? null,
+      parentId: parentId ?? undefined,
       slug,
       tgUserId,
     })
