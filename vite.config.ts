@@ -19,12 +19,6 @@ const ignorePatterns = [
 ];
 
 export default defineConfig({
-  pack: {
-    entry: ["src/bot/{endpoints,handlers,lib,tasks}/**/*.ts", "src/bot/schema.ts"],
-    fixedExtension: false,
-    minify: true,
-    outDir: "tgcloud",
-  },
   check: {
     fmt: true,
   },
