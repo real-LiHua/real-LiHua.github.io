@@ -254,7 +254,7 @@ export default defineConfig({
       },
       deploy: {
         cache: false,
-        command: "tgcloud push --force",
+        command: "tgcloud push --force && tgcloud migrate --yes",
         dependsOn: ["build", "pack"],
       },
       dev: {
@@ -278,15 +278,10 @@ export default defineConfig({
     },
   },
   staged: {
-    "!(*.css|*.js|*.mjs|*.jsx|*.ts|*.tsx|*.astro|*.rs|*.md|*.mdx)": [
-      "oxfmt --no-error-on-unmatched-pattern",
-    ],
-    "*.astro": ["oxlint --no-error-on-unmatched-pattern"],
-    "*.css": ["oxlint --no-error-on-unmatched-pattern", "oxfmt --no-error-on-unmatched-pattern"],
-    "*.{js,mjs,jsx,ts,tsx}": [
-      "oxlint --no-error-on-unmatched-pattern",
-      "oxfmt --no-error-on-unmatched-pattern",
-    ],
-    "*.{md,mdx}": ["markdownlint-cli2 --fix", "oxfmt --no-error-on-unmatched-pattern"],
+    "!(*.css|*.js|*.mjs|*.jsx|*.ts|*.tsx|*.astro|*.rs|*.md|*.mdx)": ["vp fmt"],
+    "*.astro": ["vp lint"],
+    "*.css": ["vp lint", "vp fmt"],
+    "*.{js,mjs,jsx,ts,tsx}": ["vp lint", "vp fmt"],
+    "*.{md,mdx}": ["markdownlint-cli2 --fix", "vp fmt"],
   },
 });

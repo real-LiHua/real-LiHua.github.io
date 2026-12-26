@@ -157,11 +157,15 @@ const START_PARAM_KEY = "tg-start-param-handled";
 export const handleTelegramStartParam = (tg: TelegramWebApp): void => {
   try {
     const startParam = tg.initDataUnsafe?.start_param;
-    if (!startParam) {return;}
-    if (sessionStorage.getItem(START_PARAM_KEY) === startParam) {return;}
+    if (!startParam) {
+      return;
+    }
+    if (sessionStorage.getItem(START_PARAM_KEY) === startParam) {
+      return;
+    }
     sessionStorage.setItem(START_PARAM_KEY, startParam);
     // Base64url 解码
-    const base64 = startParam.replaceAll('-', "+").replaceAll('_', "/");
+    const base64 = startParam.replaceAll("-", "+").replaceAll("_", "/");
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
     const slug = atob(padded);
     if (slug && slug.startsWith("/")) {
