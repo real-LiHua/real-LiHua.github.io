@@ -68,7 +68,8 @@ export default async function sendCommentNotification(
     }
 
     const truncatedBody = replyBody.length > 120 ? `${replyBody.slice(0, 120)}…` : replyBody;
-    const postUrl = `https://real-lihua.github.io${slug}`;
+    const startAppParam = slug.replaceAll(/^\/+|\/+$/g, "").replaceAll('/', "-");
+    const postUrl = `https://t.me/Li_Hua_bot?startapp=${startAppParam}`;
 
     const text =
       `💬 有人回复了你的评论\n\n` +
