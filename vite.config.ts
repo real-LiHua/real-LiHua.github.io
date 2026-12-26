@@ -10,6 +10,7 @@ const ignorePatterns = [
   ".tgcloud/**",
   "data/skills/**",
   "dist/**",
+  "public/telegram-web-app.js",
   "skills/**",
   "skills-lock.json",
   "src/components/ui/**",
