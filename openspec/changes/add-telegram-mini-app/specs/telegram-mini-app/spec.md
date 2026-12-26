@@ -10,7 +10,7 @@ and opened in a regular browser it behaves exactly as before.
 
 ### Requirement: Shared pages bootstrap inside Telegram
 
-The shared layout MUST detect a Telegram launch from the URL fragment (`tgWebAppPlatform` or `tgWebAppData`) in an inline head script, apply the client palette before first paint, and mark `<html>` with a `telegram` class. In-app navigations (full page loads without the fragment) MUST restore Telegram mode from a per-tab `sessionStorage` launch record written at launch and synced on `themeChanged`. The SDK MUST load asynchronously after `window.load`, only for Telegram launches.
+The shared layout MUST detect a Telegram launch from the URL fragment (`tgWebAppPlatform` or `tgWebAppData`) in an inline head script, apply the client palette before first paint, and mark `<html>` with a `telegram` class. In-app navigations (full page loads without the fragment) MUST restore Telegram mode from a per-tab `sessionStorage` launch record written at launch and synced on `themeChanged`. In Telegram builds (`TELEGRAM_BUILD=true`), the page MUST include the local Telegram WebApp SDK (`/telegram-web-app.js`) and initialize Telegram integration. Non-Telegram builds MUST NOT include the SDK.
 
 #### Scenario: Palette is applied before first paint
 

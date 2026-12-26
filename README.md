@@ -107,7 +107,7 @@ Open Graph cards are prerendered at build time under `/open-graph/**` with `astr
 
 ## Telegram Mini App
 
-The site can run as a read-only Telegram Mini App. Set the Mini App URL to `https://real-lihua.github.io` in [@BotFather](https://t.me/BotFather). Inside Telegram, the client palette is applied before first paint, theme changes follow the client, and the WebApp SDK loads after `window.load`. Regular browsers are unaffected.
+The site can run as a read-only Telegram Mini App. In Telegram builds (`TELEGRAM_BUILD=true`), the client palette is applied before first paint, theme changes follow the client, and the local Telegram WebApp SDK (`/telegram-web-app.js`) is included by the page. Non-Telegram builds do not include the SDK.
 
 The `tgcloud/` directory contains the Telegram Mini App bot project (`tgcloud.jsonc` serves `dist/client` as static files). CI deploys it after the site build; manual deploy uses `vpx tgcloud push --force` (requires `TGCLOUD_TOKEN`).
 

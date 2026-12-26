@@ -207,36 +207,14 @@ const {
 </html>
 
 {import.meta.env.TELEGRAM_BUILD === "true" && (
-  <script>
-    import { initTelegram } from "../lib/telegram";
+  <>
+    <script is:inline src="/telegram-web-app.js"></script>
+    <script>
+      import { initTelegram } from "../lib/telegram";
 
-    const hasLaunchKeys = (search: URLSearchParams): boolean =>
-        search.has("tgWebAppPlatform") || search.has("tgWebAppData"),
-      isTelegramLaunch = ((): boolean => {
-        const params = new URLSearchParams(window.location.hash.replace(/^#/u, ""));
-        if (hasLaunchKeys(params)) {
-          return true;
-        }
-        try {
-          const stored = sessionStorage.getItem("tg-launch");
-          return stored !== null && hasLaunchKeys(new URLSearchParams(stored));
-        } catch {
-          return false;
-        }
-      })();
-    if (isTelegramLaunch) {
-      window.addEventListener("load", (): void => {
-        initTelegram();
-        const sdk = document.createElement("script");
-        sdk.src = "/telegram-web-app.js";
-        sdk.async = true;
-        sdk.addEventListener("load", (): void => {
-          initTelegram();
-        });
-        document.head.append(sdk);
-      });
-    }
-  </script>
+      initTelegram();
+    </script>
+  </>
 )}
 
 <script>
