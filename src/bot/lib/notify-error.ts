@@ -7,9 +7,9 @@ export const notifyError = async (context: string, error: unknown): Promise<void
     const message =
       error instanceof Error
         ? `${error.name}: ${error.message}`
-        : typeof error === "object" && error !== null && "description" in error
+        : (typeof error === "object" && error !== null && "description" in error
           ? String((error as { description?: unknown }).description)
-          : String(error);
+          : String(error));
     await api.sendMessage({
       chat_id: ADMIN_CHAT_ID,
       text: `[bot error] ${context}\n${message}`.slice(0, 4096),

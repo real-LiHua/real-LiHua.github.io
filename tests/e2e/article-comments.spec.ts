@@ -410,16 +410,14 @@ test("Telegram comment edit flow calls commentsEdit endpoint", async ({ page }) 
   const telegram = page.locator("[data-telegram-comments]");
   await expect(telegram).toBeVisible();
 
-  const editBtn = telegram.getByRole("button", { name: "编辑", exact: true });
+  const editBtn = telegram.getByRole("button", { exact: true, name: "编辑" });
   await expect(editBtn).toBeVisible();
 
   // 点击编辑：出现 textarea
   await editBtn.click();
   const textarea = telegram.locator("textarea[data-edit-body]");
   await expect(textarea).toBeVisible();
-  await expect(
-    telegram.getByRole("button", { name: "编辑", exact: true }),
-  ).toHaveCount(0);
+  await expect(telegram.getByRole("button", { exact: true, name: "编辑" })).toHaveCount(0);
 
   // 修改内容并保存
   await textarea.fill("updated body");
@@ -469,9 +467,7 @@ test("replying to a comment does not reload the page", async ({ page }) => {
   await replyForm.locator("textarea").fill("this is a reply");
   await replyForm.getByRole("button", { name: "发送回复" }).click();
 
-  await expect(
-    telegram.locator('[data-comment-body][data-body="this is a reply"]'),
-  ).toBeVisible();
+  await expect(telegram.locator('[data-comment-body][data-body="this is a reply"]')).toBeVisible();
   await expect.poll(() => navigations.length).toBe(1);
 
   const calls = await page.evaluate(() => (window as { __calls?: string[] }).__calls ?? []);
@@ -496,18 +492,18 @@ test("telegram replies are nested under their parent", async ({ page }) => {
         body: "nested reply",
         createdAt: 1_700_000_100,
         id: 2,
+        parentId: 1,
         slug: "/posts/first-reading/",
         tgUserId: 8,
-        parentId: 1,
       },
       {
         authorLogin: "Grand",
         body: "grand reply",
         createdAt: 1_700_000_200,
         id: 3,
+        parentId: 2,
         slug: "/posts/first-reading/",
         tgUserId: 9,
-        parentId: 2,
       },
     ],
   });
