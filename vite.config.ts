@@ -253,6 +253,7 @@ export default defineConfig({
         command: "astro check",
       },
       deploy: {
+        cache: false,
         command: "tgcloud push",
         dependsOn: ["build", "pack", "test"],
       },

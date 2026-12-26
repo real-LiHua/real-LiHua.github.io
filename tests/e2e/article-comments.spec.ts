@@ -184,13 +184,13 @@ const telegramLaunchMockInitScript = (fixture: {
           if (name === "commentsAdd") {
             const body = (input as { body?: string }).body ?? "";
             const item = {
-              id: 900 + store.length,
-              slug: (input as { slug?: string }).slug ?? "",
               authorLogin: "Test User",
               body,
               createdAt: Math.floor(Date.now() / 1000),
-              tgUserId: 42,
+              id: 900 + store.length,
               isOwn: true,
+              slug: (input as { slug?: string }).slug ?? "",
+              tgUserId: 42,
             };
             store.push(item);
             callback(null, { item });
@@ -202,7 +202,7 @@ const telegramLaunchMockInitScript = (fixture: {
       colorScheme: launch.get("tgWebAppColorScheme") === "dark" ? "dark" : "light",
       expand: (): void => undefined,
       initData: launch.get("tgWebAppData") ?? "",
-      initDataUnsafe: { user: { id: 42, first_name: "Test", username: "tester" } },
+      initDataUnsafe: { user: { first_name: "Test", id: 42, username: "tester" } },
       isExpanded: true,
       isVersionAtLeast: (): boolean => true,
       onEvent: (): void => undefined,
@@ -267,7 +267,7 @@ test("Telegram comments survive in-app page navigation without the launch fragme
 
   // The write path still works after the navigation.
   await telegram.locator("textarea[name=body]").fill("after navigation");
-  await telegram.getByRole("button", { name: "发送评论", exact: true }).click();
+  await telegram.getByRole("button", { exact: true, name: "发送评论" }).click();
   await expect(telegram.locator("[data-telegram-comments-list]")).toContainText("after navigation");
 });
 
@@ -368,7 +368,7 @@ test("giscus comment input box is visible in a regular browser", async ({ page }
   await expect(giscusRoot).toHaveCount(1);
 
   // Giscus lazy-loads its iframe. The island hydrates on load; scroll into
-  // view to make sure the iframe is in the viewport.
+  // View to make sure the iframe is in the viewport.
   await giscusRoot.scrollIntoViewIfNeeded();
   const iframe = page.locator("iframe[src*='giscus.app']");
   await expect(iframe).toBeVisible({ timeout: 15_000 });

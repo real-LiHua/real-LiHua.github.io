@@ -111,9 +111,9 @@ export default async function commentsAdd(
   const tgUserId = requireTgUserId(ctx);
   const { body, slug } = requireValidSlugBody(input);
   const item = await insertComment({
+    authorLogin: nicknameOf(ctx?.initData?.user),
     body,
     createdAt: Math.floor(Date.now() / MILLISECONDS_PER_SECOND),
-    authorLogin: nicknameOf(ctx?.initData?.user),
     slug,
     tgUserId,
   });

@@ -18,9 +18,9 @@
 
   if (!inTelegram) {
     // In-app navigations are full page loads that drop the fragment, so the
-    // launch record is restored from this tab's sessionStorage before first
-    // paint. Do not gate this on the hostname: the Mini App can be served from
-    // a custom domain, and the record only exists in a launch session anyway.
+    // Launch record is restored from this tab's sessionStorage before first
+    // Paint. Do not gate this on the hostname: the Mini App can be served from
+    // A custom domain, and the record only exists in a launch session anyway.
     try {
       const stored = sessionStorage.getItem(TGLAUNCH_KEY);
       if (stored !== null) {
@@ -32,7 +32,7 @@
       }
     } catch {
       // Storage unavailable (private mode, quota) — page works with the
-      // regular browser palette.
+      // Regular browser palette.
     }
   }
 
@@ -48,7 +48,7 @@
       sessionStorage.setItem(TGLAUNCH_KEY, subset.toString());
     } catch {
       // Storage unavailable (e.g. private mode) — this page still works;
-      // later navigations degrade to the regular browser palette.
+      // Later navigations degrade to the regular browser palette.
     }
   }
   const colorSchemeMetaEarly = document.querySelector('meta[name="color-scheme"]');
