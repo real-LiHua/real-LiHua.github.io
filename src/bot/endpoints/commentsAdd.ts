@@ -1,5 +1,4 @@
 import { EndpointError, db, tasks } from "sdk";
-import { eq } from "sdk/db";
 
 import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";

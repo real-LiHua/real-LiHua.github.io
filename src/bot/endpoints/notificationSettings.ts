@@ -1,7 +1,5 @@
-import { EndpointError, db } from "sdk";
-import { eq } from "sdk/db";
+import { EndpointError } from "sdk";
 
-import { commentNotificationSettings } from "../schema.js";
 import { getNotificationSettings, setNotificationSettings } from "../lib/notification-settings.js";
 import { notifyError } from "../lib/notify-error.js";
 

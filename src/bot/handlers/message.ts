@@ -1,5 +1,4 @@
 import { api, db } from "sdk";
-import { eq } from "sdk/db";
 
 import { comments } from "../schema.js";
 import { findNotificationMessage } from "../lib/notification-message.js";
