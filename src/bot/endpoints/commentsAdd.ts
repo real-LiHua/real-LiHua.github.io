@@ -1,7 +1,10 @@
-import { EndpointError, db, tasks } from "sdk";
+import { EndpointError, db, api } from "sdk";
+import { eq } from "sdk/db";
 
 import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";
+import { isNotificationEnabled } from "../lib/notification-settings.js";
+import { recordNotificationMessage } from "../lib/notification-message.js";
 import { notifyError } from "../lib/notify-error.js";
 
 const MAX_BODY_LENGTH = 1000,
@@ -108,7 +111,7 @@ async function insertComment(input: {
       body,
       createdAt,
       nickname: authorLogin,
-      parentId: parentId ?? undefined,
+      parentId: parentId ?? null,
       slug,
       tgUserId,
     })
@@ -122,6 +125,73 @@ async function insertComment(input: {
       slug: comments.slug,
     });
   return item;
+}
+
+/** 发送评论回复通知（内联，不走后台任务）。 */
+async function sendReplyNotification(input: {
+  parentCommentId: number;
+  replierTgUserId: number;
+  replierNickname: string;
+  replyBody: string;
+  slug: string;
+}): Promise<void> {
+  const { parentCommentId, replierTgUserId, replierNickname, replyBody, slug } = input;
+
+  const parent = await db
+    .select({
+      id: comments.id,
+      tgUserId: comments.tgUserId,
+    })
+    .from(comments)
+    .where(eq(comments.id, parentCommentId))
+    .get();
+
+  if (!parent) {
+    return;
+  }
+
+  const authorTgUserId = parent.tgUserId;
+  const adminChatId = Number(import.meta.env.TSDOWN_ADMIN_CHAT_ID);
+  if (authorTgUserId === replierTgUserId && authorTgUserId !== adminChatId) {
+    return;
+  }
+
+  const enabled = await isNotificationEnabled(authorTgUserId);
+  if (!enabled) {
+    return;
+  }
+
+  const truncatedBody = replyBody.length > 120 ? `${replyBody.slice(0, 120)}…` : replyBody;
+  const startAppParam = btoa(slug).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  const postUrl = `https://t.me/Li_Hua_bot?startapp=${startAppParam}`;
+
+  const text =
+    `💬 有人回复了你的评论\n\n` +
+    `来自：${replierNickname}\n` +
+    `回复：${truncatedBody}\n\n` +
+    `👉 直接回复这条消息即可回复评论。\n` +
+    `🔗 查看原文：${postUrl}`;
+
+  const sent = await api.sendMessage({
+    chat_id: authorTgUserId,
+    text,
+  });
+
+  const messageId =
+    typeof (sent as { message_id?: number }).message_id === "number"
+      ? (sent as { message_id: number }).message_id
+      : null;
+
+  if (messageId) {
+    await recordNotificationMessage({
+      chatId: authorTgUserId,
+      commentId: parentCommentId,
+      messageId,
+      slug,
+      tgUserId: authorTgUserId,
+      type: "comment_reply",
+    });
+  }
 }
 
 export default async function commentsAdd(
@@ -142,18 +212,18 @@ export default async function commentsAdd(
       tgUserId,
     });
 
-    // 如果是回复评论，异步通知被回复评论的作者（可选通知）
+    // 如果是回复评论，立即通知被回复评论的作者（可选通知）
     if (parentId && item?.id) {
       try {
-        await tasks.enqueue("sendCommentNotification", {
+        await sendReplyNotification({
           parentCommentId: parentId,
           replierNickname: nickname,
           replierTgUserId: tgUserId,
           replyBody: body,
           slug,
         });
-      } catch {
-        // 通知入队失败不影响评论发布
+      } catch (error) {
+        await notifyError("commentsAdd:notification", error);
       }
     }
 
