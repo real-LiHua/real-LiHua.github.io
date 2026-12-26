@@ -281,6 +281,9 @@ importers:
       expressive-code-language-badge:
         specifier: ^1.1.0
         version: 1.1.0(@astrojs/starlight@0.43.4(astro@7.5.3(@types/node@26.6.12)(@volar/typescript@2.4.36(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(typescript@6.0.3))(@expressive-code/core@0.41.7)
+      js-base64:
+        specifier: ^3.9.11
+        version: 3.9.11
       lucide-react:
         specifier: ^1.96.0
         version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
@@ -4290,6 +4293,9 @@ packages:
 
   jpeg-js@0.4.4:
     resolution: {integrity: sha512-WZzeDOEtTOBK4Mdsar0IqEU5sMr3vSV2RqkAIzUEV2BHnUfKGyswWFPFwK5EeDo93K3FohSHbLAjj0s1Wzd+dg==}
+
+  js-base64@3.9.11:
+    resolution: {integrity: sha512-5reCJYPiIOJl+K3uUO/++s/Rylw+aoMSHur11GZ2vN85gJ0/gYyNxUU6Zi6oKABmrmvJTwpme3Z8pCGLcOVu9A==}
 
   js-library-detector@6.7.0:
     resolution: {integrity: sha512-c80Qupofp43y4cJ7+8TTDN/AsDwLi5oOm/plBrWI+iQt485vKXCco+yVmOwEgdo9VOdsYTuV0UlTeetVPTriXA==}
@@ -9854,6 +9860,8 @@ snapshots:
   jiti@2.7.0: {}
 
   jpeg-js@0.4.4: {}
+
+  js-base64@3.9.11: {}
 
   js-library-detector@6.7.0: {}
 

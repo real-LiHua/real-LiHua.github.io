@@ -1,6 +1,7 @@
 import { EndpointError, db, api } from "sdk";
 import { eq } from "sdk/db";
 
+import { toBase64Url } from "../lib/base64-url.js";
 import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";
 import { isNotificationEnabled } from "../lib/notification-settings.js";
@@ -162,7 +163,7 @@ async function sendReplyNotification(input: {
   }
 
   const truncatedBody = replyBody.length > 120 ? `${replyBody.slice(0, 120)}…` : replyBody;
-  const startAppParam = btoa(slug).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  const startAppParam = toBase64Url(slug);
   const postUrl = `https://t.me/Li_Hua_bot?startapp=${startAppParam}`;
 
   const text =

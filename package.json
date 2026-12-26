@@ -52,6 +52,7 @@
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "expressive-code-language-badge": "^1.1.0",
+    "js-base64": "^3.9.11",
     "lucide-react": "^1.96.0",
     "marked": "^18.4.4",
     "mdast-util-to-string": "^4.0.0",
