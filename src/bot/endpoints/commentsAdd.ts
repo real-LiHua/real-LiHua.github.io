@@ -2,6 +2,7 @@ import { EndpointError, db } from "sdk";
 
 import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";
+import { notifyError } from "../lib/notify-error.js";
 
 const MAX_BODY_LENGTH = 1000,
   MILLISECONDS_PER_SECOND = 1000;
@@ -108,14 +109,19 @@ export default async function commentsAdd(
   input?: EndpointInput,
   ctx?: EndpointContext,
 ): Promise<{ item: CommentRow | undefined }> {
-  const tgUserId = requireTgUserId(ctx);
-  const { body, slug } = requireValidSlugBody(input);
-  const item = await insertComment({
-    authorLogin: nicknameOf(ctx?.initData?.user),
-    body,
-    createdAt: Math.floor(Date.now() / MILLISECONDS_PER_SECOND),
-    slug,
-    tgUserId,
-  });
-  return { item };
+  try {
+    const tgUserId = requireTgUserId(ctx);
+    const { body, slug } = requireValidSlugBody(input);
+    const item = await insertComment({
+      authorLogin: nicknameOf(ctx?.initData?.user),
+      body,
+      createdAt: Math.floor(Date.now() / MILLISECONDS_PER_SECOND),
+      slug,
+      tgUserId,
+    });
+    return { item };
+  } catch (error) {
+    await notifyError("commentsAdd", error);
+    throw error;
+  }
 }

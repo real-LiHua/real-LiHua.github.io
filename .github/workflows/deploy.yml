@@ -157,7 +157,10 @@ jobs:
           SITE_URL: ${{ steps.telegram-site.outputs.url }}
           TELEGRAM_BUILD: "true"
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-        run: vp run deploy
+          ADMIN_CHAT_ID: ${{ vars.ADMIN_CHAT_ID }}
+        run: |
+          echo TSDOWN_ADMIN_CHAT_ID=$ADMIN_CHAT_ID >> .env.local
+          vp run deploy
 
   codeberg:
     name: codeberg

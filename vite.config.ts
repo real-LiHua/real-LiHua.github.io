@@ -19,6 +19,12 @@ const ignorePatterns = [
 ];
 
 export default defineConfig({
+  pack: {
+    entry: ["src/bot/{endpoints,handlers,lib,tasks}/**/*.ts", "src/bot/schema.ts"],
+    fixedExtension: false,
+    minify: true,
+    outDir: "tgcloud",
+  },
   check: {
     fmt: true,
   },
@@ -268,7 +274,8 @@ export default defineConfig({
         command: "vp lint",
       },
       pack: {
-        command: "vp pack",
+        cache: false,
+        command: "vp pack --env-file=.env.local",
       },
       preview: {
         command: "astro preview",

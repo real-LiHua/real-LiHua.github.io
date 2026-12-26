@@ -3,6 +3,7 @@ import { asc, eq } from "sdk/db";
 
 import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";
+import { notifyError } from "../lib/notify-error.js";
 
 type EndpointInput = Record<string, unknown>;
 
@@ -29,38 +30,43 @@ export default async function commentsList(
     slug: string;
   }[];
 }> {
-  const slug = input?.slug;
-  if (!isValidCommentSlug(slug)) {
-    throw new EndpointError("Invalid slug", { code: "BAD_INPUT" });
+  try {
+    const slug = input?.slug;
+    if (!isValidCommentSlug(slug)) {
+      throw new EndpointError("Invalid slug", { code: "BAD_INPUT" });
+    }
+
+    const currentTgUserId = requireCurrentTgUserId(ctx);
+
+    const rows = await db
+      .select({
+        authorLogin: comments.authorLogin,
+        avatarUrl: comments.avatarUrl,
+        body: comments.body,
+        createdAt: comments.createdAt,
+        id: comments.id,
+        nickname: comments.nickname,
+        slug: comments.slug,
+        tgUserId: comments.tgUserId,
+      })
+      .from(comments)
+      .where(eq(comments.slug, slug))
+      .orderBy(asc(comments.createdAt), asc(comments.id))
+      .all();
+
+    return {
+      items: rows.map((row) => ({
+        authorLogin: row.authorLogin ?? row.nickname,
+        avatarUrl: row.avatarUrl,
+        body: row.body,
+        createdAt: row.createdAt,
+        id: row.id,
+        isOwn: currentTgUserId !== null && row.tgUserId === currentTgUserId,
+        slug: row.slug,
+      })),
+    };
+  } catch (error) {
+    await notifyError("commentsList", error);
+    throw error;
   }
-
-  const currentTgUserId = requireCurrentTgUserId(ctx);
-
-  const rows = await db
-    .select({
-      authorLogin: comments.authorLogin,
-      avatarUrl: comments.avatarUrl,
-      body: comments.body,
-      createdAt: comments.createdAt,
-      id: comments.id,
-      nickname: comments.nickname,
-      slug: comments.slug,
-      tgUserId: comments.tgUserId,
-    })
-    .from(comments)
-    .where(eq(comments.slug, slug))
-    .orderBy(asc(comments.createdAt), asc(comments.id))
-    .all();
-
-  return {
-    items: rows.map((row) => ({
-      authorLogin: row.authorLogin ?? row.nickname,
-      avatarUrl: row.avatarUrl,
-      body: row.body,
-      createdAt: row.createdAt,
-      id: row.id,
-      isOwn: currentTgUserId !== null && row.tgUserId === currentTgUserId,
-      slug: row.slug,
-    })),
-  };
 }

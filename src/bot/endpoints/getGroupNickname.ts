@@ -1,5 +1,7 @@
 import { EndpointError, api } from "sdk";
 
+import { notifyError } from "../lib/notify-error.js";
+
 const GROUP_ID = -1_002_025_381_790,
   IN_GROUP_STATUSES = new Set(["creator", "administrator", "member", "restricted"]);
 
@@ -86,11 +88,16 @@ export default async function getGroupNickname(
   _input?: EndpointInput,
   ctx?: EndpointContext,
 ): Promise<GroupNicknameResult> {
-  const user = ctx?.initData?.user;
-  if (!user) {
-    throw new EndpointError("User identity is unavailable", { code: "NO_USER" });
-  }
+  try {
+    const user = ctx?.initData?.user;
+    if (!user) {
+      throw new EndpointError("User identity is unavailable", { code: "NO_USER" });
+    }
 
-  const nickname = nicknameOf(user);
-  return resolveGroupStatus(user, nickname);
+    const nickname = nicknameOf(user);
+    return resolveGroupStatus(user, nickname);
+  } catch (error) {
+    await notifyError("getGroupNickname", error);
+    throw error;
+  }
 }
