@@ -12,10 +12,53 @@ export const comments = table(
     createdAt: integer("created_at").notNull(),
     id: integer("id").primaryKey({ autoIncrement: true }),
     nickname: text("nickname").notNull(),
+    parentId: integer("parent_id"),
     slug: text("slug").notNull(),
     tgUserId: integer("tg_user_id").notNull(),
   },
   (columns) => ({
     slugCreatedIdx: index("idx_comments_slug_created").on(columns.slug, columns.createdAt),
+  }),
+);
+
+export const commentReactions = table(
+  "comment_reactions",
+  {
+    commentId: integer("comment_id").notNull(),
+    createdAt: integer("created_at").notNull(),
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    reaction: text("reaction").notNull(),
+    tgUserId: integer("tg_user_id").notNull(),
+  },
+  (tb) => ({
+    commentReactionIdx: index("idx_comment_reactions_comment").on(tb.commentId, tb.tgUserId),
+  }),
+);
+
+// 用户对“评论回复通知”的开关设置（可选，默认开启）。一行对应一个 Telegram 用户。
+export const commentNotificationSettings = table("comment_notification_settings", {
+  createdAt: integer("created_at").notNull(),
+  enabled: integer("enabled").notNull().default(1),
+  tgUserId: integer("tg_user_id").primaryKey(),
+  updatedAt: integer("updated_at").notNull(),
+});
+
+// 机器人发出的通知消息与原始评论的映射。用于“直接回复通知消息即回复评论”：
+// 用户回复机器人的那条消息时，通过 message_id + chat_id 查到对应的 comment_id，
+// 从而把回复作为该评论的子评论写入。type 字段预留给未来其他通知类型，避免冲突。
+export const notificationMessages = table(
+  "notification_messages",
+  {
+    chatId: integer("chat_id").notNull(),
+    commentId: integer("comment_id").notNull(),
+    createdAt: integer("created_at").notNull(),
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    messageId: integer("message_id").notNull(),
+    slug: text("slug").notNull(),
+    tgUserId: integer("tg_user_id").notNull(),
+    type: text("type").notNull().default("comment_reply"),
+  },
+  (columns) => ({
+    msgIdx: index("idx_notification_messages_msg").on(columns.messageId, columns.chatId),
   }),
 );

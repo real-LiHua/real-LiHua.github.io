@@ -1,4 +1,5 @@
-import { EndpointError, db } from "sdk";
+import { EndpointError, db, tasks } from "sdk";
+import { eq } from "sdk/db";
 
 import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";
@@ -39,6 +40,13 @@ const normalizeBody = (value: unknown): string | null => {
   return trimmed;
 };
 
+const normalizeParentId = (value: unknown): number | null => {
+  if (typeof value !== "number" || !Number.isInteger(value) || value <= 0) {
+    return null;
+  }
+  return value;
+};
+
 interface TelegramUser {
   id: number;
   first_name?: string;
@@ -52,6 +60,7 @@ interface CommentRow {
   body: string;
   createdAt: number;
   id: number;
+  parentId?: number | null;
   slug: string;
 }
 
@@ -87,19 +96,30 @@ async function insertComment(input: {
   avatarUrl?: string;
   body: string;
   createdAt: number;
+  parentId?: number | null;
   slug: string;
   tgUserId: number;
 }): Promise<CommentRow | undefined> {
-  const { authorLogin, avatarUrl, body, createdAt, slug, tgUserId } = input;
+  const { authorLogin, avatarUrl, body, createdAt, parentId, slug, tgUserId } = input;
   const [item] = await db
     .insert(comments)
-    .values({ authorLogin, avatarUrl, body, createdAt, nickname: authorLogin, slug, tgUserId })
+    .values({
+      authorLogin,
+      avatarUrl,
+      body,
+      createdAt,
+      nickname: authorLogin,
+      parentId: parentId ?? null,
+      slug,
+      tgUserId,
+    })
     .returning({
       authorLogin: comments.authorLogin,
       avatarUrl: comments.avatarUrl,
       body: comments.body,
       createdAt: comments.createdAt,
       id: comments.id,
+      parentId: comments.parentId,
       slug: comments.slug,
     });
   return item;
@@ -112,13 +132,32 @@ export default async function commentsAdd(
   try {
     const tgUserId = requireTgUserId(ctx);
     const { body, slug } = requireValidSlugBody(input);
+    const parentId = normalizeParentId(input?.parentId);
+    const nickname = nicknameOf(ctx?.initData?.user);
     const item = await insertComment({
-      authorLogin: nicknameOf(ctx?.initData?.user),
+      authorLogin: nickname,
       body,
       createdAt: Math.floor(Date.now() / MILLISECONDS_PER_SECOND),
+      parentId,
       slug,
       tgUserId,
     });
+
+    // 如果是回复评论，异步通知被回复评论的作者（可选通知）
+    if (parentId && item?.id) {
+      try {
+        await tasks.enqueue("sendCommentNotification", {
+          parentCommentId: parentId,
+          replierNickname: nickname,
+          replierTgUserId: tgUserId,
+          replyBody: body,
+          slug,
+        });
+      } catch {
+        // 通知入队失败不影响评论发布
+      }
+    }
+
     return { item };
   } catch (error) {
     await notifyError("commentsAdd", error);

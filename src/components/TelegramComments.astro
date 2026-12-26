@@ -17,7 +17,8 @@ const { slug } = Astro.props,
     --tgc-bg-subtle: #f6f8fa;
     --tgc-btn-primary: #1f883d;
     --tgc-btn-primary-border: rgba(31, 35, 40, 0.15);
-    --tgc-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif,
+    --tgc-font:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif,
       "Apple Color Emoji", "Segoe UI Emoji";
   }
 
@@ -255,17 +256,18 @@ const { slug } = Astro.props,
     box-sizing: border-box;
   }
 
-  /* 头像：对齐 giscus 24px 圆形头像 */
+  /* 头像：对齐 giscus 30px 圆形头像 */
   .telegram-comment-avatar {
-    width: 24px;
-    height: 24px;
-    min-width: 24px;
-    min-height: 24px;
-    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    border-radius: 9999px;
     background-color: var(--tgc-bg-subtle);
-    border: 1px solid var(--tgc-border);
+    border: none;
     flex-shrink: 0;
     object-fit: cover;
+    margin-right: 7px;
   }
 
   /* 评论内容区域 */
@@ -276,25 +278,29 @@ const { slug } = Astro.props,
     flex-direction: column;
   }
 
-  /* 元数据：用户名 + 时间 + 来源（对齐 giscus header） */
+  /* 元数据：用户名 + 时间 + 来源（对齐 giscus header: flex, align-items center, height 30px） */
   .telegram-comment-meta {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 4px;
     font-size: 12.25px;
     color: var(--tgc-text);
     margin: 0 0 4px 0;
+    min-height: 30px;
   }
 
   .telegram-comment-nickname {
     font-weight: 600;
     color: var(--tgc-text);
     font-size: 12.25px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .telegram-comment-time {
     color: var(--tgc-text-muted);
     font-size: 12.25px;
+    text-decoration: underline;
   }
 
   .comment-source {
@@ -302,14 +308,47 @@ const { slug } = Astro.props,
     font-size: 12.25px;
   }
 
-  /* 正文：对齐 giscus comment body */
+  /* 所有者标签：对齐 giscus "成员" badge */
+  .telegram-comment-owner {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 500;
+    height: 20px;
+    line-height: 18px;
+    border-radius: 10.5px;
+    color: var(--tgc-text);
+    border: 1px solid rgba(84, 174, 255, 0.4);
+    margin-left: 3.5px;
+    padding: 0 7px;
+    background: transparent;
+  }
+
+  /* 已编辑按钮 */
+  .telegram-comment-edited {
+    background: none;
+    border: none;
+    color: var(--tgc-text-muted);
+    font-size: 12.25px;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    margin-left: 7px;
+  }
+
+  /* 正文：对齐 giscus comment body (margin-bottom: 14px) */
   .telegram-comment-body {
     font-size: 12.25px;
     color: var(--tgc-text);
-    line-height: 1.5;
-    margin: 0 0 8px 0;
+    line-height: 17.5px;
+    margin: 0 0 14px 0;
     word-wrap: break-word;
     overflow-wrap: break-word;
+  }
+
+  /* 正文内的链接 */
+  .telegram-comment-body a {
+    color: #0969da;
+    text-decoration: underline;
   }
 
   /* 正文内的链接 */
@@ -378,39 +417,44 @@ const { slug } = Astro.props,
     text-decoration: underline;
   }
 
-  /* 回复表单 */
+  /* 回复表单：对齐 giscus reply form (.gsc-comment-box) */
   .telegram-comment-reply-form {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 0;
     margin: 8px 0 0 32px;
-    padding: 8px;
-    background-color: var(--tgc-bg-subtle);
-    border-radius: 3.5px;
+    padding: 0;
+    background-color: var(--tgc-bg);
     border: 1px solid var(--tgc-border);
+    border-radius: 3.5px;
     box-sizing: border-box;
+    overflow: hidden;
   }
 
   .telegram-comment-reply-input {
     background-color: var(--tgc-bg-subtle);
-    border: 1px solid var(--tgc-border);
-    border-radius: 3.5px;
+    border: none;
+    border-top: 1px solid var(--tgc-border);
+    border-bottom: 1px dashed var(--tgc-border);
+    border-radius: 0;
     color: var(--tgc-text);
     font-size: 12.25px;
     font-family: var(--tgc-font);
-    padding: 6px 8px;
+    padding: 7px;
     min-height: 44px;
+    height: 66px;
     resize: vertical;
     box-sizing: border-box;
     width: 100%;
     outline: none;
+    line-height: 17.5px;
   }
 
   .telegram-comment-reply-submit {
-    background-color: var(--tgc-btn-primary);
-    border: 1px solid var(--tgc-btn-primary-border);
+    background-color: #94d3a2;
+    border: 1px solid rgba(31, 35, 40, 0.15);
     border-radius: 5.25px;
-    color: #ffffff;
+    color: rgba(255, 255, 255, 0.8);
     font-size: 12.25px;
     height: 29.5px;
     padding: 5px 14px;
@@ -422,6 +466,7 @@ const { slug } = Astro.props,
     transition: all 0.2s cubic-bezier(0.3, 0, 0.5, 1);
     box-sizing: border-box;
     min-width: 0;
+    margin: 8px;
   }
 
   /* 编辑态 textarea */
@@ -454,22 +499,34 @@ const { slug } = Astro.props,
   <p class="comments-block-note" data-telegram-comments-status>
     正在加载评论…
   </p>
+  <label
+    class="telegram-comment-label"
+    style="display: flex; align-items: center; gap: 6px; margin: 0 0 12px 0"
+  >
+    <input type="checkbox" data-telegram-notify-toggle checked />
+    接收评论回复通知（Telegram）
+  </label>
 
   <!-- 表情回应 + 评论计数（对齐 giscus 顶部 h4.reactions-count / h4.comments-count） -->
   <div class="telegram-reactions-bar">
-    <span class="telegram-reactions-count" data-telegram-reactions-count>0 个表情</span>
-    <button class="telegram-reactions-add" type="button">添加回应</button>
+    <span class="telegram-reactions-count" data-telegram-reactions-count>
+      0 个表情
+    </span>
+    <button class="telegram-reactions-add" type="button">
+      添加回应
+    </button>
   </div>
-  <h4 class="telegram-comments-count" data-telegram-comments-count>0 条评论</h4>
+  <h4 class="telegram-comments-count" data-telegram-comments-count>
+    0 条评论
+  </h4>
 
   <!-- 与 giscus 的 inputPosition="top" 对齐：评论输入框置于评论列表上方 -->
   <form class="telegram-comment-form" data-telegram-comment-form hidden>
     <div class="telegram-comment-box-toolbar">
-      <button type="button" class="telegram-comment-box-tab">输入</button>
-      <button
-        type="button"
-        class="telegram-comment-box-tab telegram-comment-box-tab-preview"
-      >
+      <button type="button" class="telegram-comment-box-tab">
+        输入
+      </button>
+      <button type="button" class="telegram-comment-box-tab telegram-comment-box-tab-preview">
         预览
       </button>
       <button
@@ -503,11 +560,7 @@ const { slug } = Astro.props,
         <span aria-hidden="true">📝</span>
         支持使用 Markdown 语法
       </a>
-      <button
-        type="submit"
-        class="telegram-comment-submit"
-        data-telegram-comment-submit
-      >
+      <button type="submit" class="telegram-comment-submit" data-telegram-comment-submit>
         发送评论
       </button>
     </div>
@@ -517,701 +570,737 @@ const { slug } = Astro.props,
 </div>
 
 <script>
-import { getTelegram } from "../lib/telegram";
-import { nicknameFromTelegramUser } from "../lib/telegram-comments";
-import { parse } from "marked";
+  import { getTelegram } from "../lib/telegram";
+  import { nicknameFromTelegramUser } from "../lib/telegram-comments";
+  import { parse } from "marked";
 
-const MAX_REACTIONS = 6;
-const DEFAULT_REACTIONS = ["👍", "👎", "❤️", "🎉", "🚀", "👀"];
+  const MAX_REACTIONS = 6;
+  const DEFAULT_REACTIONS = ["👍", "👎", "❤️", "🎉", "🚀", "👀"];
 
-interface CommentItem {
-  id: number;
-  slug: string;
-  authorLogin: string;
-  avatarUrl?: string;
-  body: string;
-  createdAt: number;
-  parentId?: number | null;
-  source: "github" | "telegram";
-  isOwn: boolean;
-  reactions: { [reaction: string]: number };
-  userReactions: string[];
-  replies: CommentItem[];
-}
-
-interface ServerlessWebApp {
-  initData?: string;
-  initDataUnsafe?: {
-    user?: { id?: number; first_name?: string; last_name?: string; username?: string };
-  };
-  Serverless?: {
-    call: (
-      name: string,
-      input: Record<string, unknown>,
-      callback: (err: { message?: string; type?: string } | null, result?: unknown) => void,
-    ) => void;
-  };
-}
-
-interface RootElements {
-  slug: string;
-  status: HTMLElement;
-  list: HTMLUListElement;
-  form: HTMLFormElement;
-  input: HTMLTextAreaElement;
-  submit: HTMLButtonElement;
-}
-
-function rootElements(root: HTMLElement): RootElements | null {
-  const slug = root.dataset.slug ?? "",
-    status = root.querySelector<HTMLElement>("[data-telegram-comments-status]"),
-    list = root.querySelector<HTMLUListElement>("[data-telegram-comments-list]"),
-    form = root.querySelector<HTMLFormElement>("[data-telegram-comment-form]"),
-    input = root.querySelector<HTMLTextAreaElement>("[data-telegram-comment-input]"),
-    submit = root.querySelector<HTMLButtonElement>("[data-telegram-comment-submit]");
-  if (!status || !list || !form || !input || !submit) {
-    return null;
+  interface CommentItem {
+    id: number;
+    slug: string;
+    authorLogin: string;
+    avatarUrl?: string;
+    body: string;
+    createdAt: number;
+    parentId?: number | null;
+    source: "github" | "telegram";
+    isOwn: boolean;
+    reactions: Record<string, number>;
+    userReactions: string[];
+    replies: CommentItem[];
   }
-  return { form, input, list, slug, status, submit };
-}
 
-function callEndpoint<T>(
-  tg: ServerlessWebApp,
-  name: string,
-  input: Record<string, unknown>,
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const serverless = tg.Serverless;
-    if (!serverless || typeof serverless.call !== "function") {
-      reject(new Error("Serverless API unavailable"));
-      return;
+  interface ServerlessWebApp {
+    initData?: string;
+    initDataUnsafe?: {
+      user?: { id?: number; first_name?: string; last_name?: string; username?: string };
+    };
+    Serverless?: {
+      call: (
+        name: string,
+        input: Record<string, unknown>,
+        callback: (err: { message?: string; type?: string } | null, result?: unknown) => void,
+      ) => void;
+    };
+  }
+
+  interface RootElements {
+    slug: string;
+    status: HTMLElement;
+    list: HTMLUListElement;
+    form: HTMLFormElement;
+    input: HTMLTextAreaElement;
+    submit: HTMLButtonElement;
+  }
+
+  function rootElements(root: HTMLElement): RootElements | null {
+    const slug = root.dataset.slug ?? "",
+      status = root.querySelector<HTMLElement>("[data-telegram-comments-status]"),
+      list = root.querySelector<HTMLUListElement>("[data-telegram-comments-list]"),
+      form = root.querySelector<HTMLFormElement>("[data-telegram-comment-form]"),
+      input = root.querySelector<HTMLTextAreaElement>("[data-telegram-comment-input]"),
+      submit = root.querySelector<HTMLButtonElement>("[data-telegram-comment-submit]");
+    if (!status || !list || !form || !input || !submit) {
+      return null;
     }
-    serverless.call(name, input, (err, result) => {
-      if (err) {
-        reject(new Error(err.message || "endpoint error"));
-      } else {
-        resolve((result ?? {}) as T);
-      }
-    });
-  });
-}
-
-/**
- * 把 Markdown 渲染为 HTML，并做最小化的 XSS 过滤（去掉 <script>、on* 事件属性、
- * javascript: URL）。原始 HTML 标签会被先转义为文本，因此只保留 Markdown 语法
- *（粗体、斜体、代码、链接、列表等），与 giscus 的安全渲染策略一致。
- */
-function escapeHtml(unsafe: string): string {
-  return unsafe
-    .replaceAll(/&/gu, "&amp;")
-    .replaceAll(/</gu, "&lt;")
-    .replaceAll(/>/gu, "&gt;")
-    .replaceAll(/"/gu, "&quot;")
-    .replaceAll(/'/gu, "&#39;");
-}
-
-function renderMarkdown(body: string, container: HTMLElement): void {
-  if (typeof body !== "string") {
-    container.textContent = "";
-    return;
+    return { form, input, list, slug, status, submit };
   }
 
-  // 先把原始 HTML 转义为文本，再交给 marked 解析 Markdown 语法，这样
-  // <b>hello</b> 会原文显示，而 **hello** 会被渲染为粗体。
-  const escaped = escapeHtml(body);
-
-  let html: string;
-  try {
-    html = parse(escaped) as string;
-  } catch {
-    container.textContent = body;
-    return;
-  }
-
-  // 最小化消毒：去掉 script 元素与 on* 事件属性
-  const tmp = document.createElement("div");
-  tmp.innerHTML = html;
-  for (const script of tmp.querySelectorAll("script")) {
-    script.remove();
-  }
-  for (const el of tmp.querySelectorAll("*[onclick],*[onmouseover],*[onmouseout],*[onerror],*[onload]")) {
-    el.removeAttribute("onclick");
-    el.removeAttribute("onmouseover");
-    el.removeAttribute("onmouseout");
-    el.removeAttribute("onerror");
-    el.removeAttribute("onload");
-  }
-  for (const a of tmp.querySelectorAll<HTMLAnchorElement>("a[href]")) {
-    const href = a.getAttribute("href") ?? "";
-    if (/^javascript:/i.test(href)) {
-      a.removeAttribute("href");
-      a.style.cursor = "default";
-    }
-  }
-  container.innerHTML = tmp.innerHTML;
-}
-
-function formatTime(createdAt: number): string {
-  const date = new Date((createdAt ?? 0) * 1000);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return date.toLocaleString("zh-CN");
-}
-
-function avatarFor(item: CommentItem): HTMLImageElement | null {
-  const url = item.avatarUrl;
-  if (!url) return null;
-  const img = document.createElement("img");
-  img.className = "telegram-comment-avatar";
-  img.src = url;
-  img.alt = "";
-  img.decoding = "async";
-  img.loading = "lazy";
-  return img;
-}
-
-function buildCommentItem(
-  item: CommentItem,
-  {
-    tg,
-    currentUserId,
-    depth,
-    onReply,
-    onReact,
-    onEdit,
-    onDelete,
-    statusEl,
-  }: {
-    tg: ServerlessWebApp;
-    currentUserId: number | null;
-    depth: number;
-    onReply: (id: number) => void;
-    onReact: (commentId: number, reaction: string) => void;
-    onEdit: (id: number) => void;
-    onDelete: (id: number) => void;
-    statusEl: HTMLElement | null;
-  },
-): HTMLElement {
-  const li = document.createElement("li");
-  li.className = "telegram-comment-item";
-  li.dataset.commentId = String(item.id);
-  const parentId = item.parentId ?? null;
-  if (parentId) {
-    li.dataset.parentId = String(parentId);
-  }
-  if (depth > 0) {
-    li.style.paddingInlineStart = `${depth * 1.5}rem`;
-  }
-
-  const reactions = item.reactions ?? {};
-  const userReactions = item.userReactions ?? [];
-  const replies = item.replies ?? [];
-  const isOwn = item.isOwn === true;
-
-  // 头像 + 元数据
-  const content = document.createElement("div");
-  content.className = "telegram-comment-content";
-
-  const avatar = avatarFor(item);
-  if (avatar) {
-    content.append(avatar);
-  }
-
-  const metaWrap = document.createElement("div");
-  metaWrap.className = "telegram-comment-meta-wrap";
-  metaWrap.style.flex = "1";
-  metaWrap.style.minWidth = "0";
-
-  const meta = document.createElement("p");
-  meta.className = "telegram-comment-meta";
-
-  const nick = document.createElement("strong");
-  nick.className = "telegram-comment-nickname";
-  nick.dataset.commentNickname = "";
-  nick.textContent = item.authorLogin;
-
-  const time = document.createElement("span");
-  time.className = "telegram-comment-time";
-  const t = formatTime(item.createdAt);
-  if (t) {
-    time.textContent = t;
-  }
-
-  meta.append(nick);
-  if (t) {
-    meta.append(document.createTextNode(" · "));
-    meta.append(time);
-  }
-
-  const source = document.createElement("span");
-  source.className = "comment-source";
-  source.textContent = item.source === "github" ? " · GitHub" : " · Telegram";
-  meta.append(source);
-
-  metaWrap.append(meta);
-  content.append(metaWrap);
-
-  // Body (Markdown)
-  const body = document.createElement("div");
-  body.className = "telegram-comment-body";
-  body.dataset.commentBody = "";
-  body.dataset.body = item.body;
-  renderMarkdown(item.body, body);
-  content.append(body);
-
-  li.append(content);
-
-  // Reactions bar
-  const reactionsBar = document.createElement("div");
-  reactionsBar.className = "telegram-comment-reactions";
-  reactionsBar.dataset.reactionsBar = "";
-
-  for (const reaction of DEFAULT_REACTIONS) {
-    const count = reactions[reaction] ?? 0;
-    const isActive = userReactions.includes(reaction);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `telegram-comment-reaction ${isActive ? "active" : ""}`;
-    btn.dataset.action = "react";
-    btn.dataset.reaction = reaction;
-    btn.dataset.commentId = String(item.id);
-    btn.setAttribute("aria-label", `${reaction} ${count}`);
-    btn.setAttribute("aria-pressed", String(isActive));
-
-    const emojiSpan = document.createElement("span");
-    emojiSpan.textContent = reaction;
-    emojiSpan.className = "reaction-emoji";
-
-    const countSpan = document.createElement("span");
-    countSpan.className = "reaction-count";
-    countSpan.textContent = count > 0 ? String(count) : "";
-
-    btn.append(emojiSpan, countSpan);
-    reactionsBar.append(btn);
-  }
-
-  const replyBtn = document.createElement("button");
-  replyBtn.type = "button";
-  replyBtn.className = "telegram-comment-reply-btn";
-  replyBtn.dataset.action = "reply";
-  replyBtn.dataset.commentId = String(item.id);
-  replyBtn.textContent = "回复";
-  reactionsBar.append(replyBtn);
-
-  li.append(reactionsBar);
-
-  // Own actions (edit / delete)
-  if (isOwn) {
-    const ownActions = document.createElement("div");
-    ownActions.className = "telegram-comment-actions";
-
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.className = "telegram-comment-edit";
-    editBtn.dataset.action = "edit";
-    editBtn.dataset.commentId = String(item.id);
-    editBtn.textContent = "编辑";
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.type = "button";
-    deleteBtn.className = "telegram-comment-delete";
-    deleteBtn.dataset.action = "delete";
-    deleteBtn.dataset.commentId = String(item.id);
-    deleteBtn.textContent = "删除";
-
-    ownActions.append(editBtn, deleteBtn);
-    li.append(ownActions);
-  }
-
-  // Replies container
-  const repliesContainer = document.createElement("ul");
-  repliesContainer.className = "telegram-comment-replies";
-  repliesContainer.dataset.replies = "";
-  for (const reply of replies) {
-    repliesContainer.append(
-      buildCommentItem(reply, {
-        tg,
-        currentUserId,
-        depth: depth + 1,
-        onReply,
-        onReact,
-        onEdit,
-        onDelete,
-        statusEl,
-      }),
-    );
-  }
-  if (repliesContainer.children.length > 0) {
-    li.append(repliesContainer);
-  }
-
-  // Reply form (hidden by default)
-  const replyForm = document.createElement("form");
-  replyForm.className = "telegram-comment-reply-form";
-  replyForm.hidden = true;
-  replyForm.dataset.replyForm = "";
-  replyForm.dataset.parentId = String(item.id);
-
-  const replyInput = document.createElement("textarea");
-  replyInput.className = "telegram-comment-reply-input";
-  replyInput.name = "reply-body";
-  replyInput.rows = 2;
-  replyInput.maxLength = 1000;
-  replyInput.required = true;
-  replyInput.placeholder = "写回复…";
-
-  const replySubmit = document.createElement("button");
-  replySubmit.type = "submit";
-  replySubmit.className = "telegram-comment-reply-submit";
-  replySubmit.textContent = "发送回复";
-
-  replyForm.append(replyInput, replySubmit);
-  li.append(replyForm);
-
-  // Event delegation within this comment
-  li.addEventListener("click", async (event) => {
-    const target = event.target as HTMLElement;
-    const btn = target.closest<HTMLButtonElement>("[data-action]");
-    if (!btn) return;
-
-    const action = btn.dataset.action ?? "";
-    const commentId = Number(btn.dataset.commentId ?? "0");
-    if (!Number.isInteger(commentId) || commentId <= 0) return;
-
-    if (action === "react") {
-      const reaction = btn.dataset.reaction ?? "";
-      if (!reaction) return;
-      try {
-        btn.disabled = true;
-        await callEndpoint(tg, "commentsReact", {
-          commentId,
-          reaction,
-          slug: item.slug,
-        });
-        await onReact(commentId, reaction);
-      } catch (error) {
-        if (statusEl) {
-          statusEl.textContent = `回应失败：${error instanceof Error ? error.message : String(error)}`;
-        }
-      } finally {
-        btn.disabled = false;
-      }
-      return;
-    }
-
-    if (action === "reply") {
-      onReply(commentId);
-      return;
-    }
-
-    if (action === "edit") {
-      onEdit(commentId);
-      return;
-    }
-
-    if (action === "delete") {
-      const delBtn = btn as HTMLButtonElement;
-      if (delBtn.dataset.confirm === "1") {
-        try {
-          await callEndpoint(tg, "commentsDelete", { id: commentId });
-          onDelete(commentId);
-        } catch (error) {
-          if (statusEl) {
-            statusEl.textContent = `删除失败：${error instanceof Error ? error.message : String(error)}`;
-          }
-        }
+  function callEndpoint<T>(
+    tg: ServerlessWebApp,
+    name: string,
+    input: Record<string, unknown>,
+  ): Promise<T> {
+    return new Promise((resolve, reject) => {
+      const serverless = tg.Serverless;
+      if (!serverless || typeof serverless.call !== "function") {
+        reject(new Error("Serverless API unavailable"));
         return;
       }
-      delBtn.dataset.confirm = "1";
-      delBtn.textContent = "确认删除？";
-      window.setTimeout(() => {
-        delBtn.dataset.confirm = "";
-        delBtn.textContent = "删除";
-      }, 3000);
+      serverless.call(name, input, (err, result) => {
+        if (err) {
+          reject(new Error(err.message || "endpoint error"));
+        } else {
+          resolve((result ?? {}) as T);
+        }
+      });
+    });
+  }
+
+  /**
+   * 把 Markdown 渲染为 HTML，并做最小化的 XSS 过滤（去掉 <script>、on* 事件属性、
+   * javascript: URL）。原始 HTML 标签会被先转义为文本，因此只保留 Markdown 语法
+   *（粗体、斜体、代码、链接、列表等），与 giscus 的安全渲染策略一致。
+   */
+  function escapeHtml(unsafe: string): string {
+    return unsafe
+      .replaceAll('&', "&amp;")
+      .replaceAll('<', "&lt;")
+      .replaceAll('>', "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll('\'', "&#39;");
+  }
+
+  function renderMarkdown(body: string, container: HTMLElement): void {
+    if (typeof body !== "string") {
+      container.textContent = "";
       return;
     }
-  });
 
-  return li;
-}
+    // 先把原始 HTML 转义为文本，再交给 marked 解析 Markdown 语法，这样
+    // <b>hello</b> 会原文显示，而 **hello** 会被渲染为粗体。
+    const escaped = escapeHtml(body);
 
-function getServerlessWebApp(): ServerlessWebApp | null {
-  const tg = getTelegram() as unknown as ServerlessWebApp | null;
-  if (tg && tg.initData && tg.Serverless?.call) {
-    return tg;
-  }
-  return null;
-}
-
-async function waitForTelegram(): Promise<ServerlessWebApp | null> {
-  const existing = getServerlessWebApp();
-  if (existing) return existing;
-
-  if (!document.documentElement.classList.contains("telegram")) return null;
-
-  for (let i = 0; i < 30; i += 1) {
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
-    const tg = getServerlessWebApp();
-    if (tg) return tg;
-  }
-  return null;
-}
-
-async function initializeRoot(root: HTMLElement): Promise<void> {
-  const elements = rootElements(root);
-  if (!elements) return;
-  const { slug: rootSlug, status, list, form, input, submit } = elements;
-
-  const maybeTg = await waitForTelegram();
-  if (!maybeTg) {
-    root.hidden = true;
-    return;
-  }
-  const tg: ServerlessWebApp = maybeTg;
-
-  const currentUser = tg.initDataUnsafe?.user;
-  const currentUserId = typeof currentUser?.id === "number" ? currentUser.id : null;
-  const nickname = nicknameFromTelegramUser(currentUser);
-  status.textContent = `已连接 Telegram（${nickname}）。`;
-  form.hidden = false;
-
-  let editingId: number | null = null;
-  let replyingToId: number | null = null;
-
-  async function load(): Promise<void> {
-    const [githubResult, telegramResult] = await Promise.allSettled([
-      callEndpoint<{ items: Omit<CommentItem, "isOwn" | "reactions" | "userReactions" | "replies" | "parentId">[] }>(
-        tg,
-        "githubComments",
-        { slug: rootSlug },
-      ),
-      callEndpoint<{ items: CommentItem[] }>(tg, "commentsList", { slug: rootSlug }),
-    ]);
-
-    let githubItems: CommentItem[] = [];
-    const errors: string[] = [];
-    if (githubResult.status === "fulfilled") {
-      githubItems = (githubResult.value.items ?? []).map((item) => ({
-        ...item,
-        source: "github" as const,
-        isOwn: false,
-        reactions: {},
-        userReactions: [],
-        replies: [],
-        parentId: null,
-      }));
-    } else {
-      errors.push(
-        `GitHub 评论加载失败：${githubResult.reason instanceof Error ? githubResult.reason.message : String(githubResult.reason)}`,
-      );
+    let html: string;
+    try {
+      html = parse(escaped) as string;
+    } catch {
+      container.textContent = body;
+      return;
     }
 
-    let telegramItems: CommentItem[] = [];
-    if (telegramResult.status === "fulfilled") {
-      telegramItems = Array.isArray(telegramResult.value.items)
-        ? telegramResult.value.items.map((item) => ({ ...item, source: "telegram" as const }))
-        : [];
-    } else {
-      errors.push(
-        `Telegram 评论加载失败：${telegramResult.reason instanceof Error ? telegramResult.reason.message : String(telegramResult.reason)}`,
-      );
+    // 最小化消毒：去掉 script 元素与 on* 事件属性
+    const tmp = document.createElement("div");
+    tmp.innerHTML = html;
+    for (const script of tmp.querySelectorAll("script")) {
+      script.remove();
     }
-
-    const merged = [...githubItems, ...telegramItems].toSorted(
-      (a, b) => a.createdAt - b.createdAt || a.id - b.id,
-    );
-
-    list.replaceChildren();
-    if (merged.length === 0) {
-      const empty = document.createElement("li");
-      empty.className = "telegram-comment-empty";
-      empty.textContent = "还没有评论。";
-      list.append(empty);
-      if (errors.length) {
-        status.textContent = errors.join("；");
+    for (const el of tmp.querySelectorAll(
+      "*[onclick],*[onmouseover],*[onmouseout],*[onerror],*[onload]",
+    )) {
+      el.removeAttribute("onclick");
+      el.removeAttribute("onmouseover");
+      el.removeAttribute("onmouseout");
+      el.removeAttribute("onerror");
+      el.removeAttribute("onload");
+    }
+    for (const a of tmp.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+      const href = a.getAttribute("href") ?? "";
+      if (/^javascript:/i.test(href)) {
+        a.removeAttribute("href");
+        a.style.cursor = "default";
       }
-      return;
+    }
+    container.innerHTML = tmp.innerHTML;
+  }
+
+  function formatTime(createdAt: number): string {
+    const date = new Date((createdAt ?? 0) * 1000);
+    if (Number.isNaN(date.getTime())) {
+      return "";
+    }
+    return date.toLocaleString("zh-CN");
+  }
+
+  function avatarFor(item: CommentItem): HTMLImageElement | null {
+    const url = item.avatarUrl;
+    if (!url) {return null;}
+    const img = document.createElement("img");
+    img.className = "telegram-comment-avatar";
+    img.src = url;
+    img.alt = "";
+    img.decoding = "async";
+    img.loading = "lazy";
+    return img;
+  }
+
+  function buildCommentItem(
+    item: CommentItem,
+    {
+      tg,
+      currentUserId,
+      depth,
+      onReply,
+      onReact,
+      onEdit,
+      onDelete,
+      statusEl,
+    }: {
+      tg: ServerlessWebApp;
+      currentUserId: number | null;
+      depth: number;
+      onReply: (id: number) => void;
+      onReact: (commentId: number, reaction: string) => void;
+      onEdit: (id: number) => void;
+      onDelete: (id: number) => void;
+      statusEl: HTMLElement | null;
+    },
+  ): HTMLElement {
+    const li = document.createElement("li");
+    li.className = "telegram-comment-item";
+    li.dataset.commentId = String(item.id);
+    const parentId = item.parentId ?? null;
+    if (parentId) {
+      li.dataset.parentId = String(parentId);
+    }
+    if (depth > 0) {
+      li.style.paddingInlineStart = `${depth * 1.5}rem`;
     }
 
-    const roots = merged.filter((item) => !item.parentId);
-    for (const item of roots) {
-      list.append(
-        buildCommentItem(item, {
-          tg,
+    const reactions = item.reactions ?? {};
+    const userReactions = item.userReactions ?? [];
+    const replies = item.replies ?? [];
+    const isOwn = item.isOwn === true;
+
+    // 头像 + 元数据（对齐 giscus: flex row, avatar 30px + meta）
+    const header = document.createElement("div");
+    header.style.display = "flex";
+    header.style.alignItems = "center";
+    header.style.minHeight = "30px";
+    header.style.marginBottom = "4px";
+
+    const avatar = avatarFor(item);
+    if (avatar) {
+      header.append(avatar);
+    }
+
+    const meta = document.createElement("p");
+    meta.className = "telegram-comment-meta";
+    meta.style.margin = "0";
+    meta.style.flex = "1";
+    meta.style.minWidth = "0";
+
+    const nick = document.createElement("strong");
+    nick.className = "telegram-comment-nickname";
+    nick.dataset.commentNickname = "";
+    nick.textContent = item.authorLogin;
+
+    const time = document.createElement("span");
+    time.className = "telegram-comment-time";
+    const t = formatTime(item.createdAt);
+    if (t) {
+      time.textContent = t;
+    }
+
+    meta.append(nick);
+    if (t) {
+      meta.append(document.createTextNode(" · "));
+      meta.append(time);
+    }
+
+    const source = document.createElement("span");
+    source.className = "comment-source";
+    source.textContent = item.source === "github" ? " · GitHub" : " · Telegram";
+    meta.append(source);
+
+    header.append(meta);
+
+    const content = document.createElement("div");
+    content.className = "telegram-comment-content";
+    content.append(header);
+
+    // Body (Markdown)
+    const body = document.createElement("div");
+    body.className = "telegram-comment-body";
+    body.dataset.commentBody = "";
+    body.dataset.body = item.body;
+    renderMarkdown(item.body, body);
+    content.append(body);
+
+    li.append(content);
+
+    // Reactions bar
+    const reactionsBar = document.createElement("div");
+    reactionsBar.className = "telegram-comment-reactions";
+    reactionsBar.dataset.reactionsBar = "";
+
+    for (const reaction of DEFAULT_REACTIONS) {
+      const count = reactions[reaction] ?? 0;
+      const isActive = userReactions.includes(reaction);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `telegram-comment-reaction ${isActive ? "active" : ""}`;
+      btn.dataset.action = "react";
+      btn.dataset.reaction = reaction;
+      btn.dataset.commentId = String(item.id);
+      btn.setAttribute("aria-label", `${reaction} ${count}`);
+      btn.setAttribute("aria-pressed", String(isActive));
+
+      const emojiSpan = document.createElement("span");
+      emojiSpan.textContent = reaction;
+      emojiSpan.className = "reaction-emoji";
+
+      const countSpan = document.createElement("span");
+      countSpan.className = "reaction-count";
+      countSpan.textContent = count > 0 ? String(count) : "";
+
+      btn.append(emojiSpan, countSpan);
+      reactionsBar.append(btn);
+    }
+
+    const replyBtn = document.createElement("button");
+    replyBtn.type = "button";
+    replyBtn.className = "telegram-comment-reply-btn";
+    replyBtn.dataset.action = "reply";
+    replyBtn.dataset.commentId = String(item.id);
+    replyBtn.textContent = "回复";
+    reactionsBar.append(replyBtn);
+
+    li.append(reactionsBar);
+
+    // Own actions (edit / delete)
+    if (isOwn) {
+      const ownActions = document.createElement("div");
+      ownActions.className = "telegram-comment-actions";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "telegram-comment-edit";
+      editBtn.dataset.action = "edit";
+      editBtn.dataset.commentId = String(item.id);
+      editBtn.textContent = "编辑";
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "telegram-comment-delete";
+      deleteBtn.dataset.action = "delete";
+      deleteBtn.dataset.commentId = String(item.id);
+      deleteBtn.textContent = "删除";
+
+      ownActions.append(editBtn, deleteBtn);
+      li.append(ownActions);
+    }
+
+    // Replies container
+    const repliesContainer = document.createElement("ul");
+    repliesContainer.className = "telegram-comment-replies";
+    repliesContainer.dataset.replies = "";
+    for (const reply of replies) {
+      repliesContainer.append(
+        buildCommentItem(reply, {
           currentUserId,
-          depth: 0,
-          statusEl: status,
-          onReply: (id) => {
-            replyingToId = id;
-            const li = list.querySelector(`li[data-comment-id="${id}"]`);
-            const replyForm = li?.querySelector<HTMLFormElement>("[data-reply-form]");
-            if (replyForm) {
-              replyForm.hidden = false;
-              (replyForm.querySelector("textarea") as HTMLTextAreaElement)?.focus();
-            }
-          },
-          onReact: (commentId, reaction) => {
-            // 重新加载以反映回应状态
-            load();
-          },
-          onEdit: (id) => {
-            editingId = id;
-            load().then(() => renderEditMode(id));
-          },
-          onDelete: (id) => {
-            load();
-          },
+          depth: depth + 1,
+          onDelete,
+          onEdit,
+          onReact,
+          onReply,
+          statusEl,
+          tg,
         }),
       );
     }
-  }
-
-  // 编辑态渲染：把指定评论的 body 换成 textarea，并移除编辑/删除按钮
-  function renderEditMode(commentId: number): void {
-    const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
-    if (!li) return;
-
-    const bodyDiv = li.querySelector<HTMLElement>("[data-comment-body]");
-    if (!bodyDiv) return;
-
-    const existingTextarea = li.querySelector("textarea[data-edit-body]");
-    if (existingTextarea) return;
-
-    // 移除原有的编辑/删除按钮，避免与保存/取消并存
-    for (const btn of li.querySelectorAll<HTMLElement>("[data-action=edit],[data-action=delete]")) {
-      btn.remove();
+    if (repliesContainer.children.length > 0) {
+      li.append(repliesContainer);
     }
 
-    const originalBody = bodyDiv.dataset.body ?? "";
-    const textarea = document.createElement("textarea");
-    textarea.className = "telegram-comment-input";
-    textarea.dataset.editBody = "";
-    textarea.value = originalBody;
-    textarea.rows = 3;
+    // Reply form (hidden by default)
+    const replyForm = document.createElement("form");
+    replyForm.className = "telegram-comment-reply-form";
+    replyForm.hidden = true;
+    replyForm.dataset.replyForm = "";
+    replyForm.dataset.parentId = String(item.id);
 
-    const saveBtn = document.createElement("button");
-    saveBtn.type = "button";
-    saveBtn.className = "telegram-comment-submit";
-    saveBtn.dataset.action = "save";
-    saveBtn.dataset.commentId = String(commentId);
-    saveBtn.textContent = "保存";
+    const replyInput = document.createElement("textarea");
+    replyInput.className = "telegram-comment-reply-input";
+    replyInput.name = "reply-body";
+    replyInput.rows = 2;
+    replyInput.maxLength = 1000;
+    replyInput.required = true;
+    replyInput.placeholder = "写回复…";
 
-    const cancelBtn = document.createElement("button");
-    cancelBtn.type = "button";
-    cancelBtn.className = "telegram-comment-delete";
-    cancelBtn.dataset.action = "cancel";
-    cancelBtn.dataset.commentId = String(commentId);
-    cancelBtn.textContent = "取消";
+    const replySubmit = document.createElement("button");
+    replySubmit.type = "submit";
+    replySubmit.className = "telegram-comment-reply-submit";
+    replySubmit.textContent = "发送回复";
 
-    const actions = document.createElement("div");
-    actions.className = "telegram-comment-actions";
-    actions.append(saveBtn, cancelBtn);
+    replyForm.append(replyInput, replySubmit);
+    li.append(replyForm);
 
-    bodyDiv.replaceWith(textarea);
-    li.append(actions);
-  }
+    // Event delegation within this comment
+    li.addEventListener("click", async (event) => {
+      const target = event.target as HTMLElement;
+      const btn = target.closest<HTMLButtonElement>("[data-action]");
+      if (!btn) {return;}
 
-  function exitEditMode(): void {
-    editingId = null;
-    load();
-  }
+      const action = btn.dataset.action ?? "";
+      const commentId = Number(btn.dataset.commentId ?? "0");
+      if (!Number.isInteger(commentId) || commentId <= 0) {return;}
 
-  list.addEventListener("click", async (event) => {
-    const target = event.target as HTMLElement;
-    const btn = target.closest<HTMLButtonElement>("[data-action]");
-    if (!btn) return;
-
-    const action = btn.dataset.action ?? "";
-    const commentId = Number(btn.dataset.commentId ?? "0");
-    if (!Number.isInteger(commentId) || commentId <= 0) return;
-
-    if (action === "save") {
-      const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
-      const textarea = li?.querySelector<HTMLTextAreaElement>("textarea[data-edit-body]");
-      if (!textarea) return;
-      const newBody = textarea.value.trim();
-      if (!newBody) {
-        status.textContent = "评论内容不能为空。";
+      if (action === "react") {
+        const reaction = btn.dataset.reaction ?? "";
+        if (!reaction) {return;}
+        try {
+          btn.disabled = true;
+          await callEndpoint(tg, "commentsReact", {
+            commentId,
+            reaction,
+            slug: item.slug,
+          });
+          await onReact(commentId, reaction);
+        } catch (error) {
+          if (statusEl) {
+            statusEl.textContent = `回应失败：${error instanceof Error ? error.message : String(error)}`;
+          }
+        } finally {
+          btn.disabled = false;
+        }
         return;
       }
-      const saveBtn = btn as HTMLButtonElement;
-      saveBtn.disabled = true;
-      try {
-        await callEndpoint(tg, "commentsEdit", { body: newBody, id: commentId });
-        editingId = null;
-        await load();
-      } catch (error) {
-        status.textContent = `编辑失败：${error instanceof Error ? error.message : String(error)}`;
-        saveBtn.disabled = false;
+
+      if (action === "reply") {
+        onReply(commentId);
+        return;
       }
-      return;
-    }
 
-    if (action === "cancel") {
-      editingId = null;
-      await load();
-      return;
-    }
-  });
+      if (action === "edit") {
+        onEdit(commentId);
+        return;
+      }
 
-  try {
-    await load();
-  } catch (error) {
-    status.textContent = `评论加载失败：${error instanceof Error ? error.message : String(error)}`;
+      if (action === "delete") {
+        const delBtn = btn as HTMLButtonElement;
+        if (delBtn.dataset.confirm === "1") {
+          try {
+            await callEndpoint(tg, "commentsDelete", { id: commentId });
+            onDelete(commentId);
+          } catch (error) {
+            if (statusEl) {
+              statusEl.textContent = `删除失败：${error instanceof Error ? error.message : String(error)}`;
+            }
+          }
+          return;
+        }
+        delBtn.dataset.confirm = "1";
+        delBtn.textContent = "确认删除？";
+        window.setTimeout(() => {
+          delBtn.dataset.confirm = "";
+          delBtn.textContent = "删除";
+        }, 3000);
+        return;
+      }
+    });
+
+    return li;
   }
 
-  // 主评论提交
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const body = input.value.trim();
-    if (!body) return;
-    submit.disabled = true;
-    status.textContent = "正在发送…";
-    try {
-      await callEndpoint(tg, "commentsAdd", { body, slug: rootSlug });
-      input.value = "";
-      await load();
-      status.textContent = `已发送（${nickname}）。`;
-    } catch (error) {
-      status.textContent = `发送失败：${error instanceof Error ? error.message : String(error)}`;
-    } finally {
-      submit.disabled = false;
+  function getServerlessWebApp(): ServerlessWebApp | null {
+    const tg = getTelegram() as unknown as ServerlessWebApp | null;
+    if (tg && tg.initData && tg.Serverless?.call) {
+      return tg;
     }
-  });
+    return null;
+  }
 
-  // 回复表单提交（事件委托在 list 上）
-  list.addEventListener("submit", async (event) => {
-    const formEl = event.target as HTMLFormElement;
-    if (!formEl.dataset.replyForm) return;
-    event.preventDefault();
+  async function waitForTelegram(): Promise<ServerlessWebApp | null> {
+    const existing = getServerlessWebApp();
+    if (existing) {return existing;}
 
-    const parentId = Number(formEl.dataset.parentId ?? "0");
-    const textarea = formEl.querySelector<HTMLTextAreaElement>("textarea");
-    if (!textarea) return;
-    const body = textarea.value.trim();
-    if (!body) return;
+    if (!document.documentElement.classList.contains("telegram")) {return null;}
 
-    const submitBtn = formEl.querySelector<HTMLButtonElement>("button[type=submit]");
-    if (submitBtn) submitBtn.disabled = true;
+    for (let i = 0; i < 30; i += 1) {
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
+      const tg = getServerlessWebApp();
+      if (tg) {return tg;}
+    }
+    return null;
+  }
+
+  async function initializeRoot(root: HTMLElement): Promise<void> {
+    const elements = rootElements(root);
+    if (!elements) {return;}
+    const { slug: rootSlug, status, list, form, input, submit } = elements;
+
+    const maybeTg = await waitForTelegram();
+    if (!maybeTg) {
+      root.hidden = true;
+      return;
+    }
+    const tg: ServerlessWebApp = maybeTg;
+
+    const currentUser = tg.initDataUnsafe?.user;
+    const currentUserId = typeof currentUser?.id === "number" ? currentUser.id : null;
+    const nickname = nicknameFromTelegramUser(currentUser);
+    status.textContent = `已连接 Telegram（${nickname}）。`;
+    form.hidden = false;
+
+    // 评论回复通知开关
+    const notifyToggle = root.querySelector<HTMLInputElement>("[data-telegram-notify-toggle]");
+    if (notifyToggle && currentUserId !== null) {
+      // 加载当前设置
+      try {
+        const settings = await callEndpoint<{ enabled: boolean }>(tg, "notificationSettings", {});
+        notifyToggle.checked = settings.enabled !== false;
+      } catch {
+        // 默认开启
+        notifyToggle.checked = true;
+      }
+      // 变更时保存设置
+      notifyToggle.addEventListener("change", async () => {
+        try {
+          await callEndpoint(tg, "notificationSettings", { enabled: notifyToggle.checked });
+          status.textContent = notifyToggle.checked
+            ? "已开启评论回复通知。"
+            : "已关闭评论回复通知。";
+        } catch (error) {
+          status.textContent = `通知设置保存失败：${error instanceof Error ? error.message : String(error)}`;
+        }
+      });
+    } else if (notifyToggle) {
+      notifyToggle.checked = true;
+      notifyToggle.disabled = true;
+    }
+
+    let editingId: number | null = null;
+    let replyingToId: number | null = null;
+
+    async function load(): Promise<void> {
+      const [githubResult, telegramResult] = await Promise.allSettled([
+        callEndpoint<{
+          items: Omit<
+            CommentItem,
+            "isOwn" | "reactions" | "userReactions" | "replies" | "parentId"
+          >[];
+        }>(tg, "githubComments", { slug: rootSlug }),
+        callEndpoint<{ items: CommentItem[] }>(tg, "commentsList", { slug: rootSlug }),
+      ]);
+
+      let githubItems: CommentItem[] = [];
+      const errors: string[] = [];
+      if (githubResult.status === "fulfilled") {
+        githubItems = (githubResult.value.items ?? []).map((item) => ({
+          ...item,
+          isOwn: false,
+          parentId: null,
+          reactions: {},
+          replies: [],
+          source: "github" as const,
+          userReactions: [],
+        }));
+      } else {
+        errors.push(
+          `GitHub 评论加载失败：${githubResult.reason instanceof Error ? githubResult.reason.message : String(githubResult.reason)}`,
+        );
+      }
+
+      let telegramItems: CommentItem[] = [];
+      if (telegramResult.status === "fulfilled") {
+        telegramItems = Array.isArray(telegramResult.value.items)
+          ? telegramResult.value.items.map((item) => ({ ...item, source: "telegram" as const }))
+          : [];
+      } else {
+        errors.push(
+          `Telegram 评论加载失败：${telegramResult.reason instanceof Error ? telegramResult.reason.message : String(telegramResult.reason)}`,
+        );
+      }
+
+      const merged = [...githubItems, ...telegramItems].toSorted(
+        (a, b) => a.createdAt - b.createdAt || a.id - b.id,
+      );
+
+      list.replaceChildren();
+      if (merged.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "telegram-comment-empty";
+        empty.textContent = "还没有评论。";
+        list.append(empty);
+        if (errors.length > 0) {
+          status.textContent = errors.join("；");
+        }
+        return;
+      }
+
+      const roots = merged.filter((item) => !item.parentId);
+      for (const item of roots) {
+        list.append(
+          buildCommentItem(item, {
+            currentUserId,
+            depth: 0,
+            onDelete: (id) => {
+              load();
+            },
+            onEdit: (id) => {
+              editingId = id;
+              load().then(() => renderEditMode(id));
+            },
+            onReact: (commentId, reaction) => {
+              // 重新加载以反映回应状态
+              load();
+            },
+            onReply: (id) => {
+              replyingToId = id;
+              const li = list.querySelector(`li[data-comment-id="${id}"]`);
+              const replyForm = li?.querySelector<HTMLFormElement>("[data-reply-form]");
+              if (replyForm) {
+                replyForm.hidden = false;
+                (replyForm.querySelector("textarea") as HTMLTextAreaElement)?.focus();
+              }
+            },
+            statusEl: status,
+            tg,
+          }),
+        );
+      }
+    }
+
+    // 编辑态渲染：把指定评论的 body 换成 textarea，并移除编辑/删除按钮
+    function renderEditMode(commentId: number): void {
+      const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
+      if (!li) {return;}
+
+      const bodyDiv = li.querySelector<HTMLElement>("[data-comment-body]");
+      if (!bodyDiv) {return;}
+
+      const existingTextarea = li.querySelector("textarea[data-edit-body]");
+      if (existingTextarea) {return;}
+
+      // 移除原有的编辑/删除按钮，避免与保存/取消并存
+      for (const btn of li.querySelectorAll<HTMLElement>(
+        "[data-action=edit],[data-action=delete]",
+      )) {
+        btn.remove();
+      }
+
+      const originalBody = bodyDiv.dataset.body ?? "";
+      const textarea = document.createElement("textarea");
+      textarea.className = "telegram-comment-input";
+      textarea.dataset.editBody = "";
+      textarea.value = originalBody;
+      textarea.rows = 3;
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "telegram-comment-submit";
+      saveBtn.dataset.action = "save";
+      saveBtn.dataset.commentId = String(commentId);
+      saveBtn.textContent = "保存";
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "telegram-comment-delete";
+      cancelBtn.dataset.action = "cancel";
+      cancelBtn.dataset.commentId = String(commentId);
+      cancelBtn.textContent = "取消";
+
+      const actions = document.createElement("div");
+      actions.className = "telegram-comment-actions";
+      actions.append(saveBtn, cancelBtn);
+
+      bodyDiv.replaceWith(textarea);
+      li.append(actions);
+    }
+
+    function exitEditMode(): void {
+      editingId = null;
+      load();
+    }
+
+    list.addEventListener("click", async (event) => {
+      const target = event.target as HTMLElement;
+      const btn = target.closest<HTMLButtonElement>("[data-action]");
+      if (!btn) {return;}
+
+      const action = btn.dataset.action ?? "";
+      const commentId = Number(btn.dataset.commentId ?? "0");
+      if (!Number.isInteger(commentId) || commentId <= 0) {return;}
+
+      if (action === "save") {
+        const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
+        const textarea = li?.querySelector<HTMLTextAreaElement>("textarea[data-edit-body]");
+        if (!textarea) {return;}
+        const newBody = textarea.value.trim();
+        if (!newBody) {
+          status.textContent = "评论内容不能为空。";
+          return;
+        }
+        const saveBtn = btn as HTMLButtonElement;
+        saveBtn.disabled = true;
+        try {
+          await callEndpoint(tg, "commentsEdit", { body: newBody, id: commentId });
+          editingId = null;
+          await load();
+        } catch (error) {
+          status.textContent = `编辑失败：${error instanceof Error ? error.message : String(error)}`;
+          saveBtn.disabled = false;
+        }
+        return;
+      }
+
+      if (action === "cancel") {
+        editingId = null;
+        await load();
+        return;
+      }
+    });
 
     try {
-      await callEndpoint(tg, "commentsAdd", { body, slug: rootSlug, parentId });
-      textarea.value = "";
-      formEl.hidden = true;
-      replyingToId = null;
       await load();
     } catch (error) {
-      status.textContent = `回复失败：${error instanceof Error ? error.message : String(error)}`;
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
+      status.textContent = `评论加载失败：${error instanceof Error ? error.message : String(error)}`;
     }
-  });
-}
 
-const roots = document.querySelectorAll<HTMLElement>("[data-telegram-comments]");
-for (const root of roots) {
-  initializeRoot(root);
-}
+    // 主评论提交
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const body = input.value.trim();
+      if (!body) {return;}
+      submit.disabled = true;
+      status.textContent = "正在发送…";
+      try {
+        await callEndpoint(tg, "commentsAdd", { body, slug: rootSlug });
+        input.value = "";
+        await load();
+        status.textContent = `已发送（${nickname}）。`;
+      } catch (error) {
+        status.textContent = `发送失败：${error instanceof Error ? error.message : String(error)}`;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    // 回复表单提交（事件委托在 list 上）
+    list.addEventListener("submit", async (event) => {
+      const formEl = event.target as HTMLFormElement;
+      if (!formEl.dataset.replyForm) {return;}
+      event.preventDefault();
+
+      const parentId = Number(formEl.dataset.parentId ?? "0");
+      const textarea = formEl.querySelector<HTMLTextAreaElement>("textarea");
+      if (!textarea) {return;}
+      const body = textarea.value.trim();
+      if (!body) {return;}
+
+      const submitBtn = formEl.querySelector<HTMLButtonElement>("button[type=submit]");
+      if (submitBtn) {submitBtn.disabled = true;}
+
+      try {
+        await callEndpoint(tg, "commentsAdd", { body, parentId, slug: rootSlug });
+        textarea.value = "";
+        formEl.hidden = true;
+        replyingToId = null;
+        await load();
+      } catch (error) {
+        status.textContent = `回复失败：${error instanceof Error ? error.message : String(error)}`;
+      } finally {
+        if (submitBtn) {submitBtn.disabled = false;}
+      }
+    });
+  }
+
+  const roots = document.querySelectorAll<HTMLElement>("[data-telegram-comments]");
+  for (const root of roots) {
+    initializeRoot(root);
+  }
 </script>

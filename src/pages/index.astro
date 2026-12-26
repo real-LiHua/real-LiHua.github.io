@@ -21,9 +21,7 @@ const posts = collectionPosts.toSorted(byNewestFirst);
     {posts.map((post) => (
       <li>
         <article>
-          <p class="post-meta">
-            {getPostDates(post).publishedAt.toISOString().slice(0, 10)}
-          </p>
+          <p class="post-meta">{getPostDates(post).publishedAt.toISOString().slice(0, 10)}</p>
           <h2>
             <a href={`/posts/${post.id}/`}>{post.data.title}</a>
           </h2>
