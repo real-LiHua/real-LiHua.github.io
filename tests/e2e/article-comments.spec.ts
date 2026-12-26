@@ -7,6 +7,7 @@ interface CommentItem {
   id: number;
   slug: string;
   tgUserId: number;
+  parentId?: number | null;
 }
 
 interface GitHubCommentItem {
@@ -189,6 +190,7 @@ const telegramLaunchMockInitScript = (fixture: {
               createdAt: Math.floor(Date.now() / 1000),
               id: 900 + store.length,
               isOwn: true,
+              parentId: (input as { parentId?: number }).parentId ?? null,
               slug: (input as { slug?: string }).slug ?? "",
               tgUserId: 42,
             };
@@ -476,4 +478,64 @@ test("replying to a comment does not reload the page", async ({ page }) => {
   expect(calls).toContain("commentsAdd");
   // 原生表单提交会把 reply-body 拼到 URL 并整页加载；修复后不应出现。
   await expect(page).not.toHaveURL(/reply-body=/);
+});
+
+test("telegram replies are nested under their parent", async ({ page }) => {
+  await page.addInitScript(telegramLaunchMockInitScript, {
+    comments: [
+      {
+        authorLogin: "Root",
+        body: "root comment",
+        createdAt: 1_700_000_000,
+        id: 1,
+        slug: "/posts/first-reading/",
+        tgUserId: 7,
+      },
+      {
+        authorLogin: "Reply",
+        body: "nested reply",
+        createdAt: 1_700_000_100,
+        id: 2,
+        slug: "/posts/first-reading/",
+        tgUserId: 8,
+        parentId: 1,
+      },
+      {
+        authorLogin: "Grand",
+        body: "grand reply",
+        createdAt: 1_700_000_200,
+        id: 3,
+        slug: "/posts/first-reading/",
+        tgUserId: 9,
+        parentId: 2,
+      },
+    ],
+  });
+
+  const launch = new URLSearchParams({
+    tgWebAppData: "user=%7B%22id%22%3A42%7D&auth_date=1700000000&hash=abc",
+    tgWebAppPlatform: "ios",
+  });
+  await page.goto(`/posts/first-reading/#${launch.toString()}`);
+
+  const telegram = page.locator("[data-telegram-comments]");
+  await expect(telegram.locator("[data-comment-body]")).toHaveText([
+    "root comment",
+    "nested reply",
+    "grand reply",
+  ]);
+
+  // 回复应挂在父评论的 replies 列表中，而不是一级评论。
+  await expect(
+    telegram.locator('li[data-comment-id="1"] [data-replies] li[data-comment-id="2"]'),
+  ).toBeVisible();
+  await expect(
+    telegram.locator('li[data-comment-id="2"] [data-replies] li[data-comment-id="3"]'),
+  ).toBeVisible();
+  await expect(
+    telegram.locator("[data-telegram-comments-list] > li[data-comment-id='2']"),
+  ).toHaveCount(0);
+  await expect(
+    telegram.locator("[data-telegram-comments-list] > li[data-comment-id='3']"),
+  ).toHaveCount(0);
 });

@@ -27,6 +27,7 @@ export default async function commentsList(
     createdAt: number;
     id: number;
     isOwn: boolean;
+    parentId: number | null;
     slug: string;
   }[];
 }> {
@@ -46,6 +47,7 @@ export default async function commentsList(
         createdAt: comments.createdAt,
         id: comments.id,
         nickname: comments.nickname,
+        parentId: comments.parentId,
         slug: comments.slug,
         tgUserId: comments.tgUserId,
       })
@@ -62,6 +64,7 @@ export default async function commentsList(
         createdAt: row.createdAt,
         id: row.id,
         isOwn: currentTgUserId !== null && row.tgUserId === currentTgUserId,
+        parentId: row.parentId,
         slug: row.slug,
       })),
     };

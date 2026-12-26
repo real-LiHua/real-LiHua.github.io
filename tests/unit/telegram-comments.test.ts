@@ -5,6 +5,7 @@ import {
   nicknameFromTelegramUser,
   normalizeCommentBody,
   normalizeTelegramCommentInput,
+  nestCommentItems,
 } from "../../src/lib/telegram-comments";
 
 import { describe, expect, it } from "vite-plus/test";
@@ -85,4 +86,72 @@ describe("telegram comment helpers — user id", () => {
     expect(getTelegramUserId({})).toBeNull();
     expect(getTelegramUserId(null)).toBeNull();
   }, 10_000);
+});
+
+describe("telegram comment helpers — nesting", () => {
+  it("nests flat replies under their parent", () => {
+    expect.hasAssertions();
+
+    const roots = nestCommentItems([
+      { id: 1, parentId: null, body: "root" },
+      { id: 2, parentId: 1, body: "reply" },
+      { id: 3, parentId: 1, body: "another reply" },
+    ]);
+
+    expect(roots).toHaveLength(1);
+    expect(roots[0].id).toBe(1);
+    expect(roots[0].body).toBe("root");
+    expect(roots[0].replies.map((reply) => reply.id)).toStrictEqual([2, 3]);
+    expect(roots[0].replies[0].body).toBe("reply");
+  });
+
+  it("nests replies at any depth", () => {
+    expect.hasAssertions();
+
+    const roots = nestCommentItems([
+      { id: 1, parentId: null },
+      { id: 2, parentId: 1 },
+      { id: 3, parentId: 2 },
+      { id: 4, parentId: 1 },
+    ]);
+
+    expect(roots).toHaveLength(1);
+    expect(roots[0].replies.map((reply) => reply.id)).toStrictEqual([2, 4]);
+    expect(roots[0].replies[0].replies.map((reply) => reply.id)).toStrictEqual([3]);
+  });
+
+  it("keeps items without a parent as roots", () => {
+    expect.hasAssertions();
+
+    const roots = nestCommentItems([
+      { id: 1, parentId: null },
+      { id: 2, parentId: undefined },
+      { id: 3, parentId: 1 },
+    ]);
+
+    expect(roots.map((root) => root.id)).toStrictEqual([1, 2]);
+    expect(roots[0].replies.map((reply) => reply.id)).toStrictEqual([3]);
+  });
+
+  it("keeps orphan replies as roots instead of dropping them", () => {
+    expect.hasAssertions();
+
+    const roots = nestCommentItems([
+      { id: 1, parentId: null },
+      { id: 2, parentId: 999 },
+    ]);
+
+    expect(roots.map((root) => root.id)).toStrictEqual([1, 2]);
+    expect(roots[1].replies).toStrictEqual([]);
+  });
+
+  it("does not mutate the input items", () => {
+    expect.hasAssertions();
+
+    const items = [{ id: 1, parentId: null }, { id: 2, parentId: 1 }];
+    nestCommentItems(items);
+
+    expect(items[0]).not.toHaveProperty("replies");
+    expect(items[1]).not.toHaveProperty("replies");
+  });
 });

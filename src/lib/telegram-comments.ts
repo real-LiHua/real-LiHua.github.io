@@ -86,3 +86,46 @@ export const getTelegramUserId = (
   const { id } = user as { id?: unknown };
   return typeof id === "number" && Number.isInteger(id) ? id : null;
 };
+
+export interface NestableComment {
+  id: number;
+  parentId?: number | null;
+}
+
+type NestedCommentNode<T extends NestableComment> = T & { replies: NestedCommentNode<T>[] };
+
+/**
+ * Rebuild a flat comment list (each item carries its parentId) into a nested
+ * tree, preserving every other field on the item. Items without a parentId
+ * become roots; a reply whose parent is missing is kept as a root so it is not
+ * silently dropped.
+ */
+export const nestCommentItems = <T extends NestableComment>(
+  items: readonly T[],
+): NestedCommentNode<T>[] => {
+  const nodes = new Map<number, NestedCommentNode<T>>();
+  const roots: NestedCommentNode<T>[] = [];
+
+  for (const item of items) {
+    const node = { ...item, replies: [] as NestedCommentNode<T>[] };
+    nodes.set(item.id, node);
+    if (item.parentId === null || item.parentId === undefined) {
+      roots.push(node);
+    }
+  }
+
+  for (const item of items) {
+    if (item.parentId === null || item.parentId === undefined) {
+      continue;
+    }
+    const parent = nodes.get(item.parentId);
+    const node = nodes.get(item.id);
+    if (parent && node) {
+      parent.replies.push(node);
+    } else if (node) {
+      roots.push(node);
+    }
+  }
+
+  return roots;
+};

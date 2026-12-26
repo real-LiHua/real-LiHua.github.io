@@ -588,7 +588,7 @@ const { slug } = Astro.props,
 
 <script>
   import { getTelegram } from "../lib/telegram";
-  import { nicknameFromTelegramUser } from "../lib/telegram-comments";
+  import { nestCommentItems, nicknameFromTelegramUser } from "../lib/telegram-comments";
   import { parse } from "marked";
 
   const MAX_REACTIONS = 6;
@@ -1131,7 +1131,9 @@ const { slug } = Astro.props,
       let telegramItems: CommentItem[] = [];
       if (telegramResult.status === "fulfilled") {
         telegramItems = Array.isArray(telegramResult.value.items)
-          ? telegramResult.value.items.map((item) => ({ ...item, source: "telegram" as const }))
+          ? nestCommentItems(
+              telegramResult.value.items.map((item) => ({ ...item, source: "telegram" as const })),
+            )
           : [];
       } else {
         errors.push(
