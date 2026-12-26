@@ -1,15 +1,13 @@
 import { EndpointError, db } from "sdk";
 
+import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";
 
 const MAX_BODY_LENGTH = 1000,
-  MILLISECONDS_PER_SECOND = 1000,
-  POST_SLUG_PATTERN = /^\/posts\/[A-Za-z0-9._~-]+\/$/u;
+  MILLISECONDS_PER_SECOND = 1000;
 
 const isUserRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
-const isValidPostSlug = (value: unknown): value is string =>
-  typeof value === "string" && POST_SLUG_PATTERN.test(value);
 
 const nicknameOf = (user: unknown): string => {
   if (!isUserRecord(user)) {
@@ -73,7 +71,7 @@ const requireTgUserId = (ctx: EndpointContext | undefined): number => {
 
 const requireValidSlugBody = (input: EndpointInput | undefined): { body: string; slug: string } => {
   const slug = input?.slug;
-  if (!isValidPostSlug(slug)) {
+  if (!isValidCommentSlug(slug)) {
     throw new EndpointError("Invalid slug", { code: "BAD_INPUT" });
   }
   const body = normalizeBody(input?.body);

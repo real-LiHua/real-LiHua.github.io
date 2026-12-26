@@ -25,10 +25,11 @@ export interface TelegramCommentRecord {
 }
 
 const POST_SLUG_PATTERN = /^\/posts\/[A-Za-z0-9._~-]+\/$/u;
+const EXTRA_COMMENT_SLUGS = new Set(["/lab/comments/"]);
 export const TELEGRAM_COMMENT_MAX_LENGTH = 1000;
 
 export const isValidPostSlug = (value: unknown): value is string =>
-  typeof value === "string" && POST_SLUG_PATTERN.test(value);
+  typeof value === "string" && (POST_SLUG_PATTERN.test(value) || EXTRA_COMMENT_SLUGS.has(value));
 
 export const normalizeCommentBody = (value: unknown): string | null => {
   if (typeof value !== "string") {

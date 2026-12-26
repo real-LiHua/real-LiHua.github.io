@@ -44,15 +44,14 @@ const { slug } = Astro.props,
   import { getTelegram } from "../lib/telegram";
   import { nicknameFromTelegramUser } from "../lib/telegram-comments";
 
-  const GISCUS_REPO = "real-LiHua/real-LiHua.github.io";
-
   interface CommentItem {
     id: string | number;
     source: "github" | "telegram";
     slug: string;
     authorLogin: string;
     body: string;
-    createdAt: number; // Unix seconds
+    // Unix seconds
+    createdAt: number;
     avatarUrl?: string;
     isOwn?: boolean;
   }
@@ -80,67 +79,8 @@ const { slug } = Astro.props,
     submit: HTMLButtonElement;
   }
 
-  interface ListApiResult {
-    items?: CommentItem[];
-  }
-
-  interface GiscusComment {
-    id: string;
-    bodyHTML: string;
-    createdAt: string;
-    author: { login: string; avatarUrl?: string; url?: string };
-    reactions?: Record<string, { count: number; viewerHasReacted: boolean }>;
-    replies?: GiscusComment[];
-  }
-
-  interface GiscusApiResult {
-    discussion?: {
-      comments?: GiscusComment[];
-    };
-  }
-
-  function htmlToText(html: string): string {
-    const doc = new DOMParser().parseFromString(html, "text/html");
-    return (doc.body.textContent ?? "").trim();
-  }
-
-  function isoToUnixSeconds(iso: string): number {
-    return Math.floor(new Date(iso).getTime() / 1000);
-  }
-
-  async function fetchGiscusComments(slug: string): Promise<CommentItem[]> {
-    // Giscus pathname mapping uses window.location.pathname; the API term
-    // matches after stripping the leading slash (CodeRabbit finding).
-    const term = slug.replace(/^\/+/, "");
-    const url = `https://giscus.app/api/discussions?repo=${encodeURIComponent(
-      GISCUS_REPO,
-    )}&term=${encodeURIComponent(term)}&number=0&strict=true&first=15`;
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`giscus API ${response.status}`);
-    }
-    function flattenGiscusComments(comments: GiscusComment[], commentSlug: string): CommentItem[] {
-      const result: CommentItem[] = [];
-      for (const c of comments) {
-        result.push({
-          avatarUrl: c.author.avatarUrl,
-          authorLogin: c.author.login,
-          body: htmlToText(c.bodyHTML),
-          createdAt: isoToUnixSeconds(c.createdAt),
-          id: c.id,
-          slug: commentSlug,
-          source: "github" as const,
-        });
-        if (c.replies && c.replies.length > 0) {
-          result.push(...flattenGiscusComments(c.replies, commentSlug));
-        }
-      }
-      return result;
-    }
-
-    const data = (await response.json()) as GiscusApiResult;
-    const comments = data.discussion?.comments ?? [];
-    return flattenGiscusComments(comments, slug);
+  interface ListApiResult<T> {
+    items?: T[];
   }
 
   function rootElements(root: HTMLElement): RootElements | null {
@@ -156,11 +96,32 @@ const { slug } = Astro.props,
     return { form, input, list, slug, status, submit };
   }
 
-  function callEndpoint(
+  const toGitHubItem = (item: Omit<CommentItem, "source" | "isOwn">): CommentItem => ({
+    authorLogin: item.authorLogin,
+    avatarUrl: item.avatarUrl,
+    body: item.body,
+    createdAt: item.createdAt,
+    id: item.id,
+    slug: item.slug,
+    source: "github",
+  });
+
+  const toTelegramItem = (item: Omit<CommentItem, "source">): CommentItem => ({
+    authorLogin: item.authorLogin,
+    avatarUrl: item.avatarUrl,
+    body: item.body,
+    createdAt: item.createdAt,
+    id: item.id,
+    isOwn: item.isOwn,
+    slug: item.slug,
+    source: "telegram",
+  });
+
+  function callEndpoint<T>(
     tg: ServerlessWebApp,
     name: string,
     input: Record<string, unknown>,
-  ): Promise<ListApiResult> {
+  ): Promise<ListApiResult<T>> {
     return new Promise((resolve, reject) => {
       const serverless = tg.Serverless;
       if (!serverless || typeof serverless.call !== "function") {
@@ -171,7 +132,7 @@ const { slug } = Astro.props,
         if (err) {
           reject(new Error(err.message || "endpoint error"));
         } else {
-          resolve((result ?? {}) as ListApiResult);
+          resolve((result ?? {}) as ListApiResult<T>);
         }
       });
     });
@@ -341,11 +302,15 @@ const { slug } = Astro.props,
     list.addEventListener("click", async (event) => {
       const btn = event.target as HTMLElement;
       const actionBtn = btn.closest<HTMLElement>("[data-action]");
-      if (!actionBtn) return;
+      if (!actionBtn) {
+        return;
+      }
 
       const action = actionBtn.dataset.action ?? "";
       const commentId = Number(actionBtn.dataset.commentId ?? "0");
-      if (!Number.isInteger(commentId) || commentId <= 0) return;
+      if (!Number.isInteger(commentId) || commentId <= 0) {
+        return;
+      }
 
       if (action === "delete") {
         const confirmBtn = actionBtn as HTMLButtonElement;
@@ -382,7 +347,9 @@ const { slug } = Astro.props,
       if (action === "save") {
         const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
         const textarea = li?.querySelector<HTMLTextAreaElement>("textarea[data-edit-body]");
-        if (!textarea) return;
+        if (!textarea) {
+          return;
+        }
         const newBody = textarea.value.trim();
         if (!newBody) {
           status.textContent = "评论内容不能为空。";
@@ -392,8 +359,8 @@ const { slug } = Astro.props,
         saveBtn.disabled = true;
         try {
           await callEndpoint(tg as ServerlessWebApp, "commentsEdit", {
-            id: commentId,
             body: newBody,
+            id: commentId,
           });
           editingId = null;
           await load();
@@ -407,20 +374,24 @@ const { slug } = Astro.props,
       if (action === "cancel") {
         editingId = null;
         await load();
-        return;
       }
     });
 
     async function load(): Promise<string> {
+      if (tg === null) {
+        return "Telegram 连接已失效。";
+      }
       const [githubResult, telegramResult] = await Promise.allSettled([
-        fetchGiscusComments(rootSlug),
-        callEndpoint(tg as ServerlessWebApp, "commentsList", { slug: rootSlug }),
+        callEndpoint<Omit<CommentItem, "source" | "isOwn">>(tg, "githubComments", {
+          slug: rootSlug,
+        }),
+        callEndpoint<Omit<CommentItem, "source">>(tg, "commentsList", { slug: rootSlug }),
       ]);
 
       let githubItems: CommentItem[] = [];
       const errors: string[] = [];
       if (githubResult.status === "fulfilled") {
-        githubItems = githubResult.value;
+        githubItems = (githubResult.value.items ?? []).map((item) => toGitHubItem(item));
       } else {
         errors.push(
           `GitHub 评论加载失败：${githubResult.reason instanceof Error ? githubResult.reason.message : String(githubResult.reason)}`,
@@ -431,7 +402,7 @@ const { slug } = Astro.props,
       if (telegramResult.status === "fulfilled") {
         const result = telegramResult.value;
         telegramItems = Array.isArray(result.items)
-          ? result.items.map((item) => ({ ...item, source: "telegram" as const }))
+          ? result.items.map((item) => toTelegramItem(item))
           : [];
       } else {
         errors.push(

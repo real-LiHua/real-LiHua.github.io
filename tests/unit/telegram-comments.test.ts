@@ -15,6 +15,7 @@ describe("telegram comment helpers — slug validation", () => {
 
     expect(isValidPostSlug("/posts/hello-world/")).toBe(true);
     expect(isValidPostSlug("/posts/hello_world.1/")).toBe(true);
+    expect(isValidPostSlug("/lab/comments/")).toBe(true);
   }, 10_000);
 
   it("rejects invalid post slugs", () => {
@@ -24,6 +25,7 @@ describe("telegram comment helpers — slug validation", () => {
     expect(isValidPostSlug("/posts/")).toBe(false);
     expect(isValidPostSlug("posts/hello/")).toBe(false);
     expect(isValidPostSlug("/tags/hello/")).toBe(false);
+    expect(isValidPostSlug("/lab/comments/extra/")).toBe(false);
   }, 10_000);
 });
 

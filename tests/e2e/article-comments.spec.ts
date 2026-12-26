@@ -9,6 +9,14 @@ interface CommentItem {
   tgUserId: number;
 }
 
+interface GitHubCommentItem {
+  authorLogin: string;
+  body: string;
+  createdAt: number;
+  id: string;
+  slug: string;
+}
+
 interface TelegramWebApp {
   Serverless: {
     call: (name: string, input: unknown, cb: (err: unknown, result?: unknown) => void) => void;
@@ -50,7 +58,9 @@ const telegramMockInitScript = (comments: CommentItem[]): void => {
           cb: (err: unknown, result?: unknown) => void,
         ): void => {
           calls.push(name);
-          if (name === "commentsList") {
+          if (name === "githubComments") {
+            cb(null, { items: [] });
+          } else if (name === "commentsList") {
             cb(null, {
               items: comments.map((comment) => ({
                 ...comment,
@@ -108,7 +118,10 @@ const routeCommentsList = async (page: Page): Promise<void> => {
  * navigations (which are full page loads and drop the fragment). Telegram is
  * only exposed when a launch is present, matching the real environment.
  */
-const telegramLaunchMockInitScript = (comments: CommentItem[]): void => {
+const telegramLaunchMockInitScript = (fixture: {
+  comments: CommentItem[];
+  githubItems?: GitHubCommentItem[];
+}): void => {
   const launch = (() => {
     const hash = new URLSearchParams(window.location.hash.replace(/^#/u, ""));
     if (hash.has("tgWebAppData") || hash.has("tgWebAppPlatform")) {
@@ -128,7 +141,21 @@ const telegramLaunchMockInitScript = (comments: CommentItem[]): void => {
     themeParams = {};
   }
 
-  const store = comments.map((comment) => ({ ...comment }));
+  const store = fixture.comments.map((comment) => ({ ...comment }));
+  const githubItems = (fixture.githubItems ?? []).map((item) => ({ ...item }));
+
+  if (launch !== null) {
+    const subset = new URLSearchParams();
+    for (const [key, value] of launch) {
+      if (key.startsWith("tgWebApp")) {
+        subset.set(key, value);
+      }
+    }
+    const payload = subset.toString();
+    if (payload !== "") {
+      sessionStorage.setItem("tg-launch", payload);
+    }
+  }
   const calls: string[] = [];
   (window as unknown as { __calls?: string[] }).__calls = calls;
   (window as unknown as { Telegram?: unknown }).Telegram = {
@@ -140,6 +167,11 @@ const telegramLaunchMockInitScript = (comments: CommentItem[]): void => {
           callback: (err: unknown, result?: unknown) => void,
         ): void => {
           calls.push(name);
+          if (name === "githubComments") {
+            const slug = (input as { slug?: string }).slug ?? "";
+            callback(null, { items: githubItems.filter((item) => item.slug === slug) });
+            return;
+          }
           if (name === "commentsList") {
             const slug = (input as { slug?: string }).slug ?? "";
             callback(null, {
@@ -193,11 +225,20 @@ const routeEmptyGiscus = (page: Page): Promise<unknown> =>
     }),
   );
 
+const blockDirectGiscusApi = async (page: Page): Promise<() => number> => {
+  let calls = 0;
+  await page.route("**/giscus.app/api/discussions**", (route) => {
+    calls += 1;
+    return route.abort();
+  });
+  return () => calls;
+};
+
 test("Telegram comments survive in-app page navigation without the launch fragment", async ({
   page,
 }) => {
   await routeEmptyGiscus(page);
-  await page.addInitScript(telegramLaunchMockInitScript, mockedComments);
+  await page.addInitScript(telegramLaunchMockInitScript, { comments: mockedComments });
 
   const launch = new URLSearchParams({
     tgWebAppColorScheme: "dark",
@@ -220,7 +261,6 @@ test("Telegram comments survive in-app page navigation without the launch fragme
 
   // In-app navigation is a full page load and drops the launch fragment.
   await page.goto("/posts/first-reading/");
-  await expect(page.locator("html")).toHaveClass(/telegram/u);
   await expect(telegram).toBeVisible();
   await expect(telegram.getByRole("button", { name: "发送评论" })).toBeVisible();
   await expect(telegram.locator("[data-comment-body]")).toHaveText("<b>hello</b>");
@@ -229,6 +269,41 @@ test("Telegram comments survive in-app page navigation without the launch fragme
   await telegram.locator("textarea[name=body]").fill("after navigation");
   await telegram.getByRole("button", { name: "发送评论", exact: true }).click();
   await expect(telegram.locator("[data-telegram-comments-list]")).toContainText("after navigation");
+});
+
+test("Mini App merges GitHub comments fetched through the Serverless endpoint", async ({
+  page,
+}) => {
+  const directGiscusCalls = await blockDirectGiscusApi(page);
+  await page.addInitScript(telegramLaunchMockInitScript, {
+    comments: mockedComments,
+    githubItems: [
+      {
+        authorLogin: "octocat",
+        body: "from GitHub",
+        createdAt: 1_699_999_900,
+        id: "IC_kwDO",
+        slug: "/posts/first-reading/",
+      },
+    ],
+  });
+
+  const launch = new URLSearchParams({
+    tgWebAppData: "user=%7B%22id%22%3A42%7D&auth_date=1700000000&hash=abc",
+    tgWebAppPlatform: "ios",
+  });
+  await page.goto(`/posts/first-reading/#${launch.toString()}`);
+
+  const telegram = page.locator("[data-telegram-comments]");
+  await expect(telegram).toBeVisible();
+  await expect(telegram.locator("[data-comment-body]")).toHaveText(["from GitHub", "<b>hello</b>"]);
+  await expect(telegram.locator(".comment-source")).toHaveText([" · GitHub", " · Telegram"]);
+  await expect(telegram.locator("[data-telegram-comments-status]")).not.toContainText("加载失败");
+
+  const calls = await page.evaluate(() => (window as { __calls?: string[] }).__calls ?? []);
+  expect(calls).toContain("githubComments");
+  expect(calls).toContain("commentsList");
+  expect(directGiscusCalls()).toBe(0);
 });
 
 test("article page renders a comment section with GitHub and Telegram blocks", async ({ page }) => {

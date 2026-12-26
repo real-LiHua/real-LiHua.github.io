@@ -1,6 +1,7 @@
 import { EndpointError, db } from "sdk";
 import { asc, eq } from "sdk/db";
 
+import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";
 
 type EndpointInput = Record<string, unknown>;
@@ -8,10 +9,6 @@ type EndpointInput = Record<string, unknown>;
 interface EndpointContext {
   initData?: { user?: { id?: unknown } } & Record<string, unknown>;
 }
-
-const POST_SLUG_PATTERN = /^\/posts\/[A-Za-z0-9._~-]+\/$/u,
-  isValidPostSlug = (value: unknown): value is string =>
-    typeof value === "string" && POST_SLUG_PATTERN.test(value);
 
 const requireCurrentTgUserId = (ctx: EndpointContext | undefined): number | null => {
   const user = ctx?.initData?.user;
@@ -33,7 +30,7 @@ export default async function commentsList(
   }[];
 }> {
   const slug = input?.slug;
-  if (!isValidPostSlug(slug)) {
+  if (!isValidCommentSlug(slug)) {
     throw new EndpointError("Invalid slug", { code: "BAD_INPUT" });
   }
 

@@ -143,4 +143,29 @@ declare module "sdk" {
   }
 
   export const api: Api;
+
+  export interface FetchResponse {
+    ok: boolean;
+    status: number;
+    statusText: string;
+    url: string;
+    headers: { get: (name: string) => string | null; has: (name: string) => boolean };
+    json: () => Promise<unknown>;
+    text: () => Promise<string>;
+  }
+
+  export interface FetchOptions {
+    method?: string;
+    headers?: Record<string, string>;
+    body?: string;
+  }
+
+  export const fetch: (input: string, init?: FetchOptions) => Promise<FetchResponse>;
+
+  export interface Cache {
+    get: <T = unknown>(key: string) => Promise<T | null>;
+    set: (key: string, value: unknown, options?: { ttl?: number }) => Promise<boolean>;
+  }
+
+  export const cache: Cache;
 }
