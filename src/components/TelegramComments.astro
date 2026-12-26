@@ -656,11 +656,11 @@ const { slug } = Astro.props,
    */
   function escapeHtml(unsafe: string): string {
     return unsafe
-      .replaceAll('&', "&amp;")
-      .replaceAll('<', "&lt;")
-      .replaceAll('>', "&gt;")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;")
-      .replaceAll('\'', "&#39;");
+      .replaceAll("'", "&#39;");
   }
 
   function renderMarkdown(body: string, container: HTMLElement): void {
@@ -716,7 +716,9 @@ const { slug } = Astro.props,
 
   function avatarFor(item: CommentItem): HTMLImageElement | null {
     const url = item.avatarUrl;
-    if (!url) {return null;}
+    if (!url) {
+      return null;
+    }
     const img = document.createElement("img");
     img.className = "telegram-comment-avatar";
     img.src = url;
@@ -933,15 +935,21 @@ const { slug } = Astro.props,
     li.addEventListener("click", async (event) => {
       const target = event.target as HTMLElement;
       const btn = target.closest<HTMLButtonElement>("[data-action]");
-      if (!btn) {return;}
+      if (!btn) {
+        return;
+      }
 
       const action = btn.dataset.action ?? "";
       const commentId = Number(btn.dataset.commentId ?? "0");
-      if (!Number.isInteger(commentId) || commentId <= 0) {return;}
+      if (!Number.isInteger(commentId) || commentId <= 0) {
+        return;
+      }
 
       if (action === "react") {
         const reaction = btn.dataset.reaction ?? "";
-        if (!reaction) {return;}
+        if (!reaction) {
+          return;
+        }
         try {
           btn.disabled = true;
           await callEndpoint(tg, "commentsReact", {
@@ -1006,21 +1014,29 @@ const { slug } = Astro.props,
 
   async function waitForTelegram(): Promise<ServerlessWebApp | null> {
     const existing = getServerlessWebApp();
-    if (existing) {return existing;}
+    if (existing) {
+      return existing;
+    }
 
-    if (!document.documentElement.classList.contains("telegram")) {return null;}
+    if (!document.documentElement.classList.contains("telegram")) {
+      return null;
+    }
 
     for (let i = 0; i < 30; i += 1) {
       await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
       const tg = getServerlessWebApp();
-      if (tg) {return tg;}
+      if (tg) {
+        return tg;
+      }
     }
     return null;
   }
 
   async function initializeRoot(root: HTMLElement): Promise<void> {
     const elements = rootElements(root);
-    if (!elements) {return;}
+    if (!elements) {
+      return;
+    }
     const { slug: rootSlug, status, list, form, input, submit } = elements;
 
     const maybeTg = await waitForTelegram();
@@ -1158,13 +1174,19 @@ const { slug } = Astro.props,
     // 编辑态渲染：把指定评论的 body 换成 textarea，并移除编辑/删除按钮
     function renderEditMode(commentId: number): void {
       const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
-      if (!li) {return;}
+      if (!li) {
+        return;
+      }
 
       const bodyDiv = li.querySelector<HTMLElement>("[data-comment-body]");
-      if (!bodyDiv) {return;}
+      if (!bodyDiv) {
+        return;
+      }
 
       const existingTextarea = li.querySelector("textarea[data-edit-body]");
-      if (existingTextarea) {return;}
+      if (existingTextarea) {
+        return;
+      }
 
       // 移除原有的编辑/删除按钮，避免与保存/取消并存
       for (const btn of li.querySelectorAll<HTMLElement>(
@@ -1210,16 +1232,22 @@ const { slug } = Astro.props,
     list.addEventListener("click", async (event) => {
       const target = event.target as HTMLElement;
       const btn = target.closest<HTMLButtonElement>("[data-action]");
-      if (!btn) {return;}
+      if (!btn) {
+        return;
+      }
 
       const action = btn.dataset.action ?? "";
       const commentId = Number(btn.dataset.commentId ?? "0");
-      if (!Number.isInteger(commentId) || commentId <= 0) {return;}
+      if (!Number.isInteger(commentId) || commentId <= 0) {
+        return;
+      }
 
       if (action === "save") {
         const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
         const textarea = li?.querySelector<HTMLTextAreaElement>("textarea[data-edit-body]");
-        if (!textarea) {return;}
+        if (!textarea) {
+          return;
+        }
         const newBody = textarea.value.trim();
         if (!newBody) {
           status.textContent = "评论内容不能为空。";
@@ -1255,7 +1283,9 @@ const { slug } = Astro.props,
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const body = input.value.trim();
-      if (!body) {return;}
+      if (!body) {
+        return;
+      }
       submit.disabled = true;
       status.textContent = "正在发送…";
       try {
@@ -1273,17 +1303,25 @@ const { slug } = Astro.props,
     // 回复表单提交（事件委托在 list 上）
     list.addEventListener("submit", async (event) => {
       const formEl = event.target as HTMLFormElement;
-      if (!formEl.dataset.replyForm) {return;}
+      if (!formEl.dataset.replyForm) {
+        return;
+      }
       event.preventDefault();
 
       const parentId = Number(formEl.dataset.parentId ?? "0");
       const textarea = formEl.querySelector<HTMLTextAreaElement>("textarea");
-      if (!textarea) {return;}
+      if (!textarea) {
+        return;
+      }
       const body = textarea.value.trim();
-      if (!body) {return;}
+      if (!body) {
+        return;
+      }
 
       const submitBtn = formEl.querySelector<HTMLButtonElement>("button[type=submit]");
-      if (submitBtn) {submitBtn.disabled = true;}
+      if (submitBtn) {
+        submitBtn.disabled = true;
+      }
 
       try {
         await callEndpoint(tg, "commentsAdd", { body, parentId, slug: rootSlug });
@@ -1294,7 +1332,9 @@ const { slug } = Astro.props,
       } catch (error) {
         status.textContent = `回复失败：${error instanceof Error ? error.message : String(error)}`;
       } finally {
-        if (submitBtn) {submitBtn.disabled = false;}
+        if (submitBtn) {
+          submitBtn.disabled = false;
+        }
       }
     });
   }

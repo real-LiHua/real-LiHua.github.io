@@ -1,7 +1,7 @@
 import { api } from "sdk";
 import { db, eq } from "sdk/db";
 
-import { comments,notificationMessages } from "../schema.js";
+import { comments, notificationMessages } from "../schema.js";
 import { isNotificationEnabled } from "../lib/notification-settings.js";
 import { recordNotificationMessage } from "../lib/notification-message.js";
 import { notifyError } from "../lib/notify-error.js";
@@ -56,8 +56,9 @@ export default async function sendCommentNotification(
     }
 
     const authorTgUserId = parent.tgUserId;
-    // 通知不可发给自己
-    if (authorTgUserId === replierTgUserId) {
+    const adminChatId = Number(import.meta.env.TSDOWN_ADMIN_CHAT_ID);
+    // 通知不可发给自己（管理员除外，方便测试）
+    if (authorTgUserId === replierTgUserId && authorTgUserId !== adminChatId) {
       return;
     }
 
@@ -66,7 +67,7 @@ export default async function sendCommentNotification(
       return;
     }
 
-    const truncatedBody = replyBody.length > 120 ? `${replyBody.slice(0, 120)  }…` : replyBody;
+    const truncatedBody = replyBody.length > 120 ? `${replyBody.slice(0, 120)}…` : replyBody;
     const postUrl = `https://real-lihua.github.io${slug}`;
 
     const text =
