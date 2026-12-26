@@ -244,9 +244,7 @@ export default defineConfig({
   run: {
     tasks: {
       build: {
-        cache: {
-          env: ["NODE_ENV"],
-        },
+        cache: false,
         command: "astro build",
         dependsOn: ["check", "lint"],
       },

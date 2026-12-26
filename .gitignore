@@ -65,6 +65,7 @@ src/posts/drafts/
 *.tgz
 .cache/
 .tgcloud/
+/tgcloud/
 /public/telegram-web-app.js
 
 # impeccable-ignore-start

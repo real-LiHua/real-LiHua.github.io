@@ -1982,8 +1982,8 @@
       "sourceType": "github"
     },
     "migrate-oxfmt": {
-      "commit": "3648a701b9f05831173e0128b74db4ca02747fa3",
-      "computedHash": "1de6c1c5a1180c557fd03c95819d72b9459256dfa60a839b32b5b24d6daa78cf",
+      "commit": "5f3c3f7f7c3ba69a459a19f644da22968df3df37",
+      "computedHash": "ad1fadb6020767c47ad8226d59b040743b71d382383004bce0185b6ab8ee371c",
       "skillPath": ".agents/skills/migrate-oxfmt/SKILL.md",
       "source": "oxc-project/oxc",
       "sourceType": "github"
