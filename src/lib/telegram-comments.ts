@@ -92,22 +92,27 @@ export interface NestableComment {
   parentId?: number | null;
 }
 
-type NestedCommentNode<T extends NestableComment> = T & { replies: NestedCommentNode<T>[] };
+type NestedCommentNode<Item extends NestableComment> = Item & {
+  replies: NestedCommentNode<Item>[];
+};
 
 /**
  * Rebuild a flat comment list (each item carries its parentId) into a nested
  * tree, preserving every other field on the item. Items without a parentId
  * become roots; a reply whose parent is missing is kept as a root so it is not
  * silently dropped.
+ *
+ * @param {readonly Item[]} items - Flat comments, each carrying its parentId.
+ * @returns {NestedCommentNode<Item>[]} The nested roots, with each item's replies populated.
  */
-export const nestCommentItems = <T extends NestableComment>(
-  items: readonly T[],
-): NestedCommentNode<T>[] => {
-  const nodes = new Map<number, NestedCommentNode<T>>();
-  const roots: NestedCommentNode<T>[] = [];
+export const nestCommentItems = <Item extends NestableComment>(
+  items: readonly Item[],
+): NestedCommentNode<Item>[] => {
+  const nodes = new Map<number, NestedCommentNode<Item>>();
+  const roots: NestedCommentNode<Item>[] = [];
 
   for (const item of items) {
-    const node = { ...item, replies: [] as NestedCommentNode<T>[] };
+    const node = { ...item, replies: [] as NestedCommentNode<Item>[] };
     nodes.set(item.id, node);
     if (item.parentId === null || item.parentId === undefined) {
       roots.push(node);
@@ -115,15 +120,15 @@ export const nestCommentItems = <T extends NestableComment>(
   }
 
   for (const item of items) {
-    if (item.parentId === null || item.parentId === undefined) {
-      continue;
-    }
-    const parent = nodes.get(item.parentId);
-    const node = nodes.get(item.id);
-    if (parent && node) {
-      parent.replies.push(node);
-    } else if (node) {
-      roots.push(node);
+    const { parentId } = item;
+    if (parentId !== null && parentId !== undefined) {
+      const parent = nodes.get(parentId);
+      const node = nodes.get(item.id);
+      if (parent && node) {
+        parent.replies.push(node);
+      } else if (node) {
+        roots.push(node);
+      }
     }
   }
 

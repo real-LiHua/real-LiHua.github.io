@@ -93,9 +93,9 @@ describe("telegram comment helpers — nesting", () => {
     expect.hasAssertions();
 
     const roots = nestCommentItems([
-      { id: 1, parentId: null, body: "root" },
-      { id: 2, parentId: 1, body: "reply" },
-      { id: 3, parentId: 1, body: "another reply" },
+      { body: "root", id: 1, parentId: null },
+      { body: "reply", id: 2, parentId: 1 },
+      { body: "another reply", id: 3, parentId: 1 },
     ]);
 
     expect(roots).toHaveLength(1);
@@ -119,7 +119,9 @@ describe("telegram comment helpers — nesting", () => {
     expect(roots[0].replies.map((reply) => reply.id)).toStrictEqual([2, 4]);
     expect(roots[0].replies[0].replies.map((reply) => reply.id)).toStrictEqual([3]);
   });
+});
 
+describe("telegram comment helpers — orphan replies", () => {
   it("keeps items without a parent as roots", () => {
     expect.hasAssertions();
 
@@ -144,11 +146,16 @@ describe("telegram comment helpers — nesting", () => {
     expect(roots.map((root) => root.id)).toStrictEqual([1, 2]);
     expect(roots[1].replies).toStrictEqual([]);
   });
+});
 
+describe("telegram comment helpers — input handling", () => {
   it("does not mutate the input items", () => {
     expect.hasAssertions();
 
-    const items = [{ id: 1, parentId: null }, { id: 2, parentId: 1 }];
+    const items = [
+      { id: 1, parentId: null },
+      { id: 2, parentId: 1 },
+    ];
     nestCommentItems(items);
 
     expect(items[0]).not.toHaveProperty("replies");
