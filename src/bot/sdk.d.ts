@@ -57,6 +57,7 @@ declare module "sdk/db" {
   export function index(name: string): IndexBuilder;
 
   export function eq<TValue>(left: Column<TValue>, right: TValue | null | undefined): Expression;
+  export function and(...expressions: Expression[]): Expression;
   export function asc<TValue>(column: Column<TValue>): Expression;
   export function desc<TValue>(column: Column<TValue>): Expression;
 
@@ -187,4 +188,14 @@ declare module "sdk" {
   }
 
   export const cache: Cache;
+
+  export interface Tasks {
+    enqueue: (
+      name: string,
+      input?: Record<string, unknown>,
+      options?: { delay?: number; at?: number | Date },
+    ) => Promise<void>;
+  }
+
+  export const tasks: Tasks;
 }
