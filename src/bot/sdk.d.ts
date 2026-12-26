@@ -140,6 +140,7 @@ declare module "sdk" {
 
   export interface Api {
     getChatMember: (params: { chat_id: number; user_id: number }) => Promise<ChatMember | null>;
+    sendMessage: (params: { chat_id: number; text: string }) => Promise<unknown>;
   }
 
   export const api: Api;
