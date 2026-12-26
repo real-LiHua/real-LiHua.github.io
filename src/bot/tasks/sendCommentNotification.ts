@@ -1,7 +1,7 @@
 import { api } from "sdk";
 import { db, eq } from "sdk/db";
 
-import { comments, notificationMessages } from "../schema.js";
+import { comments } from "../schema.js";
 import { isNotificationEnabled } from "../lib/notification-settings.js";
 import { recordNotificationMessage } from "../lib/notification-message.js";
 import { notifyError } from "../lib/notify-error.js";
@@ -17,16 +17,6 @@ interface SendCommentNotificationInput {
   replyBody: string;
   /** 评论所属 slug */
   slug: string;
-}
-
-interface CommentRow {
-  id: number;
-  authorLogin: string;
-  nickname: string;
-  tgUserId: number;
-  slug: string;
-  body: string;
-  createdAt: number;
 }
 
 /** 发送评论回复通知给原作者。若原作者未开启通知，则不发送。 */
@@ -69,8 +59,8 @@ export default async function sendCommentNotification(
 
     const truncatedBody = replyBody.length > 120 ? `${replyBody.slice(0, 120)}…` : replyBody;
     const startAppParam = btoa(slug)
-      .replaceAll('+', "-")
-      .replaceAll('/', "_")
+      .replaceAll("+", "-")
+      .replaceAll("/", "_")
       .replaceAll(/=+$/g, "");
     const postUrl = `https://t.me/Li_Hua_bot?startapp=${startAppParam}`;
 
