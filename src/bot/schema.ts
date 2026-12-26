@@ -36,6 +36,19 @@ export const commentReactions = table(
 );
 
 // 用户对“评论回复通知”的开关设置（可选，默认开启）。一行对应一个 Telegram 用户。
+export const commentUpvotes = table(
+  "comment_upvotes",
+  {
+    commentId: integer("comment_id").notNull(),
+    createdAt: integer("created_at").notNull(),
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tgUserId: integer("tg_user_id").notNull(),
+  },
+  (columns) => ({
+    upvoteIdx: index("idx_comment_upvotes_comment").on(columns.commentId, columns.tgUserId),
+  }),
+);
+
 export const commentNotificationSettings = table("comment_notification_settings", {
   createdAt: integer("created_at").notNull(),
   enabled: integer("enabled").notNull().default(1),

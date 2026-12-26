@@ -7,6 +7,10 @@ const { slug } = Astro.props,
   inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
 ---
 
+<style is:global>
+  @import "../styles/giscus-base.css";
+</style>
+
 <style>
   /* ===== Giscus light theme tokens (computed-style 参照自 giscus.app widget) ===== */
   :where([data-telegram-comments]) {
@@ -538,7 +542,11 @@ const { slug } = Astro.props,
   </h4>
 
   <!-- 与 giscus 的 inputPosition="top" 对齐：评论输入框置于评论列表上方 -->
-  <form class="telegram-comment-form" data-telegram-comment-form hidden>
+  <form
+    class="telegram-comment-form color-bg-primary color-border-primary gsc-comment-box"
+    data-telegram-comment-form
+    hidden
+  >
     <div class="telegram-comment-box-toolbar">
       <button type="button" class="telegram-comment-box-tab">
         输入
@@ -583,7 +591,11 @@ const { slug } = Astro.props,
     </div>
   </form>
 
-  <ul class="telegram-comments-list" data-telegram-comments-list aria-label="评论列表"></ul>
+  <ul
+    class="telegram-comments-list gsc-comments"
+    data-telegram-comments-list
+    aria-label="评论列表"
+  ></ul>
 </div>
 
 <script>
@@ -605,7 +617,9 @@ const { slug } = Astro.props,
     source: "github" | "telegram";
     isOwn: boolean;
     reactions: Record<string, number>;
+    upvoteCount?: number;
     userReactions: string[];
+    viewerHasUpvoted?: boolean;
     replies: CommentItem[];
   }
 
@@ -768,7 +782,7 @@ const { slug } = Astro.props,
     },
   ): HTMLElement {
     const li = document.createElement("li");
-    li.className = "telegram-comment-item";
+    li.className = "telegram-comment-item gsc-comment";
     li.dataset.commentId = String(item.id);
     const parentId = item.parentId ?? null;
     if (parentId) {
@@ -785,6 +799,7 @@ const { slug } = Astro.props,
 
     // 头像 + 元数据（对齐 giscus: flex row, avatar 30px + meta）
     const header = document.createElement("div");
+    header.className = "gsc-comment-header";
     header.style.display = "flex";
     header.style.alignItems = "center";
     header.style.minHeight = "30px";
@@ -832,7 +847,7 @@ const { slug } = Astro.props,
 
     // Body (Markdown)
     const body = document.createElement("div");
-    body.className = "telegram-comment-body";
+    body.className = "telegram-comment-body markdown gsc-comment-content";
     body.dataset.commentBody = "";
     body.dataset.body = item.body;
     renderMarkdown(item.body, body);
@@ -842,7 +857,7 @@ const { slug } = Astro.props,
 
     // Reactions bar
     const reactionsBar = document.createElement("div");
-    reactionsBar.className = "telegram-comment-reactions";
+    reactionsBar.className = "telegram-comment-reactions gsc-comment-reactions";
     reactionsBar.dataset.reactionsBar = "";
 
     for (const reaction of DEFAULT_REACTIONS) {
@@ -851,7 +866,7 @@ const { slug } = Astro.props,
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `telegram-comment-reaction ${isActive ? "active" : ""}`;
+      btn.className = `telegram-comment-reaction gsc-social-reaction-summary-item ${isActive ? "has-reacted" : ""}`;
       btn.dataset.action = "react";
       btn.dataset.reaction = reaction;
       btn.dataset.commentId = String(item.id);
@@ -869,6 +884,20 @@ const { slug } = Astro.props,
       btn.append(emojiSpan, countSpan);
       reactionsBar.append(btn);
     }
+
+    const upvoteBtn = document.createElement("button");
+    upvoteBtn.type = "button";
+    upvoteBtn.className = `gsc-upvote-button gsc-social-reaction-summary-item ${item.viewerHasUpvoted ? "has-reacted" : ""}`;
+    upvoteBtn.dataset.action = "upvote";
+    upvoteBtn.dataset.commentId = String(item.id);
+    upvoteBtn.setAttribute("aria-label", `upvote ${item.upvoteCount ?? 0}`);
+    const upvoteIcon = document.createElement("span");
+    upvoteIcon.textContent = "↑";
+    const upvoteCount = document.createElement("span");
+    upvoteCount.className = "gsc-social-reaction-summary-item-count";
+    upvoteCount.textContent = String(item.upvoteCount ?? 0);
+    upvoteBtn.append(upvoteIcon, upvoteCount);
+    reactionsBar.append(upvoteBtn);
 
     const replyBtn = document.createElement("button");
     replyBtn.type = "button";
@@ -903,12 +932,15 @@ const { slug } = Astro.props,
       li.append(ownActions);
     }
 
-    // Replies container
+    // Replies container（对齐 Giscus：默认仅展示最近 5 条，其余折叠）
     const repliesContainer = document.createElement("ul");
-    repliesContainer.className = "telegram-comment-replies";
+    repliesContainer.className = "telegram-comment-replies gsc-replies";
     repliesContainer.dataset.replies = "";
+    const VISIBLE_REPLIES = 5;
+    const hiddenReplyCount = Math.max(0, replies.length - VISIBLE_REPLIES);
+    const replyElements: HTMLElement[] = [];
     for (const reply of replies) {
-      repliesContainer.append(
+      replyElements.push(
         buildCommentItem(reply, {
           currentUserId,
           depth: depth + 1,
@@ -921,13 +953,33 @@ const { slug } = Astro.props,
         }),
       );
     }
+    for (let i = 0; i < replyElements.length; i += 1) {
+      if (i < hiddenReplyCount) {
+        replyElements[i].style.display = "none";
+      }
+      repliesContainer.append(replyElements[i]);
+    }
+    if (hiddenReplyCount > 0) {
+      const showPrev = document.createElement("button");
+      showPrev.type = "button";
+      showPrev.className = "gsc-comment-replies-count color-text-link";
+      showPrev.textContent = `显示之前的 ${hiddenReplyCount} 条回复`;
+      showPrev.addEventListener("click", () => {
+        for (let i = 0; i < hiddenReplyCount; i += 1) {
+          replyElements[i].style.display = "";
+        }
+        showPrev.remove();
+      });
+      repliesContainer.prepend(showPrev);
+    }
     if (repliesContainer.children.length > 0) {
       li.append(repliesContainer);
     }
 
     // Reply form (hidden by default)
     const replyForm = document.createElement("form");
-    replyForm.className = "telegram-comment-reply-form";
+    replyForm.className =
+      "telegram-comment-reply-form color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply";
     replyForm.hidden = true;
     replyForm.dataset.replyForm = "";
     replyForm.dataset.parentId = String(item.id);
@@ -978,6 +1030,21 @@ const { slug } = Astro.props,
         } catch (error) {
           if (statusEl) {
             statusEl.textContent = `回应失败：${error instanceof Error ? error.message : String(error)}`;
+          }
+        } finally {
+          btn.disabled = false;
+        }
+        return;
+      }
+
+      if (action === "upvote") {
+        try {
+          btn.disabled = true;
+          await callEndpoint(tg, "commentsUpvote", { commentId, slug: item.slug });
+          await onReact(commentId, "upvote");
+        } catch (error) {
+          if (statusEl) {
+            statusEl.textContent = `upvote 失败：${error instanceof Error ? error.message : String(error)}`;
           }
         } finally {
           btn.disabled = false;
@@ -1324,7 +1391,7 @@ const { slug } = Astro.props,
       const formEl = event.target as HTMLFormElement;
       // 用 hasAttribute 判断：dataset 值为空字符串时为 falsy，会误判成非回复表单，
       // 导致表单原生提交并整页刷新。
-      if (!formEl.hasAttribute("data-reply-form")) {
+      if (!Object.hasOwn(formEl.dataset, "replyForm")) {
         return;
       }
       event.preventDefault();

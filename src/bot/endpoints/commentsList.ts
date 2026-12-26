@@ -1,8 +1,8 @@
 import { EndpointError, db } from "sdk";
-import { asc, eq } from "sdk/db";
+import { asc, eq, inArray } from "sdk/db";
 
 import { isValidCommentSlug } from "../lib/comment-slug.js";
-import { comments } from "../schema.js";
+import { commentUpvotes, comments } from "../schema.js";
 import { notifyError } from "../lib/notify-error.js";
 
 type EndpointInput = Record<string, unknown>;
@@ -56,6 +56,25 @@ export default async function commentsList(
       .orderBy(asc(comments.createdAt), asc(comments.id))
       .all();
 
+    const commentIds = rows.map((r) => r.id);
+    const upvoteRows =
+      commentIds.length > 0
+        ? await db
+            .select({ commentId: commentUpvotes.commentId, tgUserId: commentUpvotes.tgUserId })
+            .from(commentUpvotes)
+            .where(inArray(commentUpvotes.commentId, commentIds))
+            .all()
+        : [];
+
+    const upvoteCountMap = new Map<number, number>();
+    const viewerUpvotedSet = new Set<number>();
+    for (const u of upvoteRows) {
+      upvoteCountMap.set(u.commentId, (upvoteCountMap.get(u.commentId) ?? 0) + 1);
+      if (currentTgUserId !== null && u.tgUserId === currentTgUserId) {
+        viewerUpvotedSet.add(u.commentId);
+      }
+    }
+
     return {
       items: rows.map((row) => ({
         authorLogin: row.authorLogin ?? row.nickname,
@@ -66,6 +85,8 @@ export default async function commentsList(
         isOwn: currentTgUserId !== null && row.tgUserId === currentTgUserId,
         parentId: row.parentId,
         slug: row.slug,
+        upvoteCount: upvoteCountMap.get(row.id) ?? 0,
+        viewerHasUpvoted: viewerUpvotedSet.has(row.id),
       })),
     };
   } catch (error) {
