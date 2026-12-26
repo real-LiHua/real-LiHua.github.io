@@ -1,3 +1,0 @@
-#!/usr/bin/env sh
-# 仅在 clone 时恢复技能与 OpenSpec 配置；merge 时不执行
-:

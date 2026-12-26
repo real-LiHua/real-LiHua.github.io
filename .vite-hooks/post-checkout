@@ -1,9 +1,8 @@
 #!/usr/bin/env sh
-# $1 = previous HEAD, $2 = new HEAD, $3 = 1|0 (file|branch checkout)
-# git clone 首次 checkout 时 $1 为全零
+# git clone 首次 checkout 时 $1 为全零，仅此时恢复技能与 OpenSpec 配置
 case "$1" in
   0000000000000000000000000000000000000000)
-    yes | timeout 60 skills install >/tmp/opencode/skills-install.log 2>&1 || true
-    yes | timeout 120 openspec init >/tmp/opencode/openspec-init.log 2>&1 || true
+    yes | skills install >/dev/null 2>&1 || true
+    yes | openspec init >/dev/null 2>&1 || true
     ;;
 esac
