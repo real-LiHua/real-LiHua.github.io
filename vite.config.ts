@@ -238,9 +238,9 @@ export default defineConfig({
   },
   pack: {
     deps: {
-      alwaysBundle: ["js-base64"],
+      alwaysBundle: ["./lib/**", "js-base64"],
     },
-    entry: ["src/bot/{endpoints,handlers,lib,tasks}/**/*.ts", "src/bot/schema.ts"],
+    entry: ["src/bot/{endpoints,handlers,tasks}/**/*.ts", "src/bot/schema.ts"],
     fixedExtension: false,
     minify: true,
     outDir: "tgcloud",
