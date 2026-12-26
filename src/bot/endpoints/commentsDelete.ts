@@ -2,6 +2,7 @@ import { EndpointError, db } from "sdk";
 import { eq } from "sdk/db";
 
 import { comments } from "../schema.js";
+import { collectSubtreeIds } from "../lib/comment-tree.js";
 
 type EndpointInput = Record<string, unknown>;
 
@@ -29,20 +30,35 @@ export default async function commentsDelete(
   }
 
   // 先查询确认评论存在且属于当前用户
-  const existing = await db
-    .select({ id: comments.id, tgUserId: comments.tgUserId })
+  const target = await db
+    .select({
+      id: comments.id,
+      slug: comments.slug,
+      tgUserId: comments.tgUserId,
+    })
     .from(comments)
     .where(eq(comments.id, id))
     .get();
 
-  if (!existing) {
+  if (!target) {
     throw new EndpointError("Comment not found", { code: "NOT_FOUND" });
   }
-  if (existing.tgUserId !== tgUserId) {
+  if (target.tgUserId !== tgUserId) {
     throw new EndpointError("Not allowed to delete this comment", { code: "FORBIDDEN" });
   }
 
-  await (db as any).delete(comments).where(eq(comments.id, id)).run();
+  // 级联删除：收集该评论及其所有后代（按帖子范围），先删后代再删根节点。
+  const rows = await db
+    .select({ id: comments.id, parentId: comments.parentId })
+    .from(comments)
+    .where(eq(comments.slug, target.slug))
+    .all();
+
+  const [rootId, ...descendantIds] = collectSubtreeIds(id, rows);
+  for (const descendantId of descendantIds) {
+    await db.delete(comments).where(eq(comments.id, descendantId)).run();
+  }
+  await db.delete(comments).where(eq(comments.id, rootId)).run();
 
   return { ok: true };
 }
