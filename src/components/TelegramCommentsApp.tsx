@@ -47,7 +47,7 @@ function renderMarkdown(body: string): string {
   if (typeof body !== "string") {
     return "";
   }
-  let html = "";
+  let html: string;
   try {
     html = marked.parse(escapeHtml(body)) as string;
   } catch {
@@ -59,8 +59,8 @@ function renderMarkdown(body: string): string {
     script.remove();
   }
   for (const el of tmp.querySelectorAll("*")) {
-    for (const attr of [...el.attributes]) {
-      if (/^on/i.test(attr.name)) {
+    for (const attr of el.attributes) {
+      if (attr.name.toLowerCase().startsWith("on")) {
         el.removeAttribute(attr.name);
       }
     }
@@ -215,15 +215,13 @@ function CommentCard({
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState(item.body);
   const [busy, setBusy] = useState(false);
-
-  const doReply = async (parentId: number, body: string) => {
-    await callEndpoint(tg, "commentsAdd", { body, parentId, slug });
-    await onRefresh();
-  };
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const submitReply = async () => {
     const text = replyValue.trim();
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     setBusy(true);
     try {
       await callEndpoint(tg, "commentsAdd", { body: text, parentId: item.id, slug });
@@ -251,7 +249,8 @@ function CommentCard({
   };
 
   const remove = async () => {
-    if (!window.confirm("确认删除这条评论？")) {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
       return;
     }
     setBusy(true);
@@ -260,6 +259,7 @@ function CommentCard({
       await onRefresh();
     } finally {
       setBusy(false);
+      setConfirmDelete(false);
     }
   };
 
@@ -338,9 +338,32 @@ function CommentCard({
                 >
                   编辑
                 </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={remove} disabled={busy}>
-                  删除
-                </Button>
+                {confirmDelete ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      onClick={remove}
+                      disabled={busy}
+                    >
+                      确认删除
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setConfirmDelete(false)}
+                      disabled={busy}
+                    >
+                      取消
+                    </Button>
+                  </span>
+                ) : (
+                  <Button type="button" variant="ghost" size="sm" onClick={remove} disabled={busy}>
+                    删除
+                  </Button>
+                )}
               </>
             ) : null}
           </div>
@@ -429,7 +452,7 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
             )
           : [];
 
-      const merged = [...ghItems, ...tgItems].sort(
+      const merged = [...ghItems, ...tgItems].toSorted(
         (a, b) => a.createdAt - b.createdAt || a.id - b.id,
       );
       setItems(merged);
