@@ -4,7 +4,7 @@ interface Props {
 }
 
 const { slug } = Astro.props,
-  inputId = `gsc-comment-content-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
+  inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
 ---
 
 <style is:global>
