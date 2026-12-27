@@ -3,7 +3,7 @@ import Giscus from "@giscus/react";
 
 import { giscusConfig } from "../lib/comments-config";
 import { isTelegram } from "../lib/telegram";
-import "../styles/giscus-base.css";
+import TelegramCommentsApp from "./TelegramCommentsApp";
 
 type GiscusTheme = "light" | "dark";
 
@@ -37,24 +37,7 @@ export default function GiscusComments({ slug = "" }: { slug?: string }): JSX.El
   }, []);
 
   if (isTelegram()) {
-    return (
-      <Giscus
-        backend="tgcloud"
-        slug={slug}
-        repo={giscusConfig.repo}
-        repoId={giscusConfig.repoId}
-        category={giscusConfig.category}
-        categoryId={giscusConfig.categoryId}
-        mapping={giscusConfig.mapping}
-        strict={giscusConfig.strict}
-        reactionsEnabled={giscusConfig.reactionsEnabled}
-        emitMetadata={giscusConfig.emitMetadata}
-        inputPosition={giscusConfig.inputPosition}
-        theme={theme}
-        lang={giscusConfig.lang}
-        loading="lazy"
-      />
-    );
+    return <TelegramCommentsApp slug={slug} />;
   }
 
   return (
