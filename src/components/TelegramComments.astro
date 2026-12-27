@@ -245,6 +245,35 @@ const { slug } = Astro.props,
     container.innerHTML = tmp.innerHTML;
   }
 
+  function setupPreview(form: HTMLFormElement, textarea: HTMLTextAreaElement): void {
+    const writeTab = form.querySelector<HTMLButtonElement>("[data-tab-write]");
+    const previewTab = form.querySelector<HTMLButtonElement>("[data-tab-preview]");
+    const fixedBtn = form.querySelector<HTMLButtonElement>("[data-fixed-width]");
+    const preview = form.querySelector<HTMLElement>("[data-preview]");
+    const writeBox = form.querySelector<HTMLElement>(".gsc-comment-box-write");
+    if (!writeTab || !previewTab || !preview || !writeBox) {
+      return;
+    }
+    const setActive = (previewMode: boolean): void => {
+      writeTab.className = previewMode
+        ? "ml-1 rounded-t border border-b-0 px-4 py-2 color-text-secondary border-transparent"
+        : "rounded-t border border-b-0 px-4 py-2 color-text-primary color-bg-canvas color-border-primary";
+      previewTab.className = previewMode
+        ? "rounded-t border border-b-0 px-4 py-2 color-text-primary color-bg-canvas color-border-primary"
+        : "ml-1 rounded-t border border-b-0 px-4 py-2 color-text-secondary border-transparent";
+      writeBox.hidden = previewMode;
+      preview.hidden = !previewMode;
+      if (previewMode) {
+        renderMarkdown(textarea.value, preview);
+      }
+    };
+    writeTab.addEventListener("click", () => setActive(false));
+    previewTab.addEventListener("click", () => setActive(true));
+    fixedBtn?.addEventListener("click", () => {
+      textarea.classList.toggle("gsc-is-fixed-width");
+    });
+  }
+
   function formatTime(createdAt: number): string {
     const date = new Date((createdAt ?? 0) * 1000);
     if (Number.isNaN(date.getTime())) {
@@ -536,6 +565,44 @@ const { slug } = Astro.props,
     replyForm.hidden = true;
     replyForm.dataset.replyForm = "";
     replyForm.dataset.parentId = String(item.id);
+
+    const replyTabs = document.createElement("div");
+    replyTabs.className = "color-bg-tertiary color-border-primary gsc-comment-box-tabs";
+    const replyTabWrap = document.createElement("div");
+    replyTabWrap.className = "mx-2 mb-[-1px] mt-2";
+    const replyWriteTab = document.createElement("button");
+    replyWriteTab.type = "button";
+    replyWriteTab.className =
+      "rounded-t border border-b-0 px-4 py-2 color-text-primary color-bg-canvas color-border-primary";
+    replyWriteTab.dataset.tabWrite = "";
+    replyWriteTab.textContent = "输入";
+    const replyPreviewTab = document.createElement("button");
+    replyPreviewTab.type = "button";
+    replyPreviewTab.className =
+      "ml-1 rounded-t border border-b-0 px-4 py-2 color-text-secondary border-transparent";
+    replyPreviewTab.dataset.tabPreview = "";
+    replyPreviewTab.textContent = "预览";
+    replyTabWrap.append(replyWriteTab, replyPreviewTab);
+    const replyToolbar = document.createElement("div");
+    replyToolbar.className = "gsc-comment-box-md-toolbar";
+    const replyFixedBtn = document.createElement("button");
+    replyFixedBtn.type = "button";
+    replyFixedBtn.className = "gsc-toolbar-item";
+    replyFixedBtn.title = "启用编辑器固定宽度（等宽）字体";
+    replyFixedBtn.setAttribute("aria-label", "启用编辑器固定宽度（等宽）字体");
+    replyFixedBtn.dataset.fixedWidth = "";
+    replyFixedBtn.tabIndex = -1;
+    const replyFixedSpan = document.createElement("span");
+    replyFixedSpan.setAttribute("aria-hidden", "true");
+    replyFixedSpan.textContent = "Aa";
+    replyFixedBtn.append(replyFixedSpan);
+    replyToolbar.append(replyFixedBtn);
+    replyTabs.append(replyTabWrap, replyToolbar);
+
+    const replyMain = document.createElement("div");
+    replyMain.className = "gsc-comment-box-main";
+    const replyWriteBox = document.createElement("div");
+    replyWriteBox.className = "gsc-comment-box-write";
     const replyInput = document.createElement("textarea");
     replyInput.className = "form-control input-contrast gsc-comment-box-textarea";
     replyInput.name = "reply-body";
@@ -543,11 +610,27 @@ const { slug } = Astro.props,
     replyInput.maxLength = 1000;
     replyInput.required = true;
     replyInput.placeholder = "写回复…";
+    replyWriteBox.append(replyInput);
+    const replyPreview = document.createElement("div");
+    replyPreview.className =
+      "gsc-comment-box-preview markdown color-border-primary gsc-comment-box-preview";
+    replyPreview.hidden = true;
+    replyPreview.dataset.preview = "";
+    replyMain.append(replyWriteBox, replyPreview);
+
+    const replyBottom = document.createElement("div");
+    replyBottom.className = "gsc-comment-box-bottom";
+    const replyButtons = document.createElement("div");
+    replyButtons.className = "gsc-comment-box-buttons";
     const replySubmit = document.createElement("button");
     replySubmit.type = "submit";
     replySubmit.className = "btn btn-primary items-center ml-1 rounded-md border";
     replySubmit.textContent = "发送回复";
-    replyForm.append(replyInput, replySubmit);
+    replyButtons.append(replySubmit);
+    replyBottom.append(replyButtons);
+
+    replyForm.append(replyTabs, replyMain, replyBottom);
+    setupPreview(replyForm, replyInput);
     wrapper.append(replyForm);
 
     li.append(wrapper);
@@ -678,6 +761,7 @@ const { slug } = Astro.props,
     const nickname = nicknameFromTelegramUser(currentUser);
     status.textContent = `已连接 Telegram（${nickname}）。`;
     form.hidden = false;
+    setupPreview(form, input);
 
     const notifyToggle = root.querySelector<HTMLInputElement>("[data-telegram-notify-toggle]");
     if (notifyToggle && currentUserId !== null) {
