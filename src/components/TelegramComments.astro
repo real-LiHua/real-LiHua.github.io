@@ -4,7 +4,7 @@ interface Props {
 }
 
 const { slug } = Astro.props,
-  inputId = `markdown gsc-comment-content-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
+  inputId = `gsc-comment-content-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
 ---
 
 <style is:global>
@@ -39,10 +39,8 @@ const { slug } = Astro.props,
 
   <!-- 与 giscus 的 inputPosition="top" 对齐：评论输入框置于评论列表上方 -->
   <form
-    class="color-bg-primary color-border-primary gsc-comment-box color-bg-primary color-border-primary gsc-comment-box"
-    data-color-bg-primary
-    color-border-primary
-    gsc-comment-box
+    class="color-bg-primary color-border-primary gsc-comment-box"
+    data-telegram-comment-form
     hidden
   >
     <div class="color-bg-tertiary color-border-primary gsc-comment-box-tabs">
@@ -77,9 +75,7 @@ const { slug } = Astro.props,
       rows="4"
       maxlength="1000"
       required
-      data-form-control
-      input-contrast
-      gsc-comment-box-textarea
+      data-telegram-comment-input
     ></textarea>
     <div class="telegram-comment-box-footer">
       <a
@@ -94,19 +90,14 @@ const { slug } = Astro.props,
       <button
         type="submit"
         class="btn btn-primary items-center ml-1 rounded-md border"
-        data-btn
-        btn-primary
-        items-center
-        ml-1
-        rounded-md
-        border
+        data-telegram-comment-submit
       >
         发送评论
       </button>
     </div>
   </form>
 
-  <ul class="gsc-comments gsc-comments" data-gsc-comments aria-label="评论列表"></ul>
+  <ul class="gsc-comments" data-telegram-comments-list aria-label="评论列表"></ul>
 </div>
 
 <script>
@@ -160,16 +151,10 @@ const { slug } = Astro.props,
   function rootElements(root: HTMLElement): RootElements | null {
     const slug = root.dataset.slug ?? "",
       status = root.querySelector<HTMLElement>("[data-telegram-comments-status]"),
-      list = root.querySelector<HTMLUListElement>("[data-gsc-comments]"),
-      form = root.querySelector<HTMLFormElement>(
-        "[data-color-bg-primary color-border-primary gsc-comment-box]",
-      ),
-      input = root.querySelector<HTMLTextAreaElement>(
-        "[data-form-control input-contrast gsc-comment-box-textarea]",
-      ),
-      submit = root.querySelector<HTMLButtonElement>(
-        "[data-btn btn-primary items-center ml-1 rounded-md border]",
-      );
+      list = root.querySelector<HTMLUListElement>("[data-telegram-comments-list]"),
+      form = root.querySelector<HTMLFormElement>("[data-telegram-comment-form]"),
+      input = root.querySelector<HTMLTextAreaElement>("[data-telegram-comment-input]"),
+      submit = root.querySelector<HTMLButtonElement>("[data-telegram-comment-submit]");
     if (!status || !list || !form || !input || !submit) {
       return null;
     }
@@ -299,7 +284,7 @@ const { slug } = Astro.props,
     },
   ): HTMLElement {
     const li = document.createElement("li");
-    li.className = "gsc-comment gsc-comment";
+    li.className = "gsc-comment";
     li.dataset.commentId = String(item.id);
     const parentId = item.parentId ?? null;
     if (parentId) {
@@ -364,7 +349,7 @@ const { slug } = Astro.props,
 
     // Body (Markdown)
     const body = document.createElement("div");
-    body.className = "markdown gsc-comment-content markdown gsc-comment-content";
+    body.className = "markdown gsc-comment-content";
     body.dataset.commentBody = "";
     body.dataset.body = item.body;
     renderMarkdown(item.body, body);
@@ -374,7 +359,7 @@ const { slug } = Astro.props,
 
     // Reactions bar
     const reactionsBar = document.createElement("div");
-    reactionsBar.className = "gsc-comment-reactions gsc-comment-reactions";
+    reactionsBar.className = "gsc-comment-reactions";
     reactionsBar.dataset.reactionsBar = "";
 
     for (const reaction of DEFAULT_REACTIONS) {
@@ -383,7 +368,7 @@ const { slug } = Astro.props,
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `gsc-social-reaction-summary-item gsc-social-reaction-summary-item ${isActive ? "has-reacted" : ""}`;
+      btn.className = `gsc-social-reaction-summary-item ${isActive ? "has-reacted" : ""}`;
       btn.dataset.action = "react";
       btn.dataset.reaction = reaction;
       btn.dataset.commentId = String(item.id);
@@ -496,7 +481,7 @@ const { slug } = Astro.props,
     // Reply form (hidden by default)
     const replyForm = document.createElement("form");
     replyForm.className =
-      "color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply";
+      "color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply";
     replyForm.hidden = true;
     replyForm.dataset.replyForm = "";
     replyForm.dataset.parentId = String(item.id);
