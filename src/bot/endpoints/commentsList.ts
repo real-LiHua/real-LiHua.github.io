@@ -1,5 +1,5 @@
 import { EndpointError, db } from "sdk";
-import { asc, eq, inArray } from "sdk/db";
+import { asc, eq } from "sdk/db";
 
 import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { commentUpvotes, comments } from "../schema.js";
@@ -59,11 +59,20 @@ export default async function commentsList(
     const commentIds = rows.map((r) => r.id);
     const upvoteRows =
       commentIds.length > 0
-        ? await db
-            .select({ commentId: commentUpvotes.commentId, tgUserId: commentUpvotes.tgUserId })
-            .from(commentUpvotes)
-            .where(inArray(commentUpvotes.commentId, commentIds))
-            .all()
+        ? (
+            await Promise.all(
+              commentIds.map((commentId) =>
+                db
+                  .select({
+                    commentId: commentUpvotes.commentId,
+                    tgUserId: commentUpvotes.tgUserId,
+                  })
+                  .from(commentUpvotes)
+                  .where(eq(commentUpvotes.commentId, commentId))
+                  .all(),
+              ),
+            )
+          ).flat()
         : [];
 
     const upvoteCountMap = new Map<number, number>();
