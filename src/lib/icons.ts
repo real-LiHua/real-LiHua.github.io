@@ -15,6 +15,7 @@ export const iconGlyphs = {
   link: glyph(0xF0_C1),
   list: glyph(0xF0_3A),
   moon: glyph(0xF1_86),
+  paperPlane: glyph(0xF1_D8),
   rss: glyph(0xF0_9E),
   search: glyph(0xF0_02),
   sun: glyph(0xF1_85),
