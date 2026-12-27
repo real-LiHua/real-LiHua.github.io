@@ -470,7 +470,7 @@ const { slug } = Astro.props,
 
     if (replies.length > 0) {
       const repliesContainer = document.createElement("div");
-      repliesContainer.className = "color-bg-inset color-border-primary gsc-replies";
+      repliesContainer.className = "color-bg-inset color-border-primary gsc-replies rounded-b-md";
       const VISIBLE_REPLIES = 5;
       const hiddenReplyCount = Math.max(0, replies.length - VISIBLE_REPLIES);
       const replyElements: HTMLElement[] = [];
@@ -622,11 +622,18 @@ const { slug } = Astro.props,
     replyBottom.className = "gsc-comment-box-bottom";
     const replyButtons = document.createElement("div");
     replyButtons.className = "gsc-comment-box-buttons";
+    const replyCancel = document.createElement("button");
+    replyCancel.type = "button";
+    replyCancel.className = "btn ml-1 rounded-md border";
+    replyCancel.textContent = "取消";
+    replyCancel.addEventListener("click", () => {
+      replyForm.hidden = true;
+    });
     const replySubmit = document.createElement("button");
     replySubmit.type = "submit";
     replySubmit.className = "btn btn-primary items-center ml-1 rounded-md border";
     replySubmit.textContent = "发送回复";
-    replyButtons.append(replySubmit);
+    replyButtons.append(replyCancel, replySubmit);
     replyBottom.append(replyButtons);
 
     replyForm.append(replyTabs, replyMain, replyBottom);
