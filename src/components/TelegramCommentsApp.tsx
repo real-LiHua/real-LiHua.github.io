@@ -44,7 +44,9 @@ function escapeHtml(unsafe: string): string {
 }
 
 function renderMarkdown(body: string): string {
-  if (typeof body !== "string") return "";
+  if (typeof body !== "string") {
+    return "";
+  }
   let html = "";
   try {
     html = marked.parse(escapeHtml(body)) as string;
@@ -53,32 +55,45 @@ function renderMarkdown(body: string): string {
   }
   const tmp = document.createElement("div");
   tmp.innerHTML = html;
-  for (const script of tmp.querySelectorAll("script")) script.remove();
+  for (const script of tmp.querySelectorAll("script")) {
+    script.remove();
+  }
   for (const el of tmp.querySelectorAll("*")) {
-    for (const attr of Array.from(el.attributes)) {
-      if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+    for (const attr of [...el.attributes]) {
+      if (/^on/i.test(attr.name)) {
+        el.removeAttribute(attr.name);
+      }
     }
   }
   for (const a of tmp.querySelectorAll<HTMLAnchorElement>("a[href]")) {
     const href = a.getAttribute("href") ?? "";
-    if (/^javascript:/i.test(href)) a.removeAttribute("href");
+    if (/^javascript:/i.test(href)) {
+      a.removeAttribute("href");
+    }
   }
   return tmp.innerHTML;
 }
 
 function formatTime(createdAt: number): string {
   const date = new Date((createdAt ?? 0) * 1000);
-  if (Number.isNaN(date.getTime())) return "";
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
   return date.toLocaleString("zh-CN");
 }
 
 function nest(items: CommentItem[]): CommentItem[] {
   const byId = new Map<number, CommentItem>();
-  for (const item of items) byId.set(item.id, { ...item, replies: [] });
+  for (const item of items) {
+    byId.set(item.id, { ...item, replies: [] });
+  }
   const roots: CommentItem[] = [];
   for (const item of byId.values()) {
-    if (item.parentId && byId.has(item.parentId)) byId.get(item.parentId)!.replies.push(item);
-    else roots.push(item);
+    if (item.parentId && byId.has(item.parentId)) {
+      byId.get(item.parentId)!.replies.push(item);
+    } else {
+      roots.push(item);
+    }
   }
   const sortRec = (arr: CommentItem[]): CommentItem[] => {
     const sorted = arr.toSorted(
@@ -104,26 +119,37 @@ function callEndpoint<T>(
       return;
     }
     serverless.call(name, input, (err, result) => {
-      if (err) reject(new Error(err.message || "endpoint error"));
-      else resolve((result ?? {}) as T);
+      if (err) {
+        reject(new Error(err.message || "endpoint error"));
+      } else {
+        resolve((result ?? {}) as T);
+      }
     });
   });
 }
 
 function getServerlessWebApp(): ServerlessWebApp | null {
   const tg = getTelegram() as unknown as ServerlessWebApp | null;
-  if (tg && tg.initData && tg.Serverless?.call) return tg;
+  if (tg && tg.initData && tg.Serverless?.call) {
+    return tg;
+  }
   return null;
 }
 
 async function waitForTelegram(): Promise<ServerlessWebApp | null> {
   const existing = getServerlessWebApp();
-  if (existing) return existing;
-  if (!document.documentElement.classList.contains("telegram")) return null;
+  if (existing) {
+    return existing;
+  }
+  if (!document.documentElement.classList.contains("telegram")) {
+    return null;
+  }
   for (let i = 0; i < 30; i += 1) {
     await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
     const tg = getServerlessWebApp();
-    if (tg) return tg;
+    if (tg) {
+      return tg;
+    }
   }
   return null;
 }
@@ -191,7 +217,7 @@ function CommentCard({
   const [busy, setBusy] = useState(false);
 
   const doReply = async (parentId: number, body: string) => {
-    await callEndpoint(tg, "commentsAdd", { slug, body, parentId });
+    await callEndpoint(tg, "commentsAdd", { body, parentId, slug });
     await onRefresh();
   };
 
@@ -200,9 +226,10 @@ function CommentCard({
     if (!text) return;
     setBusy(true);
     try {
-      await doReply(item.id, text);
+      await callEndpoint(tg, "commentsAdd", { body: text, parentId: item.id, slug });
       setReplyValue("");
       setReplyOpen(false);
+      await onRefresh();
     } finally {
       setBusy(false);
     }
@@ -210,10 +237,12 @@ function CommentCard({
 
   const saveEdit = async () => {
     const text = editValue.trim();
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     setBusy(true);
     try {
-      await callEndpoint(tg, "commentsEdit", { id: item.id, body: text });
+      await callEndpoint(tg, "commentsEdit", { body: text, id: item.id });
       setEditing(false);
       await onRefresh();
     } finally {
@@ -222,8 +251,9 @@ function CommentCard({
   };
 
   const remove = async () => {
-    // oxlint-disable-next-line no-alert -- deletion is a destructive action in this minimal UI
-    if (!window.confirm("确认删除这条评论？")) return;
+    if (!window.confirm("确认删除这条评论？")) {
+      return;
+    }
     setBusy(true);
     try {
       await callEndpoint(tg, "commentsDelete", { id: item.id });
@@ -384,12 +414,12 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
         gh.status === "fulfilled"
           ? (gh.value.items ?? []).map((item) => ({
               ...item,
-              source: "github" as const,
               isOwn: false,
               parentId: null,
-              upvoteCount: item.upvoteCount ?? 0,
-              viewerHasUpvoted: !!item.viewerHasUpvoted,
               replies: [],
+              source: "github" as const,
+              upvoteCount: item.upvoteCount ?? 0,
+              viewerHasUpvoted: Boolean(item.viewerHasUpvoted),
             }))
           : [];
       const tgItems: CommentItem[] =
@@ -399,8 +429,8 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
             )
           : [];
 
-      const merged = [...ghItems, ...tgItems].toSorted(
-        (left, right) => left.createdAt - right.createdAt || left.id - right.id,
+      const merged = [...ghItems, ...tgItems].sort(
+        (a, b) => a.createdAt - b.createdAt || a.id - b.id,
       );
       setItems(merged);
       setStatus("");
@@ -423,7 +453,9 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
           "notificationSettings",
           {},
         );
-        if (!cancelled) setNotify(settings.enabled !== false);
+        if (!cancelled) {
+          setNotify(settings.enabled !== false);
+        }
       } catch {}
       await refresh(client);
     })();
@@ -434,11 +466,13 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
 
   useEffect(() => {
     const target = sectionRef.current;
-    if (!target) return;
+    if (!target) {
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        setComposerVisible(!!entry?.isIntersecting);
+        setComposerVisible(Boolean(entry?.isIntersecting));
       },
       { threshold: 0.05 },
     );
@@ -447,13 +481,17 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
   }, []);
 
   const submit = async () => {
-    if (!tg) return;
+    if (!tg) {
+      return;
+    }
     const text = value.trim();
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     setBusy(true);
     setStatus("正在发送…");
     try {
-      await callEndpoint(tg, "commentsAdd", { slug, body: text });
+      await callEndpoint(tg, "commentsAdd", { body: text, slug });
       setValue("");
       await refresh(tg);
     } catch (error) {
@@ -465,7 +503,9 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
 
   const onNotifyChange = async (enabled: boolean) => {
     setNotify(enabled);
-    if (!tg) return;
+    if (!tg) {
+      return;
+    }
     try {
       await callEndpoint(tg, "notificationSettings", { enabled });
     } catch {}
