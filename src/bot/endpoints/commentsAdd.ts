@@ -37,7 +37,7 @@ const avatarUrlOf = (user: unknown): string | undefined => {
     return undefined;
   }
   const { username, photo_url: photoUrl } = user;
-  if (typeof photoUrl === "string" && /^https:\/\//.test(photoUrl)) {
+  if (typeof photoUrl === "string" && photoUrl.startsWith("https://")) {
     return photoUrl;
   }
   const normalizedUsername = typeof username === "string" ? username.trim() : "";
