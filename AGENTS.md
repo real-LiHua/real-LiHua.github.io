@@ -2,6 +2,7 @@
 
 ## Normative language
 
+> [!IMPORTANT]
 > The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT", "MAY" in this document and `CONTRIBUTING.md` are to be interpreted as described in BCP 14 (RFC 2119 / RFC 8174), when, and only when, they appear in all capitals.
 
 - **SHOULD** / **SHOULD NOT.** Deviation requires a stated reason that names what must be weighed (RFC 2119 §3–4).
@@ -33,8 +34,9 @@
 ## Validation and safety
 
 - **SAFE-1** You MUST run the smallest relevant checks first; after each substantive edit you MUST re-run the check covering the edited area and MUST NOT report done before it passes.
-- **SAFE-2** You MUST NOT commit secrets.
-- **SAFE-3 Least privilege, confirmed writes.** You MUST use least privilege and MUST confirm before consequential writes.
+
+> [!CAUTION]
+> **SAFE-2** You MUST NOT commit secrets. **SAFE-3** Use least privilege and MUST confirm before consequential writes.
 
 ## Development
 
