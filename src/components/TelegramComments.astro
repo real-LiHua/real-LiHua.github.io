@@ -4,515 +4,11 @@ interface Props {
 }
 
 const { slug } = Astro.props,
-  inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
+  inputId = `markdown gsc-comment-content-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
 ---
 
 <style is:global>
   @import "../styles/giscus-base.css";
-</style>
-
-<style>
-  /* ===== Giscus light theme tokens (computed-style 参照自 giscus.app widget) ===== */
-  :where([data-telegram-comments]) {
-    --tgc-bg: #ffffff;
-    --tgc-border: #d0d7de;
-    --tgc-text: #1f2328;
-    --tgc-text-muted: #656d76;
-    --tgc-bg-subtle: #f6f8fa;
-    --tgc-btn-primary: #1f883d;
-    --tgc-btn-primary-border: rgba(31, 35, 40, 0.15);
-    --tgc-font:
-      -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif,
-      "Apple Color Emoji", "Segoe UI Emoji";
-  }
-
-  /* 容器：对齐 giscus main.w-full.mx-auto */
-  [data-telegram-comments] {
-    width: 100%;
-    font-family: var(--tgc-font);
-  }
-
-  /* 标题：对齐 giscus h3 comments-block-title */
-  .comments-block-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--tgc-text);
-    margin: 0 0 8px 0;
-    letter-spacing: normal;
-  }
-
-  /* 状态说明 */
-  [data-telegram-comments-status] {
-    font-size: 12px;
-    color: var(--tgc-text-muted);
-    margin: 0 0 12px 0;
-    min-height: 16px;
-  }
-
-  /* 顶部：表情回应 + 添加回应（对齐 giscus h4.gsc-reactions-count + summary.gsc-reactions-button） */
-  .telegram-reactions-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 8px 0;
-  }
-
-  .telegram-reactions-count {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--tgc-text);
-    margin: 0;
-    white-space: nowrap;
-  }
-
-  .telegram-reactions-add {
-    background-color: var(--tgc-bg-subtle);
-    border: 1px solid var(--tgc-border);
-    border-radius: 9999px;
-    color: var(--tgc-text-muted);
-    font-size: 10.5px;
-    height: 26px;
-    width: 26px;
-    min-width: 26px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    text-decoration: underline;
-    padding: 0;
-    margin: 0;
-  }
-
-  /* 评论计数：对齐 giscus h4.gsc-comments-count */
-  .telegram-comments-count {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--tgc-text);
-    margin: 0 0 12px 0;
-    white-space: nowrap;
-  }
-
-  /* 评论输入框容器：对齐 giscus form.gsc-comment-box */
-  .telegram-comment-form {
-    background-color: var(--tgc-bg);
-    border: 1px solid var(--tgc-border);
-    border-radius: 3.5px;
-    font-size: 12.25px;
-    line-height: 17.5px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    margin: 0 0 12px 0;
-    box-sizing: border-box;
-  }
-
-  /* 表单标签 */
-  .telegram-comment-label {
-    font-size: 12.25px;
-    color: var(--tgc-text);
-    margin: 0 0 4px 0;
-    padding: 8px 8px 0 8px;
-    display: block;
-  }
-
-  /* 输入框工具栏（输入/预览/等宽）：对齐 giscus toolbar */
-  .telegram-comment-box-toolbar {
-    display: flex;
-    border-bottom: 1px solid var(--tgc-border);
-    padding: 0;
-    margin: 0;
-  }
-
-  .telegram-comment-box-tab {
-    background-color: var(--tgc-bg);
-    border: 1px solid var(--tgc-border);
-    border-bottom: none;
-    border-top-left-radius: 3.5px;
-    border-top-right-radius: 3.5px;
-    color: var(--tgc-text);
-    font-size: 12.25px;
-    height: 32.5px;
-    padding: 7px 14px;
-    display: inline-block;
-    cursor: pointer;
-    margin: 0;
-    box-sizing: border-box;
-  }
-
-  .telegram-comment-box-tab-preview {
-    background-color: transparent;
-    border-color: transparent;
-    color: var(--tgc-text-muted);
-    margin-left: 3.5px;
-  }
-
-  .telegram-comment-box-toolbar-item {
-    background-color: transparent;
-    border: none;
-    color: var(--tgc-text-muted);
-    font-size: 12.25px;
-    height: 25.5px;
-    width: 23px;
-    min-width: 23px;
-    padding: 3.5px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    margin-left: auto;
-    box-sizing: border-box;
-  }
-
-  /* Textarea：对齐 giscus textarea.gsc-comment-box-textarea */
-  .telegram-comment-input {
-    background-color: var(--tgc-bg-subtle);
-    border-top: 1px solid var(--tgc-border);
-    border-left: 1px solid var(--tgc-border);
-    border-right: 1px solid var(--tgc-border);
-    border-bottom: 1px dashed var(--tgc-border);
-    border-top-left-radius: 3.5px;
-    border-top-right-radius: 3.5px;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    color: var(--tgc-text);
-    font-size: 12.25px;
-    font-family: var(--tgc-font);
-    height: 100px;
-    min-height: 100px;
-    max-height: 500px;
-    padding: 7px;
-    resize: vertical;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 0;
-    outline: none;
-    line-height: 17.5px;
-  }
-
-  .telegram-comment-input:disabled {
-    cursor: not-allowed;
-  }
-
-  /* 底部提示 + 提交按钮：对齐 giscus footer */
-  .telegram-comment-box-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px;
-    border-top: 1px solid var(--tgc-border);
-    box-sizing: border-box;
-  }
-
-  .telegram-comment-box-markdown-hint {
-    color: var(--tgc-text-muted);
-    font-size: 10.5px;
-    line-height: 14px;
-    text-decoration: underline;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    cursor: pointer;
-  }
-
-  .telegram-comment-submit {
-    background-color: var(--tgc-btn-primary);
-    border: 1px solid var(--tgc-btn-primary-border);
-    border-radius: 5.25px;
-    color: #ffffff;
-    font-size: 12.25px;
-    height: 29.5px;
-    padding: 5px 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    margin-left: 3.5px;
-    transition: all 0.2s cubic-bezier(0.3, 0, 0.5, 1);
-    box-sizing: border-box;
-    min-width: 0;
-  }
-
-  /* 评论列表 */
-  .telegram-comments-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 21px;
-    box-sizing: border-box;
-  }
-
-  /* 空状态 */
-  .telegram-comment-empty {
-    font-size: 12px;
-    color: var(--tgc-text-muted);
-    padding: 16px 0;
-    text-align: center;
-    margin: 0;
-  }
-
-  /* 评论项容器：对齐 giscus color-bg-primary rounded-md border (bg: #fff, border: 1px solid #d0d7de, border-radius: 3.5px) */
-  .telegram-comment-item {
-    background-color: var(--tgc-bg);
-    border: 1px solid var(--tgc-border);
-    border-radius: 3.5px;
-    padding: 0;
-    box-sizing: border-box;
-    list-style: none;
-    display: block;
-  }
-
-  /* 评论 header：对齐 giscus gsc-comment-header (flex row, gap: 7px, padding: 7px 14px 0px) */
-  .telegram-comment-header {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 14px 0px;
-    margin: 0;
-    min-height: 30px;
-    box-sizing: border-box;
-  }
-
-  /* 头像：对齐 giscus 30px 圆形头像 */
-  .telegram-comment-avatar {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
-    min-height: 30px;
-    border-radius: 9999px;
-    background-color: var(--tgc-bg-subtle);
-    border: none;
-    flex-shrink: 0;
-    object-fit: cover;
-    margin-right: 7px;
-  }
-
-  /* 评论内容区域 */
-  .telegram-comment-content {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* 元数据：用户名 + 时间 + 来源（对齐 giscus header: flex, align-items center, height 30px） */
-  .telegram-comment-meta {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 12.25px;
-    color: var(--tgc-text);
-    margin: 0;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .telegram-comment-nickname {
-    font-weight: 600;
-    color: var(--tgc-text);
-    font-size: 12.25px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .telegram-comment-time {
-    color: var(--tgc-text-muted);
-    font-size: 12.25px;
-    text-decoration: underline;
-  }
-
-  .comment-source {
-    color: var(--tgc-text-muted);
-    font-size: 12.25px;
-  }
-
-  /* 所有者标签：对齐 giscus "成员" badge */
-  .telegram-comment-owner {
-    display: inline-block;
-    font-size: 10.5px;
-    font-weight: 500;
-    height: 20px;
-    line-height: 18px;
-    border-radius: 10.5px;
-    color: var(--tgc-text);
-    border: 1px solid rgba(84, 174, 255, 0.4);
-    margin-left: 3.5px;
-    padding: 0 7px;
-    background: transparent;
-  }
-
-  /* 已编辑按钮 */
-  .telegram-comment-edited {
-    background: none;
-    border: none;
-    color: var(--tgc-text-muted);
-    font-size: 12.25px;
-    cursor: pointer;
-    text-decoration: underline;
-    padding: 0;
-    margin-left: 7px;
-  }
-
-  /* 正文：对齐 giscus comment body (margin-bottom: 14px) */
-  .telegram-comment-body {
-    font-size: 12.25px;
-    color: var(--tgc-text);
-    line-height: 17.5px;
-    margin: 0;
-    padding: 14px;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-  }
-
-  /* 正文内的链接 */
-  .telegram-comment-body a {
-    color: #0969da;
-    text-decoration: underline;
-  }
-
-  /* 正文内的链接 */
-  .telegram-comment-body a {
-    color: #0969da;
-    text-decoration: underline;
-  }
-
-  /* 回应区域：对齐 giscus reactions */
-  .telegram-comment-reactions {
-    display: flex;
-    gap: 4px;
-    margin: 0 0 4px 0;
-    flex-wrap: wrap;
-  }
-
-  .telegram-comment-reaction {
-    background-color: transparent;
-    border: none;
-    color: var(--tgc-text-muted);
-    font-size: 12px;
-    padding: 2px 6px;
-    cursor: pointer;
-    border-radius: 4px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    line-height: 1;
-  }
-
-  .telegram-comment-reaction.active {
-    background-color: var(--tgc-bg-subtle);
-    color: var(--tgc-text);
-  }
-
-  .telegram-comment-reply-btn {
-    background: none;
-    border: none;
-    color: var(--tgc-text-muted);
-    font-size: 12px;
-    cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-left: 8px;
-  }
-
-  .telegram-comment-reply-btn:hover {
-    text-decoration: underline;
-  }
-
-  /* 编辑/删除按钮 */
-  .telegram-comment-edit,
-  .telegram-comment-delete {
-    background: none;
-    border: none;
-    color: var(--tgc-text-muted);
-    font-size: 12px;
-    cursor: pointer;
-    padding: 2px 6px;
-    border-radius: 4px;
-    margin-left: 8px;
-  }
-
-  .telegram-comment-edit:hover,
-  .telegram-comment-delete:hover {
-    text-decoration: underline;
-  }
-
-  /* 回复表单：对齐 giscus reply form (.gsc-comment-box) */
-  .telegram-comment-reply-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    margin: 8px 0 0 32px;
-    padding: 0;
-    background-color: var(--tgc-bg);
-    border: 1px solid var(--tgc-border);
-    border-radius: 3.5px;
-    box-sizing: border-box;
-    overflow: hidden;
-  }
-
-  .telegram-comment-reply-input {
-    background-color: var(--tgc-bg-subtle);
-    border: none;
-    border-top: 1px solid var(--tgc-border);
-    border-bottom: 1px dashed var(--tgc-border);
-    border-radius: 0;
-    color: var(--tgc-text);
-    font-size: 12.25px;
-    font-family: var(--tgc-font);
-    padding: 7px;
-    min-height: 44px;
-    height: 66px;
-    resize: vertical;
-    box-sizing: border-box;
-    width: 100%;
-    outline: none;
-    line-height: 17.5px;
-  }
-
-  .telegram-comment-reply-submit {
-    background-color: #94d3a2;
-    border: 1px solid rgba(31, 35, 40, 0.15);
-    border-radius: 5.25px;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 12.25px;
-    height: 29.5px;
-    padding: 5px 14px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    align-self: flex-end;
-    transition: all 0.2s cubic-bezier(0.3, 0, 0.5, 1);
-    box-sizing: border-box;
-    min-width: 0;
-    margin: 8px;
-  }
-
-  /* 编辑态 textarea */
-  textarea[data-edit-body] {
-    background-color: var(--tgc-bg-subtle);
-    border: 1px solid var(--tgc-border);
-    border-radius: 3.5px;
-    color: var(--tgc-text);
-    font-size: 12.25px;
-    font-family: var(--tgc-font);
-    padding: 6px 8px;
-    min-height: 66px;
-    resize: vertical;
-    box-sizing: border-box;
-    width: 100%;
-    outline: none;
-    margin: 0 0 8px 0;
-  }
-
-  /* 编辑态操作栏 */
-  .telegram-comment-actions {
-    display: flex;
-    gap: 8px;
-    margin-left: auto;
-  }
 </style>
 
 <div class="comments-block" data-telegram-comments data-slug={slug}>
@@ -543,20 +39,28 @@ const { slug } = Astro.props,
 
   <!-- 与 giscus 的 inputPosition="top" 对齐：评论输入框置于评论列表上方 -->
   <form
-    class="telegram-comment-form color-bg-primary color-border-primary gsc-comment-box"
-    data-telegram-comment-form
+    class="color-bg-primary color-border-primary gsc-comment-box color-bg-primary color-border-primary gsc-comment-box"
+    data-color-bg-primary
+    color-border-primary
+    gsc-comment-box
     hidden
   >
-    <div class="telegram-comment-box-toolbar">
-      <button type="button" class="telegram-comment-box-tab">
+    <div class="color-bg-tertiary color-border-primary gsc-comment-box-tabs">
+      <button
+        type="button"
+        class="rounded-t border border-b-0 px-4 py-2 color-text-primary color-bg-canvas color-border-primary"
+      >
         输入
       </button>
-      <button type="button" class="telegram-comment-box-tab telegram-comment-box-tab-preview">
+      <button
+        type="button"
+        class="rounded-t border border-b-0 px-4 py-2 color-text-primary color-bg-canvas color-border-primary color-text-secondary border-transparent"
+      >
         预览
       </button>
       <button
         type="button"
-        class="telegram-comment-box-toolbar-item"
+        class="color-bg-tertiary color-border-primary gsc-comment-box-tabs-item"
         title="启用编辑器固定宽度（等宽）字体"
         aria-label="启用编辑器固定宽度（等宽）字体"
       >
@@ -568,16 +72,18 @@ const { slug } = Astro.props,
     </label>
     <textarea
       id={inputId}
-      class="telegram-comment-input"
+      class="form-control input-contrast gsc-comment-box-textarea"
       name="body"
       rows="4"
       maxlength="1000"
       required
-      data-telegram-comment-input
+      data-form-control
+      input-contrast
+      gsc-comment-box-textarea
     ></textarea>
     <div class="telegram-comment-box-footer">
       <a
-        class="telegram-comment-box-markdown-hint"
+        class="link-secondary gsc-comment-box-markdown-hint flex gap-2"
         href="https://guides.github.com/features/mastering-markdown/"
         target="_blank"
         rel="noopener noreferrer"
@@ -585,17 +91,22 @@ const { slug } = Astro.props,
         <span aria-hidden="true">📝</span>
         支持使用 Markdown 语法
       </a>
-      <button type="submit" class="telegram-comment-submit" data-telegram-comment-submit>
+      <button
+        type="submit"
+        class="btn btn-primary items-center ml-1 rounded-md border"
+        data-btn
+        btn-primary
+        items-center
+        ml-1
+        rounded-md
+        border
+      >
         发送评论
       </button>
     </div>
   </form>
 
-  <ul
-    class="telegram-comments-list gsc-comments"
-    data-telegram-comments-list
-    aria-label="评论列表"
-  ></ul>
+  <ul class="gsc-comments gsc-comments" data-gsc-comments aria-label="评论列表"></ul>
 </div>
 
 <script>
@@ -649,10 +160,16 @@ const { slug } = Astro.props,
   function rootElements(root: HTMLElement): RootElements | null {
     const slug = root.dataset.slug ?? "",
       status = root.querySelector<HTMLElement>("[data-telegram-comments-status]"),
-      list = root.querySelector<HTMLUListElement>("[data-telegram-comments-list]"),
-      form = root.querySelector<HTMLFormElement>("[data-telegram-comment-form]"),
-      input = root.querySelector<HTMLTextAreaElement>("[data-telegram-comment-input]"),
-      submit = root.querySelector<HTMLButtonElement>("[data-telegram-comment-submit]");
+      list = root.querySelector<HTMLUListElement>("[data-gsc-comments]"),
+      form = root.querySelector<HTMLFormElement>(
+        "[data-color-bg-primary color-border-primary gsc-comment-box]",
+      ),
+      input = root.querySelector<HTMLTextAreaElement>(
+        "[data-form-control input-contrast gsc-comment-box-textarea]",
+      ),
+      submit = root.querySelector<HTMLButtonElement>(
+        "[data-btn btn-primary items-center ml-1 rounded-md border]",
+      );
     if (!status || !list || !form || !input || !submit) {
       return null;
     }
@@ -751,7 +268,7 @@ const { slug } = Astro.props,
       return null;
     }
     const img = document.createElement("img");
-    img.className = "telegram-comment-avatar";
+    img.className = "mr-2 rounded-full";
     img.src = url;
     img.alt = "";
     img.decoding = "async";
@@ -782,7 +299,7 @@ const { slug } = Astro.props,
     },
   ): HTMLElement {
     const li = document.createElement("li");
-    li.className = "telegram-comment-item gsc-comment";
+    li.className = "gsc-comment gsc-comment";
     li.dataset.commentId = String(item.id);
     const parentId = item.parentId ?? null;
     if (parentId) {
@@ -811,18 +328,18 @@ const { slug } = Astro.props,
     }
 
     const meta = document.createElement("p");
-    meta.className = "telegram-comment-meta";
+    meta.className = "gsc-comment-author";
     meta.style.margin = "0";
     meta.style.flex = "1";
     meta.style.minWidth = "0";
 
     const nick = document.createElement("strong");
-    nick.className = "telegram-comment-nickname";
+    nick.className = "link-primary overflow-hidden text-ellipsis font-semibold";
     nick.dataset.commentNickname = "";
     nick.textContent = item.authorLogin;
 
     const time = document.createElement("span");
-    time.className = "telegram-comment-time";
+    time.className = "link-secondary overflow-hidden text-ellipsis";
     const t = formatTime(item.createdAt);
     if (t) {
       time.textContent = t;
@@ -847,7 +364,7 @@ const { slug } = Astro.props,
 
     // Body (Markdown)
     const body = document.createElement("div");
-    body.className = "telegram-comment-body markdown gsc-comment-content";
+    body.className = "markdown gsc-comment-content markdown gsc-comment-content";
     body.dataset.commentBody = "";
     body.dataset.body = item.body;
     renderMarkdown(item.body, body);
@@ -857,7 +374,7 @@ const { slug } = Astro.props,
 
     // Reactions bar
     const reactionsBar = document.createElement("div");
-    reactionsBar.className = "telegram-comment-reactions gsc-comment-reactions";
+    reactionsBar.className = "gsc-comment-reactions gsc-comment-reactions";
     reactionsBar.dataset.reactionsBar = "";
 
     for (const reaction of DEFAULT_REACTIONS) {
@@ -866,7 +383,7 @@ const { slug } = Astro.props,
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `telegram-comment-reaction gsc-social-reaction-summary-item ${isActive ? "has-reacted" : ""}`;
+      btn.className = `gsc-social-reaction-summary-item gsc-social-reaction-summary-item ${isActive ? "has-reacted" : ""}`;
       btn.dataset.action = "react";
       btn.dataset.reaction = reaction;
       btn.dataset.commentId = String(item.id);
@@ -901,7 +418,7 @@ const { slug } = Astro.props,
 
     const replyBtn = document.createElement("button");
     replyBtn.type = "button";
-    replyBtn.className = "telegram-comment-reply-btn";
+    replyBtn.className = "btn";
     replyBtn.dataset.action = "reply";
     replyBtn.dataset.commentId = String(item.id);
     replyBtn.textContent = "回复";
@@ -979,13 +496,13 @@ const { slug } = Astro.props,
     // Reply form (hidden by default)
     const replyForm = document.createElement("form");
     replyForm.className =
-      "telegram-comment-reply-form color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply";
+      "color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply";
     replyForm.hidden = true;
     replyForm.dataset.replyForm = "";
     replyForm.dataset.parentId = String(item.id);
 
     const replyInput = document.createElement("textarea");
-    replyInput.className = "telegram-comment-reply-input";
+    replyInput.className = "form-control input-contrast gsc-comment-box-textarea";
     replyInput.name = "reply-body";
     replyInput.rows = 2;
     replyInput.maxLength = 1000;
@@ -994,7 +511,7 @@ const { slug } = Astro.props,
 
     const replySubmit = document.createElement("button");
     replySubmit.type = "submit";
-    replySubmit.className = "telegram-comment-reply-submit";
+    replySubmit.className = "btn btn-primary items-center ml-1 rounded-md border";
     replySubmit.textContent = "发送回复";
 
     replyForm.append(replyInput, replySubmit);
@@ -1283,14 +800,14 @@ const { slug } = Astro.props,
 
       const originalBody = bodyDiv.dataset.body ?? "";
       const textarea = document.createElement("textarea");
-      textarea.className = "telegram-comment-input";
+      textarea.className = "form-control input-contrast gsc-comment-box-textarea";
       textarea.dataset.editBody = "";
       textarea.value = originalBody;
       textarea.rows = 3;
 
       const saveBtn = document.createElement("button");
       saveBtn.type = "button";
-      saveBtn.className = "telegram-comment-submit";
+      saveBtn.className = "btn btn-primary items-center ml-1 rounded-md border";
       saveBtn.dataset.action = "save";
       saveBtn.dataset.commentId = String(commentId);
       saveBtn.textContent = "保存";

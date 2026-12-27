@@ -245,7 +245,7 @@ export default defineConfig({
     minify: true,
     outDir: "tgcloud",
     outputOptions: {
-      chunkFileNames: "lib/[name]-[hash].js",
+      chunkFileNames: "lib/[hash].js",
     },
   },
   run: {

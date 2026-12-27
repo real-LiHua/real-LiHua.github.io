@@ -41,7 +41,7 @@ describe("telegram-sdk hook", () => {
         setPrerenderer: vi.fn<() => void>(),
       });
 
-      expect(logger.info).toHaveBeenCalledOnce();
+      expect(logger.info).toHaveBeenCalledTimes(1);
     } finally {
       await rm(directory, { force: true, recursive: true });
     }
