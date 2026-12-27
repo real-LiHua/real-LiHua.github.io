@@ -55,7 +55,7 @@ function renderMarkdown(body: string): string {
   tmp.innerHTML = html;
   for (const script of tmp.querySelectorAll("script")) script.remove();
   for (const el of tmp.querySelectorAll("*")) {
-    for (const attr of [...el.attributes]) {
+    for (const attr of Array.from(el.attributes)) {
       if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
     }
   }
@@ -80,15 +80,23 @@ function nest(items: CommentItem[]): CommentItem[] {
     if (item.parentId && byId.has(item.parentId)) byId.get(item.parentId)!.replies.push(item);
     else roots.push(item);
   }
-  const sortRec = (arr: CommentItem[]) => {
-    arr.sort((a, b) => a.createdAt - b.createdAt || a.id - b.id);
-    arr.forEach((x) => sortRec(x.replies));
+  const sortRec = (arr: CommentItem[]): CommentItem[] => {
+    const sorted = arr.toSorted(
+      (left, right) => left.createdAt - right.createdAt || left.id - right.id,
+    );
+    for (const item of sorted) {
+      item.replies = sortRec(item.replies);
+    }
+    return sorted;
   };
-  sortRec(roots);
-  return roots;
+  return sortRec(roots);
 }
 
-function callEndpoint<T>(tg: ServerlessWebApp, name: string, input: Record<string, unknown>): Promise<T> {
+function callEndpoint<T>(
+  tg: ServerlessWebApp,
+  name: string,
+  input: Record<string, unknown>,
+): Promise<T> {
   return new Promise((resolve, reject) => {
     const serverless = tg.Serverless;
     if (!serverless || typeof serverless.call !== "function") {
@@ -122,7 +130,9 @@ async function waitForTelegram(): Promise<ServerlessWebApp | null> {
 
 function Avatar({ url, name }: { url?: string; name: string }) {
   if (url) {
-    return <img src={url} alt="" loading="lazy" className="size-9 rounded-full object-cover bg-muted" />;
+    return (
+      <img src={url} alt="" loading="lazy" className="size-9 rounded-full object-cover bg-muted" />
+    );
   }
   return (
     <div className="size-9 rounded-full bg-muted text-muted-foreground grid place-items-center text-xs font-medium">
@@ -133,33 +143,15 @@ function Avatar({ url, name }: { url?: string; name: string }) {
 
 function CommentBody({ body }: { body: string }) {
   const html = useMemo(() => renderMarkdown(body), [body]);
-  return <div className="prose prose-sm dark:prose-invert max-w-none break-words" dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <div
+      className="prose prose-sm dark:prose-invert max-w-none break-words"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
 }
 
-function ReplyRow({
-  item,
-  onReply,
-}: {
-  item: CommentItem;
-  onReply: (parentId: number, body: string) => Promise<void>;
-}) {
-  const [open, setOpen] = useState(false);
-  const [value, setValue] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const submit = async () => {
-    const text = value.trim();
-    if (!text) return;
-    setBusy(true);
-    try {
-      await onReply(item.id, text);
-      setValue("");
-      setOpen(false);
-    } finally {
-      setBusy(false);
-    }
-  };
-
+function ReplyRow({ item }: { item: CommentItem }) {
   return (
     <div className="py-3">
       <div className="flex gap-3">
@@ -168,7 +160,9 @@ function ReplyRow({
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-sm font-medium text-foreground">{item.authorLogin}</span>
             <span className="text-xs text-muted-foreground">{formatTime(item.createdAt)}</span>
-            <span className="text-xs text-muted-foreground">{item.source === "github" ? "GitHub" : "Telegram"}</span>
+            <span className="text-xs text-muted-foreground">
+              {item.source === "github" ? "GitHub" : "Telegram"}
+            </span>
           </div>
           <div className="mt-1">
             <CommentBody body={item.body} />
@@ -228,6 +222,7 @@ function CommentCard({
   };
 
   const remove = async () => {
+    // oxlint-disable-next-line no-alert -- deletion is a destructive action in this minimal UI
     if (!window.confirm("确认删除这条评论？")) return;
     setBusy(true);
     try {
@@ -256,15 +251,33 @@ function CommentCard({
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <span className="text-sm font-medium">{item.authorLogin}</span>
             <span className="text-xs text-muted-foreground">{formatTime(item.createdAt)}</span>
-            <span className="text-xs text-muted-foreground">{item.source === "github" ? "GitHub" : "Telegram"}</span>
+            <span className="text-xs text-muted-foreground">
+              {item.source === "github" ? "GitHub" : "Telegram"}
+            </span>
           </div>
           <div className="mt-2">
             {editing ? (
               <div className="space-y-2">
-                <Textarea value={editValue} onChange={(e) => setEditValue(e.target.value)} rows={3} />
+                <Textarea
+                  value={editValue}
+                  onChange={(e) => setEditValue(e.target.value)}
+                  rows={3}
+                />
                 <div className="flex gap-2 justify-end">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => { setEditing(false); setEditValue(item.body); }}>取消</Button>
-                  <Button type="button" size="sm" onClick={saveEdit} disabled={busy}>保存</Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setEditing(false);
+                      setEditValue(item.body);
+                    }}
+                  >
+                    取消
+                  </Button>
+                  <Button type="button" size="sm" onClick={saveEdit} disabled={busy}>
+                    保存
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -273,7 +286,13 @@ function CommentCard({
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button type="button" variant={item.viewerHasUpvoted ? "secondary" : "ghost"} size="sm" onClick={upvote} disabled={busy}>
+            <Button
+              type="button"
+              variant={item.viewerHasUpvoted ? "secondary" : "ghost"}
+              size="sm"
+              onClick={upvote}
+              disabled={busy}
+            >
               ↑ {item.upvoteCount ?? 0}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setReplyOpen((v) => !v)}>
@@ -281,8 +300,17 @@ function CommentCard({
             </Button>
             {item.isOwn ? (
               <>
-                <Button type="button" variant="ghost" size="sm" onClick={() => setEditing((v) => !v)}>编辑</Button>
-                <Button type="button" variant="ghost" size="sm" onClick={remove} disabled={busy}>删除</Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setEditing((v) => !v)}
+                >
+                  编辑
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={remove} disabled={busy}>
+                  删除
+                </Button>
               </>
             ) : null}
           </div>
@@ -290,7 +318,7 @@ function CommentCard({
           {item.replies.length > 0 ? (
             <div className="mt-3 border-l pl-4">
               {item.replies.map((reply) => (
-                <ReplyRow key={`${reply.source}-${reply.id}`} item={reply} onReply={doReply} />
+                <ReplyRow key={`${reply.source}-${reply.id}`} item={reply} />
               ))}
             </div>
           ) : null}
@@ -304,10 +332,27 @@ function CommentCard({
               className="min-h-9 resize-none"
               onFocus={() => setReplyOpen(true)}
             />
-            {(replyOpen || replyValue.trim()) ? (
+            {replyOpen || replyValue.trim() ? (
               <div className="mt-2 flex justify-end gap-2">
-                <Button type="button" variant="ghost" size="sm" onClick={() => { setReplyOpen(false); setReplyValue(""); }}>取消</Button>
-                <Button type="button" size="sm" onClick={submitReply} disabled={busy || !replyValue.trim()}>发送回复</Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setReplyOpen(false);
+                    setReplyValue("");
+                  }}
+                >
+                  取消
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={submitReply}
+                  disabled={busy || !replyValue.trim()}
+                >
+                  发送回复
+                </Button>
               </div>
             ) : null}
           </div>
@@ -328,31 +373,40 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
-  const refresh = useCallback(async (client: ServerlessWebApp) => {
-    const [gh, tgRes] = await Promise.allSettled([
-      callEndpoint<{ items: any[] }>(client, "githubComments", { slug }),
-      callEndpoint<{ items: any[] }>(client, "commentsList", { slug }),
-    ]);
+  const refresh = useCallback(
+    async (client: ServerlessWebApp) => {
+      const [gh, tgRes] = await Promise.allSettled([
+        callEndpoint<{ items: any[] }>(client, "githubComments", { slug }),
+        callEndpoint<{ items: any[] }>(client, "commentsList", { slug }),
+      ]);
 
-    const ghItems: CommentItem[] = gh.status === "fulfilled"
-      ? (gh.value.items ?? []).map((item) => ({
-          ...item,
-          source: "github" as const,
-          isOwn: false,
-          parentId: null,
-          upvoteCount: item.upvoteCount ?? 0,
-          viewerHasUpvoted: !!item.viewerHasUpvoted,
-          replies: [],
-        }))
-      : [];
-    const tgItems: CommentItem[] = tgRes.status === "fulfilled"
-      ? nest((tgRes.value.items ?? []).map((item) => ({ ...item, source: "telegram" as const })))
-      : [];
+      const ghItems: CommentItem[] =
+        gh.status === "fulfilled"
+          ? (gh.value.items ?? []).map((item) => ({
+              ...item,
+              source: "github" as const,
+              isOwn: false,
+              parentId: null,
+              upvoteCount: item.upvoteCount ?? 0,
+              viewerHasUpvoted: !!item.viewerHasUpvoted,
+              replies: [],
+            }))
+          : [];
+      const tgItems: CommentItem[] =
+        tgRes.status === "fulfilled"
+          ? nest(
+              (tgRes.value.items ?? []).map((item) => ({ ...item, source: "telegram" as const })),
+            )
+          : [];
 
-    const merged = [...ghItems, ...tgItems].sort((a, b) => a.createdAt - b.createdAt || a.id - b.id);
-    setItems(merged);
-    setStatus("");
-  }, [slug]);
+      const merged = [...ghItems, ...tgItems].toSorted(
+        (left, right) => left.createdAt - right.createdAt || left.id - right.id,
+      );
+      setItems(merged);
+      setStatus("");
+    },
+    [slug],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -364,12 +418,18 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
       }
       setTg(client);
       try {
-        const settings = await callEndpoint<{ enabled: boolean }>(client, "notificationSettings", {});
+        const settings = await callEndpoint<{ enabled: boolean }>(
+          client,
+          "notificationSettings",
+          {},
+        );
         if (!cancelled) setNotify(settings.enabled !== false);
       } catch {}
       await refresh(client);
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [refresh]);
 
   useEffect(() => {
@@ -417,14 +477,28 @@ export default function TelegramCommentsApp({ slug }: { slug: string }) {
     <div ref={sectionRef} className="space-y-4 pb-28">
       {status ? <p className="text-sm text-muted-foreground">{status}</p> : null}
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        <input type="checkbox" checked={notify} onChange={(e) => void onNotifyChange(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={notify}
+          onChange={(e) => void onNotifyChange(e.target.checked)}
+        />
         接收评论回复通知（Telegram）
       </label>
 
       <div className="space-y-3">
-        {rootItems.map((item) => (
-          tg ? <CommentCard key={`${item.source}-${item.id}`} item={item} tg={tg} slug={slug} onRefresh={async () => { await refresh(tg); }} /> : null
-        ))}
+        {rootItems.map((item) =>
+          tg ? (
+            <CommentCard
+              key={`${item.source}-${item.id}`}
+              item={item}
+              tg={tg}
+              slug={slug}
+              onRefresh={async () => {
+                await refresh(tg);
+              }}
+            />
+          ) : null,
+        )}
         {rootItems.length === 0 && !status ? (
           <p className="text-sm text-muted-foreground py-6 text-center">还没有评论。</p>
         ) : null}
