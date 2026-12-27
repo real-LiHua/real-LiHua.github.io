@@ -55,6 +55,7 @@
 - **VP-3 Config.** In `vite.config.ts`, import `defineConfig` from `vite-plus`. Import test APIs from `vite-plus/test`, not `vitest`.
 - **VP-4 Checks.** After pulling remote changes, run `vp install`. Run `vp check` and the smallest relevant `vpr <script>` checks (per `SAFE-1`). For setup/runtime/package-manager issues, run `vp env doctor` and include its output.
 - **VP-5 Docs.** Vite+ docs: local `node_modules/vite-plus/docs`, online https://viteplus.dev/guide/.
+- **VP-6 Bundled tools.** `vite-plus` bundles Vite/Rolldown (`vp dev`, `vp build`, `vp preview`), Oxfmt (`vp fmt`), Oxlint + tsrs (`vp lint`, `vp check`), Vitest (`vp test`), tsdown (`vp pack`), Vite Task (`vp run`/`vpr`), and oxc-node (`vpx`). Configure them in `vite.config.ts` (`fmt`, `lint`, `check`, `test`, `pack`, `run`, `staged`) rather than separate config files; do not add standalone packages for tools already bundled. `vp toolchain` lists the active versions and dependency relationships.
 
 ## Reference map
 
