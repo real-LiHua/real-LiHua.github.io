@@ -1,0 +1,328 @@
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index c235269a6f14595145ab4add8a27944014184f74..e1b8839b0b1417fd1fa2250bf753a590abedd739 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -1,2 +1,9 @@
+-export { default } from './Giscus';
+-export * from './types';
++import type { GiscusProps as Base } from './types';
++
++export interface GiscusProps extends Base {
++  backend?: 'giscus' | 'tgcloud';
++  slug?: string;
++}
++
++declare const Giscus: (props: GiscusProps) => JSX.Element | null;
++export default Giscus;
+diff --git a/dist/index.js b/dist/index.js
+index 7057ff56f400b61c4031ad2f6d31aab3433aa107..fde3b28e1234bc05fff222fb4527b92ce0b3d138 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,11 +1,296 @@
+-import { jsx as b } from "react/jsx-runtime";
+-import { useState as h, useEffect as j } from "react";
+-function y({ id: e, host: i, repo: o, repoId: r, category: n, categoryId: u, mapping: s, term: a, strict: d, reactionsEnabled: f, emitMetadata: m, inputPosition: c, theme: p, lang: l, loading: g }) {
+-  const [t, x] = h(!1);
+-  return j(() => {
+-    t || import("./giscus-Ci9LqPcC.js").then(() => x(!0));
+-  }, []), t ? b("giscus-widget", { id: e, host: i, repo: o, repoid: r, category: n, categoryid: u, mapping: s, term: a, strict: d, reactionsenabled: f, emitmetadata: m, inputposition: c, theme: p, lang: l, loading: g }) : null;
+-}
+-export {
+-  y as default
+-};
++import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
++import { useState, useEffect, useCallback, useRef } from "react";
++
++const MAX = 6;
++const DEFAULT_REACTIONS = ["👍", "👎", "❤️", "🎉", "🚀", "👀"];
++
++function escapeHtml(unsafe) {
++  return String(unsafe)
++    .replaceAll("&", "&amp;")
++    .replaceAll("<", "&lt;")
++    .replaceAll(">", "&gt;")
++    .replaceAll('"', "&quot;")
++    .replaceAll("'", "&#39;");
++}
++
++function renderMarkdownSafe(body, markedParse) {
++  if (typeof body !== "string") return "";
++  const escaped = escapeHtml(body);
++  let html = "";
++  try { html = markedParse(escaped); } catch { return escapeHtml(body); }
++  const tmp = document.createElement("div");
++  tmp.innerHTML = html;
++  for (const script of tmp.querySelectorAll("script")) script.remove();
++  for (const el of tmp.querySelectorAll("*")) {
++    for (const attr of [...el.attributes]) {
++      if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
++    }
++  }
++  for (const a of tmp.querySelectorAll("a[href]")) {
++    const href = a.getAttribute("href") || "";
++    if (/^javascript:/i.test(href)) { a.removeAttribute("href"); a.style.cursor = "default"; }
++  }
++  return tmp.innerHTML;
++}
++
++function formatTime(createdAt) {
++  const date = new Date((createdAt ?? 0) * 1000);
++  if (Number.isNaN(date.getTime())) return "";
++  return date.toLocaleString("zh-CN");
++}
++
++function nicknameFromTelegramUser(user) {
++  if (!user) return "Telegram";
++  const name = [user.first_name, user.last_name].filter(Boolean).join(" ").trim();
++  if (name) return name;
++  if (user.username) return `@${user.username}`;
++  return "Telegram";
++}
++
++function nest(items) {
++  const byId = new Map();
++  for (const it of items) byId.set(it.id, { ...it, replies: [] });
++  const roots = [];
++  for (const it of byId.values()) {
++    if (it.parentId && byId.has(it.parentId)) byId.get(it.parentId).replies.push(it);
++    else roots.push(it);
++  }
++  const sortRec = (arr) => { arr.sort((a,b)=>a.createdAt-b.createdAt||a.id-b.id); arr.forEach(x=>sortRec(x.replies)); };
++  sortRec(roots);
++  return roots;
++}
++
++function getTg() {
++  const tg = window.Telegram?.WebApp;
++  if (tg?.initData && tg?.Serverless?.call) return tg;
++  return null;
++}
++
++function callEndpoint(tg, name, input) {
++  return new Promise((resolve, reject) => {
++    tg.Serverless.call(name, input, (err, result) => {
++      if (err) reject(new Error(err.message || "endpoint error"));
++      else resolve(result ?? {});
++    });
++  });
++}
++
++function CommentBox({ onSubmit, disabled, placeholder, submitLabel, onCancel, showCancel }) {
++  const [body, setBody] = useState("");
++  const [tab, setTab] = useState("write");
++  const [preview, setPreview] = useState("");
++  const [fixedWidth, setFixedWidth] = useState(false);
++  const [loadingPreview, setLoadingPreview] = useState(false);
++  const [markedParse, setMarkedParse] = useState(null);
++
++  useEffect(() => { import("marked").then(m => setMarkedParse(() => m.parse)); }, []);
++
++  useEffect(() => {
++    if (tab !== "preview") return;
++    if (!markedParse) { setLoadingPreview(true); return; }
++    setLoadingPreview(false);
++    setPreview(renderMarkdownSafe(body, markedParse));
++  }, [tab, body, markedParse]);
++
++  return _jsxs("form", { className: "color-bg-primary color-border-primary gsc-comment-box", onSubmit: async (e) => {
++    e.preventDefault();
++    const text = body.trim();
++    if (!text) return;
++    await onSubmit(text);
++    setBody(""); setTab("write"); setPreview("");
++  }, children: [
++    _jsxs("div", { className: "color-bg-tertiary color-border-primary gsc-comment-box-tabs", children: [
++      _jsxs("div", { className: "mx-2 mb-[-1px] mt-2", children: [
++        _jsx("button", { type: "button", className: `rounded-t border border-b-0 px-4 py-2 ${tab==="write"?"color-text-primary color-bg-canvas color-border-primary":"color-text-secondary border-transparent"}`, onClick: () => setTab("write"), children: "输入" }),
++        _jsx("button", { type: "button", className: `ml-1 rounded-t border border-b-0 px-4 py-2 ${tab==="preview"?"color-text-primary color-bg-canvas color-border-primary":"color-text-secondary border-transparent"}`, onClick: () => setTab("preview"), children: "预览" })
++      ] }),
++      tab === "write" ? _jsx("div", { className: "gsc-comment-box-md-toolbar", children:
++        _jsx("button", { type: "button", className: "gsc-toolbar-item", title: "切换等宽字体", onClick: () => setFixedWidth(v=>!v), children: _jsx("span", { "aria-hidden": "true", children: "≡" }) })
++      }) : null
++    ] }),
++    _jsxs("div", { className: "gsc-comment-box-main", children: [
++      _jsxs("div", { className: "gsc-comment-box-write", hidden: tab !== "write", children: [
++        _jsx("textarea", { className: `form-control input-contrast gsc-comment-box-textarea ${fixedWidth?"gsc-is-fixed-width":""}`, placeholder: placeholder || "写评论…", value: body, onChange: (e)=>setBody(e.target.value), rows: 4, maxLength: 1000, required: true, disabled }),
++        _jsx("div", { className: "form-control input-contrast gsc-comment-box-textarea-extras", children:
++          _jsxs("a", { className: "link-secondary gsc-comment-box-markdown-hint flex gap-2", href: "https://guides.github.com/features/mastering-markdown/", target: "_blank", rel: "noopener noreferrer", children: [_jsx("span", { "aria-hidden": "true", children: "📝" }), "支持使用 Markdown 语法"] })
++        })
++      ] }),
++      _jsx("div", { className: "gsc-comment-box-preview markdown color-border-primary", hidden: tab !== "preview", dangerouslySetInnerHTML: { __html: loadingPreview ? "加载预览…" : (preview || "无预览内容") } })
++    ] }),
++    _jsx("div", { className: "gsc-comment-box-bottom", children:
++      _jsxs("div", { className: "gsc-comment-box-buttons", children: [
++        showCancel ? _jsx("button", { type: "button", className: "btn ml-1 rounded-md border", onClick: onCancel, children: "取消" }) : null,
++        _jsx("button", { type: "submit", className: "btn btn-primary items-center ml-1 rounded-md border", disabled, children: submitLabel || "发送评论" })
++      ] })
++    })
++  ] });
++}
++
++function ReplyItem({ item, slug, tg, onRefresh, markedParse }) {
++  const [replyOpen, setReplyOpen] = useState(false);
++  const bodyHtml = markedParse ? renderMarkdownSafe(item.body, markedParse) : escapeHtml(item.body);
++  return _jsxs("div", { className: "gsc-reply", children: [
++    _jsx("div", { className: "gsc-tl-line" }),
++    _jsxs("div", { className: "flex", children: [
++      _jsx("div", { className: "gsc-reply-author-avatar", children:
++        item.avatarUrl ? _jsx("a", { rel: "nofollow noopener noreferrer", target: "_blank", href: "#", className: "flex items-center", children:
++          _jsx("img", { className: "mr-2 rounded-full", src: item.avatarUrl, width: 30, height: 30, alt: "", loading: "lazy" })
++        }) : null
++      }),
++      _jsxs("div", { className: "w-full min-w-0", children: [
++        _jsxs("div", { className: "gsc-reply-header", children: [
++          _jsxs("div", { className: "gsc-reply-author", children: [
++            _jsx("span", { className: "link-primary overflow-hidden text-ellipsis font-semibold", children: item.authorLogin }),
++            _jsx("span", { className: "link-secondary overflow-hidden text-ellipsis", children: _jsx("time", { className: "whitespace-nowrap", children: formatTime(item.createdAt) }) }),
++            _jsx("span", { className: "color-text-tertiary text-xs", children: item.source === "github" ? " · GitHub" : " · Telegram" })
++          ] })
++        ] }),
++        _jsx("div", { className: "markdown gsc-reply-content", dangerouslySetInnerHTML: { __html: bodyHtml } }),
++        _jsx("div", { className: "gsc-reply-footer", children: _jsx("div", { className: "gsc-reply-reactions" }) })
++      ] })
++    ] })
++  ] });
++}
++
++function CommentItemView({ item, slug, tg, onRefresh, markedParse, depth = 0 }) {
++  const [editing, setEditing] = useState(false);
++  const [editBody, setEditBody] = useState(item.body);
++  const [replyOpen, setReplyOpen] = useState(false);
++  const [showAllReplies, setShowAllReplies] = useState(false);
++  const replies = item.replies || [];
++  const visibleReplies = showAllReplies ? replies : replies.slice(-5);
++  const hiddenCount = replies.length - visibleReplies.length;
++  const bodyHtml = markedParse ? renderMarkdownSafe(item.body, markedParse) : escapeHtml(item.body);
++
++  const doUpvote = async () => { await callEndpoint(tg, "commentsUpvote", { commentId: item.id, slug }); await onRefresh(); };
++  const doDelete = async () => { if (!confirm("确认删除？")) return; await callEndpoint(tg, "commentsDelete", { id: item.id }); await onRefresh(); };
++  const doSave = async () => { const b = editBody.trim(); if (!b) return; await callEndpoint(tg, "commentsEdit", { id: item.id, body: b }); setEditing(false); await onRefresh(); };
++
++  return _jsx("div", { className: "gsc-comment", style: depth>0?{marginLeft: depth*16}:undefined, children:
++    _jsxs("div", { className: "color-bg-primary w-full min-w-0 rounded-md border color-border-primary", children: [
++      _jsxs("div", { className: "gsc-comment-header", children: [
++        _jsxs("div", { className: "gsc-comment-author", children: [
++          _jsxs("a", { rel: "nofollow noopener noreferrer", target: "_blank", href: "#", className: "gsc-comment-author-avatar", children: [
++            item.avatarUrl ? _jsx("img", { className: "mr-2 rounded-full", src: item.avatarUrl, width: 30, height: 30, alt: "", loading: "lazy" }) : null,
++            _jsx("span", { className: "link-primary overflow-hidden text-ellipsis font-semibold", children: item.authorLogin })
++          ] }),
++          _jsx("span", { className: "link-secondary overflow-hidden text-ellipsis", children: _jsx("time", { className: "whitespace-nowrap", children: formatTime(item.createdAt) }) }),
++          _jsx("span", { className: "color-text-tertiary text-xs", children: item.source === "github" ? " · GitHub" : " · Telegram" })
++        ] })
++      ] }),
++      editing
++        ? _jsxs("div", { className: "gsc-comment-content", children: [
++            _jsx("textarea", { className: "form-control input-contrast gsc-comment-box-textarea", value: editBody, onChange: (e)=>setEditBody(e.target.value), rows: 3 }),
++            _jsxs("div", { className: "gsc-comment-box-buttons", children: [
++              _jsx("button", { type: "button", className: "btn ml-1 rounded-md border", onClick: ()=>{setEditing(false); setEditBody(item.body);}, children: "取消" }),
++              _jsx("button", { type: "button", className: "btn btn-primary items-center ml-1 rounded-md border", onClick: doSave, children: "保存" })
++            ] })
++          ] })
++        : _jsx("div", { className: "markdown gsc-comment-content", dangerouslySetInnerHTML: { __html: bodyHtml } }),
++      _jsxs("div", { className: "gsc-comment-footer", children: [
++        _jsxs("div", { className: "gsc-comment-reactions", children: [
++          _jsxs("button", { type: "button", className: `gsc-upvote-button gsc-social-reaction-summary-item ${item.viewerHasUpvoted?"has-reacted":""}`, onClick: doUpvote, children: [
++            _jsx("span", { children: "↑" }),
++            _jsx("span", { className: "gsc-social-reaction-summary-item-count", children: String(item.upvoteCount ?? 0) })
++          ] }),
++          _jsx("button", { type: "button", className: "btn", onClick: ()=>setReplyOpen(v=>!v), children: "回复" }),
++          item.isOwn ? _jsx("button", { type: "button", className: "btn", onClick: ()=>setEditing(true), children: "编辑" }) : null,
++          item.isOwn ? _jsx("button", { type: "button", className: "btn", onClick: doDelete, children: "删除" }) : null
++        ] }),
++        _jsx("div", { className: "gsc-comment-replies-count", children: _jsx("span", { className: "color-text-tertiary text-xs", children: `回复 ${replies.length} 条` }) })
++      ] }),
++      replies.length > 0 ? _jsxs("div", { className: "color-bg-inset color-border-primary gsc-replies rounded-b-md", children: [
++        hiddenCount > 0 ? _jsx("button", { type: "button", className: "color-text-link underline", style: { margin: "8px 16px" }, onClick: ()=>setShowAllReplies(true), children: `显示之前的 ${hiddenCount} 条回复` }) : null,
++        visibleReplies.map(r => _jsx(ReplyItem, { item: r, slug, tg, onRefresh, markedParse }, `${r.source}-${r.id}`))
++      ] }) : null,
++      replyOpen ? _jsx("div", { style: { padding: 16 }, children:
++        _jsx(CommentBox, { onSubmit: async (text) => { await callEndpoint(tg, "commentsAdd", { slug, body: text, parentId: item.id }); setReplyOpen(false); await onRefresh(); }, submitLabel: "发送回复", showCancel: true, onCancel: ()=>setReplyOpen(false), placeholder: "写回复…" })
++      }) : null
++    ] })
++  });
++}
++
++function TgCloudComments({ slug }) {
++  const [status, setStatus] = useState("正在加载评论…");
++  const [items, setItems] = useState([]);
++  const [ready, setReady] = useState(false);
++  const [notify, setNotify] = useState(true);
++  const [markedParse, setMarkedParse] = useState(null);
++  const tgRef = useRef(null);
++
++  useEffect(() => { import("marked").then(m => setMarkedParse(() => m.parse)); }, []);
++
++  const refresh = useCallback(async () => {
++    const tg = tgRef.current; if (!tg) return;
++    const [gh, tgRes] = await Promise.allSettled([
++      callEndpoint(tg, "githubComments", { slug }),
++      callEndpoint(tg, "commentsList", { slug }),
++    ]);
++    const ghItems = gh.status === "fulfilled" ? (gh.value.items || []).map(i => ({...i, source:"github", isOwn:false, reactions:{}, userReactions:[], replies:[], parentId:null})) : [];
++    const tgItems = tgRes.status === "fulfilled" ? (Array.isArray(tgRes.value.items) ? nest(tgRes.value.items.map(i=>({...i, source:"telegram"}))) : []) : [];
++    const merged = [...ghItems, ...tgItems].sort((a,b)=>a.createdAt-b.createdAt||a.id-b.id);
++    setItems(merged);
++    setStatus("");
++  }, [slug]);
++
++  useEffect(() => {
++    let cancelled = false;
++    (async () => {
++      let tg = getTg();
++      if (!tg && document.documentElement.classList.contains("telegram")) {
++        for (let i=0;i<30;i++){ await new Promise(r=>setTimeout(r,100)); tg=getTg(); if(tg) break; }
++      }
++      if (!tg || cancelled) { setStatus("未检测到 Telegram 环境。"); return; }
++      tgRef.current = tg;
++      setReady(true);
++      try {
++        const settings = await callEndpoint(tg, "notificationSettings", {});
++        if (!cancelled) setNotify(settings.enabled !== false);
++      } catch {}
++      if (!cancelled) await refresh();
++    })();
++    return () => { cancelled = true; };
++  }, [slug, refresh]);
++
++  const onNotifyChange = async (e) => {
++    const enabled = e.target.checked;
++    setNotify(enabled);
++    try { await callEndpoint(tgRef.current, "notificationSettings", { enabled }); } catch {}
++  };
++
++  const onSubmit = async (text) => {
++    const tg = tgRef.current; if (!tg) return;
++    setStatus("正在发送…");
++    await callEndpoint(tg, "commentsAdd", { slug, body: text });
++    await refresh();
++  };
++
++  return _jsxs("div", { className: "gsc-main", "data-telegram-comments": "", "data-slug": slug, children: [
++    _jsx("p", { className: "comments-block-note", "data-telegram-comments-status": "", children: status }),
++    _jsxs("label", { style: { display: "flex", alignItems: "center", gap: 6, margin: "0 0 12px 0" }, children: [
++      _jsx("input", { type: "checkbox", checked: notify, onChange: onNotifyChange, "data-telegram-notify-toggle": true }),
++      "接收评论回复通知（Telegram）"
++    ] }),
++    _jsxs("div", { className: "gsc-reactions", children: [
++      _jsxs("div", { className: "gsc-reactions-count", children: [String(items.length), " 条评论"] })
++    ] }),
++    ready ? _jsx(CommentBox, { onSubmit, submitLabel: "发送评论", placeholder: "写评论…" }) : null,
++    _jsx("div", { className: "gsc-comments", children: items.map(item => _jsx(CommentItemView, { item, slug, tg: tgRef.current, onRefresh: refresh, markedParse }, `${item.source}-${item.id}`)) })
++  ] });
++}
++
++function y({ id, host, repo, repoId, category, categoryId, mapping, term, strict, reactionsEnabled, emitMetadata, inputPosition, theme, lang, loading, backend, slug }) {
++  const [t, setT] = useState(false);
++  const isTgcloud = backend === "tgcloud" || host === "tgcloud";
++  useEffect(() => {
++    if (isTgcloud) return;
++    if (!t) import("./giscus-Ci9LqPcC.js").then(() => setT(true));
++  }, [t, isTgcloud]);
++
++  if (isTgcloud) {
++    return _jsx(TgCloudComments, { slug: slug || term || "", theme });
++  }
++  return t ? _jsx("giscus-widget", { id, host, repo, repoid: repoId, category, categoryid: categoryId, mapping, term, strict, reactionsenabled: reactionsEnabled, emitmetadata: emitMetadata, inputposition: inputPosition, theme, lang, loading }) : null;
++}
++
++export { y as default };

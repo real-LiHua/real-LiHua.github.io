@@ -33,3 +33,5 @@ catalog:
   vite-plus: 1.11.1
 overrides:
   vite@*: "catalog:"
+patchedDependencies:
+  "@giscus/react": patches/@giscus__react.patch

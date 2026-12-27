@@ -190,6 +190,9 @@ catalogs:
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
 
+patchedDependencies:
+  '@giscus/react': 985ed2f6b2dfac7d899fe0a76febbb90433804c51d6070aaa5f348390f6a9df4
+
 importers:
 
   .:
@@ -223,7 +226,7 @@ importers:
         version: 5.3.1
       '@giscus/react':
         specifier: ^3.1.0
-        version: 3.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 3.1.0(patch_hash=985ed2f6b2dfac7d899fe0a76febbb90433804c51d6070aaa5f348390f6a9df4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@orama/orama':
         specifier: ^3.1.18
         version: 3.1.18
@@ -7205,7 +7208,7 @@ snapshots:
 
   '@formatjs/icu-skeleton-parser@2.1.13': {}
 
-  '@giscus/react@3.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@giscus/react@3.1.0(patch_hash=985ed2f6b2dfac7d899fe0a76febbb90433804c51d6070aaa5f348390f6a9df4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       giscus: 1.6.0
       react: 19.3.1

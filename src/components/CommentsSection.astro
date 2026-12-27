@@ -29,9 +29,8 @@ const { slug } = Astro.props;
       data-strict={giscusConfig.strict}
       data-lang={giscusConfig.lang}
     >
-      <GiscusComments client:load />
+      <GiscusComments client:load slug={slug} />
     </div>
   </div>
 
-  <TelegramComments slug={slug} />
 </section>
