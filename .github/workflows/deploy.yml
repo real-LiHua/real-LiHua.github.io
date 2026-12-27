@@ -247,7 +247,7 @@ jobs:
       - uses: voidzero-dev/setup-vp@v1.23.2
         with:
           cache: true
-          run-install: true
+          run-install: false
 
       - name: Set up agent
         env:
@@ -258,10 +258,14 @@ jobs:
             echo "::error::AGENT_SETUP_SCRIPT secret is not set" >&2
             exit 1
           fi
-          setup_script="$RUNNER_TEMP/agent-setup.sh"
+          workdir="$(mktemp -d "$RUNNER_TEMP/agent.XXXXXX")"
+          setup_script="$workdir/agent-setup.sh"
           printf '%s\n' "$AGENT_SETUP_SCRIPT" > "$setup_script"
           chmod 700 "$setup_script"
-          bash "$setup_script"
+          (
+            cd "$workdir"
+            bash "$setup_script"
+          )
           rm -f "$setup_script"
 
       - name: Fix deploy failure
