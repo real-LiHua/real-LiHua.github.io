@@ -32,6 +32,21 @@ const nicknameOf = (user: unknown): string => {
   return "未知用户";
 };
 
+const avatarUrlOf = (user: unknown): string | undefined => {
+  if (!isUserRecord(user)) {
+    return undefined;
+  }
+  const { username, photo_url: photoUrl } = user;
+  if (typeof photoUrl === "string" && /^https:\/\//.test(photoUrl)) {
+    return photoUrl;
+  }
+  const normalizedUsername = typeof username === "string" ? username.trim() : "";
+  if (/^[A-Za-z0-9_]{5,32}$/.test(normalizedUsername)) {
+    return `https://t.me/i/userpic/320/${normalizedUsername}.jpg`;
+  }
+  return undefined;
+};
+
 const normalizeBody = (value: unknown): string | null => {
   if (typeof value !== "string") {
     return null;
@@ -204,8 +219,10 @@ export default async function commentsAdd(
     const { body, slug } = requireValidSlugBody(input);
     const parentId = normalizeParentId(input?.parentId);
     const nickname = nicknameOf(ctx?.initData?.user);
+    const avatarUrl = avatarUrlOf(ctx?.initData?.user);
     const item = await insertComment({
       authorLogin: nickname,
+      avatarUrl,
       body,
       createdAt: Math.floor(Date.now() / MILLISECONDS_PER_SECOND),
       parentId,
