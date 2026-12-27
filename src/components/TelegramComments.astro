@@ -4,7 +4,7 @@ interface Props {
 }
 
 const { slug } = Astro.props,
-  inputId = `markdown gsc-comment-content-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
+  inputId = `telegram-comment-body-${slug.replaceAll(/[^a-zA-Z0-9_-]/gu, "-")}`;
 ---
 
 <style is:global>
@@ -39,10 +39,8 @@ const { slug } = Astro.props,
 
   <!-- 与 giscus 的 inputPosition="top" 对齐：评论输入框置于评论列表上方 -->
   <form
-    class="color-bg-primary color-border-primary gsc-comment-box color-bg-primary color-border-primary gsc-comment-box"
-    data-color-bg-primary
-    color-border-primary
-    gsc-comment-box
+    class="color-bg-primary color-border-primary gsc-comment-box"
+    data-telegram-comment-form
     hidden
   >
     <div class="color-bg-tertiary color-border-primary gsc-comment-box-tabs">
@@ -77,9 +75,7 @@ const { slug } = Astro.props,
       rows="4"
       maxlength="1000"
       required
-      data-form-control
-      input-contrast
-      gsc-comment-box-textarea
+      data-telegram-comment-input
     ></textarea>
     <div class="telegram-comment-box-footer">
       <a
