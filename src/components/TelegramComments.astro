@@ -24,7 +24,6 @@ const { slug } = Astro.props,
     接收评论回复通知（Telegram）
   </label>
 
-  <!-- 表情回应 + 评论计数（对齐 giscus 顶部 h4.reactions-count / h4.comments-count） -->
   <div class="telegram-reactions-bar">
     <span class="telegram-reactions-count" data-telegram-reactions-count>
       0 个表情
@@ -37,72 +36,85 @@ const { slug } = Astro.props,
     0 条评论
   </h4>
 
-  <!-- 与 giscus 的 inputPosition="top" 对齐：评论输入框置于评论列表上方 -->
   <form
     class="color-bg-primary color-border-primary gsc-comment-box"
     data-telegram-comment-form
     hidden
   >
     <div class="color-bg-tertiary color-border-primary gsc-comment-box-tabs">
-      <button
-        type="button"
-        class="rounded-t border border-b-0 px-4 py-2 color-text-primary color-bg-canvas color-border-primary"
-      >
-        输入
-      </button>
-      <button
-        type="button"
-        class="rounded-t border border-b-0 px-4 py-2 color-text-primary color-bg-canvas color-border-primary color-text-secondary border-transparent"
-      >
-        预览
-      </button>
-      <button
-        type="button"
-        class="color-bg-tertiary color-border-primary gsc-comment-box-tabs-item"
-        title="启用编辑器固定宽度（等宽）字体"
-        aria-label="启用编辑器固定宽度（等宽）字体"
-      >
-        <span aria-hidden="true">≡</span>
-      </button>
+      <div class="mx-2 mb-[-1px] mt-2">
+        <button
+          type="button"
+          class="rounded-t border border-b-0 px-4 py-2 color-text-primary color-bg-canvas color-border-primary"
+          data-tab-write
+        >
+          输入
+        </button>
+        <button
+          type="button"
+          class="ml-1 rounded-t border border-b-0 px-4 py-2 color-text-secondary border-transparent"
+          data-tab-preview
+        >
+          预览
+        </button>
+      </div>
+      <div class="gsc-comment-box-md-toolbar">
+        <button
+          class="gsc-toolbar-item"
+          type="button"
+          title="启用编辑器固定宽度（等宽）字体"
+          aria-label="启用编辑器固定宽度（等宽）字体"
+          data-fixed-width
+          tabindex="-1"
+        >
+          <span aria-hidden="true">Aa</span>
+        </button>
+      </div>
     </div>
-    <label class="telegram-comment-label" for={inputId}>
-      发表评论
-    </label>
-    <textarea
-      id={inputId}
-      class="form-control input-contrast gsc-comment-box-textarea"
-      name="body"
-      rows="4"
-      maxlength="1000"
-      required
-      data-telegram-comment-input
-    ></textarea>
-    <div class="telegram-comment-box-footer">
-      <a
-        class="link-secondary gsc-comment-box-markdown-hint flex gap-2"
-        href="https://guides.github.com/features/mastering-markdown/"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <span aria-hidden="true">📝</span>
-        支持使用 Markdown 语法
-      </a>
-      <button
-        type="submit"
-        class="btn btn-primary items-center ml-1 rounded-md border"
-        data-btn
-        btn-primary
-        items-center
-        ml-1
-        rounded-md
-        border
-      >
-        发送评论
-      </button>
+    <div class="gsc-comment-box-main">
+      <div class="gsc-comment-box-write">
+        <label class="telegram-comment-label" for={inputId}>
+          发表评论
+        </label>
+        <textarea
+          id={inputId}
+          class="form-control input-contrast gsc-comment-box-textarea"
+          name="body"
+          rows="4"
+          maxlength="1000"
+          required
+          data-telegram-comment-input
+          dir="auto"
+        ></textarea>
+        <div class="form-control input-contrast gsc-comment-box-textarea-extras">
+          <a
+            class="link-secondary gsc-comment-box-markdown-hint flex gap-2"
+            href="https://guides.github.com/features/mastering-markdown/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="支持使用 Markdown 语法"
+          >
+            <span aria-hidden="true">📝</span>
+            支持使用 Markdown 语法
+          </a>
+        </div>
+      </div>
+      <div
+        class="gsc-comment-box-preview markdown color-border-primary gsc-comment-box-preview"
+        hidden
+        data-preview
+      ></div>
+    </div>
+    <div class="gsc-comment-box-bottom">
+      <div class="gsc-comment-box-buttons">
+        <button type="submit" class="btn btn-primary items-center ml-1 rounded-md border" data-btn>
+          发送评论
+        </button>
+      </div>
     </div>
   </form>
 
-  <ul class="gsc-comments gsc-comments" data-gsc-comments aria-label="评论列表"></ul>
+  <ul class="gsc-comments" data-gsc-comments aria-label="评论列表"></ul>
 </div>
 
 <script>
@@ -157,15 +169,9 @@ const { slug } = Astro.props,
     const slug = root.dataset.slug ?? "",
       status = root.querySelector<HTMLElement>("[data-telegram-comments-status]"),
       list = root.querySelector<HTMLUListElement>("[data-gsc-comments]"),
-      form = root.querySelector<HTMLFormElement>(
-        "[data-color-bg-primary color-border-primary gsc-comment-box]",
-      ),
-      input = root.querySelector<HTMLTextAreaElement>(
-        "[data-form-control input-contrast gsc-comment-box-textarea]",
-      ),
-      submit = root.querySelector<HTMLButtonElement>(
-        "[data-btn btn-primary items-center ml-1 rounded-md border]",
-      );
+      form = root.querySelector<HTMLFormElement>("[data-telegram-comment-form]"),
+      input = root.querySelector<HTMLTextAreaElement>("[data-telegram-comment-input]"),
+      submit = root.querySelector<HTMLButtonElement>("[data-btn]");
     if (!status || !list || !form || !input || !submit) {
       return null;
     }
@@ -193,11 +199,6 @@ const { slug } = Astro.props,
     });
   }
 
-  /**
-   * 把 Markdown 渲染为 HTML，并做最小化的 XSS 过滤（去掉 <script>、on* 事件属性、
-   * javascript: URL）。原始 HTML 标签会被先转义为文本，因此只保留 Markdown 语法
-   *（粗体、斜体、代码、链接、列表等），与 giscus 的安全渲染策略一致。
-   */
   function escapeHtml(unsafe: string): string {
     return unsafe
       .replaceAll("&", "&amp;")
@@ -212,11 +213,7 @@ const { slug } = Astro.props,
       container.textContent = "";
       return;
     }
-
-    // 先把原始 HTML 转义为文本，再交给 marked 解析 Markdown 语法，这样
-    // <b>hello</b> 会原文显示，而 **hello** 会被渲染为粗体。
     const escaped = escapeHtml(body);
-
     let html: string;
     try {
       html = parse(escaped) as string;
@@ -224,8 +221,6 @@ const { slug } = Astro.props,
       container.textContent = body;
       return;
     }
-
-    // 最小化消毒：去掉 script 元素与 on* 事件属性
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
     for (const script of tmp.querySelectorAll("script")) {
@@ -269,6 +264,8 @@ const { slug } = Astro.props,
     img.alt = "";
     img.decoding = "async";
     img.loading = "lazy";
+    img.width = 30;
+    img.height = 30;
     return img;
   }
 
@@ -295,7 +292,7 @@ const { slug } = Astro.props,
     },
   ): HTMLElement {
     const li = document.createElement("li");
-    li.className = "gsc-comment gsc-comment";
+    li.className = "gsc-comment";
     li.dataset.commentId = String(item.id);
     const parentId = item.parentId ?? null;
     if (parentId) {
@@ -310,93 +307,81 @@ const { slug } = Astro.props,
     const replies = item.replies ?? [];
     const isOwn = item.isOwn === true;
 
-    // 头像 + 元数据（对齐 giscus: flex row, avatar 30px + meta）
+    const wrapper = document.createElement("div");
+    wrapper.className = `color-bg-primary w-full min-w-0 rounded-md border ${isOwn ? "color-box-border-info" : "color-border-primary"}`;
+
     const header = document.createElement("div");
     header.className = "gsc-comment-header";
-    header.style.display = "flex";
-    header.style.alignItems = "center";
-    header.style.minHeight = "30px";
-    header.style.marginBottom = "4px";
 
+    const author = document.createElement("div");
+    author.className = "gsc-comment-author";
+
+    const avatarLink = document.createElement("a");
+    avatarLink.className = "gsc-comment-author-avatar";
+    avatarLink.rel = "nofollow noopener noreferrer";
+    avatarLink.target = "_blank";
     const avatar = avatarFor(item);
     if (avatar) {
-      header.append(avatar);
+      avatarLink.append(avatar);
     }
-
-    const meta = document.createElement("p");
-    meta.className = "gsc-comment-author";
-    meta.style.margin = "0";
-    meta.style.flex = "1";
-    meta.style.minWidth = "0";
-
-    const nick = document.createElement("strong");
+    const nick = document.createElement("span");
     nick.className = "link-primary overflow-hidden text-ellipsis font-semibold";
     nick.dataset.commentNickname = "";
     nick.textContent = item.authorLogin;
+    avatarLink.append(nick);
+    author.append(avatarLink);
 
-    const time = document.createElement("span");
-    time.className = "link-secondary overflow-hidden text-ellipsis";
+    const timeLink = document.createElement("a");
+    timeLink.className = "link-secondary overflow-hidden text-ellipsis";
+    timeLink.rel = "nofollow noopener noreferrer";
+    timeLink.target = "_blank";
+    const time = document.createElement("time");
+    time.className = "whitespace-nowrap";
     const t = formatTime(item.createdAt);
     if (t) {
       time.textContent = t;
+      timeLink.append(time);
     }
-
-    meta.append(nick);
-    if (t) {
-      meta.append(document.createTextNode(" · "));
-      meta.append(time);
-    }
+    author.append(timeLink);
 
     const source = document.createElement("span");
     source.className = "comment-source";
     source.textContent = item.source === "github" ? " · GitHub" : " · Telegram";
-    meta.append(source);
+    author.append(source);
 
-    header.append(meta);
+    header.append(author);
+    wrapper.append(header);
 
-    const content = document.createElement("div");
-    content.className = "telegram-comment-content";
-    content.append(header);
-
-    // Body (Markdown)
     const body = document.createElement("div");
-    body.className = "markdown gsc-comment-content markdown gsc-comment-content";
+    body.className = "markdown gsc-comment-content";
     body.dataset.commentBody = "";
     body.dataset.body = item.body;
     renderMarkdown(item.body, body);
-    content.append(body);
+    wrapper.append(body);
 
-    li.append(content);
-
-    // Reactions bar
-    const reactionsBar = document.createElement("div");
-    reactionsBar.className = "gsc-comment-reactions gsc-comment-reactions";
-    reactionsBar.dataset.reactionsBar = "";
-
-    for (const reaction of DEFAULT_REACTIONS) {
-      const count = reactions[reaction] ?? 0;
-      const isActive = userReactions.includes(reaction);
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `gsc-social-reaction-summary-item gsc-social-reaction-summary-item ${isActive ? "has-reacted" : ""}`;
-      btn.dataset.action = "react";
-      btn.dataset.reaction = reaction;
-      btn.dataset.commentId = String(item.id);
-      btn.setAttribute("aria-label", `${reaction} ${count}`);
-      btn.setAttribute("aria-pressed", String(isActive));
-
-      const emojiSpan = document.createElement("span");
-      emojiSpan.textContent = reaction;
-      emojiSpan.className = "reaction-emoji";
-
-      const countSpan = document.createElement("span");
-      countSpan.className = "reaction-count";
-      countSpan.textContent = count > 0 ? String(count) : "";
-
-      btn.append(emojiSpan, countSpan);
-      reactionsBar.append(btn);
+    if (isOwn) {
+      const ownActions = document.createElement("div");
+      ownActions.className = "telegram-comment-actions";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "telegram-comment-edit";
+      editBtn.dataset.action = "edit";
+      editBtn.dataset.commentId = String(item.id);
+      editBtn.textContent = "编辑";
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "telegram-comment-delete";
+      deleteBtn.dataset.action = "delete";
+      deleteBtn.dataset.commentId = String(item.id);
+      deleteBtn.textContent = "删除";
+      ownActions.append(editBtn, deleteBtn);
+      wrapper.append(ownActions);
     }
+
+    const footer = document.createElement("div");
+    footer.className = "gsc-comment-footer";
+    const reactionsDiv = document.createElement("div");
+    reactionsDiv.className = "gsc-comment-reactions";
 
     const upvoteBtn = document.createElement("button");
     upvoteBtn.type = "button";
@@ -405,12 +390,34 @@ const { slug } = Astro.props,
     upvoteBtn.dataset.commentId = String(item.id);
     upvoteBtn.setAttribute("aria-label", `upvote ${item.upvoteCount ?? 0}`);
     const upvoteIcon = document.createElement("span");
+    upvoteIcon.className = "gsc-direct-reaction-button-emoji";
     upvoteIcon.textContent = "↑";
     const upvoteCount = document.createElement("span");
     upvoteCount.className = "gsc-social-reaction-summary-item-count";
     upvoteCount.textContent = String(item.upvoteCount ?? 0);
     upvoteBtn.append(upvoteIcon, upvoteCount);
-    reactionsBar.append(upvoteBtn);
+    reactionsDiv.append(upvoteBtn);
+
+    for (const reaction of DEFAULT_REACTIONS) {
+      const count = reactions[reaction] ?? 0;
+      const isActive = userReactions.includes(reaction);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `gsc-social-reaction-summary-item ${isActive ? "has-reacted" : ""}`;
+      btn.dataset.action = "react";
+      btn.dataset.reaction = reaction;
+      btn.dataset.commentId = String(item.id);
+      btn.setAttribute("aria-label", `${reaction} ${count}`);
+      btn.setAttribute("aria-pressed", String(isActive));
+      const emojiSpan = document.createElement("span");
+      emojiSpan.textContent = reaction;
+      emojiSpan.className = "reaction-emoji";
+      const countSpan = document.createElement("span");
+      countSpan.className = "reaction-count";
+      countSpan.textContent = count > 0 ? String(count) : "";
+      btn.append(emojiSpan, countSpan);
+      reactionsDiv.append(btn);
+    }
 
     const replyBtn = document.createElement("button");
     replyBtn.type = "button";
@@ -418,85 +425,117 @@ const { slug } = Astro.props,
     replyBtn.dataset.action = "reply";
     replyBtn.dataset.commentId = String(item.id);
     replyBtn.textContent = "回复";
-    reactionsBar.append(replyBtn);
+    reactionsDiv.append(replyBtn);
 
-    li.append(reactionsBar);
+    footer.append(reactionsDiv);
 
-    // Own actions (edit / delete)
-    if (isOwn) {
-      const ownActions = document.createElement("div");
-      ownActions.className = "telegram-comment-actions";
+    const repliesCount = document.createElement("div");
+    repliesCount.className = "gsc-comment-replies-count";
+    const rc = document.createElement("span");
+    rc.className = "color-text-tertiary text-xs";
+    rc.textContent = `回复 ${replies.length} 条`;
+    repliesCount.append(rc);
+    footer.append(repliesCount);
 
-      const editBtn = document.createElement("button");
-      editBtn.type = "button";
-      editBtn.className = "telegram-comment-edit";
-      editBtn.dataset.action = "edit";
-      editBtn.dataset.commentId = String(item.id);
-      editBtn.textContent = "编辑";
+    wrapper.append(footer);
 
-      const deleteBtn = document.createElement("button");
-      deleteBtn.type = "button";
-      deleteBtn.className = "telegram-comment-delete";
-      deleteBtn.dataset.action = "delete";
-      deleteBtn.dataset.commentId = String(item.id);
-      deleteBtn.textContent = "删除";
-
-      ownActions.append(editBtn, deleteBtn);
-      li.append(ownActions);
-    }
-
-    // Replies container（对齐 Giscus：默认仅展示最近 5 条，其余折叠）
-    const repliesContainer = document.createElement("ul");
-    repliesContainer.className = "telegram-comment-replies gsc-replies";
-    repliesContainer.dataset.replies = "";
-    const VISIBLE_REPLIES = 5;
-    const hiddenReplyCount = Math.max(0, replies.length - VISIBLE_REPLIES);
-    const replyElements: HTMLElement[] = [];
-    for (const reply of replies) {
-      replyElements.push(
-        buildCommentItem(reply, {
-          currentUserId,
-          depth: depth + 1,
-          onDelete,
-          onEdit,
-          onReact,
-          onReply,
-          statusEl,
-          tg,
-        }),
-      );
-    }
-    for (let i = 0; i < replyElements.length; i += 1) {
-      if (i < hiddenReplyCount) {
-        replyElements[i].style.display = "none";
-      }
-      repliesContainer.append(replyElements[i]);
-    }
-    if (hiddenReplyCount > 0) {
-      const showPrev = document.createElement("button");
-      showPrev.type = "button";
-      showPrev.className = "gsc-comment-replies-count color-text-link";
-      showPrev.textContent = `显示之前的 ${hiddenReplyCount} 条回复`;
-      showPrev.addEventListener("click", () => {
-        for (let i = 0; i < hiddenReplyCount; i += 1) {
-          replyElements[i].style.display = "";
+    if (replies.length > 0) {
+      const repliesContainer = document.createElement("div");
+      repliesContainer.className = "color-bg-inset color-border-primary gsc-replies";
+      const VISIBLE_REPLIES = 5;
+      const hiddenReplyCount = Math.max(0, replies.length - VISIBLE_REPLIES);
+      const replyElements: HTMLElement[] = [];
+      for (const reply of replies) {
+        const replyEl = document.createElement("div");
+        replyEl.className = "gsc-reply";
+        const tl = document.createElement("div");
+        tl.className = "gsc-tl-line";
+        replyEl.append(tl);
+        const row = document.createElement("div");
+        row.className = "flex";
+        const avatarWrap = document.createElement("div");
+        avatarWrap.className = "gsc-reply-author-avatar";
+        const aLink = document.createElement("a");
+        aLink.rel = "nofollow noopener noreferrer";
+        aLink.target = "_blank";
+        aLink.className = "flex items-center";
+        const av = avatarFor(reply);
+        if (av) {
+          av.className = "rounded-full";
+          aLink.append(av);
         }
-        showPrev.remove();
-      });
-      repliesContainer.prepend(showPrev);
-    }
-    if (repliesContainer.children.length > 0) {
-      li.append(repliesContainer);
+        avatarWrap.append(aLink);
+        row.append(avatarWrap);
+
+        const col = document.createElement("div");
+        col.className = "w-full min-w-0 ml-2";
+        const rHeader = document.createElement("div");
+        rHeader.className = "gsc-reply-header";
+        const rAuthor = document.createElement("div");
+        rAuthor.className = "gsc-reply-author";
+        const rNick = document.createElement("span");
+        rNick.className = "link-primary overflow-hidden text-ellipsis font-semibold";
+        rNick.textContent = reply.authorLogin;
+        rAuthor.append(rNick);
+        const rTime = document.createElement("a");
+        rTime.className = "link-secondary overflow-hidden text-ellipsis";
+        const rt = formatTime(reply.createdAt);
+        if (rt) {
+          const rtime = document.createElement("time");
+          rtime.className = "whitespace-nowrap";
+          rtime.textContent = rt;
+          rTime.append(rtime);
+        }
+        rAuthor.append(rTime);
+        rHeader.append(rAuthor);
+        col.append(rHeader);
+
+        const rBody = document.createElement("div");
+        rBody.className = "markdown gsc-reply-content";
+        rBody.dataset.commentBody = "";
+        rBody.dataset.body = reply.body;
+        renderMarkdown(reply.body, rBody);
+        col.append(rBody);
+
+        const rFooter = document.createElement("div");
+        rFooter.className = "gsc-reply-footer";
+        const rReactions = document.createElement("div");
+        rReactions.className = "gsc-reply-reactions";
+        rFooter.append(rReactions);
+        col.append(rFooter);
+
+        row.append(col);
+        replyEl.append(row);
+        replyElements.push(replyEl);
+      }
+      for (let i = 0; i < replyElements.length; i += 1) {
+        if (i < hiddenReplyCount) {
+          replyElements[i].style.display = "none";
+        }
+        repliesContainer.append(replyElements[i]);
+      }
+      if (hiddenReplyCount > 0) {
+        const showPrev = document.createElement("button");
+        showPrev.type = "button";
+        showPrev.className = "gsc-comment-replies-count color-text-link";
+        showPrev.textContent = `显示之前的 ${hiddenReplyCount} 条回复`;
+        showPrev.addEventListener("click", () => {
+          for (let i = 0; i < hiddenReplyCount; i += 1) {
+            replyElements[i].style.display = "";
+          }
+          showPrev.remove();
+        });
+        repliesContainer.prepend(showPrev);
+      }
+      wrapper.append(repliesContainer);
     }
 
-    // Reply form (hidden by default)
     const replyForm = document.createElement("form");
     replyForm.className =
-      "color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply";
+      "color-bg-primary color-border-primary gsc-comment-box gsc-comment-box-is-reply";
     replyForm.hidden = true;
     replyForm.dataset.replyForm = "";
     replyForm.dataset.parentId = String(item.id);
-
     const replyInput = document.createElement("textarea");
     replyInput.className = "form-control input-contrast gsc-comment-box-textarea";
     replyInput.name = "reply-body";
@@ -504,29 +543,26 @@ const { slug } = Astro.props,
     replyInput.maxLength = 1000;
     replyInput.required = true;
     replyInput.placeholder = "写回复…";
-
     const replySubmit = document.createElement("button");
     replySubmit.type = "submit";
     replySubmit.className = "btn btn-primary items-center ml-1 rounded-md border";
     replySubmit.textContent = "发送回复";
-
     replyForm.append(replyInput, replySubmit);
-    li.append(replyForm);
+    wrapper.append(replyForm);
 
-    // Event delegation within this comment
+    li.append(wrapper);
+
     li.addEventListener("click", async (event) => {
       const target = event.target as HTMLElement;
       const btn = target.closest<HTMLButtonElement>("[data-action]");
       if (!btn) {
         return;
       }
-
       const action = btn.dataset.action ?? "";
       const commentId = Number(btn.dataset.commentId ?? "0");
       if (!Number.isInteger(commentId) || commentId <= 0) {
         return;
       }
-
       if (action === "react") {
         const reaction = btn.dataset.reaction ?? "";
         if (!reaction) {
@@ -549,7 +585,6 @@ const { slug } = Astro.props,
         }
         return;
       }
-
       if (action === "upvote") {
         try {
           btn.disabled = true;
@@ -564,17 +599,14 @@ const { slug } = Astro.props,
         }
         return;
       }
-
       if (action === "reply") {
         onReply(commentId);
         return;
       }
-
       if (action === "edit") {
         onEdit(commentId);
         return;
       }
-
       if (action === "delete") {
         const delBtn = btn as HTMLButtonElement;
         if (delBtn.dataset.confirm === "1") {
@@ -614,11 +646,9 @@ const { slug } = Astro.props,
     if (existing) {
       return existing;
     }
-
     if (!document.documentElement.classList.contains("telegram")) {
       return null;
     }
-
     for (let i = 0; i < 30; i += 1) {
       await new Promise<void>((resolve) => window.setTimeout(resolve, 100));
       const tg = getServerlessWebApp();
@@ -649,18 +679,14 @@ const { slug } = Astro.props,
     status.textContent = `已连接 Telegram（${nickname}）。`;
     form.hidden = false;
 
-    // 评论回复通知开关
     const notifyToggle = root.querySelector<HTMLInputElement>("[data-telegram-notify-toggle]");
     if (notifyToggle && currentUserId !== null) {
-      // 加载当前设置
       try {
         const settings = await callEndpoint<{ enabled: boolean }>(tg, "notificationSettings", {});
         notifyToggle.checked = settings.enabled !== false;
       } catch {
-        // 默认开启
         notifyToggle.checked = true;
       }
-      // 变更时保存设置
       notifyToggle.addEventListener("change", async () => {
         try {
           await callEndpoint(tg, "notificationSettings", { enabled: notifyToggle.checked });
@@ -751,7 +777,6 @@ const { slug } = Astro.props,
               load().then(() => renderEditMode(id));
             },
             onReact: (commentId, reaction) => {
-              // 重新加载以反映回应状态
               load();
             },
             onReply: (id) => {
@@ -770,55 +795,45 @@ const { slug } = Astro.props,
       }
     }
 
-    // 编辑态渲染：把指定评论的 body 换成 textarea，并移除编辑/删除按钮
     function renderEditMode(commentId: number): void {
       const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
       if (!li) {
         return;
       }
-
       const bodyDiv = li.querySelector<HTMLElement>("[data-comment-body]");
       if (!bodyDiv) {
         return;
       }
-
       const existingTextarea = li.querySelector("textarea[data-edit-body]");
       if (existingTextarea) {
         return;
       }
-
-      // 移除原有的编辑/删除按钮，避免与保存/取消并存
       for (const btn of li.querySelectorAll<HTMLElement>(
         "[data-action=edit],[data-action=delete]",
       )) {
         btn.remove();
       }
-
       const originalBody = bodyDiv.dataset.body ?? "";
       const textarea = document.createElement("textarea");
       textarea.className = "form-control input-contrast gsc-comment-box-textarea";
       textarea.dataset.editBody = "";
       textarea.value = originalBody;
       textarea.rows = 3;
-
       const saveBtn = document.createElement("button");
       saveBtn.type = "button";
       saveBtn.className = "btn btn-primary items-center ml-1 rounded-md border";
       saveBtn.dataset.action = "save";
       saveBtn.dataset.commentId = String(commentId);
       saveBtn.textContent = "保存";
-
       const cancelBtn = document.createElement("button");
       cancelBtn.type = "button";
       cancelBtn.className = "telegram-comment-delete";
       cancelBtn.dataset.action = "cancel";
       cancelBtn.dataset.commentId = String(commentId);
       cancelBtn.textContent = "取消";
-
       const actions = document.createElement("div");
       actions.className = "telegram-comment-actions";
       actions.append(saveBtn, cancelBtn);
-
       bodyDiv.replaceWith(textarea);
       li.append(actions);
     }
@@ -834,13 +849,11 @@ const { slug } = Astro.props,
       if (!btn) {
         return;
       }
-
       const action = btn.dataset.action ?? "";
       const commentId = Number(btn.dataset.commentId ?? "0");
       if (!Number.isInteger(commentId) || commentId <= 0) {
         return;
       }
-
       if (action === "save") {
         const li = list.querySelector(`li[data-comment-id="${commentId}"]`);
         const textarea = li?.querySelector<HTMLTextAreaElement>("textarea[data-edit-body]");
@@ -864,7 +877,6 @@ const { slug } = Astro.props,
         }
         return;
       }
-
       if (action === "cancel") {
         editingId = null;
         await load();
@@ -878,7 +890,6 @@ const { slug } = Astro.props,
       status.textContent = `评论加载失败：${error instanceof Error ? error.message : String(error)}`;
     }
 
-    // 主评论提交
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const body = input.value.trim();
@@ -899,16 +910,12 @@ const { slug } = Astro.props,
       }
     });
 
-    // 回复表单提交（事件委托在 list 上）
     list.addEventListener("submit", async (event) => {
       const formEl = event.target as HTMLFormElement;
-      // 用 hasAttribute 判断：dataset 值为空字符串时为 falsy，会误判成非回复表单，
-      // 导致表单原生提交并整页刷新。
       if (!Object.hasOwn(formEl.dataset, "replyForm")) {
         return;
       }
       event.preventDefault();
-
       const parentId = Number(formEl.dataset.parentId ?? "0");
       const textarea = formEl.querySelector<HTMLTextAreaElement>("textarea");
       if (!textarea) {
@@ -918,12 +925,10 @@ const { slug } = Astro.props,
       if (!body) {
         return;
       }
-
       const submitBtn = formEl.querySelector<HTMLButtonElement>("button[type=submit]");
       if (submitBtn) {
         submitBtn.disabled = true;
       }
-
       try {
         await callEndpoint(tg, "commentsAdd", { body, parentId, slug: rootSlug });
         textarea.value = "";
