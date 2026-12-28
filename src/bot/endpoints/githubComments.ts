@@ -1,6 +1,7 @@
 import { EndpointError, cache, fetch } from "sdk";
 
 import { isValidCommentSlug } from "../lib/comment-slug.js";
+import { notifyError } from "../lib/notify-error.js";
 
 const GISCUS_REPO = "real-LiHua/real-LiHua.github.io";
 const GISCUS_CATEGORY = "Announcements";
@@ -95,41 +96,46 @@ const setCacheIfSmall = async (
 export default async function githubComments(input?: Record<string, unknown>): Promise<{
   items: GitHubCommentItem[];
 }> {
-  const slug = input?.slug;
-  if (!isValidCommentSlug(slug)) {
-    throw new EndpointError("Invalid slug", { code: "BAD_INPUT" });
-  }
+  try {
+    const slug = input?.slug;
+    if (!isValidCommentSlug(slug)) {
+      throw new EndpointError("Invalid slug", { code: "BAD_INPUT" });
+    }
 
-  const cacheKey = `giscus-comments:${slug}`;
-  const cached = await cache.get<GitHubCommentItem[]>(cacheKey);
-  if (Array.isArray(cached)) {
-    return { items: cached };
-  }
+    const cacheKey = `giscus-comments:${slug}`;
+    const cached = await cache.get<GitHubCommentItem[]>(cacheKey);
+    if (Array.isArray(cached)) {
+      return { items: cached };
+    }
 
-  // Giscus pathname mapping strips the leading slash and keeps the trailing one.
-  const term = slug.replace(/^\/+/u, "");
-  const params = [
-    ["category", GISCUS_CATEGORY],
-    ["first", "15"],
-    ["number", "0"],
-    ["repo", GISCUS_REPO],
-    ["strict", "true"],
-    ["term", term],
-  ]
-    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
-    .join("&");
-  const response = await fetch(`https://giscus.app/api/discussions?${params}`);
-  // "Discussion not found" means the page has no GitHub discussion yet.
-  if (response.status === 404) {
-    await setCacheIfSmall(cacheKey, [], NOT_FOUND_TTL_SECONDS);
-    return { items: [] };
-  }
-  if (!response.ok) {
-    throw new EndpointError(`giscus API ${response.status}`, { code: "UPSTREAM_ERROR" });
-  }
+    // Giscus pathname mapping strips the leading slash and keeps the trailing one.
+    const term = slug.replace(/^\/+/u, "");
+    const params = [
+      ["category", GISCUS_CATEGORY],
+      ["first", "15"],
+      ["number", "0"],
+      ["repo", GISCUS_REPO],
+      ["strict", "true"],
+      ["term", term],
+    ]
+      .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+      .join("&");
+    const response = await fetch(`https://giscus.app/api/discussions?${params}`);
+    // "Discussion not found" means the page has no GitHub discussion yet.
+    if (response.status === 404) {
+      await setCacheIfSmall(cacheKey, [], NOT_FOUND_TTL_SECONDS);
+      return { items: [] };
+    }
+    if (!response.ok) {
+      throw new EndpointError(`giscus API ${response.status}`, { code: "UPSTREAM_ERROR" });
+    }
 
-  const data = (await response.json()) as GiscusApiResult;
-  const items = flattenGiscusComments(data.discussion?.comments ?? [], slug);
-  await setCacheIfSmall(cacheKey, items, CACHE_TTL_SECONDS);
-  return { items };
+    const data = (await response.json()) as GiscusApiResult;
+    const items = flattenGiscusComments(data.discussion?.comments ?? [], slug);
+    await setCacheIfSmall(cacheKey, items, CACHE_TTL_SECONDS);
+    return { items };
+  } catch (error) {
+    await notifyError("githubComments", error);
+    throw error;
+  }
 }

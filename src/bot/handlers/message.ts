@@ -117,8 +117,8 @@ async function handleCommentReply(message: TelegramMessage, chatId: number): Pro
 
   try {
     await reply(chatId, "✅ 已发布你的回复。");
-  } catch {
-    // 忽略确认消息失败
+  } catch (error) {
+    await notifyError("handlers/message:confirmation", error);
   }
   return true;
 }
@@ -240,7 +240,8 @@ async function handleAIConversation(
   let answer: string;
   try {
     answer = await chatCompletion(messages);
-  } catch {
+  } catch (error) {
+    await notifyError("handlers/message:ai", error);
     await reply(chatId, "❌ 暂时不可用，稍后再试。");
     return;
   }

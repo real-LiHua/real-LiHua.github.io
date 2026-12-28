@@ -5,6 +5,7 @@ import { generateText } from "@xsai/text";
 import { chat } from "@xsai/text-chat";
 
 import { aiConversations } from "../schema.js";
+import { notifyError } from "./notify-error.js";
 
 export interface AIMessage {
   role: "system" | "user" | "assistant";
@@ -123,7 +124,8 @@ export const getConversation = async (chatId: number, tgUserId: number): Promise
   }
   try {
     return JSON.parse(row.messages) as AIMessage[];
-  } catch {
+  } catch (error) {
+    await notifyError("lib/ai:getConversation", error);
     return [];
   }
 };

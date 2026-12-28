@@ -80,6 +80,7 @@ async function resolveGroupStatus(
     const { inGroup, status } = await checkMembership(user.id);
     return { inGroup, nickname, status };
   } catch (error) {
+    await notifyError("getGroupNickname:membership", error);
     return resolveCheckFailure(error, nickname);
   }
 }
