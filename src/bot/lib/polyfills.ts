@@ -3,29 +3,29 @@
  * 但 @xsai/text 在模块顶层定义 withEventTarget() 时引用了它。
  * 这里提供当前依赖路径所需的最小 polyfill。
  */
-interface Controller<Output> {
+interface PolyfillController<Output> {
   enqueue: (chunk: Output) => void;
   error: (reason?: unknown) => void;
   terminate: () => void;
 }
 
-interface Transformer<Input, Output> {
-  flush?: (controller: Controller<Output>) => void | Promise<void>;
-  start?: (controller: Controller<Output>) => void | Promise<void>;
-  transform?: (chunk: Input, controller: Controller<Output>) => void | Promise<void>;
+interface PolyfillTransformer<Input, Output> {
+  flush?: (controller: PolyfillController<Output>) => void | Promise<void>;
+  start?: (controller: PolyfillController<Output>) => void | Promise<void>;
+  transform?: (chunk: Input, controller: PolyfillController<Output>) => void | Promise<void>;
 }
 
 class TransformStreamPolyfill<Input = unknown, Output = unknown> {
   readable: ReadableStream<Output>;
   writable: WritableStream<Input>;
 
-  constructor(transformer: Transformer<Input, Output> = {}) {
+  constructor(transformer: PolyfillTransformer<Input, Output> = {}) {
     let controller!: ReadableStreamDefaultController<Output>;
 
     this.readable = new ReadableStream<Output>({
       start(streamController) {
         controller = streamController;
-        const ctrl: Controller<Output> = {
+        const ctrl: PolyfillController<Output> = {
           enqueue: (chunk) => controller.enqueue(chunk),
           error: (reason) => controller.error(reason),
           terminate: () => controller.close(),
@@ -34,7 +34,7 @@ class TransformStreamPolyfill<Input = unknown, Output = unknown> {
       },
     });
 
-    const ctrl = (): Controller<Output> => ({
+    const ctrl = (): PolyfillController<Output> => ({
       enqueue: (chunk) => controller.enqueue(chunk),
       error: (reason) => controller.error(reason),
       terminate: () => controller.close(),
