@@ -8,7 +8,10 @@ interface SendMessagePayload {
 const sendMessage = vi.fn<(payload: SendMessagePayload) => Promise<unknown>>();
 
 vi.mock(import("sdk"), () => ({
-  api: { sendMessage: (payload: SendMessagePayload) => sendMessage(payload) },
+  api: {
+    getChatMember: () => Promise.resolve(null),
+    sendMessage: (payload: SendMessagePayload) => sendMessage(payload),
+  },
 }));
 
 const loadAdminLog = async (adminChatId: string) => {
