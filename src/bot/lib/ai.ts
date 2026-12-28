@@ -1,3 +1,4 @@
+import "./polyfills.js";
 import { cache, db } from "sdk";
 import { and, eq } from "sdk/db";
 import { generateText } from "@xsai/text";
