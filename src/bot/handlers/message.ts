@@ -123,12 +123,21 @@ async function handleCommentReply(message: TelegramMessage, chatId: number): Pro
   return true;
 }
 
-/** 处理用户对机器人通知消息的回复；未命中时走私聊 AI 对话。 */
+const IGNORED_TG_USER_IDS = new Set([107_550_100]);
+
+/**
+ * 处理用户对机器人通知消息的回复；未命中时走私聊 AI 对话。
+ * @param {TelegramMessage} message - Telegram 消息。
+ * @returns {Promise<void>} 无返回值。
+ */
 export default async function handleMessage(message: TelegramMessage): Promise<void> {
   try {
     const chatId = message.chat?.id;
     const tgUserId = message.from?.id;
     if (typeof chatId !== "number" || typeof tgUserId !== "number") {
+      return;
+    }
+    if (IGNORED_TG_USER_IDS.has(tgUserId)) {
       return;
     }
 
@@ -187,12 +196,12 @@ async function handleCommand(
   }
 }
 
-/** 处理私聊中的 AI 对话（含命令与模型调用）。 */
 /**
- * 处理私聊 AI 对话。
- * @param message - Telegram 消息。
- * @param chatId - 会话 ID。
- * @param tgUserId - 用户 ID。
+ * 处理私聊中的 AI 对话（含命令与模型调用）。
+ * @param {TelegramMessage} message - Telegram 消息。
+ * @param {number} chatId - 会话 ID。
+ * @param {number} tgUserId - 用户 ID。
+ * @returns {Promise<void>} 无返回值。
  */
 async function handleAIConversation(
   message: TelegramMessage,
