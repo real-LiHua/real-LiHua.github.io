@@ -197,7 +197,7 @@ async function handleCommand(
 }
 
 /**
- * 处理私聊中的 AI 对话（含命令与模型调用）。
+ * 处理私聊与群组中的 AI 对话（含命令与模型调用）。
  * @param {TelegramMessage} message - Telegram 消息。
  * @param {number} chatId - 会话 ID。
  * @param {number} tgUserId - 用户 ID。
@@ -208,7 +208,7 @@ async function handleAIConversation(
   chatId: number,
   tgUserId: number,
 ): Promise<void> {
-  if (message.chat?.type !== "private") {
+  if (!["private", "group", "supergroup"].includes(message.chat?.type ?? "")) {
     return;
   }
 
