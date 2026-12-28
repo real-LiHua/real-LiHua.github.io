@@ -1,10 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-const sendMessage = vi.fn<() => Promise<unknown>>();
+interface SendMessagePayload {
+  chat_id: number;
+  text: string;
+}
+
+const sendMessage = vi.fn<(payload: SendMessagePayload) => Promise<unknown>>();
 
 vi.mock("sdk", () => ({
-  api: { sendMessage: (...args: unknown[]) => sendMessage(...args) },
+  api: { sendMessage: (payload: SendMessagePayload) => sendMessage(payload) },
 }));
 
 const loadNotifyError = async () => {
@@ -30,7 +35,7 @@ describe("bot error reporting — full details", () => {
     await notifyError("test:context", error);
 
     expect(sendMessage).toHaveBeenCalledTimes(1);
-    const call = sendMessage.mock.calls[0] as [{ chat_id: number; text: string }];
+    const [call] = sendMessage.mock.calls;
     expect(call[0].chat_id).toBe(42);
     expect(call[0].text).toContain("[bot error] test:context");
     expect(call[0].text).toContain("Error: outer failure");
@@ -69,7 +74,7 @@ describe("bot error reporting — full details", () => {
     await notifyError("test:long", error);
 
     expect(sendMessage.mock.calls.length).toBeGreaterThan(1);
-    const texts = sendMessage.mock.calls.map((call) => (call as [{ text: string }])[0].text);
+    const texts = sendMessage.mock.calls.map((call) => call[0].text);
     for (const text of texts) {
       expect(text.length).toBeLessThanOrEqual(4096);
     }
