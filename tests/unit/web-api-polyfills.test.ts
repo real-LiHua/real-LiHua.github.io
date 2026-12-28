@@ -251,6 +251,28 @@ describe("platform fetch", () => {
     expect(new TextDecoder().decode(await readAllBytes(response.body))).toBe("hello stream");
   });
 
+  it("calls iterator.return when an async-iterable body is cancelled", async () => {
+    let returned = false;
+    const response = (await fetchWithResponse({
+      body: {
+        async *[Symbol.asyncIterator]() {
+          try {
+            yield encoder.encode("chunk");
+            yield encoder.encode("more");
+          } finally {
+            returned = true;
+          }
+        },
+      },
+      text: async () => "",
+    })("https://example.com/cancel")) as unknown as { body: ReadableStream<Uint8Array> };
+
+    const reader = response.body.getReader();
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe("chunk");
+    await reader.cancel();
+    expect(returned).toBe(true);
+  });
+
   it("converts a reader-like SDK body into a web stream", async () => {
     const response = (await fetchWithResponse({
       body: { getReader: () => createReader(encoder.encode("reader body")) },

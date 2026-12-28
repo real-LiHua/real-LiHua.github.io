@@ -66,8 +66,8 @@ interface ResponseLike {
 const readableFromAsyncIterable = (body: AsyncIterable<unknown>): ReadableStream<Uint8Array> => {
   const iterator = body[Symbol.asyncIterator]();
   return new ReadableStream<Uint8Array>({
-    cancel() {
-      return iterator.return?.();
+    async cancel() {
+      await iterator.return?.();
     },
     async pull(controller) {
       try {
