@@ -31,18 +31,15 @@ const ownKeys = (value: object): (string | symbol)[] => [
 
 /**
  * 读取属性并在 getter 抛错时保留失败信息。
- * @param {Record<PropertyKey, unknown>} value - 属性所属对象。
+ * @param {object} value - 属性所属对象。
  * @param {string | symbol} key - 属性键。
  * @param {FormatState} state - 序列化状态。
  * @returns {string} 属性值的文本表示。
  */
-const formatProperty = (
-  value: Record<PropertyKey, unknown>,
-  key: string | symbol,
-  state: FormatState,
-): string => {
+const formatProperty = (value: object, key: string | symbol, state: FormatState): string => {
   try {
-    return formatValue(value[key], nextState(state));
+    const property: unknown = Reflect.get(value, key);
+    return formatValue(property, nextState(state));
   } catch (error) {
     return `[unreadable: ${String(error)}]`;
   }
@@ -95,10 +92,7 @@ const formatError = (error: Error, state: FormatState): string => {
   const skip = new Set<PropertyKey>(["name", "message", "stack", "cause"]);
   const extras = ownKeys(error).filter((key) => !skip.has(key));
   if (extras.length > 0) {
-    const entries = extras.map(
-      (key) =>
-        `${String(key)}=${formatProperty(error as Record<PropertyKey, unknown>, key, state)}`,
-    );
+    const entries = extras.map((key) => `${String(key)}=${formatProperty(error, key, state)}`);
     parts.push(`properties: {${entries.join(", ")}}`);
   }
   if ("cause" in error) {
