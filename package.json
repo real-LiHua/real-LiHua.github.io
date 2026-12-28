@@ -67,6 +67,7 @@
     "tw-animate-css": "^1.5.0",
     "typescript": "^6.0.3",
     "web-streams-polyfill": "^4.5.1",
+    "whatwg-url": "^17.3.2",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

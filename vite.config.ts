@@ -246,6 +246,7 @@ export default defineConfig({
         "@xsai/text/internal",
         "abortcontroller-polyfill/dist/abortcontroller-polyfill-only.js",
         "web-streams-polyfill/polyfill",
+        "whatwg-url",
       ],
     },
     entry: ["src/bot/{endpoints,handlers,tasks}/**/*.ts", "src/bot/schema.ts"],
