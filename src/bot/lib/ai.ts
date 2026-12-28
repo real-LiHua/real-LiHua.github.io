@@ -59,8 +59,6 @@ export async function chatCompletion(
 
   const result = await generateText(model, {
     input: messages,
-    maxOutputTokens: opts?.maxTokens,
-    temperature: opts?.temperature ?? 0.7,
   });
 
   if (!result.text) {
