@@ -165,7 +165,7 @@ describe("platform fetch", () => {
   });
 
   it("converts Request objects into url, method, headers and body", async () => {
-    const calls: { init: any }[] = [];
+    const calls: { init: any; input: string }[] = [];
     const fetch = createPlatformFetch(async (input, init) => {
       calls.push({ init, input });
       return { ok: true };

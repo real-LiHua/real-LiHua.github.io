@@ -13,7 +13,7 @@
  * @param {string} value - The text to encode.
  * @returns {Uint8Array} The UTF-8 bytes.
  */
-const utf8Encode = (value: string): Uint8Array => {
+const utf8Encode = (value: string): Uint8Array<ArrayBuffer> => {
   const bytes: number[] = [];
   for (const char of value) {
     const code = char.codePointAt(0)!;
@@ -35,17 +35,17 @@ const utf8Encode = (value: string): Uint8Array => {
   return new Uint8Array(bytes);
 };
 
-const toUint8Array = (input: BufferSource | null | undefined): Uint8Array => {
+const toUint8Array = (input: AllowSharedBufferSource | null | undefined): Uint8Array => {
   if (input == null) {
     return new Uint8Array(0);
   }
   if (input instanceof Uint8Array) {
     return input;
   }
-  if (input instanceof ArrayBuffer) {
-    return new Uint8Array(input);
+  if (ArrayBuffer.isView(input)) {
+    return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
   }
-  return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+  return new Uint8Array(input);
 };
 
 const concat = (a: Uint8Array, b: Uint8Array): Uint8Array => {
@@ -118,7 +118,7 @@ class FormDataPolyfill {
 class HeadersPolyfill {
   private readonly headers = new Map<string, string>();
 
-  constructor(init?: HeadersInit) {
+  constructor(init?: HeadersInit | HeadersPolyfill) {
     if (init instanceof HeadersPolyfill) {
       init.forEach((value, key) => this.set(key, value));
       return;
@@ -197,7 +197,7 @@ class RequestPolyfill {
   private readonly bodyValue: BodyInit | null;
   private bodyConsumed = false;
 
-  constructor(input: string | URL | Request, init?: RequestInit) {
+  constructor(input: string | URL | Request | RequestPolyfill, init?: RequestInit) {
     if (input instanceof RequestPolyfill) {
       this.url = input.url;
       this.method = input.method;
@@ -219,7 +219,7 @@ class RequestPolyfill {
     this.url = input instanceof URL ? input.href : String(input);
     this.method = init?.method ?? "GET";
     this.headers = new HeadersPolyfill(init?.headers);
-    this.signal = init?.signal;
+    this.signal = init?.signal ?? undefined;
     this.bodyValue = (init?.body as BodyInit | null) ?? null;
   }
 
@@ -300,7 +300,7 @@ class RequestPolyfill {
   clone(): RequestPolyfill {
     return new RequestPolyfill(this.url, {
       body: this.bodyValue == null ? undefined : (this.bodyValue as BodyInit),
-      headers: this.headers,
+      headers: [...this.headers],
       method: this.method,
       signal: this.signal,
     });
@@ -326,14 +326,14 @@ class TextDecoderPolyfill {
   readonly encoding = "utf8";
   readonly fatal: boolean;
   readonly ignoreBOM: boolean;
-  private buffer = new Uint8Array(0);
+  private buffer: Uint8Array = new Uint8Array(0);
 
   constructor(_label?: string, options: { fatal?: boolean; ignoreBOM?: boolean } = {}) {
     this.fatal = options.fatal ?? false;
     this.ignoreBOM = options.ignoreBOM ?? false;
   }
 
-  decode(input?: BufferSource | null, options?: { stream?: boolean }): string {
+  decode(input?: AllowSharedBufferSource | null, options?: { stream?: boolean }): string {
     const stream = options?.stream ?? false;
     let bytes = toUint8Array(input);
     if (this.buffer.length > 0) {
@@ -459,7 +459,13 @@ export interface PlatformFetchInit {
 
 export type PlatformFetch = (input: string, init?: PlatformFetchInit) => Promise<unknown>;
 
-const toPlainHeaders = (headers: HeadersInit | undefined): Record<string, string> | undefined => {
+type FetchRequestInit = Omit<RequestInit, "headers"> & {
+  headers?: HeadersInit | HeadersPolyfill;
+};
+
+const toPlainHeaders = (
+  headers: HeadersInit | HeadersPolyfill | undefined,
+): Record<string, string> | undefined => {
   if (headers == null) {
     return undefined;
   }
@@ -476,7 +482,7 @@ const toPlainHeaders = (headers: HeadersInit | undefined): Record<string, string
   return headers as Record<string, string>;
 };
 
-const toPlatformInit = (init: RequestInit | undefined): PlatformFetchInit | undefined => {
+const toPlatformInit = (init: FetchRequestInit | undefined): PlatformFetchInit | undefined => {
   if (init == null) {
     return undefined;
   }
@@ -484,12 +490,15 @@ const toPlatformInit = (init: RequestInit | undefined): PlatformFetchInit | unde
     body: init.body,
     headers: toPlainHeaders(init.headers),
     method: init.method,
-    signal: init.signal,
+    signal: init.signal ?? undefined,
   };
 };
 
 export function createPlatformFetch(sdkFetch: PlatformFetch) {
-  return async (input: RequestInfo | URL, init?: RequestInit): Promise<unknown> => {
+  return async (
+    input: RequestInfo | URL | RequestPolyfill,
+    init?: FetchRequestInit,
+  ): Promise<unknown> => {
     const platformInit = toPlatformInit(init);
     if (typeof input === "string" || input instanceof URL) {
       return sdkFetch(input instanceof URL ? input.href : input, platformInit);
@@ -510,7 +519,7 @@ export function createPlatformFetch(sdkFetch: PlatformFetch) {
 }
 
 export function installWebApis(): void {
-  const globalObject = globalThis as typeof globalThis & Record<string, unknown>;
+  const globalObject = globalThis as unknown as Record<string, unknown>;
   if (globalObject.FormData === undefined) {
     globalObject.FormData = FormDataPolyfill;
   }
