@@ -256,6 +256,8 @@ export default defineConfig({
     outputOptions: {
       chunkFileNames: "lib/[name]-[hash].js",
     },
+    // Avoid Node export conditions pulling `node:buffer` into the tgcloud V8 isolate bundle.
+    platform: "browser",
     target: "baseline-widely-available",
   },
   run: {

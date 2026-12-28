@@ -56,6 +56,81 @@ test("local builds do not resolve or download the font release", async () => {
   assert.equal(requests, 0);
 });
 
+test("a provided release tag downloads assets without calling the GitHub REST API", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
+    requestedUrls = [];
+  const downloadBase = "https://github.com/subframe7536/maple-font/releases/download/v7.9",
+    checksumUrl = `${downloadBase}/MapleMonoNormal-NF-CN.sha256`,
+    archiveUrl = `${downloadBase}/MapleMonoNormal-NF-CN.zip`,
+    responses = new Map([
+      [checksumUrl, () => new Response(`${archiveHash}  ${checksum}\n`)],
+      [archiveUrl, () => new Response(archive)],
+    ]);
+  try {
+    const result = await prepareMapleFont({
+      cacheDir: path.join(directory, "cache"),
+      extractArchive: () => {},
+      fetchImpl: (url) => {
+        requestedUrls.push(url);
+        const makeResponse = responses.get(url);
+        assert.ok(makeResponse, `Unexpected request: ${url}`);
+        return makeResponse();
+      },
+      isGitHubActions: true,
+      outputDir: path.join(directory, "fonts"),
+      releaseTag: "v7.9",
+    });
+    assert.equal(result.status, "prepared");
+    assert.equal(result.tag, "v7.9");
+    assert.equal(result.cached, false);
+    assert.deepEqual(requestedUrls.toSorted(), [checksumUrl, archiveUrl].toSorted());
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
+
+test("an invalid release tag is rejected before making network requests", async () => {
+  await assert.rejects(
+    prepareMapleFont({
+      fetchImpl: () => {
+        throw new Error("invalid tag must not make network requests");
+      },
+      isGitHubActions: true,
+      releaseTag: "v7.9/../../other",
+    }),
+    /Unexpected Maple Font release tag/u,
+  );
+});
+
+test("resolving the latest release sends GITHUB_TOKEN only to api.github.com", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
+    seenAuth = [];
+  const baseFetch = createFetch();
+  try {
+    await prepareMapleFont({
+      cacheDir: path.join(directory, "cache"),
+      extractArchive: () => {},
+      fetchImpl: (url, init) => {
+        seenAuth.push([url, init?.headers?.authorization]);
+        return baseFetch(url);
+      },
+      githubToken: "test-token",
+      isGitHubActions: true,
+      outputDir: path.join(directory, "fonts"),
+      releaseTag: "",
+    });
+    const apiCalls = seenAuth.filter(([url]) => url.startsWith("https://api.github.com/"));
+    const assetCalls = seenAuth.filter(([url]) => !url.startsWith("https://api.github.com/"));
+    assert.deepEqual(apiCalls, [
+      ["https://api.github.com/repos/subframe7536/maple-font/releases/latest", "Bearer test-token"],
+    ]);
+    assert.ok(assetCalls.length >= 2);
+    assert.ok(assetCalls.every(([, auth]) => auth === undefined));
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
+
 test("a font archive with a mismatched release checksum is rejected", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
     mismatchedHash = "0".repeat(64);

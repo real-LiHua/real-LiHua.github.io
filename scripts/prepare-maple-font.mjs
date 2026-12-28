@@ -8,6 +8,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const releaseBaseUrl = "https://api.github.com/repos/subframe7536/maple-font/releases";
+const releaseDownloadBaseUrl = "https://github.com/subframe7536/maple-font/releases/download";
 const archiveName = "MapleMonoNormal-NF-CN.zip";
 const checksumName = "MapleMonoNormal-NF-CN.sha256";
 
@@ -32,13 +33,15 @@ function parseChecksum(text) {
   return (groups.hash ?? "").toLowerCase();
 }
 
-async function request(fetchImpl, url, accept) {
-  const response = await fetchImpl(url, {
-    headers: {
-      accept,
-      "user-agent": "Mozilla/5.0",
-    },
-  });
+async function request(fetchImpl, url, { accept, githubToken } = {}) {
+  const headers = {
+    accept,
+    "user-agent": "Mozilla/5.0",
+  };
+  if (githubToken && url.startsWith("https://api.github.com/")) {
+    headers.authorization = `Bearer ${githubToken}`;
+  }
+  const response = await fetchImpl(url, { headers });
   if (!response.ok) {
     throw new Error(`Font release request failed (${response.status}): ${url}`);
   }
@@ -90,15 +93,13 @@ export async function extractMapleFont(
   }
 }
 
-const resolveReleaseUrl = (releaseTag) =>
-  releaseTag
-    ? `${releaseBaseUrl}/tags/${encodeURIComponent(releaseTag)}`
-    : `${releaseBaseUrl}/latest`;
+const isInvalidRelease = (release) => Boolean(!release.tag_name || release.prerelease);
 
-const isInvalidRelease = (release, releaseTag) =>
-  Boolean(
-    !release.tag_name || release.prerelease || (releaseTag && release.tag_name !== releaseTag),
-  );
+const assertValidTag = (tag) => {
+  if (!/^[\w.-]+$/u.test(tag)) {
+    throw new Error(`Unexpected Maple Font release tag: ${tag}`);
+  }
+};
 
 const validateArchiveAssets = (release) => {
   const { assets } = release,
@@ -108,6 +109,37 @@ const validateArchiveAssets = (release) => {
     throw new Error(`Release ${release.tag_name} is missing ${archiveName} or ${checksumName}`);
   }
   return { archive: archiveAsset, checksum: checksumAsset };
+};
+
+const resolveFontAssets = async ({ fetchImpl, releaseTag, githubToken }) => {
+  if (releaseTag) {
+    // The workflow resolves a stable release tag via authenticated `github-script` first.
+    // Download assets straight from github.com so a shared runner IP's unauthenticated
+    // `api.github.com` rate limit (60 requests/hour) cannot fail the build.
+    assertValidTag(releaseTag);
+    const downloadBaseUrl = `${releaseDownloadBaseUrl}/${encodeURIComponent(releaseTag)}`;
+    return {
+      archiveUrl: `${downloadBaseUrl}/${archiveName}`,
+      checksumUrl: `${downloadBaseUrl}/${checksumName}`,
+      tag: releaseTag,
+    };
+  }
+
+  const releaseResponse = await request(fetchImpl, `${releaseBaseUrl}/latest`, {
+    accept: "application/vnd.github+json",
+    githubToken,
+  });
+  const release = await releaseResponse.json();
+  if (isInvalidRelease(release)) {
+    throw new Error("Could not resolve a stable Maple Font release");
+  }
+  assertValidTag(release.tag_name);
+  const { archive, checksum } = validateArchiveAssets(release);
+  return {
+    archiveUrl: archive.browser_download_url,
+    checksumUrl: checksum.browser_download_url,
+    tag: release.tag_name,
+  };
 };
 
 async function pathExists(filePath) {
@@ -127,8 +159,10 @@ const downloadArchiveIfNeeded = async (fetchImpl, archiveUrl, cachedArchive) => 
     return true;
   }
 
-  const archiveResponse = await request(fetchImpl, archiveUrl, "application/octet-stream"),
-    temporaryArchive = `${cachedArchive}.tmp-${process.pid}`;
+  const archiveResponse = await request(fetchImpl, archiveUrl, {
+    accept: "application/octet-stream",
+  });
+  const temporaryArchive = `${cachedArchive}.tmp-${process.pid}`;
   try {
     if (!archiveResponse.body) {
       throw new Error("Font archive response was empty for release");
@@ -147,6 +181,7 @@ export async function prepareMapleFont({
   cacheDir = ".cache/maple-font",
   outputDir = path.join(cacheDir, "input"),
   releaseTag = process.env.MAPLE_FONT_RELEASE_TAG,
+  githubToken = process.env.GITHUB_TOKEN,
   fetchImpl = globalThis.fetch,
   extractArchive = extractMapleFont,
 } = {}) {
@@ -154,37 +189,23 @@ export async function prepareMapleFont({
     return { status: "skipped" };
   }
 
-  const releaseUrl = resolveReleaseUrl(releaseTag),
-    releaseResponse = await request(fetchImpl, releaseUrl, "application/vnd.github+json"),
-    release = await releaseResponse.json();
-  if (isInvalidRelease(release, releaseTag)) {
-    throw new Error("Could not resolve a stable Maple Font release");
-  }
-  if (!/^[\w.-]+$/u.test(release.tag_name)) {
-    throw new Error(`Unexpected Maple Font release tag: ${release.tag_name}`);
-  }
-
-  const { archive: archiveAsset, checksum: checksumAsset } = validateArchiveAssets(release);
-
-  const checksumResponse = await request(
+  const { tag, archiveUrl, checksumUrl } = await resolveFontAssets({
     fetchImpl,
-    checksumAsset.browser_download_url,
-    "text/plain",
-  );
+    githubToken,
+    releaseTag,
+  });
+
+  const checksumResponse = await request(fetchImpl, checksumUrl, { accept: "text/plain" });
   const expectedHash = parseChecksum(await checksumResponse.text());
-  const releaseCacheDir = path.join(cacheDir, release.tag_name);
+  const releaseCacheDir = path.join(cacheDir, tag);
   const cachedArchive = path.join(releaseCacheDir, archiveName);
   await io.mkdirP(releaseCacheDir);
 
-  const cached = await downloadArchiveIfNeeded(
-    fetchImpl,
-    archiveAsset.browser_download_url,
-    cachedArchive,
-  );
+  const cached = await downloadArchiveIfNeeded(fetchImpl, archiveUrl, cachedArchive);
 
   const actualHash = await hashFile(cachedArchive);
   if (actualHash !== expectedHash) {
-    throw new Error(`SHA-256 checksum mismatch for ${archiveName} in release ${release.tag_name}`);
+    throw new Error(`SHA-256 checksum mismatch for ${archiveName} in release ${tag}`);
   }
 
   await extractArchive(cachedArchive, outputDir);
@@ -193,7 +214,7 @@ export async function prepareMapleFont({
     cached,
     outputDir,
     status: "prepared",
-    tag: release.tag_name,
+    tag,
   };
 }
 
