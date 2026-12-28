@@ -1,6 +1,7 @@
 import { api, db } from "sdk";
 
 import { comments } from "../schema.js";
+import { logAIMessages } from "../lib/admin-log.js";
 import { findNotificationMessage } from "../lib/notification-message.js";
 import { notifyError } from "../lib/notify-error.js";
 import {
@@ -244,6 +245,7 @@ async function handleAIConversation(
 
   let answer: string;
   try {
+    await logAIMessages("ai request", chatId, tgUserId, messages);
     answer = await chatCompletion(messages);
   } catch (error) {
     await notifyError("handlers/message:ai", error);
