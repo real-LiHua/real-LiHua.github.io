@@ -238,15 +238,22 @@ export default defineConfig({
   },
   pack: {
     deps: {
-      alwaysBundle: ["./lib/**", "js-base64"],
+      alwaysBundle: [
+        "./lib/**",
+        "js-base64",
+	"@xsai/text",
+	"@xsai/text-chat",
+        "@xsai/text/internal",
+      ],
     },
     entry: ["src/bot/{endpoints,handlers,tasks}/**/*.ts", "src/bot/schema.ts"],
     fixedExtension: false,
     minify: true,
     outDir: "tgcloud",
     outputOptions: {
-      chunkFileNames: "lib/[hash].js",
+      chunkFileNames: "lib/[name]-[hash].js",
     },
+    target: "baseline-widely-available",
   },
   run: {
     tasks: {

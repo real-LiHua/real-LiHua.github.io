@@ -75,3 +75,35 @@ export const notificationMessages = table(
     msgIdx: index("idx_notification_messages_msg").on(columns.messageId, columns.chatId),
   }),
 );
+
+// AI 对话机器人：每 (chat_id, tg_user_id) 一条活跃会话，滚动保留最近历史。
+export const aiConversations = table(
+  "ai_conversations",
+  {
+    chatId: integer("chat_id").notNull(),
+    createdAt: integer("created_at").notNull(),
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    messages: text("messages").notNull().default("[]"),
+    model: text("model").notNull().default("gpt-4o-mini"),
+    tgUserId: integer("tg_user_id").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (columns) => ({
+    chatUserIdx: index("idx_ai_conversations_chat_user").on(columns.chatId, columns.tgUserId),
+  }),
+);
+
+// AI 每日配额：按 UTC 日期统计每用户调用次数。
+export const aiUsage = table(
+  "ai_usage",
+  {
+    count: integer("count").notNull().default(0),
+    // "YYYY-MM-DD"（UTC）
+    date: text("date").notNull(),
+    tgUserId: integer("tg_user_id").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (columns) => ({
+    userDateIdx: index("idx_ai_usage_user_date").on(columns.tgUserId, columns.date),
+  }),
+);

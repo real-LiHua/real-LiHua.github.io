@@ -157,9 +157,17 @@ jobs:
           SITE_URL: ${{ steps.telegram-site.outputs.url }}
           TELEGRAM_BUILD: "true"
           TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
-          ADMIN_CHAT_ID: ${{ vars.ADMIN_CHAT_ID }}
+          TSDOWN_ADMIN_CHAT_ID: ${{ vars.ADMIN_CHAT_ID }}
+          TSDOWN_OPENAI_API_KEY: ${{ secrets.TSDOWN_OPENAI_API_KEY }}
+          TSDOWN_OPENAI_BASE_URL: ${{ vars.TSDOWN_OPENAI_BASE_URL }}
+          TSDOWN_OPENAI_MODEL: ${{ vars.TSDOWN_OPENAI_MODEL }}
         run: |
-          echo TSDOWN_ADMIN_CHAT_ID=$ADMIN_CHAT_ID >> .env.local
+          {
+            echo "TSDOWN_ADMIN_CHAT_ID=${TSDOWN_ADMIN_CHAT_ID}"
+            echo "TSDOWN_OPENAI_API_KEY=${TSDOWN_OPENAI_API_KEY}"
+            echo "TSDOWN_OPENAI_BASE_URL=${TSDOWN_OPENAI_BASE_URL}"
+            echo "TSDOWN_OPENAI_MODEL=${TSDOWN_OPENAI_MODEL}"
+          } > .env.local
           vp run deploy
 
   codeberg:

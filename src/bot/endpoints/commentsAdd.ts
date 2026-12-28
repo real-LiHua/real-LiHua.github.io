@@ -1,7 +1,7 @@
 import { EndpointError, db, api } from "sdk";
 import { eq } from "sdk/db";
 
-import { toBase64Url } from "../lib/base64-url.js";
+import { Base64 } from "js-base64";
 import { isValidCommentSlug } from "../lib/comment-slug.js";
 import { comments } from "../schema.js";
 import { isNotificationEnabled } from "../lib/notification-settings.js";
@@ -10,6 +10,9 @@ import { notifyError } from "../lib/notify-error.js";
 
 const MAX_BODY_LENGTH = 1000,
   MILLISECONDS_PER_SECOND = 1000;
+
+/** Encodes a string as unpadded base64url over its UTF-8 bytes. */
+const toBase64Url = (value: string): string => Base64.encodeURL(value);
 
 const isUserRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;

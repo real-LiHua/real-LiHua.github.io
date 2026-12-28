@@ -3,6 +3,15 @@ import { api, db } from "sdk";
 import { comments } from "../schema.js";
 import { findNotificationMessage } from "../lib/notification-message.js";
 import { notifyError } from "../lib/notify-error.js";
+import {
+  chatCompletion,
+  getConversation,
+  isAIEnabled,
+  saveConversation,
+  setAIEnabled,
+  systemPrompt,
+  truncateMessages,
+} from "../lib/ai.js";
 
 const NOW_SECONDS = () => Math.floor(Date.now() / 1000);
 
@@ -24,22 +33,24 @@ interface TelegramMessage {
   };
 }
 
+const BOT_COMMAND_RE =
+  /^\/(?<command>[a-z0-9_]+)(?:@(?<username>[A-Za-z0-9_]+))?(?:\s+(?<args>[\s\S]*))?$/iu;
+
 const nicknameOf = (user: unknown): string => {
   if (!user || typeof user !== "object") {
     return "未知用户";
   }
-  const u = user as TelegramUser;
-  const first = typeof u.first_name === "string" ? u.first_name.trim() : "";
-  const last = typeof u.last_name === "string" ? u.last_name.trim() : "";
-  const full = [first, last].filter(Boolean).join(" ").trim();
+  const tgUser = user as TelegramUser;
+  const full = [tgUser.first_name, tgUser.last_name]
+    .filter((part): part is string => typeof part === "string" && part.trim() !== "")
+    .map((part) => part.trim())
+    .join(" ")
+    .trim();
   if (full !== "") {
     return full;
   }
-  const username = typeof u.username === "string" ? u.username.trim() : "";
-  if (username !== "") {
-    return `@${username}`;
-  }
-  return "未知用户";
+  const username = typeof tgUser.username === "string" ? tgUser.username.trim() : "";
+  return username === "" ? "未知用户" : `@${username}`;
 };
 
 const normalizeBody = (value: unknown): string | null => {
@@ -53,65 +64,182 @@ const normalizeBody = (value: unknown): string | null => {
   return trimmed;
 };
 
-/** 处理用户对机器人通知消息的回复，将其转换为评论回复。 */
+const parseBotCommand = (
+  text: string,
+): { args: string; command: string } | { ignored: true } | null => {
+  const match = BOT_COMMAND_RE.exec(text.trim());
+  if (!match?.groups) {
+    return null;
+  }
+  const username = match.groups.username?.toLowerCase();
+  if (username && username !== "li_hua_bot") {
+    return { ignored: true };
+  }
+  return {
+    args: (match.groups.args ?? "").trim(),
+    command: (match.groups.command ?? "").toLowerCase(),
+  };
+};
+
+const reply = async (chatId: number, text: string): Promise<void> => {
+  await api.sendMessage({ chat_id: chatId, text: text.slice(0, 4096) });
+};
+
+async function handleCommentReply(message: TelegramMessage, chatId: number): Promise<boolean> {
+  const replyToMessageId = message.reply_to_message?.message_id;
+  if (typeof replyToMessageId !== "number" || !message.from) {
+    return false;
+  }
+
+  const notification = await findNotificationMessage(chatId, replyToMessageId);
+  if (!notification) {
+    return false;
+  }
+  if (notification.tgUserId !== message.from.id || notification.type !== "comment_reply") {
+    return true;
+  }
+
+  const body = normalizeBody(message.text);
+  if (body === null) {
+    return true;
+  }
+
+  const nickname = nicknameOf(message.from);
+  await db.insert(comments).values({
+    authorLogin: nickname,
+    body,
+    createdAt: NOW_SECONDS(),
+    nickname,
+    parentId: notification.commentId,
+    slug: notification.slug,
+    tgUserId: message.from.id,
+  });
+
+  try {
+    await reply(chatId, "✅ 已发布你的回复。");
+  } catch {
+    // 忽略确认消息失败
+  }
+  return true;
+}
+
+/** 处理用户对机器人通知消息的回复；未命中时走私聊 AI 对话。 */
 export default async function handleMessage(message: TelegramMessage): Promise<void> {
   try {
-    const replyTo = message?.reply_to_message;
-    const replyToMessageId = replyTo?.message_id;
-    const chatId = message?.chat?.id ?? replyTo?.chat?.id;
-
-    if (
-      typeof replyToMessageId !== "number" ||
-      typeof chatId !== "number" ||
-      typeof message?.from?.id !== "number"
-    ) {
+    const chatId = message.chat?.id;
+    const tgUserId = message.from?.id;
+    if (typeof chatId !== "number" || typeof tgUserId !== "number") {
       return;
     }
 
-    const notification = await findNotificationMessage(chatId, replyToMessageId);
-    if (!notification) {
+    if (await handleCommentReply(message, chatId)) {
       return;
     }
 
-    // 只允许通知接收者本人回复
-    if (notification.tgUserId !== message.from.id) {
-      return;
-    }
-
-    // 仅处理评论回复类型的通知（未来其他类型可在此分支扩展）
-    if (notification.type !== "comment_reply") {
-      return;
-    }
-
-    const body = normalizeBody(message.text);
-    if (body === null) {
-      return;
-    }
-
-    const replierId = message.from.id;
-    const nickname = nicknameOf(message.from);
-
-    // 插入回复评论
-    await db.insert(comments).values({
-      authorLogin: nickname,
-      body,
-      createdAt: NOW_SECONDS(),
-      nickname,
-      parentId: notification.commentId,
-      slug: notification.slug,
-      tgUserId: replierId,
-    });
-
-    // 给用户一个确认消息
-    try {
-      await api.sendMessage({
-        chat_id: chatId,
-        text: "✅ 已发布你的回复。",
-      });
-    } catch {
-      // 忽略确认消息失败
-    }
+    await handleAIConversation(message, chatId, tgUserId);
   } catch (error) {
     await notifyError("handlers/message", error);
   }
+}
+
+const HELP_TEXT =
+  "可用命令：\n/ai on — 开启 AI 对话\n/ai off — 关闭 AI 对话\n/ai clear — 清空对话历史\n直接发消息即可与 AI 对话。";
+
+async function handleCommand(
+  command: { args: string; command: string },
+  chatId: number,
+  tgUserId: number,
+): Promise<boolean> {
+  const { args, command: name } = command;
+  if (name === "help" && args === "") {
+    await reply(chatId, HELP_TEXT);
+    return true;
+  }
+  if (name !== "ai") {
+    return false;
+  }
+
+  switch (args.toLowerCase()) {
+    case "on": {
+      await setAIEnabled(tgUserId, true);
+      await reply(chatId, "✅ 已开启 AI 对话。");
+      return true;
+    }
+    case "off": {
+      await setAIEnabled(tgUserId, false);
+      await reply(chatId, "✅ 已关闭 AI 对话。");
+      return true;
+    }
+    case "clear": {
+      await saveConversation(chatId, tgUserId, []);
+      await reply(chatId, "✅ 已清空对话历史。");
+      return true;
+    }
+    case "help":
+    case "": {
+      await reply(chatId, HELP_TEXT);
+      return true;
+    }
+    default: {
+      await reply(chatId, `未知命令：/ai ${args}\n\n${HELP_TEXT}`);
+      return true;
+    }
+  }
+}
+
+/** 处理私聊中的 AI 对话（含命令与模型调用）。 */
+/**
+ * 处理私聊 AI 对话。
+ * @param message - Telegram 消息。
+ * @param chatId - 会话 ID。
+ * @param tgUserId - 用户 ID。
+ */
+async function handleAIConversation(
+  message: TelegramMessage,
+  chatId: number,
+  tgUserId: number,
+): Promise<void> {
+  if (message.chat?.type !== "private") {
+    return;
+  }
+
+  const body = normalizeBody(message.text);
+  if (body === null) {
+    return;
+  }
+
+  const command = parseBotCommand(body);
+  if (command) {
+    if ("ignored" in command) {
+      return;
+    }
+    await handleCommand(command, chatId, tgUserId);
+    return;
+  }
+
+  if (!(await isAIEnabled(tgUserId))) {
+    return;
+  }
+
+  const history = await getConversation(chatId, tgUserId);
+  const messages = truncateMessages([
+    { content: systemPrompt(), role: "system" },
+    ...history,
+    { content: body, role: "user" },
+  ]);
+
+  let answer: string;
+  try {
+    answer = await chatCompletion(messages);
+  } catch {
+    await reply(chatId, "❌ 暂时不可用，稍后再试。");
+    return;
+  }
+
+  await saveConversation(chatId, tgUserId, [
+    ...history,
+    { content: body, role: "user" },
+    { content: answer, role: "assistant" },
+  ]);
+  await reply(chatId, answer);
 }

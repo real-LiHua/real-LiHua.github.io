@@ -322,13 +322,6 @@
       "source": "github/awesome-copilot",
       "sourceType": "github"
     },
-    "committing-with-commitlint": {
-      "commit": "199ea5ee5cdc8405a369a0b53beb79d0b9037313",
-      "computedHash": "9853ebef29d5159fb6363b76da6f4909ad27c02346bd18ef467a555d5607889f",
-      "skillPath": "skills/committing-with-commitlint/SKILL.md",
-      "source": "conventional-changelog/commitlint",
-      "sourceType": "github"
-    },
     "context-map": {
       "commit": "ecb02268b515947916b88e818aa253de7cab48e0",
       "computedHash": "71353664b0a0e252f45f88df7fa3805de7e4ee78cf49471cc69835f8e3faeb62",
