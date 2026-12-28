@@ -241,8 +241,8 @@ export default defineConfig({
       alwaysBundle: [
         "./lib/**",
         "js-base64",
-	"@xsai/text",
-	"@xsai/text-chat",
+        "@xsai/text",
+        "@xsai/text-chat",
         "@xsai/text/internal",
       ],
     },
@@ -267,7 +267,7 @@ export default defineConfig({
       },
       deploy: {
         cache: false,
-        command: "tgcloud push --force && tgcloud migrate --yes",
+        command: "tgcloud push --force && tgcloud migrate --yes --local",
         dependsOn: ["build", "pack"],
       },
       dev: {
