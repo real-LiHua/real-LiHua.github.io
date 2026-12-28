@@ -272,7 +272,7 @@ export default defineConfig({
       },
       deploy: {
         cache: false,
-        command: "tgcloud push --force && tgcloud migrate --yes --local",
+        command: "node scripts/tgcloud-push.mjs push --force && tgcloud migrate --yes --local",
         dependsOn: ["build", "pack"],
       },
       dev: {
