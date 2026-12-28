@@ -25,6 +25,43 @@ const collectText = async (stream: ReadableStream<string>): Promise<string> => {
   return chunks.join("");
 };
 
+const readAllBytes = async (stream: ReadableStream<Uint8Array>): Promise<Uint8Array> => {
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    chunks.push(value);
+  }
+  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return out;
+};
+
+const fetchWithResponse = (response: unknown) => createPlatformFetch(async () => response);
+
+const createReader = (payload: Uint8Array) => {
+  let remaining = payload;
+  return {
+    cancel: async () => {},
+    read: async (): Promise<{ done: boolean; value?: Uint8Array }> => {
+      if (remaining.byteLength === 0) {
+        return { done: true, value: undefined };
+      }
+      const value = remaining;
+      remaining = new Uint8Array(0);
+      return { done: false, value };
+    },
+  };
+};
+
 describe("form data", () => {
   it("stores and reads string entries", () => {
     const form = new FormDataPolyfill();
@@ -196,6 +233,54 @@ describe("platform fetch", () => {
     await fetch("https://example.com/z", { headers: new HeadersPolyfill({ "x-a": "1" }) });
 
     expect(calls[0]?.init.headers).toStrictEqual({ "x-a": "1" });
+  });
+
+  it("converts an async-iterable SDK body into a web stream", async () => {
+    const payload = encoder.encode("hello stream");
+    const response = (await fetchWithResponse({
+      body: {
+        async *[Symbol.asyncIterator]() {
+          yield payload.subarray(0, 5);
+          yield payload.subarray(5);
+        },
+      },
+      text: async () => "",
+    })("https://example.com/x")) as unknown as { body: ReadableStream<Uint8Array> };
+
+    expect(response.body.pipeThrough).toBeTypeOf("function");
+    expect(new TextDecoder().decode(await readAllBytes(response.body))).toBe("hello stream");
+  });
+
+  it("converts a reader-like SDK body into a web stream", async () => {
+    const response = (await fetchWithResponse({
+      body: { getReader: () => createReader(encoder.encode("reader body")) },
+      text: async () => "",
+    })("https://example.com/w")) as unknown as { body: ReadableStream<Uint8Array> };
+
+    expect(new TextDecoder().decode(await readAllBytes(response.body))).toBe("reader body");
+  });
+
+  it("falls back to text when the SDK body is null", async () => {
+    const response = (await fetchWithResponse({
+      body: null,
+      text: async () => "hello text",
+    })("https://example.com/y")) as unknown as { body: ReadableStream<Uint8Array> };
+
+    expect(new TextDecoder().decode(await readAllBytes(response.body))).toBe("hello text");
+  });
+
+  it("keeps a web ReadableStream body as-is", async () => {
+    const original = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode("keep"));
+        controller.close();
+      },
+    });
+    const response = (await fetchWithResponse({ body: original, text: async () => "" })(
+      "https://example.com/z",
+    )) as unknown as { body: ReadableStream<Uint8Array> };
+
+    expect(response.body).toBe(original);
   });
 });
 

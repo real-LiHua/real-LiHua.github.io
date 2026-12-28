@@ -6,6 +6,7 @@
  * touches. Everything here is installed only when the global is missing, so a
  * native implementation is never replaced.
  */
+import { adaptSdkResponse } from "./sdk-fetch-adapter.js";
 
 /**
  * Encodes a string as UTF-8 without relying on TextEncoder.
@@ -501,7 +502,9 @@ export function createPlatformFetch(sdkFetch: PlatformFetch) {
   ): Promise<unknown> => {
     const platformInit = toPlatformInit(init);
     if (typeof input === "string" || input instanceof URL) {
-      return sdkFetch(input instanceof URL ? input.href : input, platformInit);
+      return adaptSdkResponse(
+        await sdkFetch(input instanceof URL ? input.href : input, platformInit),
+      );
     }
     const request = input as Request;
     const headers: Record<string, string> = {};
@@ -509,12 +512,14 @@ export function createPlatformFetch(sdkFetch: PlatformFetch) {
       headers[key] = value;
     });
     const body = request.body === null ? undefined : await request.text();
-    return sdkFetch(request.url, {
-      body,
-      headers,
-      method: request.method,
-      signal: request.signal,
-    });
+    return adaptSdkResponse(
+      await sdkFetch(request.url, {
+        body,
+        headers,
+        method: request.method,
+        signal: request.signal,
+      }),
+    );
   };
 }
 
