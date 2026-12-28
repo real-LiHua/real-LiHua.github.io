@@ -84,6 +84,7 @@ export const truncateMessages = (
   const otherMessages = messages.filter((message) => message.role !== "system");
   let total = systemMessages.reduce((sum, message) => sum + estimateTokens(message.content), 0);
   const result: AIMessage[] = [...systemMessages];
+  const selected: AIMessage[] = [];
   for (let index = otherMessages.length - 1; index >= 0; index -= 1) {
     const message = otherMessages[index];
     const tokens = estimateTokens(message.content);
@@ -91,9 +92,9 @@ export const truncateMessages = (
       break;
     }
     total += tokens;
-    result.unshift(message);
+    selected.unshift(message);
   }
-  return result;
+  return [...result, ...selected];
 };
 
 /**
