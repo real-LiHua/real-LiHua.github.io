@@ -123,7 +123,12 @@ async function handleCommentReply(message: TelegramMessage, chatId: number): Pro
   return true;
 }
 
-const IGNORED_TG_USER_IDS = new Set([107_550_100, 889_839_684]);
+const IGNORED_TG_USER_IDS = new Set([
+  107_550_100,
+  889_839_684,
+  8134529408, // @Li_Hua_bot（生产环境）— 忽略测试环境 bot 的消息
+  7527776928, // @Li_Hua_Test_bot（测试环境）— 忽略生产环境 bot 的消息
+]);
 
 /**
  * 处理用户对机器人通知消息的回复；未命中时走私聊 AI 对话。
