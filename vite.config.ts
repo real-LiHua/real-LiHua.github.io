@@ -244,6 +244,7 @@ export default defineConfig({
         "@xsai/text",
         "@xsai/text-chat",
         "@xsai/text/internal",
+        "abortcontroller-polyfill/dist/abortcontroller-polyfill-only.js",
       ],
     },
     entry: ["src/bot/{endpoints,handlers,tasks}/**/*.ts", "src/bot/schema.ts"],

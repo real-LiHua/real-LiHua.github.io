@@ -1,8 +1,12 @@
 /**
- * tgcloud 运行时（V8 isolate）缺少 Web Streams 的 TransformStream，
- * 但 @xsai/text 在模块顶层定义 withEventTarget() 时引用了它。
- * 这里提供当前依赖路径所需的最小 polyfill。
+ * The tgcloud 运行时（V8 isolate）缺少 Web Streams 的 TransformStream、
+ * 以及 AbortController / AbortSignal，但 @xsai/text 内部会用到它们。
+ * AbortController / AbortSignal 由 abortcontroller-polyfill 提供，
+ * TransformStream 由这里提供最小 polyfill。
  */
+import "./global-shim.js";
+import "abortcontroller-polyfill/dist/abortcontroller-polyfill-only.js";
+
 interface PolyfillController<Output> {
   enqueue: (chunk: Output) => void;
   error: (reason?: unknown) => void;
