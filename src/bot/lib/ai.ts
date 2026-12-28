@@ -179,9 +179,6 @@ export const isAIEnabled = async (tgUserId: number): Promise<boolean> => {
  * @param enabled - 是否开启。
  */
 export const setAIEnabled = async (tgUserId: number, enabled: boolean): Promise<void> => {
-  if (enabled) {
-    await cache.delete(disabledCacheKey(tgUserId));
-    return;
-  }
-  await cache.set(disabledCacheKey(tgUserId), true, { ttl: 86_400 * 30 });
+  // cache.delete 未在本地 sdk 类型中声明；写入 false 等价于“未禁用”。
+  await cache.set(disabledCacheKey(tgUserId), !enabled, { ttl: 86_400 * 30 });
 };
