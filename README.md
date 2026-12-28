@@ -112,7 +112,7 @@ The `tgcloud/` directory contains the Telegram Mini App bot project (`tgcloud.js
 
 ## Deploy
 
-Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). The workflow builds the site, deploys the `tgcloud/` Mini App project (`vpx tgcloud push --force`, configured by `tgcloud.jsonc`, requires the `TGCLOUD_TOKEN` secret), publishes to GitHub Pages, and mirrors to Codeberg. The build reads `SITE_URL` for the canonical URL. It defaults to `https://real-lihua.github.io`; the mirror sets it to `https://lihua.codeberg.page`.
+Pushes to `main` run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). The workflow builds the site, deploys the `tgcloud/` Mini App project (`tgcloud push --force` wrapped by `scripts/tgcloud-push.mjs` for bounded retry on transient platform errors, configured by `tgcloud.jsonc`, requires the `TGCLOUD_TOKEN` secret), publishes to GitHub Pages, and mirrors to Codeberg. The build reads `SITE_URL` for the canonical URL. It defaults to `https://real-lihua.github.io`; the mirror sets it to `https://lihua.codeberg.page`.
 
 ## Development
 
