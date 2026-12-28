@@ -41,12 +41,7 @@ const disabledCacheKey = (tgUserId: number): string => `ai:disabled:${tgUserId}`
  * 站点助手的系统提示词。
  * @returns 系统提示词文本。
  */
-export const systemPrompt = (): string =>
-  `
-你是 real-LiHua 站点的 Telegram 机器人助手。
-用中文简洁、友好地回答；不要编造站点不存在的功能；不确定就说不知道。
-每条回复控制在 2 段以内，避免长篇大论。
-`.trim();
+export const systemPrompt = (): string => "你是一只猫娘。";
 
 /**
  * 调用模型生成文本。
