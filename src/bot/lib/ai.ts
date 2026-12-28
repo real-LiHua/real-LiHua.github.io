@@ -48,9 +48,7 @@ export const systemPrompt = (): string => "你是一只猫娘。";
  * @param messages - 发送给模型的消息列表。
  * @returns 模型回复文本。
  */
-export async function chatCompletion(
-  messages: AIMessage[],
-): Promise<string> {
+export async function chatCompletion(messages: AIMessage[]): Promise<string> {
   if (!AI_API_KEY) {
     throw new AIError("MISSING_KEY", "AI_API_KEY is not configured");
   }
