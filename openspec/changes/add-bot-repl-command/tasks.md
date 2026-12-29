@@ -13,4 +13,4 @@
 
 ## 3. Validation
 
-- [x] 3.1 Run `openspec validate add-bot-repl-command --strict`, `vp check`, `vpr lint`, `vp pack`, and `vp test tests/unit/bot-repl.test.ts tests/unit/bot-error-reporting.test.ts tests/unit/admin-log.test.ts`; all pass except a pre-existing formatting issue in `src/lib/icons.ts` reported by `vp check`
+- [x] 3.1 Run `openspec validate add-bot-repl-command --strict` (valid), `vp check`, `vpr lint`, `vpr pack`, and `vp test tests/unit/bot-repl.test.ts tests/unit/bot-error-reporting.test.ts tests/unit/admin-log.test.ts` (20 passed). `vpr pack` builds 15 files (1.33 MB) with `sdk`/`sdk/db` external and the QuickJS subpaths bundled, with no unresolved imports. Remaining repo-wide issues are pre-existing and unrelated: `vp check`/`vpr lint` report `id-length` on `get` in the unmodified `src/bot/sdk.d.ts`, and the full unit suite has 3 failures in `design-tokens`, `prerender`, and `webmcp-client-patch`.

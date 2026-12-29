@@ -34,6 +34,7 @@
     "@base-ui/react": "^1.10.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@giscus/react": "^3.1.0",
+    "@jitl/quickjs-singlefile-browser-release-sync": "0.32.0",
     "@orama/orama": "^3.1.18",
     "@orama/plugin-astro": "^3.1.18",
     "@orama/stopwords": "^3.1.18",
@@ -60,6 +61,7 @@
     "lucide-react": "^1.96.0",
     "marked": "^18.4.4",
     "mdast-util-to-string": "^4.0.0",
+    "quickjs-emscripten-core": "0.32.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "satteri": "^0.10.5",
@@ -74,6 +76,7 @@
   "devDependencies": {
     "@actions/io": "^3.0.2",
     "@actions/tool-cache": "^4.0.0",
+    "@arethetypeswrong/core": "^0.18.5",
     "@astrojs/check": "^0.9.12",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",

@@ -59,14 +59,14 @@ The bot MUST send the serialized result to the chat configured by `TSDOWN_ADMIN_
 
 ### Requirement: Script error handling
 
-When script compilation or execution fails (including a runtime refusal of dynamic code generation), the bot MUST reply with a concise error in the originating chat and MUST report full error details to `TSDOWN_ADMIN_CHAT_ID` through the existing error reporter.
+When script compilation or execution fails (including runtime errors thrown by the script or by an awaited SDK call), the bot MUST reply with a concise error in the originating chat and MUST report full error details to `TSDOWN_ADMIN_CHAT_ID` through the existing error reporter.
 
 #### Scenario: Script throws an error
 
 - **WHEN** admin sends `/repl throw new Error("boom")`
 - **THEN** the originating chat receives a concise failure reply and the admin chat receives the full error report containing `boom`
 
-#### Scenario: Runtime forbids dynamic code generation
+#### Scenario: Awaited SDK call rejects
 
-- **WHEN** the runtime rejects async function compilation with an `EvalError`
-- **THEN** the originating chat receives a concise failure reply and the admin chat receives the full `EvalError` report
+- **WHEN** admin sends `/repl await api.sendMessage({ chat_id: 1, text: "x" })` and the API call rejects
+- **THEN** the originating chat receives a concise failure reply and the admin chat receives the full report containing the API error

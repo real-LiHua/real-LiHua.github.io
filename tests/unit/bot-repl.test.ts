@@ -19,6 +19,10 @@ vi.mock("sdk", () => ({
   kv: { get: vi.fn<() => Promise<unknown>>() },
   tasks: { enqueue: vi.fn<() => Promise<void>>() },
 }));
+vi.mock("sdk/db", () => ({
+  and: vi.fn<() => unknown>(),
+  eq: vi.fn<() => unknown>(),
+}));
 vi.mock("../../src/bot/schema.js", () => ({ comments: {} }));
 vi.mock("../../src/bot/lib/ai.js", () => ({}));
 vi.mock("../../src/bot/lib/notification-message.js", () => ({
