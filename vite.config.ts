@@ -263,10 +263,13 @@ export default defineConfig({
     outputOptions: {
       chunkFileNames: "lib/[name]-[hash].js",
       codeSplitting: {
+        maxSize: 1_048_576,
         groups: [
           {
-            name: "main",
-            test: () => true,
+            name: "quickjs",
+            test: (id: string) =>
+              id.includes("@jitl/quickjs-singlefile-browser-release-sync") ||
+              id.includes("quickjs-emscripten-core"),
             maxSize: 1_048_576,
           },
         ],
