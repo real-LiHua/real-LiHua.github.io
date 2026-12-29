@@ -4,6 +4,7 @@ import { comments } from "../schema.js";
 import { logAIMessages } from "../lib/admin-log.js";
 import { findNotificationMessage } from "../lib/notification-message.js";
 import { notifyError } from "../lib/notify-error.js";
+import { runRepl } from "../lib/repl.js";
 import {
   chatCompletion,
   getConversation,
@@ -15,6 +16,7 @@ import {
 } from "../lib/ai.js";
 
 const NOW_SECONDS = () => Math.floor(Date.now() / 1000);
+const ADMIN_CHAT_ID = Number(import.meta.env.TSDOWN_ADMIN_CHAT_ID);
 
 interface TelegramUser {
   id: number;
@@ -151,6 +153,10 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
       return;
     }
 
+    if (await handleReplCommand(message, chatId, tgUserId)) {
+      return;
+    }
+
     await handleAIConversation(message, chatId, tgUserId);
   } catch (error) {
     await notifyError("handlers/message", error);
@@ -159,6 +165,31 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
 
 const HELP_TEXT =
   "可用命令：\n/ai on — 开启 AI 对话\n/ai off — 关闭 AI 对话\n/ai clear — 清空对话历史\n直接发消息即可与 AI 对话。";
+
+const REPL_USAGE = "用法：/repl <js 代码>，例如 /repl await api.getMe()";
+
+async function handleReplCommand(
+  message: TelegramMessage,
+  chatId: number,
+  tgUserId: number,
+): Promise<boolean> {
+  const parsed = parseBotCommand(typeof message.text === "string" ? message.text.trim() : "");
+  if (!parsed || "ignored" in parsed || parsed.command !== "repl") {
+    return false;
+  }
+  const isAdmin =
+    Number.isFinite(ADMIN_CHAT_ID) && ADMIN_CHAT_ID !== 0 && tgUserId === ADMIN_CHAT_ID;
+  if (!isAdmin) {
+    await reply(chatId, "❌ 无权限使用 /repl。");
+    return true;
+  }
+  if (parsed.args === "") {
+    await reply(ADMIN_CHAT_ID, REPL_USAGE);
+    return true;
+  }
+  await runRepl({ code: parsed.args, chatId, tgUserId, message });
+  return true;
+}
 
 async function handleCommand(
   command: { args: string; command: string },

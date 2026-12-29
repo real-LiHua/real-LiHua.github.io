@@ -6,7 +6,7 @@ import { notifyError } from "./notify-error.js";
 const ADMIN_CHAT_ID = Number(import.meta.env.TSDOWN_ADMIN_CHAT_ID);
 const MAX_MESSAGE_LENGTH = 4096;
 
-const chunkText = (text: string, limit: number): string[] => {
+export const chunkText = (text: string, limit: number): string[] => {
   const chunks: string[] = [];
   let offset = 0;
   while (offset < text.length) {
