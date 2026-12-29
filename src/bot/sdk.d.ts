@@ -189,6 +189,8 @@ declare module "sdk" {
 
   export const cache: Cache;
 
+  export const kv: Cache;
+
   export interface Tasks {
     enqueue: (
       name: string,
