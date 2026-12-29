@@ -35,12 +35,12 @@ const AsyncFunctionCtor = Object.getPrototypeOf(async function asyncFunctionPlac
 const compileRepl = (code: string): AsyncFunction => {
   const expression = code.replace(/;\s*$/u, "");
   try {
-    return AsyncFunctionCtor(...REPL_PARAMETERS, `return (${expression});`);
+    return new AsyncFunctionCtor(...REPL_PARAMETERS, `return (${expression});`);
   } catch (error) {
     if (!(error instanceof SyntaxError)) {
       throw error;
     }
-    return AsyncFunctionCtor(...REPL_PARAMETERS, code);
+    return new AsyncFunctionCtor(...REPL_PARAMETERS, code);
   }
 };
 
