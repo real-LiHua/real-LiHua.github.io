@@ -6,9 +6,8 @@ import {
   shouldInterruptAfterDeadline,
   type QuickJSContext,
   type QuickJSHandle,
-  type VmCallResult,
 } from "quickjs-emscripten-core";
-import { api, cache, db, fetch, kv, tasks } from "sdk";
+import { api, cache, fetch, kv, tasks } from "sdk";
 import * as dbHelpers from "sdk/db";
 
 import * as schema from "../schema.js";
@@ -498,7 +497,6 @@ export const evaluateRepl = async (
     vm.runtime.setInterruptHandler(shouldInterruptAfterDeadline(Date.now() + EXECUTION_TIMEOUT_MS));
     bridge = createBridge(vm, {
       api,
-      db,
       fetch,
       cache,
       kv,
