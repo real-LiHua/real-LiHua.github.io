@@ -1,4 +1,5 @@
 import { defineConfig } from "vite-plus";
+import { inlineTgcloudSchemaPlugin } from "./scripts/inline-tgcloud-schema.mjs";
 
 const ignorePatterns = [
   ".*/**/skills/**",
@@ -270,6 +271,7 @@ export default defineConfig({
     },
     // Avoid Node export conditions pulling `node:buffer` into the tgcloud V8 isolate bundle.
     platform: "browser",
+    plugins: [inlineTgcloudSchemaPlugin()],
     target: "baseline-widely-available",
   },
   run: {
