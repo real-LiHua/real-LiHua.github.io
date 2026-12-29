@@ -1,4 +1,5 @@
 import { defineConfig } from "vite-plus";
+import InlineEnum from "unplugin-inline-enum/rolldown";
 
 const ignorePatterns = [
   ".*/**/skills/**",
@@ -237,6 +238,7 @@ export default defineConfig({
     },
   },
   pack: {
+    plugins: [InlineEnum()],
     deps: {
       alwaysBundle: [
         "./lib/**",
@@ -251,6 +253,7 @@ export default defineConfig({
         "web-streams-polyfill/polyfill",
         "whatwg-url",
       ],
+      onlyBundle: false,
       neverBundle: ["sdk", "sdk/db"],
     },
     entry: ["src/bot/{endpoints,handlers,tasks}/**/*.ts", "src/bot/schema.ts"],
@@ -259,13 +262,15 @@ export default defineConfig({
     outDir: "tgcloud",
     outputOptions: {
       chunkFileNames: "lib/[name]-[hash].js",
-      manualChunks(id) {
-        if (
-          id.includes("@jitl/quickjs-singlefile-browser-release-sync") ||
-          id.includes("quickjs-emscripten-core")
-        ) {
-          return "quickjs";
-        }
+      codeSplitting: {
+        groups: [
+          {
+            name: "quickjs",
+            test: (id: string) =>
+              id.includes("@jitl/quickjs-singlefile-browser-release-sync") ||
+              id.includes("quickjs-emscripten-core"),
+          },
+        ],
       },
     },
     // Avoid Node export conditions pulling `node:buffer` into the tgcloud V8 isolate bundle.

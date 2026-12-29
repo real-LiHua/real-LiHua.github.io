@@ -110,6 +110,7 @@
     "tinyglobby": "^0.2.17",
     "tsrs": "^7.1.0",
     "tsx": "^4.23.16",
+    "unplugin-inline-enum": "^0.8.4",
     "vite-plugin-font": "^5.1.2",
     "vite-plus": "catalog:"
   },
