@@ -259,6 +259,14 @@ export default defineConfig({
     outDir: "tgcloud",
     outputOptions: {
       chunkFileNames: "lib/[name]-[hash].js",
+      manualChunks(id) {
+        if (
+          id.includes("@jitl/quickjs-singlefile-browser-release-sync") ||
+          id.includes("quickjs-emscripten-core")
+        ) {
+          return "quickjs";
+        }
+      },
     },
     // Avoid Node export conditions pulling `node:buffer` into the tgcloud V8 isolate bundle.
     platform: "browser",
@@ -274,10 +282,15 @@ export default defineConfig({
       check: {
         command: "astro check",
       },
+      "check-modules": {
+        cache: false,
+        command: "node scripts/check-tgcloud-modules.mjs",
+        dependsOn: ["pack"],
+      },
       deploy: {
         cache: false,
         command: "node scripts/tgcloud-push.mjs push --force && tgcloud migrate --yes --local",
-        dependsOn: ["build", "pack"],
+        dependsOn: ["build", "check-modules"],
       },
       dev: {
         command: "astro dev",
