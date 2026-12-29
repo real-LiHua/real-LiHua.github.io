@@ -20,7 +20,7 @@ const jsFiles = (dir) =>
 
 const sizes = jsFiles(root)
   .map((file) => ({ bytes: statSync(file).size, file }))
-  .sort((a, b) => b.bytes - a.bytes);
+  .toSorted((a, b) => b.bytes - a.bytes);
 
 const oversized = sizes.filter(({ bytes }) => bytes > MAX_MODULE_BYTES);
 const nearLimit = sizes.filter(
