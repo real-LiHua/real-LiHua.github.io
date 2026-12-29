@@ -265,10 +265,9 @@ export default defineConfig({
       codeSplitting: {
         groups: [
           {
-            name: "quickjs",
-            test: (id: string) =>
-              id.includes("@jitl/quickjs-singlefile-browser-release-sync") ||
-              id.includes("quickjs-emscripten-core"),
+            name: "main",
+            test: () => true,
+            maxSize: 1_048_576,
           },
         ],
       },
