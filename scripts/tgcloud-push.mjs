@@ -5,7 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const MAX_CAPTURE_CHARS = 64 * 1024;
-const DEFAULT_RETRY_DELAYS_MS = [5_000, 10_000];
+const DEFAULT_RETRY_DELAYS_MS = [5000, 10_000];
 
 function resolveTgcloudBin() {
   const require = createRequire(import.meta.url);
@@ -140,7 +140,7 @@ export async function pushWithRetry({
       break;
     }
 
-    const delayMs = retryDelaysMs[attempt - 1] ?? retryDelaysMs.at(-1) ?? 5_000;
+    const delayMs = retryDelaysMs[attempt - 1] ?? retryDelaysMs.at(-1) ?? 5000;
     stderr.write(
       `\ntgcloud push failed with a transient platform error (attempt ${attempt}/${maxAttempts}); retrying in ${Math.round(delayMs / 1000)}s...\n`,
     );

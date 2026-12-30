@@ -257,8 +257,8 @@ export default defineConfig({
         "web-streams-polyfill/polyfill",
         "whatwg-url",
       ],
-      onlyBundle: false,
       neverBundle: ["sdk", "sdk/db"],
+      onlyBundle: false,
     },
     entry: ["src/bot/{endpoints,handlers,tasks}/**/*.ts", "src/bot/schema.ts"],
     fixedExtension: false,
@@ -267,13 +267,13 @@ export default defineConfig({
     outputOptions: {
       chunkFileNames: "lib/[name]-[hash].js",
       codeSplitting: {
-        maxSize: 1_048_576,
         groups: [
           {
             name: "main",
             test: () => true,
           },
         ],
+        maxSize: 1_048_576,
       },
     },
     // Avoid Node export conditions pulling `node:buffer` into the tgcloud V8 isolate bundle.

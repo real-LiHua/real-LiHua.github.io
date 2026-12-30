@@ -20,9 +20,9 @@ const utf8Encode = (value: string): Uint8Array => {
     const code = char.codePointAt(0)!;
     if (code < 0x80) {
       bytes.push(code);
-    } else if (code < 0x800) {
+    } else if (code < 0x8_00) {
       bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
-    } else if (code < 0x10000) {
+    } else if (code < 0x1_00_00) {
       bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
     } else {
       bytes.push(

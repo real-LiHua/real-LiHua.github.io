@@ -8,7 +8,7 @@ interface SendMessagePayload {
 
 const sendMessage = vi.fn<(payload: SendMessagePayload) => Promise<unknown>>();
 
-vi.mock("sdk", () => ({
+vi.mock(import("sdk"), () => ({
   api: { sendMessage: (payload: SendMessagePayload) => sendMessage(payload) },
 }));
 

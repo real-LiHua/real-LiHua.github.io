@@ -17,24 +17,19 @@ import {
 import { callMcpTool, listMcpTools, safeMcpError } from "./client.js";
 import type { McpScopeType, McpServerConfig } from "./types.js";
 
-const BOT_COMMAND_RE =
-  /^\/(?<command>[a-z0-9_]+)(?:@(?<username>[A-Za-z0-9_]+))?(?:\s+(?<args>[\s\S]*))?$/iu;
+import { defaultParser } from "../commands/parser.js";
 
 const parseBotCommand = (
   text: string,
 ): { args: string; command: string } | { ignored: true } | null => {
-  const match = BOT_COMMAND_RE.exec(text.trim());
-  if (!match?.groups) {
+  const parsed = defaultParser.parse(text);
+  if (!parsed) {
     return null;
   }
-  const username = match.groups.username?.toLowerCase();
-  if (username && username !== "li_hua_bot") {
+  if (parsed.ignored) {
     return { ignored: true };
   }
-  return {
-    args: (match.groups.args ?? "").trim(),
-    command: (match.groups.command ?? "").toLowerCase(),
-  };
+  return { args: parsed.args, command: parsed.name };
 };
 
 interface McpCommandContext {

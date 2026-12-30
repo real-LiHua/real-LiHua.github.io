@@ -14,6 +14,7 @@ import {
   truncateMessages,
 } from "../lib/ai.js";
 import { handleMcpCommand, handleToolsCommand } from "../lib/mcp/commands.js";
+import { defaultParser } from "../lib/commands/parser.js";
 
 const NOW_SECONDS = () => Math.floor(Date.now() / 1000);
 const ADMIN_CHAT_ID = Number(import.meta.env.TSDOWN_ADMIN_CHAT_ID);
@@ -72,18 +73,14 @@ const normalizeBody = (value: unknown): string | null => {
 const parseBotCommand = (
   text: string,
 ): { args: string; command: string } | { ignored: true } | null => {
-  const match = BOT_COMMAND_RE.exec(text.trim());
-  if (!match?.groups) {
+  const parsed = defaultParser.parse(text);
+  if (!parsed) {
     return null;
   }
-  const username = match.groups.username?.toLowerCase();
-  if (username && username !== "li_hua_bot") {
+  if (parsed.ignored) {
     return { ignored: true };
   }
-  return {
-    args: (match.groups.args ?? "").trim(),
-    command: (match.groups.command ?? "").toLowerCase(),
-  };
+  return { args: parsed.args, command: parsed.name };
 };
 
 const reply = async (chatId: number, text: string, messageThreadId?: number): Promise<void> => {

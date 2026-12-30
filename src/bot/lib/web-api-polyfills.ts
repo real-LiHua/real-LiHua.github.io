@@ -100,15 +100,21 @@ class FormDataPolyfill {
   }
 
   *entries(): IterableIterator<[string, string]> {
-    for (const entry of this.parts) yield entry;
+    for (const entry of this.parts) {
+      yield entry;
+    }
   }
 
   *keys(): IterableIterator<string> {
-    for (const [name] of this.parts) yield name;
+    for (const [name] of this.parts) {
+      yield name;
+    }
   }
 
   *values(): IterableIterator<string> {
-    for (const [, value] of this.parts) yield value;
+    for (const [, value] of this.parts) {
+      yield value;
+    }
   }
 
   [Symbol.iterator](): IterableIterator<[string, string]> {
@@ -369,7 +375,9 @@ class TextDecoderPolyfill {
         length = 4;
         code = byte & 0x07;
       } else {
-        if (this.fatal) throw new TypeError("Malformed UTF-8 data");
+        if (this.fatal) {
+          throw new TypeError("Malformed UTF-8 data");
+        }
         out += "\uFFFD";
         index += 1;
         continue;
@@ -431,11 +439,15 @@ class TextDecoderStreamPolyfill {
     const stream = new TransformStream<Uint8Array, string>({
       flush: (controller) => {
         const text = decoder.decode(undefined, { stream: false });
-        if (text !== "") controller.enqueue(text);
+        if (text !== "") {
+          controller.enqueue(text);
+        }
       },
       transform: (chunk, controller) => {
         const text = decoder.decode(chunk, { stream: true });
-        if (text !== "") controller.enqueue(text);
+        if (text !== "") {
+          controller.enqueue(text);
+        }
       },
     });
     this.readable = stream.readable;

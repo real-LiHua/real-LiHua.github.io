@@ -8,7 +8,7 @@ interface SendMessagePayload {
 const sendMessage = vi.fn<(payload: SendMessagePayload) => Promise<unknown>>();
 const getMe = vi.fn<() => Promise<unknown>>();
 
-vi.mock("sdk", () => ({
+vi.mock(import("sdk"), () => ({
   api: {
     getMe: () => getMe(),
     sendMessage: (payload: SendMessagePayload) => sendMessage(payload),
@@ -19,16 +19,16 @@ vi.mock("sdk", () => ({
   kv: { get: vi.fn<() => Promise<unknown>>() },
   tasks: { enqueue: vi.fn<() => Promise<void>>() },
 }));
-vi.mock("sdk/db", () => ({
+vi.mock(import("sdk/db"), () => ({
   and: vi.fn<() => unknown>(),
   eq: vi.fn<() => unknown>(),
 }));
-vi.mock("../../src/bot/schema.js", () => ({ comments: {} }));
-vi.mock("../../src/bot/lib/ai.js", () => ({}));
-vi.mock("../../src/bot/lib/notification-message.js", () => ({
+vi.mock(import("../../src/bot/schema.js"), () => ({ comments: {} }));
+vi.mock(import("../../src/bot/lib/ai.js"), () => ({}));
+vi.mock(import("../../src/bot/lib/notification-message.js"), () => ({
   findNotificationMessage: vi.fn<() => Promise<null>>(),
 }));
-vi.mock("../../src/bot/lib/polyfills.js", () => ({}));
+vi.mock(import("../../src/bot/lib/polyfills.js"), () => ({}));
 
 const loadRepl = async (adminChatId = "42") => {
   vi.resetModules();
@@ -116,7 +116,7 @@ describe("bot admin repl — execution", () => {
 
     await runRepl({ ...baseInput, code: `"y".repeat(200000)` });
 
-    expect(sendMessage.mock.calls.length).toBe(20);
+    expect(sendMessage).toHaveBeenCalledTimes(20);
     for (const text of sendMessage.mock.calls.map((call) => call[0].text)) {
       expect(text.length).toBeLessThanOrEqual(4096);
     }
