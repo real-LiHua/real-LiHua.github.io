@@ -312,7 +312,7 @@ export default defineConfig({
       },
       pack: {
         cache: false,
-        command: "vp pack --env-file=.env.local",
+        command: ["vp pack --env-file=.env.local", "node scripts/pack-tgcloud-schema.mjs"],
       },
       preview: {
         command: "astro preview",

@@ -21,7 +21,8 @@
     "check:font-output": "node scripts/check-font-output.mjs",
     "test:font-output": "vp test scripts/check-font-output.test.mjs",
     "test:markdown-dependencies": "vp test scripts/check-markdown-dependencies.test.mjs",
-    "test:tgcloud-push": "vp test scripts/tgcloud-push.test.mjs"
+    "test:tgcloud-push": "vp test scripts/tgcloud-push.test.mjs",
+    "test:tgcloud-modules": "vp test scripts/tgcloud-modules.test.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.3.8",
