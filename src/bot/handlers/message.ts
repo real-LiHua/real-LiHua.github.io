@@ -167,7 +167,9 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
       return;
     }
 
-    if (await handleToolsCommand(message, { chatId, chatType: message.chat?.type ?? "", tgUserId })) {
+    if (
+      await handleToolsCommand(message, { chatId, chatType: message.chat?.type ?? "", tgUserId })
+    ) {
       return;
     }
 
