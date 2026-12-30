@@ -27,6 +27,8 @@ interface TelegramUser {
 
 interface TelegramMessage {
   message_id?: number;
+  message_thread_id?: number;
+  is_topic_message?: boolean;
   chat?: { id?: number; type?: string };
   from?: TelegramUser;
   text?: string;
@@ -84,8 +86,16 @@ const parseBotCommand = (
   };
 };
 
-const reply = async (chatId: number, text: string): Promise<void> => {
-  await api.sendMessage({ chat_id: chatId, text: text.slice(0, 4096) });
+const reply = async (
+  chatId: number,
+  text: string,
+  messageThreadId?: number,
+): Promise<void> => {
+  await api.sendMessage({
+    chat_id: chatId,
+    ...(typeof messageThreadId === "number" ? { message_thread_id: messageThreadId } : {}),
+    text: text.slice(0, 4096),
+  });
 };
 
 async function handleCommentReply(message: TelegramMessage, chatId: number): Promise<boolean> {
@@ -119,7 +129,7 @@ async function handleCommentReply(message: TelegramMessage, chatId: number): Pro
   });
 
   try {
-    await reply(chatId, "✅ 已发布你的回复。");
+    await reply(chatId, "✅ 已发布你的回复。", message.message_thread_id);
   } catch (error) {
     await notifyError("handlers/message:confirmation", error);
   }
@@ -180,11 +190,11 @@ async function handleReplCommand(
   const isAdmin =
     Number.isFinite(ADMIN_CHAT_ID) && ADMIN_CHAT_ID !== 0 && tgUserId === ADMIN_CHAT_ID;
   if (!isAdmin) {
-    await reply(chatId, "❌ 无权限使用 /repl。");
+    await reply(chatId, "❌ 无权限使用 /repl。", message.message_thread_id);
     return true;
   }
   if (parsed.args === "") {
-    await reply(ADMIN_CHAT_ID, REPL_USAGE);
+    await reply(ADMIN_CHAT_ID, REPL_USAGE, message.message_thread_id);
     return true;
   }
   await runRepl({ code: parsed.args, chatId, tgUserId, message });
@@ -195,10 +205,11 @@ async function handleCommand(
   command: { args: string; command: string },
   chatId: number,
   tgUserId: number,
+  messageThreadId?: number,
 ): Promise<boolean> {
   const { args, command: name } = command;
   if (name === "help" && args === "") {
-    await reply(chatId, HELP_TEXT);
+    await reply(chatId, HELP_TEXT, messageThreadId);
     return true;
   }
   if (name !== "ai") {
@@ -208,26 +219,26 @@ async function handleCommand(
   switch (args.toLowerCase()) {
     case "on": {
       await setAIEnabled(tgUserId, true);
-      await reply(chatId, "✅ 已开启 AI 对话。");
+      await reply(chatId, "✅ 已开启 AI 对话。", messageThreadId);
       return true;
     }
     case "off": {
       await setAIEnabled(tgUserId, false);
-      await reply(chatId, "✅ 已关闭 AI 对话。");
+      await reply(chatId, "✅ 已关闭 AI 对话。", messageThreadId);
       return true;
     }
     case "clear": {
       await saveConversation(chatId, tgUserId, []);
-      await reply(chatId, "✅ 已清空对话历史。");
+      await reply(chatId, "✅ 已清空对话历史。", messageThreadId);
       return true;
     }
     case "help":
     case "": {
-      await reply(chatId, HELP_TEXT);
+      await reply(chatId, HELP_TEXT, messageThreadId);
       return true;
     }
     default: {
-      await reply(chatId, `未知命令：/ai ${args}\n\n${HELP_TEXT}`);
+      await reply(chatId, `未知命令：/ai ${args}\n\n${HELP_TEXT}`, messageThreadId);
       return true;
     }
   }
@@ -259,7 +270,7 @@ async function handleAIConversation(
     if ("ignored" in command) {
       return;
     }
-    await handleCommand(command, chatId, tgUserId);
+    await handleCommand(command, chatId, tgUserId, message.message_thread_id);
     return;
   }
 
@@ -280,7 +291,7 @@ async function handleAIConversation(
     answer = await chatCompletion(messages);
   } catch (error) {
     await notifyError("handlers/message:ai", error);
-    await reply(chatId, "❌ 暂时不可用，稍后再试。");
+    await reply(chatId, "❌ 暂时不可用，稍后再试。", message.message_thread_id);
     return;
   }
 
@@ -289,5 +300,5 @@ async function handleAIConversation(
     { content: body, role: "user" },
     { content: answer, role: "assistant" },
   ]);
-  await reply(chatId, answer);
+  await reply(chatId, answer, message.message_thread_id);
 }

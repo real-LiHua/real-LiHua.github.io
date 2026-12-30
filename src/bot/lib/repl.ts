@@ -175,6 +175,12 @@ export const runRepl = async (input: {
   tgUserId: number;
 }): Promise<void> => {
   const { code, chatId, tgUserId, message } = input;
+  const messageThreadId =
+    typeof message === "object" &&
+    message !== null &&
+    typeof (message as { message_thread_id?: unknown }).message_thread_id === "number"
+      ? (message as { message_thread_id: number }).message_thread_id
+      : undefined;
   let outcome: ReplOutcome;
   try {
     outcome = await evaluateRepl(code, { chatId, message, tgUserId });
@@ -191,6 +197,7 @@ export const runRepl = async (input: {
     try {
       await api.sendMessage({
         chat_id: chatId,
+        ...(typeof messageThreadId === "number" ? { message_thread_id: messageThreadId } : {}),
         text: `❌ /repl 执行失败：${detail}`.slice(0, MAX_MESSAGE_LENGTH),
       });
     } catch (replyError) {
@@ -209,7 +216,11 @@ export const runRepl = async (input: {
     for (const [index, text] of shown.entries()) {
       const label = shown.length === 1 ? "" : `[part ${index + 1}/${shown.length}] `;
       const marker = truncated && index === shown.length - 1 ? "\n[details truncated]" : "";
-      await api.sendMessage({ chat_id: ADMIN_CHAT_ID, text: `${label}${text}${marker}` });
+      await api.sendMessage({
+        chat_id: ADMIN_CHAT_ID,
+        ...(typeof messageThreadId === "number" ? { message_thread_id: messageThreadId } : {}),
+        text: `${label}${text}${marker}`,
+      });
     }
   } catch (error) {
     await notifyError("handlers/message:repl-delivery", error);
