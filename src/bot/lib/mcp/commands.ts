@@ -4,6 +4,7 @@ import { notifyError } from "../notify-error.js";
 import {
   createMcpServer,
   isToolAllowed,
+  listEnabledMcpServers,
   listMcpServers,
   normalizeMcpName,
   normalizeMcpUrl,
