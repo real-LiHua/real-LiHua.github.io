@@ -13,7 +13,7 @@ import {
   systemPrompt,
   truncateMessages,
 } from "../lib/ai.js";
-import { handleMcpCommand } from "../lib/mcp/commands.js";
+import { handleMcpCommand, handleToolsCommand } from "../lib/mcp/commands.js";
 
 const NOW_SECONDS = () => Math.floor(Date.now() / 1000);
 const ADMIN_CHAT_ID = Number(import.meta.env.TSDOWN_ADMIN_CHAT_ID);
@@ -164,6 +164,10 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
     }
 
     if (await handleMcpCommand(message, { chatId, tgUserId })) {
+      return;
+    }
+
+    if (await handleToolsCommand(message, { chatId, chatType: message.chat?.type ?? "", tgUserId })) {
       return;
     }
 

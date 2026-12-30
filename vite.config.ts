@@ -322,9 +322,9 @@ export default defineConfig({
   },
   staged: {
     "!(*.css|*.js|*.mjs|*.jsx|*.ts|*.tsx|*.astro|*.rs|*.md|*.mdx)": ["vp fmt"],
-    "*.astro": ["vp lint"],
-    "*.css": ["vp lint", "vp fmt"],
-    "*.{js,mjs,jsx,ts,tsx}": ["vp lint", "vp fmt"],
-    "*.{md,mdx}": ["markdownlint-cli2 --fix", "vp fmt"],
+    "*.astro": ["vp lint", "vp run astro check"],
+    "*.css": ["vp lint", "vp fmt", "vp run astro check"],
+    "*.{js,mjs,jsx,ts,tsx}": ["vp lint", "vp fmt", "vp run astro check"],
+    "*.{md,mdx}": ["markdownlint-cli2 --fix", "vp fmt", "vp run astro check"],
   },
 });

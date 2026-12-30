@@ -3,6 +3,7 @@ import { notifyError } from "../notify-error.js";
 
 import {
   createMcpServer,
+  isToolAllowed,
   listMcpServers,
   normalizeMcpName,
   normalizeMcpUrl,
@@ -12,7 +13,28 @@ import {
   setMcpServerEnabled,
   setMcpServerHeader,
 } from "./config.js";
-import type { McpScopeType } from "./types.js";
+import { callMcpTool, listMcpTools, safeMcpError } from "./client.js";
+import type { McpScopeType, McpServerConfig } from "./types.js";
+
+const BOT_COMMAND_RE =
+  /^\/(?<command>[a-z0-9_]+)(?:@(?<username>[A-Za-z0-9_]+))?(?:\s+(?<args>[\s\S]*))?$/iu;
+
+const parseBotCommand = (
+  text: string,
+): { args: string; command: string } | { ignored: true } | null => {
+  const match = BOT_COMMAND_RE.exec(text.trim());
+  if (!match?.groups) {
+    return null;
+  }
+  const username = match.groups.username?.toLowerCase();
+  if (username && username !== "li_hua_bot") {
+    return { ignored: true };
+  }
+  return {
+    args: (match.groups.args ?? "").trim(),
+    command: (match.groups.command ?? "").toLowerCase(),
+  };
+};
 
 interface McpCommandContext {
   chatId: number;
@@ -111,8 +133,8 @@ export const handleMcpCommand = async (
     .split(/\s+/)
     .filter(Boolean);
   const sub = (parts[0] ?? "help").toLowerCase();
-  const chatId = ctx.chatId;
-  const tgUserId = ctx.tgUserId;
+  const { chatId } = ctx;
+  const { tgUserId } = ctx;
 
   if (sub === "help") {
     await sendText(chatId, MCP_HELP, message.message_thread_id);
@@ -139,12 +161,12 @@ export const handleMcpCommand = async (
 
   try {
     const handled = await dispatchMcpCommand({
-      sub,
+      chatId,
+      messageThreadId: message.message_thread_id,
       parts,
       scope,
-      chatId,
+      sub,
       tgUserId,
-      messageThreadId: message.message_thread_id,
     });
     if (handled) {
       return true;
@@ -170,20 +192,26 @@ interface DispatchInput {
 
 async function dispatchMcpCommand(input: DispatchInput): Promise<boolean> {
   switch (input.sub) {
-    case "list":
+    case "list": {
       return await mcpList(input);
-    case "add":
+    }
+    case "add": {
       return await mcpAdd(input);
+    }
     case "remove":
     case "enable":
-    case "disable":
+    case "disable": {
       return await mcpToggle(input);
-    case "allow":
+    }
+    case "allow": {
       return await mcpAllow(input);
-    case "header":
+    }
+    case "header": {
       return await mcpHeader(input);
-    default:
+    }
+    default: {
       return false;
+    }
   }
 }
 
@@ -294,3 +322,139 @@ async function mcpHeader(input: DispatchInput): Promise<boolean> {
   );
   return true;
 }
+
+interface ToolsCommandContext {
+  chatId: number;
+  chatType: string;
+  tgUserId: number;
+}
+
+export const handleToolsCommand = async (
+  message: { text?: string; chat?: { type?: string }; message_thread_id?: number },
+  ctx: ToolsCommandContext,
+): Promise<boolean> => {
+  const parsed = parseBotCommand(typeof message.text === "string" ? message.text.trim() : "");
+  if (!parsed || "ignored" in parsed || parsed.command !== "tools") {
+    return false;
+  }
+  const parts = parsed.args.split(/\s+/).filter(Boolean);
+  const chatType = message.chat?.type ?? ctx.chatType;
+  const isPrivate = chatType === "private";
+  const isGroup = chatType === "group" || chatType === "supergroup";
+
+  if (parts.length === 0) {
+    // List tools for current context scope
+    const servers: McpServerConfig[] = [];
+    if (isPrivate) {
+      servers.push(
+        ...(await listEnabledMcpServers({ scopeId: ctx.tgUserId, scopeType: "personal" })),
+      );
+    } else if (isGroup) {
+      const groupServers = await listEnabledMcpServers({ scopeId: ctx.chatId, scopeType: "group" });
+      const personalServers = await listEnabledMcpServers({
+        scopeId: ctx.tgUserId,
+        scopeType: "personal",
+      });
+      const byId = new Map<number, McpServerConfig>();
+      for (const s of [...groupServers, ...personalServers]) {
+        byId.set(s.id, s);
+      }
+      servers.push(...byId.values());
+    } else {
+      await sendText(ctx.chatId, "❌ /tools 仅支持私聊或群组。", message.message_thread_id);
+      return true;
+    }
+    if (servers.length === 0) {
+      await sendText(ctx.chatId, "（无已启用的 MCP server）", message.message_thread_id);
+      return true;
+    }
+    const lines: string[] = [];
+    for (const server of servers) {
+      lines.push(server.name, "----");
+      const enabled: string[] = [];
+      const disabled: string[] = [];
+      try {
+        const listed = await listMcpTools(server);
+        for (const t of listed.tools) {
+          if (isToolAllowed(server, t.name)) {
+            enabled.push(t.name);
+          } else {
+            disabled.push(t.name);
+          }
+        }
+      } catch (error) {
+        await notifyError("handlers/message:tools-list", error);
+        lines.push("（远程工具列表获取失败）");
+        continue;
+      }
+      lines.push("已启用工具", enabled.length ? enabled.join(", ") : "(无)");
+      lines.push("----", "未启用工具");
+      lines.push(disabled.length > 0 ? disabled.join(", ") : "(无)", "----");
+    }
+    await sendText(ctx.chatId, lines.join("\n").trim(), message.message_thread_id);
+    return true;
+  }
+
+  // Call tool: /tools <serverName> <toolName> [jsonArgs]
+  const serverName = parts[0];
+  const toolName = parts[1];
+  const argsRaw = parts.slice(2).join(" ");
+  if (!serverName || !toolName) {
+    await sendText(
+      ctx.chatId,
+      "❌ 用法：/tools <server> <tool> [jsonArgs]",
+      message.message_thread_id,
+    );
+    return true;
+  }
+  const allServers: McpServerConfig[] = [];
+  if (isPrivate) {
+    allServers.push(...(await listMcpServers({ scopeId: ctx.tgUserId, scopeType: "personal" })));
+  } else if (isGroup) {
+    const groupServers = await listMcpServers({ scopeId: ctx.chatId, scopeType: "group" });
+    const personalServers = await listMcpServers({ scopeId: ctx.tgUserId, scopeType: "personal" });
+    const byId = new Map<number, McpServerConfig>();
+    for (const s of [...groupServers, ...personalServers]) {
+      byId.set(s.id, s);
+    }
+    allServers.push(...byId.values());
+  }
+  const server = allServers.find((s) => s.name === serverName);
+  if (!server) {
+    await sendText(ctx.chatId, `❌ 未找到 MCP server：${serverName}`, message.message_thread_id);
+    return true;
+  }
+  if (!server.enabled) {
+    await sendText(ctx.chatId, `❌ MCP server 已禁用：${serverName}`, message.message_thread_id);
+    return true;
+  }
+  if (!isToolAllowed(server, toolName)) {
+    await sendText(ctx.chatId, `❌ 工具未启用：${toolName}`, message.message_thread_id);
+    return true;
+  }
+  let args: unknown = {};
+  if (argsRaw) {
+    try {
+      args = JSON.parse(argsRaw);
+    } catch {
+      await sendText(ctx.chatId, "❌ 参数必须是合法 JSON。", message.message_thread_id);
+      return true;
+    }
+  }
+  try {
+    const result = await callMcpTool(server, toolName, args);
+    await sendText(
+      ctx.chatId,
+      result.isError ? `❌ ${result.text}` : result.text,
+      message.message_thread_id,
+    );
+  } catch (error) {
+    await notifyError("handlers/message:tools-call", error);
+    await sendText(
+      ctx.chatId,
+      `❌ 工具调用失败：${safeMcpError(error, server)}`,
+      message.message_thread_id,
+    );
+  }
+  return true;
+};
