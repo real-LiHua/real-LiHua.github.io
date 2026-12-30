@@ -397,11 +397,7 @@ export const handleToolsCommand = async (
         "----",
       );
     }
-    await sendText(
-      ctx.chatId,
-      lines.join("\n").trim(),
-      message.message_thread_id,
-    );
+    await sendText(ctx.chatId, lines.join("\n").trim(), message.message_thread_id);
     return true;
   }
 
