@@ -43,4 +43,3 @@ registerCommand({
   name: "tool",
   scope: "auto",
 });
-EOF;
