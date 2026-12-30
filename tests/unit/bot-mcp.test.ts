@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 const cacheStore = new Map<string, unknown>();
-vi.mock(import("sdk"), () => ({
+vi.mock("sdk", () => ({
   api: {},
   cache: {
     get: vi.fn<(key: string) => Promise<unknown>>(async (key) =>
@@ -24,11 +24,11 @@ vi.mock(import("sdk"), () => ({
   },
   fetch: vi.fn<() => Promise<unknown>>(),
 }));
-vi.mock(import("sdk/db"), () => ({
+vi.mock("sdk/db", () => ({
   and: (...args: unknown[]) => args,
   eq: (...args: unknown[]) => args,
 }));
-vi.mock(import("../../src/bot/schema.js"), () => ({ mcpServers: {} }));
+vi.mock("../../src/bot/schema.js", () => ({ mcpServers: {} }));
 
 import { cache, fetch } from "sdk";
 

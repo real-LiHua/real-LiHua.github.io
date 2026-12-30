@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 const allRows: any[] = [];
-vi.mock(import("sdk"), () => ({
+vi.mock("sdk", () => ({
   api: {},
   cache: {
     get: vi.fn<() => Promise<unknown>>(async () => null),
@@ -16,11 +16,11 @@ vi.mock(import("sdk"), () => ({
   },
   fetch: vi.fn<() => Promise<unknown>>(),
 }));
-vi.mock(import("sdk/db"), () => ({
+vi.mock("sdk/db", () => ({
   and: (...args: unknown[]) => args,
   eq: (...args: unknown[]) => args,
 }));
-vi.mock(import("../../src/bot/schema.js"), () => ({ mcpServers: {} }));
+vi.mock("../../src/bot/schema.js", () => ({ mcpServers: {} }));
 
 import { loadEffectiveMcpServers } from "../../src/bot/lib/mcp/tools.js";
 

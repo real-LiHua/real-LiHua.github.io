@@ -13,7 +13,6 @@ import {
   systemPrompt,
   truncateMessages,
 } from "../lib/ai.js";
-import { handleMcpCommand, handleToolsCommand } from "../lib/mcp/commands.js";
 import { defaultParser } from "../lib/commands/parser.js";
 
 const NOW_SECONDS = () => Math.floor(Date.now() / 1000);
@@ -38,9 +37,6 @@ interface TelegramMessage {
     chat?: { id?: number };
   };
 }
-
-const BOT_COMMAND_RE =
-  /^\/(?<command>[a-z0-9_]+)(?:@(?<username>[A-Za-z0-9_]+))?(?:\s+(?<args>[\s\S]*))?$/iu;
 
 const nicknameOf = (user: unknown): string => {
   if (!user || typeof user !== "object") {
@@ -164,7 +160,7 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
     const { allCommands } = await import("../lib/commands/registry.js");
     const ctx = { chatId, chatType: message.chat?.type ?? "", message, tgUserId };
     for (const def of allCommands()) {
-      if (!parsed || parsed.ignored || def.name !== parsed.command) continue;
+      if (!parsed || !("command" in parsed) || def.name !== parsed.command) continue;
       if (await def.handler(ctx)) {
         return;
       }
