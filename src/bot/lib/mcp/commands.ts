@@ -49,6 +49,7 @@ interface McpScope {
 
 const MCP_HELP =
   "MCP 命令：\n" +
+  "/tool [server tool jsonArgs]\n" +
   "/mcp list [personal|group|personal:<id>|group:<id>]\n" +
   "/mcp add <personal|group> <name> <url>\n" +
   "/mcp remove <personal|group> <name>\n" +
@@ -388,11 +389,20 @@ export const handleToolsCommand = async (
         lines.push("（远程工具列表获取失败）");
         continue;
       }
-      lines.push("已启用工具", enabled.length ? enabled.join(", ") : "(无)");
-      lines.push("----", "未启用工具");
-      lines.push(disabled.length > 0 ? disabled.join(", ") : "(无)", "----");
+      lines.push(
+        "已启用工具",
+        enabled.length > 0 ? enabled.join(", ") : "(无)",
+        "----",
+        "未启用工具",
+        disabled.length > 0 ? disabled.join(", ") : "(无)",
+        "----",
+      );
     }
-    await sendText(ctx.chatId, lines.join("\n").trim(), message.message_thread_id);
+    await sendText(
+      ctx.chatId,
+      `${MCP_HELP}\n\n${lines.join("\n").trim()}`,
+      message.message_thread_id,
+    );
     return true;
   }
 
