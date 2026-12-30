@@ -49,7 +49,6 @@ interface McpScope {
 
 const MCP_HELP =
   "MCP 命令：\n" +
-  "/tool [server tool jsonArgs]\n" +
   "/mcp list [personal|group|personal:<id>|group:<id>]\n" +
   "/mcp add <personal|group> <name> <url>\n" +
   "/mcp remove <personal|group> <name>\n" +
@@ -400,7 +399,7 @@ export const handleToolsCommand = async (
     }
     await sendText(
       ctx.chatId,
-      `${MCP_HELP}\n\n${lines.join("\n").trim()}`,
+      lines.join("\n").trim(),
       message.message_thread_id,
     );
     return true;
