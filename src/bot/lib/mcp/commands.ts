@@ -1,0 +1,265 @@
+import { api } from "sdk";
+import { notifyError } from "../notify-error.js";
+
+import {
+  createMcpServer,
+  getMcpServerByName,
+  listMcpServers,
+  normalizeMcpName,
+  normalizeMcpUrl,
+  redactConfigForDisplay,
+  removeMcpServer,
+  setMcpServerAllowTools,
+  setMcpServerEnabled,
+  setMcpServerHeader,
+} from "./config.js";
+import type { McpScopeType } from "./types.js";
+
+interface McpCommandContext {
+  chatId: number;
+  tgUserId: number;
+}
+
+interface McpScope {
+  scopeType: McpScopeType;
+  scopeId: number;
+}
+
+const MCP_HELP =
+  "MCP 命令：\n" +
+  "/mcp list [personal|group|personal:<id>|group:<id>]\n" +
+  "/mcp add <personal|group> <name> <url>\n" +
+  "/mcp remove <personal|group> <name>\n" +
+  "/mcp enable <personal|group> <name>\n" +
+  "/mcp disable <personal|group> <name>\n" +
+  "/mcp allow <personal|group> <name> <tool1,tool2|*|none>\n" +
+  "/mcp header <personal|group> <name> <Header-Name> <value|->\n" +
+  "说明：仅远程 Streamable HTTP MCP；默认不暴露工具（需 allow）。";
+
+const sendText = async (
+  chatId: number,
+  text: string,
+  messageThreadId?: number,
+): Promise<void> => {
+  await api.sendMessage({
+    chat_id: chatId,
+    ...(typeof messageThreadId === "number" ? { message_thread_id: messageThreadId } : {}),
+    text: text.slice(0, 4096),
+  });
+};
+
+const parseScopeArg = (
+  token: string | undefined,
+  fallback: McpCommandContext & { chatType: string },
+): McpScope | { error: string } => {
+  const raw = (token ?? "personal").trim();
+  const [kind, idPart] = raw.includes(":") ? raw.split(":", 2) : [raw, ""];
+  if (kind !== "personal" && kind !== "group") {
+    return { error: "作用域必须是 personal 或 group。" };
+  }
+  if (idPart) {
+    const scopeId = Number(idPart);
+    if (!Number.isInteger(scopeId)) {
+      return { error: "作用域 ID 无效。" };
+    }
+    return { scopeId, scopeType: kind };
+  }
+  if (kind === "personal") {
+    return { scopeId: fallback.tgUserId, scopeType: "personal" };
+  }
+  if (fallback.chatType !== "group" && fallback.chatType !== "supergroup") {
+    return { error: "group 作用域只能在群组中使用，或使用 group:<chatId>。" };
+  }
+  return { scopeId: fallback.chatId, scopeType: "group" };
+};
+
+const canManageScope = async (input: {
+  actorId: number;
+  scopeType: McpScopeType;
+  scopeId: number;
+  chatId: number;
+  chatType: string;
+}): Promise<boolean> => {
+  const adminChatId = Number(import.meta.env.TSDOWN_ADMIN_CHAT_ID);
+  if (Number.isFinite(adminChatId) && adminChatId !== 0 && input.actorId === adminChatId) {
+    return true;
+  }
+  if (input.scopeType === "personal") {
+    return input.actorId === input.scopeId;
+  }
+  if (input.chatType !== "group" && input.chatType !== "supergroup") {
+    return false;
+  }
+  if (input.chatId !== input.scopeId) {
+    return false;
+  }
+  try {
+    const member = await api.getChatMember({
+      chat_id: input.scopeId,
+      user_id: input.actorId,
+    });
+    return member?.status === "administrator" || member?.status === "creator";
+  } catch (error) {
+    await notifyError("handlers/message:mcp-admin-check", error);
+    return false;
+  }
+};
+
+export const handleMcpCommand = async (
+  message: { text?: string; chat?: { type?: string }; message_thread_id?: number },
+  ctx: McpCommandContext,
+): Promise<boolean> => {
+  const chatType = message.chat?.type ?? "";
+  const parts = (message.text ?? "").replace(/\/mcp\s*/u, "").trim().split(/\s+/).filter(Boolean);
+  const sub = (parts[0] ?? "help").toLowerCase();
+  const chatId = ctx.chatId;
+  const tgUserId = ctx.tgUserId;
+
+  if (sub === "help") {
+    await sendText(chatId, MCP_HELP, message.message_thread_id);
+    return true;
+  }
+
+  const scope = parseScopeArg(parts[1], { chatId, chatType, tgUserId });
+  if ("error" in scope) {
+    await sendText(chatId, `❌ ${scope.error}`, message.message_thread_id);
+    return true;
+  }
+  if (
+    !(await canManageScope({
+      actorId: tgUserId,
+      chatId,
+      chatType,
+      scopeId: scope.scopeId,
+      scopeType: scope.scopeType,
+    }))
+  ) {
+    await sendText(chatId, "❌ 无权限管理该 MCP 作用域。", message.message_thread_id);
+    return true;
+  }
+
+  try {
+    const handled = await dispatchMcpCommand({
+      sub,
+      parts,
+      scope,
+      chatId,
+      tgUserId,
+      messageThreadId: message.message_thread_id,
+    });
+    if (handled) {
+      return true;
+    }
+  } catch (error) {
+    await notifyError("handlers/message:mcp", error);
+    await sendText(chatId, "❌ MCP 命令执行失败。", message.message_thread_id);
+    return true;
+  }
+
+  await sendText(chatId, MCP_HELP, message.message_thread_id);
+  return true;
+};
+
+interface DispatchInput {
+  sub: string;
+  parts: string[];
+  scope: McpScope;
+  chatId: number;
+  tgUserId: number;
+  messageThreadId?: number;
+}
+
+async function dispatchMcpCommand(input: DispatchInput): Promise<boolean> {
+  switch (input.sub) {
+    case "list":
+      return await mcpList(input);
+    case "add":
+      return await mcpAdd(input);
+    case "remove":
+    case "enable":
+    case "disable":
+      return await mcpToggle(input);
+    case "allow":
+      return await mcpAllow(input);
+    case "header":
+      return await mcpHeader(input);
+    default:
+      return false;
+  }
+}
+
+async function mcpList(input: DispatchInput): Promise<boolean> {
+  const items = await listMcpServers(input.scope);
+  if (items.length === 0) {
+    await sendText(input.chatId, "（无 MCP 配置）", input.messageThreadId);
+    return true;
+  }
+  await sendText(input.chatId, items.map(redactConfigForDisplay).join("\n"), input.messageThreadId);
+  return true;
+}
+
+async function mcpAdd(input: DispatchInput): Promise<boolean> {
+  const name = normalizeMcpName(input.parts[2]);
+  const url = normalizeMcpUrl(input.parts[3]);
+  if (!name || !url) {
+    await sendText(input.chatId, "❌ 用法：/mcp add <personal|group> <name> <https-url>", input.messageThreadId);
+    return true;
+  }
+  await createMcpServer({ createdBy: input.tgUserId, name, scope: input.scope, url });
+  await sendText(
+    input.chatId,
+    `✅ 已添加 MCP server：${name}（默认禁用，allowlist 为空）`,
+    input.messageThreadId,
+  );
+  return true;
+}
+
+async function mcpToggle(input: DispatchInput): Promise<boolean> {
+  const { sub } = input;
+  const name = normalizeMcpName(input.parts[2]);
+  if (!name) {
+    await sendText(input.chatId, `❌ 用法：/mcp ${sub} <personal|group> <name>`, input.messageThreadId);
+    return true;
+  }
+  const ok =
+    sub === "remove"
+      ? await removeMcpServer(input.scope, name)
+      : await setMcpServerEnabled(input.scope, name, sub === "enable");
+  await sendText(
+    input.chatId,
+    ok ? `✅ ${sub} ${name}` : "❌ 未找到该 MCP server。",
+    input.messageThreadId,
+  );
+  return true;
+}
+
+async function mcpAllow(input: DispatchInput): Promise<boolean> {
+  const name = normalizeMcpName(input.parts[2]);
+  const raw = input.parts[3];
+  if (!name || !raw) {
+    await sendText(input.chatId, "❌ 用法：/mcp allow <personal|group> <name> <tool1,tool2|*|none>", input.messageThreadId);
+    return true;
+  }
+  const allow: string[] | "*" =
+    raw === "*"
+      ? "*"
+      : raw.toLowerCase() === "none"
+      ? []
+      : raw.split(",").map((value) => value.trim()).filter(Boolean);
+  const ok = await setMcpServerAllowTools(input.scope, name, allow);
+  await sendText(input.chatId, ok ? `✅ 已更新 allowlist：${name}` : "❌ 未找到该 MCP server。", input.messageThreadId);
+  return true;
+}
+
+async function mcpHeader(input: DispatchInput): Promise<boolean> {
+  const name = normalizeMcpName(input.parts[2]);
+  const headerName = input.parts[3]?.trim();
+  const valueToken = input.parts.slice(4).join(" ");
+  if (!name || !headerName || !valueToken) {
+    await sendText(input.chatId, "❌ 用法：/mcp header <personal|group> <name> <Header-Name> <value|->", input.messageThreadId);
+    return true;
+  }
+  const ok = await setMcpServerHeader(input.scope, name, headerName, valueToken === "-" ? null : valueToken);
+  await sendText(input.chatId, ok ? `✅ 已更新 header：${headerName}` : "❌ 未找到该 MCP server。", input.messageThreadId);
+  return true;
+}

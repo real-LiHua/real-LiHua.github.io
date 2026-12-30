@@ -1,11 +1,14 @@
 import "./polyfills.js";
-import { cache, db } from "sdk";
+import { api, cache, db } from "sdk";
+import { logAIMessages } from "./admin-log.js";
+import { buildXsaiTools, loadEffectiveMcpServers, resolveMcpToolsForServers } from "./mcp/tools.js";
 import { and, eq } from "sdk/db";
 import { generateText } from "@xsai/text";
 import { chat } from "@xsai/text-chat";
 
 import { aiConversations } from "../schema.js";
 import { notifyError } from "./notify-error.js";
+import type { ResolvedMcpTool } from "./mcp/types.js";
 
 export interface AIMessage {
   role: "system" | "user" | "assistant";
@@ -48,13 +51,19 @@ export const systemPrompt = (): string => "你是一只猫娘。";
  * @param messages - 发送给模型的消息列表。
  * @returns 模型回复文本。
  */
-export async function chatCompletion(messages: AIMessage[]): Promise<string> {
+export async function chatCompletion(
+  messages: AIMessage[],
+  options?: { tools?: unknown[]; maxSteps?: number },
+): Promise<string> {
   if (!AI_API_KEY) {
     throw new AIError("MISSING_KEY", "AI_API_KEY is not configured");
   }
 
   const result = await generateText(model, {
     input: messages,
+    ...(options?.tools?.length
+      ? { maxSteps: options.maxSteps ?? 4, tools: options.tools as any }
+      : {}),
   });
 
   if (!result.text) {
@@ -76,6 +85,62 @@ const estimateTokens = (text: string): number => Math.ceil(text.length / 4);
  * @param maxTokens - 上下文 token 上限。
  * @returns 截断后的消息列表。
  */
+export const resolveEffectiveMcpTools = async (input: {
+  chatId: number;
+  chatType: string;
+  tgUserId: number;
+}): Promise<ReturnType<typeof buildXsaiTools>> => {
+  const servers = await loadEffectiveMcpServers(input);
+  const resolved: ResolvedMcpTool[] = [];
+  for (const server of servers) {
+    try {
+      const listed = await resolveMcpToolsForServers([server]);
+      resolved.push(...buildXsaiTools(listed));
+    } catch (error) {
+      await notifyError("lib/ai:mcp-discovery", error);
+      // One server failure is isolated; other servers still expose tools.
+    }
+  }
+  return resolved;
+};
+
+export interface AiTurnInput {
+  chatId: number;
+  chatType: string;
+  history: { content: string; role: string }[];
+  messages: { content: string; role: string }[];
+  tgUserId: number;
+}
+
+/** 执行一次带 MCP 工具的模型回合并持久化对话历史。 */
+export const handleAiTurn = async (input: AiTurnInput): Promise<void> => {
+  const tools = await resolveEffectiveMcpTools({
+    chatId: input.chatId,
+    chatType: input.chatType,
+    tgUserId: input.tgUserId,
+  });
+  let answer: string;
+  try {
+    await logAIMessages("ai request", input.chatId, input.tgUserId, input.messages);
+    answer = await chatCompletion(input.messages, { maxSteps: 4, tools });
+  } catch (error) {
+    await notifyError("lib/ai:handleAiTurn", error);
+    await replyAi(input.chatId, "❌ 暂时不可用，稍后再试。");
+    return;
+  }
+
+  await saveConversation(input.chatId, input.tgUserId, [
+    ...input.history,
+    { content: input.messages.at(-1)!.content, role: "user" },
+    { content: answer, role: "assistant" },
+  ]);
+  await replyAi(input.chatId, answer);
+};
+
+const replyAi = async (chatId: number, text: string): Promise<void> => {
+  await api.sendMessage({ chat_id: chatId, text: text.slice(0, 4096) });
+};
+
 export const truncateMessages = (
   messages: AIMessage[],
   maxTokens: number = AI_MAX_CONTEXT_TOKENS,
@@ -172,6 +237,6 @@ export const isAIEnabled = async (tgUserId: number): Promise<boolean> => {
  * @param enabled - 是否开启。
  */
 export const setAIEnabled = async (tgUserId: number, enabled: boolean): Promise<void> => {
-  // cache.delete 未在本地 sdk 类型中声明；写入 false 等价于“未禁用”。
+  // Cache.delete 未在本地 sdk 类型中声明；写入 false 等价于“未禁用”。
   await cache.set(disabledCacheKey(tgUserId), !enabled, { ttl: 86_400 * 30 });
 };

@@ -1,19 +1,19 @@
 import { api, db } from "sdk";
 
 import { comments } from "../schema.js";
-import { logAIMessages } from "../lib/admin-log.js";
 import { findNotificationMessage } from "../lib/notification-message.js";
 import { notifyError } from "../lib/notify-error.js";
 import { runRepl } from "../lib/repl.js";
 import {
-  chatCompletion,
   getConversation,
+  handleAiTurn,
   isAIEnabled,
   saveConversation,
   setAIEnabled,
   systemPrompt,
   truncateMessages,
 } from "../lib/ai.js";
+import { handleMcpCommand } from "../lib/mcp/commands.js";
 
 const NOW_SECONDS = () => Math.floor(Date.now() / 1000);
 const ADMIN_CHAT_ID = Number(import.meta.env.TSDOWN_ADMIN_CHAT_ID);
@@ -86,11 +86,7 @@ const parseBotCommand = (
   };
 };
 
-const reply = async (
-  chatId: number,
-  text: string,
-  messageThreadId?: number,
-): Promise<void> => {
+const reply = async (chatId: number, text: string, messageThreadId?: number): Promise<void> => {
   await api.sendMessage({
     chat_id: chatId,
     ...(typeof messageThreadId === "number" ? { message_thread_id: messageThreadId } : {}),
@@ -139,8 +135,8 @@ async function handleCommentReply(message: TelegramMessage, chatId: number): Pro
 const IGNORED_TG_USER_IDS = new Set([
   107_550_100,
   889_839_684,
-  8134529408, // @Li_Hua_bot（生产环境）— 忽略测试环境 bot 的消息
-  7527776928, // @Li_Hua_Test_bot（测试环境）— 忽略生产环境 bot 的消息
+  8_134_529_408, // @Li_Hua_bot（生产环境）— 忽略测试环境 bot 的消息
+  7_527_776_928, // @Li_Hua_Test_bot（测试环境）— 忽略生产环境 bot 的消息
 ]);
 
 /**
@@ -167,6 +163,10 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
       return;
     }
 
+    if (await handleMcpCommand(message, { chatId, tgUserId })) {
+      return;
+    }
+
     await handleAIConversation(message, chatId, tgUserId);
   } catch (error) {
     await notifyError("handlers/message", error);
@@ -174,7 +174,7 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
 }
 
 const HELP_TEXT =
-  "可用命令：\n/ai on — 开启 AI 对话\n/ai off — 关闭 AI 对话\n/ai clear — 清空对话历史\n直接发消息即可与 AI 对话。";
+  "可用命令：\n/ai on — 开启 AI 对话\n/ai off — 关闭 AI 对话\n/ai clear — 清空对话历史\n/mcp help — MCP 配置\n直接发消息即可与 AI 对话。";
 
 const REPL_USAGE = "用法：/repl <js 代码>，例如 /repl await api.getMe()";
 
@@ -197,17 +197,18 @@ async function handleReplCommand(
     await reply(ADMIN_CHAT_ID, REPL_USAGE, message.message_thread_id);
     return true;
   }
-  await runRepl({ code: parsed.args, chatId, tgUserId, message });
+  await runRepl({ chatId, code: parsed.args, message, tgUserId });
   return true;
 }
 
-async function handleCommand(
-  command: { args: string; command: string },
-  chatId: number,
-  tgUserId: number,
-  messageThreadId?: number,
-): Promise<boolean> {
-  const { args, command: name } = command;
+async function handleCommand(input: {
+  command: { args: string; command: string };
+  chatId: number;
+  messageThreadId?: number;
+  tgUserId: number;
+}): Promise<boolean> {
+  const { args, command: name, messageThreadId } = input.command;
+  const { chatId, tgUserId } = input;
   if (name === "help" && args === "") {
     await reply(chatId, HELP_TEXT, messageThreadId);
     return true;
@@ -270,7 +271,7 @@ async function handleAIConversation(
     if ("ignored" in command) {
       return;
     }
-    await handleCommand(command, chatId, tgUserId, message.message_thread_id);
+    await handleCommand({ chatId, command, messageThreadId: message.message_thread_id, tgUserId });
     return;
   }
 
@@ -285,20 +286,5 @@ async function handleAIConversation(
     { content: body, role: "user" },
   ]);
 
-  let answer: string;
-  try {
-    await logAIMessages("ai request", chatId, tgUserId, messages);
-    answer = await chatCompletion(messages);
-  } catch (error) {
-    await notifyError("handlers/message:ai", error);
-    await reply(chatId, "❌ 暂时不可用，稍后再试。", message.message_thread_id);
-    return;
-  }
-
-  await saveConversation(chatId, tgUserId, [
-    ...history,
-    { content: body, role: "user" },
-    { content: answer, role: "assistant" },
-  ]);
-  await reply(chatId, answer, message.message_thread_id);
+  await handleAiTurn({ chatId, chatType: message.chat?.type ?? "", history, messages, tgUserId });
 }

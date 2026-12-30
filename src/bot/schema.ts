@@ -107,3 +107,30 @@ export const aiUsage = table(
     userDateIdx: index("idx_ai_usage_user_date").on(columns.tgUserId, columns.date),
   }),
 );
+
+// MCP 服务器配置：按作用域（personal/group）持久化远程 Streamable HTTP MCP server。
+export const mcpServers = table(
+  "mcp_servers",
+  {
+    allowToolsJson: text("allow_tools_json"),
+    createdAt: integer("created_at").notNull(),
+    createdBy: integer("created_by").notNull(),
+    enabled: integer("enabled").notNull().default(0),
+    headersJson: text("headers_json"),
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    name: text("name").notNull(),
+    scopeId: integer("scope_id").notNull(),
+    scopeType: text("scope_type").notNull(),
+    timeoutMs: integer("timeout_ms").notNull().default(8000),
+    updatedAt: integer("updated_at").notNull(),
+    url: text("url").notNull(),
+  },
+  (columns) => ({
+    scopeIdx: index("idx_mcp_servers_scope").on(columns.scopeType, columns.scopeId),
+    scopeNameIdx: index("idx_mcp_servers_scope_name").on(
+      columns.scopeType,
+      columns.scopeId,
+      columns.name,
+    ),
+  }),
+);
