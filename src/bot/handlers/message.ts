@@ -207,8 +207,8 @@ async function handleCommand(input: {
   messageThreadId?: number;
   tgUserId: number;
 }): Promise<boolean> {
-  const { args, command: name, messageThreadId } = input.command;
-  const { chatId, tgUserId } = input;
+  const { args, command: name } = input.command;
+  const { chatId, messageThreadId, tgUserId } = input;
   if (name === "help" && args === "") {
     await reply(chatId, HELP_TEXT, messageThreadId);
     return true;

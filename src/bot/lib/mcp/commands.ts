@@ -3,7 +3,6 @@ import { notifyError } from "../notify-error.js";
 
 import {
   createMcpServer,
-  getMcpServerByName,
   listMcpServers,
   normalizeMcpName,
   normalizeMcpUrl,
@@ -36,11 +35,7 @@ const MCP_HELP =
   "/mcp header <personal|group> <name> <Header-Name> <value|->\n" +
   "说明：仅远程 Streamable HTTP MCP；默认不暴露工具（需 allow）。";
 
-const sendText = async (
-  chatId: number,
-  text: string,
-  messageThreadId?: number,
-): Promise<void> => {
+const sendText = async (chatId: number, text: string, messageThreadId?: number): Promise<void> => {
   await api.sendMessage({
     chat_id: chatId,
     ...(typeof messageThreadId === "number" ? { message_thread_id: messageThreadId } : {}),
@@ -110,7 +105,11 @@ export const handleMcpCommand = async (
   ctx: McpCommandContext,
 ): Promise<boolean> => {
   const chatType = message.chat?.type ?? "";
-  const parts = (message.text ?? "").replace(/\/mcp\s*/u, "").trim().split(/\s+/).filter(Boolean);
+  const parts = (message.text ?? "")
+    .replace(/\/mcp\s*/u, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   const sub = (parts[0] ?? "help").toLowerCase();
   const chatId = ctx.chatId;
   const tgUserId = ctx.tgUserId;
@@ -202,7 +201,11 @@ async function mcpAdd(input: DispatchInput): Promise<boolean> {
   const name = normalizeMcpName(input.parts[2]);
   const url = normalizeMcpUrl(input.parts[3]);
   if (!name || !url) {
-    await sendText(input.chatId, "❌ 用法：/mcp add <personal|group> <name> <https-url>", input.messageThreadId);
+    await sendText(
+      input.chatId,
+      "❌ 用法：/mcp add <personal|group> <name> <https-url>",
+      input.messageThreadId,
+    );
     return true;
   }
   await createMcpServer({ createdBy: input.tgUserId, name, scope: input.scope, url });
@@ -218,7 +221,11 @@ async function mcpToggle(input: DispatchInput): Promise<boolean> {
   const { sub } = input;
   const name = normalizeMcpName(input.parts[2]);
   if (!name) {
-    await sendText(input.chatId, `❌ 用法：/mcp ${sub} <personal|group> <name>`, input.messageThreadId);
+    await sendText(
+      input.chatId,
+      `❌ 用法：/mcp ${sub} <personal|group> <name>`,
+      input.messageThreadId,
+    );
     return true;
   }
   const ok =
@@ -237,17 +244,28 @@ async function mcpAllow(input: DispatchInput): Promise<boolean> {
   const name = normalizeMcpName(input.parts[2]);
   const raw = input.parts[3];
   if (!name || !raw) {
-    await sendText(input.chatId, "❌ 用法：/mcp allow <personal|group> <name> <tool1,tool2|*|none>", input.messageThreadId);
+    await sendText(
+      input.chatId,
+      "❌ 用法：/mcp allow <personal|group> <name> <tool1,tool2|*|none>",
+      input.messageThreadId,
+    );
     return true;
   }
   const allow: string[] | "*" =
     raw === "*"
       ? "*"
       : raw.toLowerCase() === "none"
-      ? []
-      : raw.split(",").map((value) => value.trim()).filter(Boolean);
+        ? []
+        : raw
+            .split(",")
+            .map((value) => value.trim())
+            .filter(Boolean);
   const ok = await setMcpServerAllowTools(input.scope, name, allow);
-  await sendText(input.chatId, ok ? `✅ 已更新 allowlist：${name}` : "❌ 未找到该 MCP server。", input.messageThreadId);
+  await sendText(
+    input.chatId,
+    ok ? `✅ 已更新 allowlist：${name}` : "❌ 未找到该 MCP server。",
+    input.messageThreadId,
+  );
   return true;
 }
 
@@ -256,10 +274,23 @@ async function mcpHeader(input: DispatchInput): Promise<boolean> {
   const headerName = input.parts[3]?.trim();
   const valueToken = input.parts.slice(4).join(" ");
   if (!name || !headerName || !valueToken) {
-    await sendText(input.chatId, "❌ 用法：/mcp header <personal|group> <name> <Header-Name> <value|->", input.messageThreadId);
+    await sendText(
+      input.chatId,
+      "❌ 用法：/mcp header <personal|group> <name> <Header-Name> <value|->",
+      input.messageThreadId,
+    );
     return true;
   }
-  const ok = await setMcpServerHeader(input.scope, name, headerName, valueToken === "-" ? null : valueToken);
-  await sendText(input.chatId, ok ? `✅ 已更新 header：${headerName}` : "❌ 未找到该 MCP server。", input.messageThreadId);
+  const ok = await setMcpServerHeader(
+    input.scope,
+    name,
+    headerName,
+    valueToken === "-" ? null : valueToken,
+  );
+  await sendText(
+    input.chatId,
+    ok ? `✅ 已更新 header：${headerName}` : "❌ 未找到该 MCP server。",
+    input.messageThreadId,
+  );
   return true;
 }

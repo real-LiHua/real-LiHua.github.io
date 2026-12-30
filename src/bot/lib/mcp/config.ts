@@ -186,7 +186,6 @@ export const createMcpServer = async (input: {
       createdAt: now,
       createdBy: input.createdBy,
       enabled: 0,
-      headersJson: null,
       name,
       scopeId: input.scope.scopeId,
       scopeType: input.scope.scopeType,
@@ -268,7 +267,7 @@ export const setMcpServerHeader = async (
   await db
     .update(mcpServers)
     .set({
-      headersJson: Object.keys(headers).length > 0 ? serializeHeaders(headers) : null,
+      headersJson: serializeHeaders(headers),
       updatedAt: nowSeconds(),
     })
     .where(eq(mcpServers.id, server.id))

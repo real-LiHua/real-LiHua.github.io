@@ -1,23 +1,26 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 const allRows: any[] = [];
-vi.mock(import("sdk"), () => ({
+vi.mock("sdk", () => ({
   api: {},
-  cache: { get: vi.fn(async () => null), set: vi.fn(async () => true) },
+  cache: {
+    get: vi.fn<() => Promise<unknown>>(async () => null),
+    set: vi.fn<() => Promise<boolean>>(async () => true),
+  },
   db: {
-    select: vi.fn(() => ({
+    select: vi.fn<() => unknown>(() => ({
       from: () => ({
         where: () => ({ all: async () => allRows }),
       }),
     })),
   },
-  fetch: vi.fn(),
+  fetch: vi.fn<() => Promise<unknown>>(),
 }));
-vi.mock(import("sdk/db"), () => ({
+vi.mock("sdk/db", () => ({
   and: (...args: unknown[]) => args,
   eq: (...args: unknown[]) => args,
 }));
-vi.mock(import("../../src/bot/schema.js"), () => ({ mcpServers: {} }));
+vi.mock("../../src/bot/schema.js", () => ({ mcpServers: {} }));
 
 import { loadEffectiveMcpServers } from "../../src/bot/lib/mcp/tools.js";
 

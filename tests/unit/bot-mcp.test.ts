@@ -1,30 +1,34 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
 const cacheStore = new Map<string, unknown>();
-vi.mock(import("sdk"), () => ({
+vi.mock("sdk", () => ({
   api: {},
   cache: {
-    get: vi.fn(async (key: string) => (cacheStore.has(key) ? cacheStore.get(key) : null)),
-    set: vi.fn(async (key: string, value: unknown) => {
+    get: vi.fn<(key: string) => Promise<unknown>>(async (key) =>
+      cacheStore.has(key) ? cacheStore.get(key) : null,
+    ),
+    set: vi.fn<(key: string, value: unknown) => Promise<boolean>>(async (key, value) => {
       cacheStore.set(key, value);
       return true;
     }),
   },
   db: {
-    delete: vi.fn(() => ({ where: () => ({ run: async () => {} }) })),
-    insert: vi.fn(() => ({ values: () => ({ run: async () => {} }) })),
-    select: vi.fn(() => ({
+    delete: vi.fn<() => unknown>(() => ({ where: () => ({ run: async () => {} }) })),
+    insert: vi.fn<() => unknown>(() => ({ values: () => ({ run: async () => {} }) })),
+    select: vi.fn<() => unknown>(() => ({
       from: () => ({ where: () => ({ all: async () => [], get: async () => {} }) }),
     })),
-    update: vi.fn(() => ({ set: () => ({ where: () => ({ run: async () => {} }) }) })),
+    update: vi.fn<() => unknown>(() => ({
+      set: () => ({ where: () => ({ run: async () => {} }) }),
+    })),
   },
-  fetch: vi.fn(),
+  fetch: vi.fn<() => Promise<unknown>>(),
 }));
-vi.mock(import("sdk/db"), () => ({
+vi.mock("sdk/db", () => ({
   and: (...args: unknown[]) => args,
   eq: (...args: unknown[]) => args,
 }));
-vi.mock(import("../../src/bot/schema.js"), () => ({ mcpServers: {} }));
+vi.mock("../../src/bot/schema.js", () => ({ mcpServers: {} }));
 
 import { cache, fetch } from "sdk";
 
