@@ -246,9 +246,7 @@ export default defineConfig({
         "@xsai/text",
         "@xsai/text-chat",
         "@xsai/text/internal",
-        "@jitl/quickjs-singlefile-browser-release-sync/emscripten-module",
-        "quickjs-emscripten-core",
-        "@jitl/quickjs-singlefile-browser-release-sync/ffi",
+        "sval",
         "abortcontroller-polyfill/dist/abortcontroller-polyfill-only.js",
         "web-streams-polyfill/polyfill",
         "whatwg-url",
@@ -266,11 +264,8 @@ export default defineConfig({
         maxSize: 1_048_576,
         groups: [
           {
-            name: "quickjs",
-            test: (id: string) =>
-              id.includes("@jitl/quickjs-singlefile-browser-release-sync") ||
-              id.includes("quickjs-emscripten-core"),
-            maxSize: 1_048_576,
+            name: "main",
+            test: () => true,
           },
         ],
       },
