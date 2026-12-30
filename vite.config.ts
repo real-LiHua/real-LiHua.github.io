@@ -239,6 +239,12 @@ export default defineConfig({
   },
   pack: {
     plugins: [InlineEnum()],
+    // Rolldown code splitting can emit `abortcontroller-polyfill` / `sval` first.
+    // Those packages read bare `global` / `self` before `global-shim.ts` runs.
+    // Prepend the shims to every emitted chunk for isolated V8 runtimes.
+    banner: {
+      js: "globalThis.self ??= globalThis; globalThis.global ??= globalThis;",
+    },
     deps: {
       alwaysBundle: [
         "./lib/**",
