@@ -127,6 +127,10 @@ export const handleMcpCommand = async (
   message: { text?: string; chat?: { type?: string }; message_thread_id?: number },
   ctx: McpCommandContext,
 ): Promise<boolean> => {
+  const parsed = parseBotCommand(typeof message.text === "string" ? message.text.trim() : "");
+  if (!parsed || "ignored" in parsed || parsed.command !== "mcp") {
+    return false;
+  }
   const chatType = message.chat?.type ?? "";
   const parts = (message.text ?? "")
     .replace(/\/mcp\s*/u, "")
