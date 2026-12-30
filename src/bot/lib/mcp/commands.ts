@@ -334,7 +334,7 @@ export const handleToolsCommand = async (
   ctx: ToolsCommandContext,
 ): Promise<boolean> => {
   const parsed = parseBotCommand(typeof message.text === "string" ? message.text.trim() : "");
-  if (!parsed || "ignored" in parsed || parsed.command !== "tools") {
+  if (!parsed || "ignored" in parsed || parsed.command !== "tool") {
     return false;
   }
   const parts = parsed.args.split(/\s+/).filter(Boolean);
