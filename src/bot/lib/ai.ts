@@ -8,7 +8,6 @@ import { chat } from "@xsai/text-chat";
 
 import { aiConversations } from "../schema.js";
 import { notifyError } from "./notify-error.js";
-import type { ResolvedMcpTool } from "./mcp/types.js";
 
 export interface AIMessage {
   role: "system" | "user" | "assistant";
@@ -91,7 +90,7 @@ export const resolveEffectiveMcpTools = async (input: {
   tgUserId: number;
 }): Promise<ReturnType<typeof buildXsaiTools>> => {
   const servers = await loadEffectiveMcpServers(input);
-  const resolved: ResolvedMcpTool[] = [];
+  const resolved: ReturnType<typeof buildXsaiTools> = [];
   for (const server of servers) {
     try {
       const listed = await resolveMcpToolsForServers([server]);
@@ -107,8 +106,8 @@ export const resolveEffectiveMcpTools = async (input: {
 export interface AiTurnInput {
   chatId: number;
   chatType: string;
-  history: { content: string; role: string }[];
-  messages: { content: string; role: string }[];
+  history: AIMessage[];
+  messages: AIMessage[];
   tgUserId: number;
 }
 

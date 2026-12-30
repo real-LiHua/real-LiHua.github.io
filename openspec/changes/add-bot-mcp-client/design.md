@@ -9,12 +9,14 @@ See proposal.md for motivation. See `specs/bot-mcp-client/spec.md` for behavior 
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Add MCP client tool use to the existing AI conversation flow.
 - Persist MCP server config in DB and manage it by bot commands with the scope/permission rules from the spec.
 - Keep the first transport to remote Streamable HTTP MCP servers, tools only.
 - Isolate MCP failures and bound cost/latency.
 
 **Non-Goals:**
+
 - MCP server exposure, stdio transport, MCP resources/prompts, subscriptions/SSE push.
 - Generic agent framework, arbitrary user-supplied server URLs in chat messages, or automatic tool approval UI beyond configured allowlists.
 - Website/Astro changes.
@@ -58,6 +60,7 @@ Planned subcommands (minimal):
 Rationale: fits existing bot command UX and avoids a Mini App admin surface. Group scope commands are issued in the target group chat (chat id comes from message). Personal scope commands may be issued in private chat; global admin may target a scope by explicit id form (`/mcp list group:<chatId>` / `personal:<userId>`) for support. Alternative: interactive wizard/buttons adds state/complexity.
 
 Permission check:
+
 - personal scope target user == sender, unless sender is global admin.
 - group scope requires current chat to be that group and sender to be group admin/creator (`api.getChatMember`), unless sender is global admin. Global admin may target explicit group id.
 
