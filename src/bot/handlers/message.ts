@@ -160,14 +160,14 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
       return;
     }
 
-    if (await handleMcpCommand(message, { chatId, tgUserId })) {
-      return;
-    }
-
-    if (
-      await handleToolsCommand(message, { chatId, chatType: message.chat?.type ?? "", tgUserId })
-    ) {
-      return;
+    const parsed = parseBotCommand(typeof message.text === "string" ? message.text.trim() : "");
+    const { allCommands } = await import("../lib/commands/registry.js");
+    const ctx = { chatId, chatType: message.chat?.type ?? "", message, tgUserId };
+    for (const def of allCommands()) {
+      if (!parsed || parsed.ignored || def.name !== parsed.command) continue;
+      if (await def.handler(ctx)) {
+        return;
+      }
     }
 
     await handleAIConversation(message, chatId, tgUserId);
