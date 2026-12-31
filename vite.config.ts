@@ -238,6 +238,7 @@ export default defineConfig({
     },
   },
   pack: {
+    // oxlint-disable-next-line new-cap -- unplugin factory, not a constructor
     plugins: [InlineEnum()],
     // Rolldown code splitting can emit `abortcontroller-polyfill` / `sval` first.
     // Those packages read bare `global` / `self` before `global-shim.ts` runs.

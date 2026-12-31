@@ -10,7 +10,7 @@ vi.mock(import("../../src/bot/lib/polyfills.js"), () => ({ default: {} }));
 
 import { truncateMessages } from "../../src/bot/lib/ai.js";
 
-describe(truncateMessages, () => {
+describe('truncateMessages', () => {
   it("keeps system messages before non-system messages", () => {
     const result = truncateMessages([
       { content: "system prompt", role: "system" },

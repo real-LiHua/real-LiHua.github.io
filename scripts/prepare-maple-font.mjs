@@ -111,6 +111,24 @@ const validateArchiveAssets = (release) => {
   return { archive: archiveAsset, checksum: checksumAsset };
 };
 
+const digestHash = (digest) => {
+  const match = typeof digest === "string" ? digest.match(/^sha256:([a-f\d]{64})$/iu) : null;
+  return match ? match[1].toLowerCase() : undefined;
+};
+
+const releaseByTag = async ({ fetchImpl, githubToken, releaseTag }) => {
+  const response = await request(
+    fetchImpl,
+    `${releaseBaseUrl}/tags/${encodeURIComponent(releaseTag)}`,
+    { accept: "application/vnd.github+json", githubToken },
+  );
+  const release = await response.json();
+  if (isInvalidRelease(release) || release.tag_name !== releaseTag) {
+    throw new Error(`Could not resolve Maple Font release ${releaseTag}`);
+  }
+  return release;
+};
+
 const resolveFontAssets = async ({ fetchImpl, releaseTag, githubToken }) => {
   if (releaseTag) {
     // The workflow resolves a stable release tag via authenticated `github-script` first.
@@ -121,6 +139,8 @@ const resolveFontAssets = async ({ fetchImpl, releaseTag, githubToken }) => {
     return {
       archiveUrl: `${downloadBaseUrl}/${archiveName}`,
       checksumUrl: `${downloadBaseUrl}/${checksumName}`,
+      expectedHash: undefined,
+      releaseTag,
       tag: releaseTag,
     };
   }
@@ -138,6 +158,8 @@ const resolveFontAssets = async ({ fetchImpl, releaseTag, githubToken }) => {
   return {
     archiveUrl: archive.browser_download_url,
     checksumUrl: checksum.browser_download_url,
+    expectedHash: digestHash(archive.digest),
+    releaseTag: release.tag_name,
     tag: release.tag_name,
   };
 };
@@ -189,14 +211,37 @@ export async function prepareMapleFont({
     return { status: "skipped" };
   }
 
-  const { tag, archiveUrl, checksumUrl } = await resolveFontAssets({
+  const resolved = await resolveFontAssets({
     fetchImpl,
     githubToken,
     releaseTag,
   });
+  const { tag, archiveUrl, checksumUrl, releaseTag: resolvedTag } = resolved;
+  let { expectedHash } = resolved;
 
-  const checksumResponse = await request(fetchImpl, checksumUrl, { accept: "text/plain" });
-  const expectedHash = parseChecksum(await checksumResponse.text());
+  if (!expectedHash) {
+    try {
+      const checksumResponse = await request(fetchImpl, checksumUrl, { accept: "text/plain" });
+      expectedHash = parseChecksum(await checksumResponse.text());
+    } catch (error) {
+      const missingChecksum = error instanceof Error && /Font release request failed \(404\):/u.test(error.message);
+      if (!missingChecksum) {
+        throw error;
+      }
+      const release = await releaseByTag({ fetchImpl, githubToken, releaseTag: resolvedTag });
+      const archive = release.assets?.find(({ name }) => name === archiveName);
+      if (!archive?.browser_download_url) {
+        throw new Error(`Release ${tag} is missing ${archiveName}`, { cause: error });
+      }
+      expectedHash = digestHash(archive.digest);
+      if (!expectedHash) {
+        throw new Error(`Release ${tag} is missing ${checksumName} and a SHA-256 asset digest`, {
+          cause: error,
+        });
+      }
+    }
+  }
+
   const releaseCacheDir = path.join(cacheDir, tag);
   const cachedArchive = path.join(releaseCacheDir, archiveName);
   await io.mkdirP(releaseCacheDir);

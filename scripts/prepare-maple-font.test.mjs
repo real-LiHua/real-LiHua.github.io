@@ -89,6 +89,54 @@ test("a provided release tag downloads assets without calling the GitHub REST AP
   }
 });
 
+test("a missing checksum file falls back to the release asset digest", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
+    requestedUrls = [];
+  const downloadBase = "https://github.com/subframe7536/maple-font/releases/download/v8.0",
+    checksumUrl = `${downloadBase}/MapleMonoNormal-NF-CN.sha256`,
+    archiveUrl = `${downloadBase}/MapleMonoNormal-NF-CN.zip`,
+    releaseApiUrl = "https://api.github.com/repos/subframe7536/maple-font/releases/tags/v8.0",
+    responses = new Map([
+      [checksumUrl, () => new Response("Not Found", { status: 404 })],
+      [archiveUrl, () => new Response(archive)],
+      [
+        releaseApiUrl,
+        () =>
+          Response.json({
+            assets: [
+              {
+                browser_download_url: archiveUrl,
+                digest: `sha256:${archiveHash}`,
+                name: checksum,
+              },
+            ],
+            prerelease: false,
+            tag_name: "v8.0",
+          }),
+      ],
+    ]);
+  try {
+    const result = await prepareMapleFont({
+      cacheDir: path.join(directory, "cache"),
+      extractArchive: () => {},
+      fetchImpl: (url) => {
+        requestedUrls.push(url);
+        const makeResponse = responses.get(url);
+        assert.ok(makeResponse, `Unexpected request: ${url}`);
+        return makeResponse();
+      },
+      isGitHubActions: true,
+      outputDir: path.join(directory, "fonts"),
+      releaseTag: "v8.0",
+    });
+    assert.equal(result.status, "prepared");
+    assert.equal(result.tag, "v8.0");
+    assert.deepEqual(requestedUrls.toSorted(), [archiveUrl, checksumUrl, releaseApiUrl].toSorted());
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
+
 test("an invalid release tag is rejected before making network requests", async () => {
   await assert.rejects(
     prepareMapleFont({
