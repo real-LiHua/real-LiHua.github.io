@@ -251,5 +251,12 @@ async function handleAIConversation(
     { content: body, role: "user" },
   ]);
 
-  await handleAiTurn({ chatId, chatType: message.chat?.type ?? "", history, messages, tgUserId });
+  await handleAiTurn({
+    chatId,
+    chatType: message.chat?.type ?? "",
+    history,
+    messageThreadId: message.message_thread_id,
+    messages,
+    tgUserId,
+  });
 }

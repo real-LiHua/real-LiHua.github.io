@@ -107,6 +107,7 @@ export interface AiTurnInput {
   chatId: number;
   chatType: string;
   history: AIMessage[];
+  messageThreadId?: number;
   messages: AIMessage[];
   tgUserId: number;
 }
@@ -124,7 +125,7 @@ export const handleAiTurn = async (input: AiTurnInput): Promise<void> => {
     answer = await chatCompletion(input.messages, { maxSteps: 4, tools });
   } catch (error) {
     await notifyError("lib/ai:handleAiTurn", error);
-    await replyAi(input.chatId, "❌ 暂时不可用，稍后再试。");
+    await replyAi(input.chatId, "❌ 暂时不可用，稍后再试。", input.messageThreadId);
     return;
   }
 
@@ -133,11 +134,15 @@ export const handleAiTurn = async (input: AiTurnInput): Promise<void> => {
     { content: input.messages.at(-1)!.content, role: "user" },
     { content: answer, role: "assistant" },
   ]);
-  await replyAi(input.chatId, answer);
+  await replyAi(input.chatId, answer, input.messageThreadId);
 };
 
-const replyAi = async (chatId: number, text: string): Promise<void> => {
-  await api.sendMessage({ chat_id: chatId, text: text.slice(0, 4096) });
+const replyAi = async (chatId: number, text: string, messageThreadId?: number): Promise<void> => {
+  await api.sendMessage({
+    chat_id: chatId,
+    ...(typeof messageThreadId === "number" ? { message_thread_id: messageThreadId } : {}),
+    text: text.slice(0, 4096),
+  });
 };
 
 export const truncateMessages = (
