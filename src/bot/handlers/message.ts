@@ -13,7 +13,6 @@ import {
   systemPrompt,
   truncateMessages,
 } from "../lib/ai.js";
-import { handleMcpCommand, handleToolsCommand } from "../lib/mcp/commands.js";
 import { defaultParser } from "../lib/commands/parser.js";
 
 const NOW_SECONDS = () => Math.floor(Date.now() / 1000);
@@ -38,9 +37,6 @@ interface TelegramMessage {
     chat?: { id?: number };
   };
 }
-
-const BOT_COMMAND_RE =
-  /^\/(?<command>[a-z0-9_]+)(?:@(?<username>[A-Za-z0-9_]+))?(?:\s+(?<args>[\s\S]*))?$/iu;
 
 const nicknameOf = (user: unknown): string => {
   if (!user || typeof user !== "object") {
@@ -129,12 +125,7 @@ async function handleCommentReply(message: TelegramMessage, chatId: number): Pro
   return true;
 }
 
-const IGNORED_TG_USER_IDS = new Set([
-  107_550_100,
-  889_839_684,
-  8_134_529_408, // @Li_Hua_bot（生产环境）— 忽略测试环境 bot 的消息
-  7_527_776_928, // @Li_Hua_Test_bot（测试环境）— 忽略生产环境 bot 的消息
-]);
+const IGNORED_TG_USER_IDS = new Set([107_550_100, 889_839_684, 8_134_529_408, 7_527_776_928]);
 
 /**
  * 处理用户对机器人通知消息的回复；未命中时走私聊 AI 对话。
@@ -164,7 +155,9 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
     const { allCommands } = await import("../lib/commands/registry.js");
     const ctx = { chatId, chatType: message.chat?.type ?? "", message, tgUserId };
     for (const def of allCommands()) {
-      if (!parsed || parsed.ignored || def.name !== parsed.command) continue;
+      if (!parsed || parsed.ignored || def.name !== parsed.command) {
+        continue;
+      }
       if (await def.handler(ctx)) {
         return;
       }

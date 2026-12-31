@@ -1,3 +1,4 @@
+import { handleAiCommand, handleClearCommand, handleHelpCommand } from "./ai.js";
 import { handleMcpCommand, handleToolsCommand } from "../mcp/commands.js";
 
 export interface CommandContext {
@@ -43,4 +44,38 @@ registerCommand({
   name: "tool",
   scope: "auto",
 });
-EOF;
+
+registerCommand({
+  handler: async (ctx) => {
+    const { defaultParser } = await import("./parser.js");
+    const parsed = defaultParser.parse(
+      typeof ctx.message.text === "string" ? ctx.message.text.trim() : "",
+    );
+    return handleAiCommand({
+      args: parsed?.args ?? "",
+      chatId: ctx.chatId,
+      messageThreadId: ctx.message.message_thread_id,
+      tgUserId: ctx.tgUserId,
+    });
+  },
+  name: "ai",
+  scope: "auto",
+});
+
+registerCommand({
+  handler: async (ctx) =>
+    handleHelpCommand({ chatId: ctx.chatId, messageThreadId: ctx.message.message_thread_id }),
+  name: "help",
+  scope: "auto",
+});
+
+registerCommand({
+  handler: async (ctx) =>
+    handleClearCommand({
+      chatId: ctx.chatId,
+      messageThreadId: ctx.message.message_thread_id,
+      tgUserId: ctx.tgUserId,
+    }),
+  name: "clear",
+  scope: "auto",
+});
