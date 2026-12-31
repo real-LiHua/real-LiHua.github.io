@@ -26,12 +26,12 @@ See proposal.md for motivation and `specs/bot-api-tools/spec.md` for requirement
 
 Implement `resolveBotApiTools(input: AiTurnInput)` in `src/bot/lib/bot-api/tools.ts` returning exactly four `@xsai/text` tools with static JSON schemas:
 
-| Model-visible name | Model arguments | `api` call | Projected result |
-| --- | --- | --- | --- |
-| `bot_api__get_chat` | none | `getChat({ chat_id })` | `{ id, type, title?, username? }` |
-| `bot_api__get_chat_member_count` | none | `getChatMemberCount({ chat_id })` | `{ count }` |
-| `bot_api__get_chat_member` | `user_id` (integer) | `getChatMember({ chat_id, user_id })` | `{ status }` |
-| `bot_api__get_chat_administrators` | none | `getChatAdministrators({ chat_id })` | first 20 `{ status, user_id }` |
+| Model-visible name                 | Model arguments     | `api` call                            | Projected result                  |
+| ---------------------------------- | ------------------- | ------------------------------------- | --------------------------------- |
+| `bot_api__get_chat`                | none                | `getChat({ chat_id })`                | `{ id, type, title?, username? }` |
+| `bot_api__get_chat_member_count`   | none                | `getChatMemberCount({ chat_id })`     | `{ count }`                       |
+| `bot_api__get_chat_member`         | `user_id` (integer) | `getChatMember({ chat_id, user_id })` | `{ status }`                      |
+| `bot_api__get_chat_administrators` | none                | `getChatAdministrators({ chat_id })`  | first 20 `{ status, user_id }`    |
 
 Rationale: `sdk.api` is an unrestricted Proxy, and AI turns have no authorization check. A static allowlist keeps the attack surface auditable and avoids prompt-injection-driven API calls. Alternative considered: expose a generic `bot_api_call` tool with a method allowlist — rejected because method names and parameter shapes would still be model-controlled.
 

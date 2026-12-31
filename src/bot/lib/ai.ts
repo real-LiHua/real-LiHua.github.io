@@ -1,7 +1,13 @@
 import "./polyfills.js";
 import { api, cache, db } from "sdk";
 import { logAIMessages } from "./admin-log.js";
-import { buildXsaiTools, loadEffectiveMcpServers, resolveMcpToolsForServers } from "./mcp/tools.js";
+import { resolveBotApiTools } from "./bot-api/tools.js";
+import {
+  buildXsaiTools,
+  loadEffectiveMcpServers,
+  MAX_TOOLS_PER_TURN,
+  resolveMcpToolsForServers,
+} from "./mcp/tools.js";
 import { and, eq } from "sdk/db";
 import { generateText } from "@xsai/text";
 import { chat } from "@xsai/text-chat";
@@ -112,13 +118,17 @@ export interface AiTurnInput {
   tgUserId: number;
 }
 
-/** 执行一次带 MCP 工具的模型回合并持久化对话历史。 */
+/** 执行一次带 Bot API 与 MCP 工具的模型回合并持久化对话历史。 */
 export const handleAiTurn = async (input: AiTurnInput): Promise<void> => {
-  const tools = await resolveEffectiveMcpTools({
+  const mcpTools = await resolveEffectiveMcpTools({
     chatId: input.chatId,
     chatType: input.chatType,
     tgUserId: input.tgUserId,
   });
+  const tools = [...resolveBotApiTools({ chatId: input.chatId }), ...mcpTools].slice(
+    0,
+    MAX_TOOLS_PER_TURN,
+  );
   let answer: string;
   try {
     await logAIMessages("ai request", input.chatId, input.tgUserId, input.messages);

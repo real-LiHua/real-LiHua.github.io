@@ -152,13 +152,37 @@ declare module "sdk" {
     public constructor(description: string, parameters?: EndpointParameters);
   }
 
+  export interface BotApiErrorShape extends Error {
+    code: number;
+    description?: string;
+    method?: string;
+    parameters?: Record<string, unknown>;
+  }
+
+  export class BotApiError extends Error {
+    public code: number;
+    public description?: string;
+    public method?: string;
+    public parameters?: Record<string, unknown>;
+  }
+
+  export interface ChatInfo {
+    id: number;
+    type: string;
+    title?: string;
+    username?: string;
+  }
+
   export interface ChatMember {
     status: string;
     user?: TelegramUser;
   }
 
   export interface Api {
+    getChat: (params: { chat_id: number }) => Promise<ChatInfo | null>;
+    getChatAdministrators: (params: { chat_id: number }) => Promise<ChatMember[] | null>;
     getChatMember: (params: { chat_id: number; user_id: number }) => Promise<ChatMember | null>;
+    getChatMemberCount: (params: { chat_id: number }) => Promise<number | null>;
     sendMessage: (params: { chat_id: number; text: string }) => Promise<unknown>;
   }
 

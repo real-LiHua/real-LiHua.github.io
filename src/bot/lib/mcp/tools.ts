@@ -11,7 +11,7 @@ import {
 import { isToolAllowed, listEnabledMcpServers } from "./config.js";
 import type { McpServerConfig, McpScope, ResolvedMcpTool } from "./types.js";
 
-const MAX_TOOLS_PER_TURN = 32;
+export const MAX_TOOLS_PER_TURN = 32;
 const MAX_TOOL_RESULT_CHARS = 8000;
 
 const sanitize = (value: string): string =>
