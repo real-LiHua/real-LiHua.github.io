@@ -1,3 +1,4 @@
+import { handleReplCommand } from "./repl.js";
 import { handleAiCommand, handleClearCommand, handleHelpCommand } from "./ai.js";
 import { handleMcpCommand, handleToolsCommand } from "../mcp/commands.js";
 
@@ -77,5 +78,22 @@ registerCommand({
       tgUserId: ctx.tgUserId,
     }),
   name: "clear",
+  scope: "auto",
+});
+
+registerCommand({
+  handler: async (ctx) => {
+    const { defaultParser } = await import("./parser.js");
+    const parsed = defaultParser.parse(
+      typeof ctx.message.text === "string" ? ctx.message.text.trim() : "",
+    );
+    return handleReplCommand({
+      args: parsed?.args ?? "",
+      chatId: ctx.chatId,
+      message: ctx.message,
+      tgUserId: ctx.tgUserId,
+    });
+  },
+  name: "repl",
   scope: "auto",
 });
