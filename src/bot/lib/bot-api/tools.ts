@@ -27,23 +27,28 @@ const parseUserId = (input: unknown): number | null => {
 const serializeResult = (value: unknown): string =>
   truncateToolResult(JSON.stringify(value) ?? "", MAX_TOOL_RESULT_CHARS);
 
+interface BotApiErrorDetails {
+  code?: unknown;
+  description?: unknown;
+}
+
+const errorDetails = (error: unknown): BotApiErrorDetails | null =>
+  error instanceof Error ? (error as Error & BotApiErrorDetails) : null;
+
 const botApiErrorCode = (error: unknown): number | null => {
-  if (error instanceof Error && typeof (error as { code?: unknown }).code === "number") {
-    return (error as { code: number }).code;
-  }
-  return null;
+  const code = errorDetails(error)?.code;
+  return typeof code === "number" ? code : null;
 };
 
 const formatToolError = async (error: unknown): Promise<string> => {
   const code = botApiErrorCode(error);
   if (code !== null) {
-    const description =
-      error instanceof Error && typeof (error as { description?: unknown }).description === "string"
-        ? (error as { description: string }).description
-        : error instanceof Error
-          ? error.message
-          : String(error);
-    return truncateToolResult(`Bot API ${code}: ${description}`, MAX_TOOL_RESULT_CHARS);
+    let message = error instanceof Error ? error.message : String(error);
+    const description = errorDetails(error)?.description;
+    if (typeof description === "string") {
+      message = description;
+    }
+    return truncateToolResult(`Bot API ${code}: ${message}`, MAX_TOOL_RESULT_CHARS);
   }
   await notifyError("lib/bot-api-tools", error);
   return "Bot API tool unavailable";

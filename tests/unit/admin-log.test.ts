@@ -9,7 +9,10 @@ const sendMessage = vi.fn<(payload: SendMessagePayload) => Promise<unknown>>();
 
 vi.mock(import("sdk"), () => ({
   api: {
+    getChat: () => Promise.resolve(null),
+    getChatAdministrators: () => Promise.resolve(null),
     getChatMember: () => Promise.resolve(null),
+    getChatMemberCount: () => Promise.resolve(null),
     sendMessage: (payload: SendMessagePayload) => sendMessage(payload),
   },
 }));
