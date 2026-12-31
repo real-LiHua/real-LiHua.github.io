@@ -107,10 +107,22 @@ Endpoint `fs/*` (e.g. `fsList`, `fsRead`, `fsWrite`) exposes operations to the
 front-end, authenticated via `ctx.initData.user`. Binary upload/download goes
 through endpoints returning base64 (small) or Telegram file URLs (large).
 
+## Storage budget & fallback
+
+tgcloud 的 DB 配额未知。为应对 DB 极小的情况：
+
+- **内容早已离开 DB**（kv / Telegram），DB 仅存元数据；单条元数据行 ~几百字节，1 MB DB ≈ 数千节点。
+- **配额探测**：部署前用批量插入测实际上限；记录到 `kv` 键 `fs:quota:db_bytes` 供运行时参考。
+- **DB 太小时的回退模式**（kv-only）：
+  - 节点元数据存为 kv 值 `fs:node:<id>`（JSON，≤64 KB）。
+  - 目录索引存为 kv 值 `fs:dir:<parentId>`（子节点 id+name 数组），更新用 `compareAndSwap`。
+  - 路径→id 映射存 `fs:path:<ownerId>:<normalizedPath>`。
+  - 放弃 SQL 查询/排序能力，换取不依赖 DB 配额；`readdir` 退化为索引读取。
+  - 初始化时探测 DB 配额，低于阈值（如 2 MB）自动启用 kv-only 模式，避免双写。
+
 ## Open questions
 
-- DB size limits on tgcloud (unknown) — if small, move all content to kv/chunks
-  and keep DB metadata-only.
+- DB size limits on tgcloud (unknown) — if small, use kv-only fallback above.
 - Whether `blob()` columns survive deploy/migrate cleanly — verify with a spike
   before relying on `inline` tier; fall back to base64 text column.
 - Concurrency of `kv.list` pagination under heavy write load.

@@ -9,7 +9,7 @@
 
 ### Requirement: Backup assets
 
-**Reason**: The specified private-draft, IPFS, and database backup assets do not match the current checkout.
+**Reason**: The specified private-draft and database backup assets do not match the current checkout.
 **Migration**: Define backups only for data stores and deployment targets that are actually adopted.
 
 ### Requirement: Disaster recovery flow
