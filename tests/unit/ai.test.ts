@@ -1,16 +1,16 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
-vi.mock(import("sdk"), () => ({ cache: {}, db: {} }));
-vi.mock(import("sdk/db"), () => ({ and: vi.fn<() => void>(), eq: vi.fn<() => void>() }));
-vi.mock(import("@xsai/text"), () => ({ generateText: vi.fn<() => void>() }));
-vi.mock(import("@xsai/text-chat"), () => ({ chat: vi.fn<() => void>() }));
-vi.mock(import("../../src/bot/schema.js"), () => ({ aiConversations: {} }));
-vi.mock(import("../../src/bot/lib/notify-error.js"), () => ({ notifyError: vi.fn<() => void>() }));
-vi.mock(import("../../src/bot/lib/polyfills.js"), () => ({ default: {} }));
+vi.mock("sdk", () => ({ cache: {}, db: {} }));
+vi.mock("sdk/db", () => ({ and: vi.fn<() => void>(), eq: vi.fn<() => void>() }));
+vi.mock("@xsai/text", () => ({ generateText: vi.fn<() => void>() }));
+vi.mock("@xsai/text-chat", () => ({ chat: vi.fn<() => void>() }));
+vi.mock("../../src/bot/schema.js", () => ({ aiConversations: {} }));
+vi.mock("../../src/bot/lib/notify-error.js", () => ({ notifyError: vi.fn<() => void>() }));
+vi.mock("../../src/bot/lib/polyfills.js", () => ({ default: {} }));
 
 import { truncateMessages } from "../../src/bot/lib/ai.js";
 
-describe(truncateMessages, () => {
+describe("truncateMessages", () => {
   it("keeps system messages before non-system messages", () => {
     const result = truncateMessages([
       { content: "system prompt", role: "system" },

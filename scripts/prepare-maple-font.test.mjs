@@ -182,6 +182,222 @@ test("a verified archive is reused for repeated builds of the same release tag",
   }
 });
 
+test("a provided release tag verifies with an explicit SHA-256 digest without fetching .sha256 or the REST API", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
+    requestedUrls = [];
+  const archiveUrl =
+    "https://github.com/subframe7536/maple-font/releases/download/v8.0/MapleMonoNormal-NF-CN.zip";
+  try {
+    const result = await prepareMapleFont({
+      cacheDir: path.join(directory, "cache"),
+      expectedHash: archiveHash,
+      extractArchive: () => {},
+      fetchImpl: (url) => {
+        requestedUrls.push(url);
+        if (url !== archiveUrl) {
+          throw new Error(`Unexpected request: ${url}`);
+        }
+        return new Response(archive);
+      },
+      isGitHubActions: true,
+      outputDir: path.join(directory, "fonts"),
+      releaseTag: "v8.0",
+    });
+    assert.equal(result.status, "prepared");
+    assert.equal(result.tag, "v8.0");
+    assert.deepEqual(requestedUrls, [archiveUrl]);
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
+
+const assetRowHtml = (name, hash) =>
+  `<li><a href="/subframe7536/maple-font/releases/download/v8.0/${name}">` +
+  `<span class="text-bold">${name}</span></a>` +
+  `<clipboard-copy value="sha256:${hash}" aria-label="Copy to clipboard digest for ${name}"></clipboard-copy></li>`;
+
+test("a release tag uses the github.com asset listing digest when .sha256 is not published", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
+    seenRequests = [];
+  const expandedUrl = "https://github.com/subframe7536/maple-font/releases/expanded_assets/v8.0",
+    downloadBase = "https://github.com/subframe7536/maple-font/releases/download/v8.0",
+    checksumUrl = `${downloadBase}/MapleMonoNormal-NF-CN.sha256`,
+    archiveUrl = `${downloadBase}/MapleMonoNormal-NF-CN.zip`,
+    listingHtml =
+      assetRowHtml("MapleMonoNormal-NF-CN-unhinted.zip", "1".repeat(64)) +
+      assetRowHtml("MapleMonoNormal-NF-CN-VF.zip", "2".repeat(64)) +
+      assetRowHtml(checksum, archiveHash.toUpperCase());
+  try {
+    const result = await prepareMapleFont({
+      cacheDir: path.join(directory, "cache"),
+      extractArchive: () => {},
+      fetchImpl: (url, init) => {
+        seenRequests.push([url, init?.headers?.authorization]);
+        if (url === checksumUrl) {
+          return new Response("Not Found", { status: 404 });
+        }
+        if (url === expandedUrl) {
+          return new Response(`<ul>${listingHtml}</ul>`, {
+            headers: { "content-type": "text/html" },
+          });
+        }
+        if (url === archiveUrl) {
+          return new Response(archive);
+        }
+        throw new Error(`Unexpected request: ${url}`);
+      },
+      githubToken: "test-token",
+      isGitHubActions: true,
+      outputDir: path.join(directory, "fonts"),
+      releaseTag: "v8.0",
+    });
+    assert.equal(result.status, "prepared");
+    assert.deepEqual(
+      seenRequests.map(([url]) => url),
+      [checksumUrl, expandedUrl, archiveUrl],
+    );
+    assert.ok(
+      seenRequests.every(([, auth]) => auth === undefined),
+      "GitHub tokens must only be sent to api.github.com",
+    );
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
+
+test("a release tag falls back to the GitHub API digest when .sha256 and asset listing are unavailable", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
+    seenRequests = [];
+  const expandedUrl = "https://github.com/subframe7536/maple-font/releases/expanded_assets/v8.0",
+    releaseUrl = "https://api.github.com/repos/subframe7536/maple-font/releases/tags/v8.0",
+    downloadBase = "https://github.com/subframe7536/maple-font/releases/download/v8.0",
+    checksumUrl = `${downloadBase}/MapleMonoNormal-NF-CN.sha256`,
+    archiveUrl = `${downloadBase}/MapleMonoNormal-NF-CN.zip`;
+  try {
+    const result = await prepareMapleFont({
+      cacheDir: path.join(directory, "cache"),
+      extractArchive: () => {},
+      fetchImpl: (url, init) => {
+        seenRequests.push([url, init?.headers?.authorization]);
+        if (url === checksumUrl || url === expandedUrl) {
+          return new Response("Not Found", { status: 404 });
+        }
+        if (url === releaseUrl) {
+          return Response.json({
+            assets: [
+              {
+                browser_download_url: archiveUrl,
+                digest: `sha256:${archiveHash.toUpperCase()}`,
+                name: checksum,
+              },
+            ],
+            prerelease: false,
+            tag_name: "v8.0",
+          });
+        }
+        if (url === archiveUrl) {
+          return new Response(archive);
+        }
+        throw new Error(`Unexpected request: ${url}`);
+      },
+      githubToken: "test-token",
+      isGitHubActions: true,
+      outputDir: path.join(directory, "fonts"),
+      releaseTag: "v8.0",
+    });
+    assert.equal(result.status, "prepared");
+    assert.deepEqual(
+      seenRequests.map(([url]) => url),
+      [checksumUrl, expandedUrl, releaseUrl, archiveUrl],
+    );
+    assert.equal(seenRequests[2][1], "Bearer test-token");
+    assert.equal(seenRequests[0][1], undefined);
+    assert.equal(seenRequests[1][1], undefined);
+    assert.equal(seenRequests[3][1], undefined);
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
+
+test("resolving the latest release uses the asset digest when no .sha256 asset is published", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-")),
+    requestedUrls = [];
+  const latestUrl = "https://api.github.com/repos/subframe7536/maple-font/releases/latest",
+    archiveUrl = "https://example.test/font.zip";
+  try {
+    const result = await prepareMapleFont({
+      cacheDir: path.join(directory, "cache"),
+      extractArchive: () => {},
+      fetchImpl: (url) => {
+        requestedUrls.push(url);
+        if (url === latestUrl) {
+          return Response.json({
+            assets: [
+              { browser_download_url: archiveUrl, digest: `sha256:${archiveHash}`, name: checksum },
+            ],
+            prerelease: false,
+            tag_name: "v8.0",
+          });
+        }
+        if (url === archiveUrl) {
+          return new Response(archive);
+        }
+        throw new Error(`Unexpected request: ${url}`);
+      },
+      isGitHubActions: true,
+      outputDir: path.join(directory, "fonts"),
+      releaseTag: "",
+    });
+    assert.equal(result.status, "prepared");
+    assert.equal(result.tag, "v8.0");
+    assert.deepEqual(requestedUrls, [latestUrl, archiveUrl]);
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
+
+test("a mismatched explicit SHA-256 digest is rejected before extraction", async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), "maple-font-test-"));
+  let extracted = false;
+  try {
+    await assert.rejects(
+      prepareMapleFont({
+        cacheDir: path.join(directory, "cache"),
+        expectedHash: "0".repeat(64),
+        extractArchive: () => {
+          extracted = true;
+        },
+        fetchImpl: (url) => {
+          if (url.endsWith(".zip")) {
+            return new Response(archive);
+          }
+          throw new Error(`Unexpected request: ${url}`);
+        },
+        isGitHubActions: true,
+        releaseTag: "v8.0",
+      }),
+      /SHA-256 checksum mismatch/u,
+    );
+    assert.equal(extracted, false);
+  } finally {
+    await rm(directory, { force: true, recursive: true });
+  }
+});
+
+test("an invalid explicit SHA-256 digest is rejected before network requests", async () => {
+  await assert.rejects(
+    prepareMapleFont({
+      expectedHash: "not-a-sha256",
+      fetchImpl: () => {
+        throw new Error("invalid digest must not make network requests");
+      },
+      isGitHubActions: true,
+      releaseTag: "v8.0",
+    }),
+    /Invalid SHA-256 digest/u,
+  );
+});
+
 test("extraction prefers the Regular weight of the font family", () => {
   const files = [
     "MapleMonoNormal-NF-CN-Bold.ttf",

@@ -149,7 +149,7 @@ export default async function handleMessage(message: TelegramMessage): Promise<v
     const { allCommands } = await import("../lib/commands/registry.js");
     const ctx = { chatId, chatType: message.chat?.type ?? "", message, tgUserId };
     for (const def of allCommands()) {
-      if (!parsed || parsed.ignored || def.name !== parsed.command) {
+      if (!parsed || !("command" in parsed) || def.name !== parsed.command) {
         continue;
       }
       if (await def.handler(ctx)) {

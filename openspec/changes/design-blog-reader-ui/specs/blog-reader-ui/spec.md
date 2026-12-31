@@ -65,7 +65,7 @@ The site MUST use a restrained, eye-comfortable visual style, use an installed M
 #### Scenario: CI acquires and optimizes the latest stable font
 
 - **WHEN** GitHub Actions builds the site
-- **THEN** CI resolves the latest stable Maple Mono Normal NF CN release from the official upstream, verifies the published SHA-256 checksum, uses `vite-plugin-font` to generate optimized local WOFF2 subsets, and emits no runtime font-provider URLs
+- **THEN** CI resolves the latest stable Maple Mono Normal NF CN release from the official upstream, verifies the published SHA-256 checksum (`.sha256` asset or GitHub release asset digest), prepares the verified font in every job that builds the site, uses `vite-plugin-font` to generate optimized local WOFF2 subsets, and emits no runtime font-provider URLs
 
 #### Scenario: Local development does not download the font archive
 

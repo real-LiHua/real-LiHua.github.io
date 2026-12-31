@@ -8,7 +8,7 @@ interface SendMessagePayload {
 const sendMessage = vi.fn<(payload: SendMessagePayload) => Promise<unknown>>();
 const getMe = vi.fn<() => Promise<unknown>>();
 
-vi.mock(import("sdk"), () => ({
+vi.mock("sdk", () => ({
   api: {
     getMe: () => getMe(),
     sendMessage: (payload: SendMessagePayload) => sendMessage(payload),
@@ -19,16 +19,16 @@ vi.mock(import("sdk"), () => ({
   kv: { get: vi.fn<() => Promise<unknown>>() },
   tasks: { enqueue: vi.fn<() => Promise<void>>() },
 }));
-vi.mock(import("sdk/db"), () => ({
+vi.mock("sdk/db", () => ({
   and: vi.fn<() => unknown>(),
   eq: vi.fn<() => unknown>(),
 }));
-vi.mock(import("../../src/bot/schema.js"), () => ({ comments: {} }));
-vi.mock(import("../../src/bot/lib/ai.js"), () => ({}));
-vi.mock(import("../../src/bot/lib/notification-message.js"), () => ({
+vi.mock("../../src/bot/schema.js", () => ({ comments: {} }));
+vi.mock("../../src/bot/lib/ai.js", () => ({}));
+vi.mock("../../src/bot/lib/notification-message.js", () => ({
   findNotificationMessage: vi.fn<() => Promise<null>>(),
 }));
-vi.mock(import("../../src/bot/lib/polyfills.js"), () => ({}));
+vi.mock("../../src/bot/lib/polyfills.js", () => ({}));
 
 const loadRepl = async (adminChatId = "42") => {
   vi.resetModules();
