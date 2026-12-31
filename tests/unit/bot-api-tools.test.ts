@@ -39,9 +39,10 @@ vi.mock("../../src/bot/lib/mcp/tools.js", async (importOriginal) => ({
   resolveMcpToolsForServers: mocks.resolveMcpToolsForServers,
 }));
 
+import type { AiTurnInput } from "../../src/bot/lib/ai.js";
 import { resolveBotApiTools } from "../../src/bot/lib/bot-api/tools.js";
 
-let handleAiTurn: (input: unknown) => Promise<void>;
+let handleAiTurn: (input: AiTurnInput) => Promise<void>;
 beforeAll(async () => {
   vi.stubEnv("TSDOWN_OPENAI_API_KEY", "test");
   ({ handleAiTurn } = await import("../../src/bot/lib/ai.js"));

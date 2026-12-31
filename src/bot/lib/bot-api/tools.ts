@@ -28,8 +28,8 @@ const serializeResult = (value: unknown): string =>
   truncateToolResult(JSON.stringify(value) ?? "", MAX_TOOL_RESULT_CHARS);
 
 const botApiErrorCode = (error: unknown): number | null => {
-  if (error instanceof Error && typeof (error as { code?: unknown }).code === "number") {
-    return (error as { code: number }).code;
+  if (error instanceof Error && "code" in error && typeof error.code === "number") {
+    return error.code;
   }
   return null;
 };
@@ -38,8 +38,8 @@ const formatToolError = async (error: unknown): Promise<string> => {
   const code = botApiErrorCode(error);
   if (code !== null) {
     const description =
-      error instanceof Error && typeof (error as { description?: unknown }).description === "string"
-        ? (error as { description: string }).description
+      error instanceof Error && "description" in error && typeof error.description === "string"
+        ? error.description
         : error instanceof Error
           ? error.message
           : String(error);
