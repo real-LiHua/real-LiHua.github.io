@@ -1,6 +1,13 @@
 import { tool } from "@xsai/text";
 
-import { callMcpTool, listMcpTools, safeMcpError, truncateToolResult } from "./client.js";
+import {
+  callMcpTool,
+  isMcpDiscoveryCoolingDown,
+  listMcpTools,
+  markMcpDiscoveryFailed,
+  safeMcpError,
+  truncateToolResult,
+} from "./client.js";
 import { isToolAllowed, listEnabledMcpServers } from "./config.js";
 import type { McpServerConfig, McpScope, ResolvedMcpTool } from "./types.js";
 
@@ -29,27 +36,37 @@ export const dedupeResolvedTools = (tools: ResolvedMcpTool[]): ResolvedMcpTool[]
   return out;
 };
 
+const discoverToolsForServer = async (server: McpServerConfig): Promise<ResolvedMcpTool[]> => {
+  if (await isMcpDiscoveryCoolingDown(server)) {
+    return [];
+  }
+  try {
+    const listed = await listMcpTools(server);
+    return listed.tools
+      .filter((mcpTool) => isToolAllowed(server, mcpTool.name))
+      .map((mcpTool) => ({
+        exposedName: makeExposedToolName(server, mcpTool.name),
+        server,
+        tool: mcpTool,
+      }));
+  } catch (error) {
+    void error;
+    // One server failure is isolated; other servers still expose tools.
+    try {
+      await markMcpDiscoveryFailed(server);
+    } catch (cacheError) {
+      void cacheError;
+    }
+    throw new Error(`MCP_DISCOVERY_FAILED:${server.name}`, { cause: error });
+  }
+};
+
 export async function resolveMcpToolsForServers(
   servers: McpServerConfig[],
 ): Promise<ResolvedMcpTool[]> {
   const resolved: ResolvedMcpTool[] = [];
   for (const server of servers) {
-    try {
-      const listed = await listMcpTools(server);
-      for (const mcpTool of listed.tools) {
-        if (isToolAllowed(server, mcpTool.name)) {
-          resolved.push({
-            exposedName: makeExposedToolName(server, mcpTool.name),
-            server,
-            tool: mcpTool,
-          });
-        }
-      }
-    } catch (error) {
-      void error;
-      // One server failure is isolated; other servers still expose tools.
-      throw new Error(`MCP_DISCOVERY_FAILED:${server.name}`, { cause: error });
-    }
+    resolved.push(...(await discoverToolsForServer(server)));
   }
   return dedupeResolvedTools(resolved);
 }

@@ -10,9 +10,32 @@ import type {
 
 const MCP_PROTOCOL_VERSION = "2025-06-18";
 const SESSION_TTL_SECONDS = 300;
+const DISCOVERY_COOLDOWN_SECONDS = 60;
 const MAX_RESULT_CHARS = 8000;
+// Only retry read-only/initialization requests; retrying tools/call can duplicate side effects.
+const RETRYABLE_METHODS = new Set(["initialize", "tools/list"]);
+const TRANSIENT_FETCH_RE = /fetch: request failed|failed to fetch/iu;
 
 const sessionCacheKey = (server: McpServerConfig): string => `mcp:session:${server.id}`;
+const discoveryCooldownKey = (server: McpServerConfig): string =>
+  `mcp:discovery-cooldown:${server.id}`;
+
+export const isMcpDiscoveryCoolingDown = async (server: McpServerConfig): Promise<boolean> =>
+  Boolean(await cache.get<string>(discoveryCooldownKey(server)));
+
+export const markMcpDiscoveryFailed = async (server: McpServerConfig): Promise<void> => {
+  await cache.set(discoveryCooldownKey(server), "1", { ttl: DISCOVERY_COOLDOWN_SECONDS });
+};
+
+export const clearMcpDiscoveryCooldown = async (server: McpServerConfig): Promise<void> => {
+  try {
+    if (await isMcpDiscoveryCoolingDown(server)) {
+      await cache.set(discoveryCooldownKey(server), "", { ttl: 1 });
+    }
+  } catch (error) {
+    void error;
+  }
+};
 
 const asObject = (value: unknown): Record<string, unknown> | null =>
   typeof value === "object" && value !== null && !Array.isArray(value)
@@ -114,7 +137,7 @@ const parseResponseBody = async (response: {
   }
 };
 
-const postJsonRpc = async (
+const postJsonRpcOnce = async (
   server: McpServerConfig,
   body: Record<string, unknown>,
   sessionId?: string,
@@ -146,6 +169,22 @@ const postJsonRpc = async (
   }
   const payload = await parseResponseBody(response);
   return { payload, sessionId: nextSessionId, status: response.status };
+};
+
+const postJsonRpc = async (
+  server: McpServerConfig,
+  body: Record<string, unknown>,
+  sessionId?: string,
+): Promise<{ payload: unknown; sessionId?: string; status: number }> => {
+  try {
+    return await postJsonRpcOnce(server, body, sessionId);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (RETRYABLE_METHODS.has(String(body.method)) && TRANSIENT_FETCH_RE.test(message)) {
+      return await postJsonRpcOnce(server, body, sessionId);
+    }
+    throw error;
+  }
 };
 
 const asRpcResult = (payload: unknown): Record<string, unknown> => {
@@ -254,6 +293,7 @@ export const listMcpTools = async (server: McpServerConfig): Promise<McpListTool
         break;
       }
     }
+    await clearMcpDiscoveryCooldown(server);
     return { sessionId, tools: out };
   });
 
@@ -307,6 +347,7 @@ export const callMcpTool = async (
     );
     const result = asRpcResult(response.payload) as unknown as McpToolCallResult &
       Record<string, unknown>;
+    await clearMcpDiscoveryCooldown(server);
     return formatToolCallResult(result);
   });
 

@@ -43,6 +43,7 @@ import {
   buildXsaiTools,
   dedupeResolvedTools,
   makeExposedToolName,
+  resolveMcpToolsForServers,
 } from "../../src/bot/lib/mcp/tools.js";
 import type { McpServerConfig } from "../../src/bot/lib/mcp/types.js";
 
@@ -149,6 +150,92 @@ describe("mcp client", () => {
       text: async () => "boom Bearer secret-token",
     } as never);
     await expect(listMcpTools(server)).rejects.toThrow(/REDACTED/);
+  });
+
+  it("retries a transient fetch failure once during discovery", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockReset();
+    cacheStore.clear();
+    fetchMock
+      .mockRejectedValueOnce(new Error("fetch: request failed"))
+      .mockResolvedValueOnce({
+        headers: { get: (key: string) => (key === "mcp-session-id" ? "s1" : null) },
+        json: async () => ({}),
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({ id: 1, jsonrpc: "2.0", result: { protocolVersion: "2025-06-18" } }),
+      } as never)
+      .mockResolvedValueOnce({
+        headers: { get: () => "s1" },
+        json: async () => ({}),
+        ok: true,
+        status: 202,
+        text: async () => "",
+      } as never)
+      .mockResolvedValueOnce({
+        headers: { get: () => "s1" },
+        json: async () => ({}),
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            id: 2,
+            jsonrpc: "2.0",
+            result: { tools: [{ name: "echo" }] },
+          }),
+      } as never);
+
+    const listed = await listMcpTools(server);
+    expect(listed.tools.map((tool) => tool.name)).toStrictEqual(["echo"]);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("does not retry tools/call on a transport failure", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockReset();
+    cacheStore.clear();
+    cacheStore.set("mcp:session:1", "s1");
+    fetchMock.mockRejectedValueOnce(new Error("fetch: request failed"));
+    await expect(callMcpTool(server, "echo", {})).rejects.toThrow(/fetch: request failed/u);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("cools down discovery after a failed attempt", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockReset();
+    cacheStore.clear();
+    fetchMock.mockRejectedValue(new Error("fetch: request failed"));
+    await expect(resolveMcpToolsForServers([server])).rejects.toThrow("MCP_DISCOVERY_FAILED:demo");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    fetchMock.mockClear();
+    await expect(resolveMcpToolsForServers([server])).resolves.toStrictEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("clears discovery cooldown after a successful tool call", async () => {
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockReset();
+    cacheStore.clear();
+    cacheStore.set("mcp:discovery-cooldown:1", "1");
+    cacheStore.set("mcp:session:1", "s1");
+    fetchMock.mockResolvedValueOnce({
+      headers: { get: () => "s1" },
+      json: async () => ({}),
+      ok: true,
+      status: 200,
+      text: async () =>
+        JSON.stringify({
+          id: 99,
+          jsonrpc: "2.0",
+          result: { content: [{ text: "hello", type: "text" }] },
+        }),
+    } as never);
+    expect((await callMcpTool(server, "echo", {})).text).toContain("hello");
+
+    fetchMock.mockReset().mockRejectedValue(new Error("fetch: request failed"));
+    await expect(resolveMcpToolsForServers([server])).rejects.toThrow("MCP_DISCOVERY_FAILED:demo");
   });
 });
 
