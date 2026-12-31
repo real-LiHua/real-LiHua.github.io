@@ -8,7 +8,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const releaseBaseUrl = "https://api.github.com/repos/subframe7536/maple-font/releases";
-const releaseDownloadBaseUrl = "https://github.com/subframe7536/maple-font/releases/download";
+const releasePageBaseUrl = "https://github.com/subframe7536/maple-font/releases";
+const releaseDownloadBaseUrl = `${releasePageBaseUrl}/download`;
 const archiveName = "MapleMonoNormal-NF-CN.zip";
 const checksumName = "MapleMonoNormal-NF-CN.sha256";
 
@@ -101,21 +102,28 @@ const assertValidTag = (tag) => {
   }
 };
 
+const parseSha256Digest = (value) => {
+  const match =
+    typeof value === "string" ? value.trim().match(/^(?:sha256:)?(?<hash>[a-f\d]{64})$/iu) : null;
+  if (!match?.groups?.hash) {
+    throw new Error(`Invalid SHA-256 digest for ${archiveName}`);
+  }
+  return match.groups.hash.toLowerCase();
+};
+
 const validateArchiveAssets = (release) => {
-  const { assets } = release,
-    archiveAsset = assets.find(({ name }) => name === archiveName),
-    checksumAsset = assets.find(({ name }) => name === checksumName);
-  if (!archiveAsset?.browser_download_url || !checksumAsset?.browser_download_url) {
-    throw new Error(`Release ${release.tag_name} is missing ${archiveName} or ${checksumName}`);
+  const archiveAsset = release.assets?.find(({ name }) => name === archiveName),
+    checksumAsset = release.assets?.find(({ name }) => name === checksumName);
+  if (!archiveAsset?.browser_download_url) {
+    throw new Error(`Release ${release.tag_name} is missing ${archiveName}`);
   }
   return { archive: archiveAsset, checksum: checksumAsset };
 };
 
 const resolveFontAssets = async ({ fetchImpl, releaseTag, githubToken }) => {
   if (releaseTag) {
-    // The workflow resolves a stable release tag via authenticated `github-script` first.
-    // Download assets straight from github.com so a shared runner IP's unauthenticated
-    // `api.github.com` rate limit (60 requests/hour) cannot fail the build.
+    // The workflow resolves the release tag via authenticated `github-script`.
+    // Download from github.com so shared-IP REST API rate limits cannot fail the build.
     assertValidTag(releaseTag);
     const downloadBaseUrl = `${releaseDownloadBaseUrl}/${encodeURIComponent(releaseTag)}`;
     return {
@@ -136,10 +144,78 @@ const resolveFontAssets = async ({ fetchImpl, releaseTag, githubToken }) => {
   assertValidTag(release.tag_name);
   const { archive, checksum } = validateArchiveAssets(release);
   return {
+    archiveDigest: archive.digest,
     archiveUrl: archive.browser_download_url,
-    checksumUrl: checksum.browser_download_url,
+    checksumUrl: checksum?.browser_download_url,
     tag: release.tag_name,
   };
+};
+
+const findExpandedAssetsDigest = (html) => {
+  const items = String(html).match(/<li\b[^>]*>[\s\S]*?<\/li>/giu) ?? [],
+    targetItemPattern = new RegExp(`>${archiveName.replaceAll(".", "\\.")}<`, "u");
+  return items
+    .filter((item) => targetItemPattern.test(item))
+    .map((item) => /sha256:(?<hash>[a-f\d]{64})/iu.exec(item)?.groups?.hash)
+    .find((hash) => typeof hash === "string");
+};
+
+const fetchExpandedAssetsDigest = async (fetchImpl, tag) => {
+  try {
+    const response = await request(
+      fetchImpl,
+      `${releasePageBaseUrl}/expanded_assets/${encodeURIComponent(tag)}`,
+      { accept: "text/html" },
+    );
+    const hash = findExpandedAssetsDigest(await response.text());
+    return hash ? parseSha256Digest(hash) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const resolveExpectedHash = async ({
+  archiveDigest,
+  checksumUrl,
+  expectedHash,
+  fetchImpl,
+  githubToken,
+  tag,
+}) => {
+  if (expectedHash) {
+    return parseSha256Digest(expectedHash);
+  }
+  if (archiveDigest) {
+    return parseSha256Digest(archiveDigest);
+  }
+  if (checksumUrl) {
+    const checksumResponse = await fetchImpl(checksumUrl, {
+      headers: { accept: "text/plain", "user-agent": "Mozilla/5.0" },
+    });
+    if (checksumResponse.ok) {
+      return parseChecksum(await checksumResponse.text());
+    }
+  }
+
+  // Maple Font v8+ omits `.sha256`; GitHub's release asset listing on github.com publishes
+  // per-asset SHA-256 digests without the shared-IP api.github.com rate limit.
+  const listingHash = await fetchExpandedAssetsDigest(fetchImpl, tag);
+  if (listingHash) {
+    return listingHash;
+  }
+
+  // Last resort: the release asset `digest` from the GitHub REST API.
+  const releaseResponse = await request(
+    fetchImpl,
+    `${releaseBaseUrl}/tags/${encodeURIComponent(tag)}`,
+    { accept: "application/vnd.github+json", githubToken },
+  );
+  const release = await releaseResponse.json();
+  const { archive } = validateArchiveAssets(release);
+  if (!archive.digest) {
+    throw new Error(`Release ${tag} does not publish a SHA-256 digest for ${archiveName}`);
+  }
+  return parseSha256Digest(archive.digest);
 };
 
 async function pathExists(filePath) {
@@ -181,6 +257,7 @@ export async function prepareMapleFont({
   cacheDir = ".cache/maple-font",
   outputDir = path.join(cacheDir, "input"),
   releaseTag = process.env.MAPLE_FONT_RELEASE_TAG,
+  expectedHash = process.env.MAPLE_FONT_SHA256,
   githubToken = process.env.GITHUB_TOKEN,
   fetchImpl = globalThis.fetch,
   extractArchive = extractMapleFont,
@@ -189,14 +266,20 @@ export async function prepareMapleFont({
     return { status: "skipped" };
   }
 
-  const { tag, archiveUrl, checksumUrl } = await resolveFontAssets({
+  const { tag, archiveUrl, archiveDigest, checksumUrl } = await resolveFontAssets({
     fetchImpl,
     githubToken,
     releaseTag,
   });
 
-  const checksumResponse = await request(fetchImpl, checksumUrl, { accept: "text/plain" });
-  const expectedHash = parseChecksum(await checksumResponse.text());
+  const expected = await resolveExpectedHash({
+    archiveDigest,
+    checksumUrl,
+    expectedHash,
+    fetchImpl,
+    githubToken,
+    tag,
+  });
   const releaseCacheDir = path.join(cacheDir, tag);
   const cachedArchive = path.join(releaseCacheDir, archiveName);
   await io.mkdirP(releaseCacheDir);
@@ -204,7 +287,7 @@ export async function prepareMapleFont({
   const cached = await downloadArchiveIfNeeded(fetchImpl, archiveUrl, cachedArchive);
 
   const actualHash = await hashFile(cachedArchive);
-  if (actualHash !== expectedHash) {
+  if (actualHash !== expected) {
     throw new Error(`SHA-256 checksum mismatch for ${archiveName} in release ${tag}`);
   }
 

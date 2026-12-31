@@ -265,10 +265,12 @@ Local development CSS requests the `Maple Mono Normal NF CN` system family
 with a readable system CJK monospace fallback; the dev server does not
 download fonts or depend on a font provider. The GitHub Actions production
 build MUST resolve the latest stable release from `subframe7536/maple-font`,
-select the `MapleMonoNormal-NF-CN.zip` archive and matching `.sha256`
-asset, verify the checksum before extraction, cache the verified archive
-by release tag (the upstream archive is about 159 MB), and extract only the
-Normal NF CN TTF/OTF input required by the build. The declared
+select the `MapleMonoNormal-NF-CN.zip` archive, verify its published SHA-256
+before extraction (via `MAPLE_FONT_SHA256` if set, the matching `.sha256`
+asset when published, or GitHub's release asset SHA-256 digest), cache the
+verified archive by release tag, and extract only the Normal NF CN TTF/OTF
+input required into `.cache/maple-font/input/` in every CI job that builds
+the site (CI builds prepare it automatically when missing). The declared
 `vite-plugin-font` MUST be configured as build-only tooling — it MUST NOT be
 loaded or run in the local development server or ordinary local builds — to
 scan reader source files and emit optimized WOFF2 subsets and generated CSS

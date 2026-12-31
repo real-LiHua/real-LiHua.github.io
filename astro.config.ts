@@ -17,7 +17,12 @@ import { parse as parseYaml } from "yaml";
 import type { AstroIntegration } from "astro";
 import type { fontPlugin } from "vite-plugin-font";
 
-import { findPreparedMapleFont, mapleFontInputDirectory } from "./src/lib/maple-font";
+import { prepareMapleFont } from "./scripts/prepare-maple-font.mjs";
+import {
+  MAPLE_FONT_CACHE_DIRECTORY,
+  findPreparedMapleFont,
+  mapleFontInputDirectory,
+} from "./src/lib/maple-font";
 import { markdownProcessor } from "./src/lib/markdown";
 import { telegramSdkIntegration } from "./src/lib/telegram-sdk";
 import { patchWebMcpNavigation } from "./src/lib/webmcp-client-patch";
@@ -220,7 +225,7 @@ const isTelegramBuild = process.env.TELEGRAM_BUILD === "true",
       // Import the subset module for its side effect: it pulls in the generated
       // Metrics/result CSS, which Astro bundles into the layout stylesheet so the
       // @font-face rules are actually loaded by the page.
-      return `import "${mapleFontPath}?subsets";\n`;
+      return `import "${findPreparedMapleFont(projectRoot) ?? mapleFontPath}?subsets";\n`;
     },
     name: "blog-maple-font-entry",
     resolveId(id: string): string | undefined {
@@ -265,6 +270,11 @@ const isTelegramBuild = process.env.TELEGRAM_BUILD === "true",
         skills: false,
       }),
   webmcpSetup = webmcpIntegration?.hooks["astro:config:setup"];
+if (isFontBuild && findPreparedMapleFont(projectRoot) === undefined) {
+  // The codeberg and tgcloud jobs build without running `prepare:font` separately; ensure
+  // the verified font is extracted before Vite font subsetting and OG rendering read it.
+  await prepareMapleFont({ cacheDir: join(projectRoot, MAPLE_FONT_CACHE_DIRECTORY) });
+}
 if (webmcpIntegration && webmcpSetup) {
   webmcpIntegration.hooks["astro:config:setup"] = async (context): Promise<void> => {
     await webmcpSetup({
