@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const fs = vi.hoisted(() => ({
-  copy: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  lstat: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  mkdir: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  readFile: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  readdir: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  readlink: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  rename: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  rm: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  stat: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  symlink: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
-  writeFile: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  copy: vi.fn(),
+  lstat: vi.fn(),
+  mkdir: vi.fn(),
+  readFile: vi.fn(),
+  readdir: vi.fn(),
+  readlink: vi.fn(),
+  rename: vi.fn(),
+  rm: vi.fn(),
+  stat: vi.fn(),
+  symlink: vi.fn(),
+  writeFile: vi.fn(),
 }));
 
 vi.mock("../../src/bot/lib/fs.js", () => fs);
