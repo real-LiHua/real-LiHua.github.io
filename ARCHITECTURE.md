@@ -14,15 +14,15 @@
 ```mermaid
 flowchart LR
   subgraph Repo[仓库]
-    Content[src/content/posts<br/>内容子模块]
-    Site[Astro 站点<br/>src/pages + layouts + components + lib]
-    Bot[src/bot<br/>tgcloud handlers/endpoints/tasks]
-    Scripts[scripts/<br/>字体/检查/部署辅助]
-    Blogctl[src/rust + vpr blogctl<br/>内容管理 CLI]
+    Content["src/content/posts<br/>内容子模块"]
+    Site["Astro 站点<br/>src/pages + layouts + components + lib"]
+    Bot["src/bot<br/>tgcloud handlers/endpoints/tasks"]
+    Scripts["scripts/<br/>字体/检查/部署辅助"]
+    Blogctl["src/rust + vpr blogctl<br/>内容管理 CLI"]
   end
 
   Reader[浏览器读者] -->|HTTP| Site
-  Agent[兼容 WebMCP 的浏览器/Agent] -->|只读工具| Site
+  Agent["兼容 WebMCP 的浏览器/Agent"] -->|只读工具| Site
   TG[Telegram 客户端] -->|Mini App WebView| Site
   Site -->|Serverless.call| Bot
   Bot -->|DB/KV/Telegram API| TGCloud[(tgcloud 平台)]
@@ -53,19 +53,19 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  A[vpr build / vpr dev] --> B{TELEGRAM_BUILD=true?}
+  A["vpr build / vpr dev"] --> B{TELEGRAM_BUILD=true?}
   B -- 否 --> C[常规 Web 构建]
   B -- 是 --> D[Telegram Mini App 构建]
 
-  C --> C1[启用 astro-webmcp<br/>仅 posts 集合]
+  C --> C1["启用 astro-webmcp<br/>仅 posts 集合"]
   C --> C2[启用 sitemap]
   C --> C3[不注入 Telegram SDK 集成]
-  C --> C4[RSS/robots 正常输出]
+  C --> C4["RSS/robots 正常输出"]
 
   D --> D1[不启用 astro-webmcp]
   D --> D2[不启用 sitemap]
-  D --> D3[注入 telegramSdkIntegration<br/>校验 public/telegram-web-app.js]
-  D --> D4[RSS 返回 404<br/>robots Disallow]
+  D --> D3["注入 telegramSdkIntegration<br/>校验 public/telegram-web-app.js"]
+  D --> D4["RSS 返回 404<br/>robots Disallow"]
 ```
 
 关键约束：
@@ -114,18 +114,18 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  Posts[(posts collection)] --> SI[search-index.json.ts<br/>buildSearchIndex]
+  Posts[(posts collection)] --> SI["search-index.json.ts<br/>buildSearchIndex"]
   SI --> Orama[(Orama 原始索引)]
-  Dialog[SiteSearch / 搜索弹窗] -->|浏览器加载| Orama
-  Tokenizer[search-tokenizer<br/>中英文分词配置] --> SI
+  Dialog["SiteSearch / 搜索弹窗"] -->|浏览器加载| Orama
+  Tokenizer["search-tokenizer<br/>中英文分词配置"] --> SI
   Tokenizer --> Client[orama-webmcp-client.ts]
 
   Posts --> OG["open-graph/[...route].ts<br/>astro-og-canvas"]
   OG --> PNG["/open-graph/**/*.png"]
 
   Posts --> WM[astro-webmcp 集成]
-  WM --> Manifest[/_webmcp/manifest.json]
-  WM --> Patch[webmcp-client-patch.ts<br/>go_to 导航需确认]
+  WM --> Manifest["/_webmcp/manifest.json"]
+  WM --> Patch["webmcp-client-patch.ts<br/>go_to 导航需确认"]
   Client --> WM
 ```
 
@@ -168,16 +168,16 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  Msg[Telegram 消息] --> Handler[src/bot/handlers/message.ts]
+  Msg[Telegram 消息] --> Handler["src/bot/handlers/message.ts"]
   Handler -->|命令/回复通知/AI 对话| Logic["src/bot/lib/*"]
   Handler --> DB[(D1/SQLite via sdk/db)]
   Web[站点评论组件] --> EP["src/bot/endpoints/*"]
   EP --> DB
-  EP --> Notify[通知/设置/映射]
-  Cron[tgcloud schedule] --> Task[src/bot/tasks/fsGc.ts]
+  EP --> Notify["通知/设置/映射"]
+  Cron[tgcloud schedule] --> Task["src/bot/tasks/fsGc.ts"]
   Task --> DB
   Task --> KV[(kv)]
-  Schema[src/bot/schema.ts] --> DB
+  Schema["src/bot/schema.ts"] --> DB
 ```
 
 边界说明：
@@ -190,23 +190,23 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  Push[push 到 main / workflow_dispatch] --> GH[GitHub Actions: deploy.yml]
+  Push["push 到 main / workflow_dispatch"] --> GH[GitHub Actions: deploy.yml]
 
   GH --> J1[github job]
   J1 --> J1a[checkout + submodules]
-  J1a --> J1b[安装依赖 / 解析 Maple Font release]
+  J1a --> J1b["安装依赖 / 解析 Maple Font release"]
   J1b --> J1c[prepare:font + vp run build]
   J1c --> J1d[check:font-output]
-  J1d --> J1e[上传 dist/client 到 GitHub Pages]
+  J1d --> J1e["上传 dist/client 到 GitHub Pages"]
 
   GH --> J2[tgcloud job]
   J2 --> J2a[checkout + submodules + 字体准备]
-  J2a --> J2b[TELEGRAM_BUILD=true<br/>SITE_URL=tgcloud 域名]
+  J2a --> J2b["TELEGRAM_BUILD=true<br/>SITE_URL=tgcloud 域名"]
   J2b --> J2c[vp run build + check:font-output]
-  J2c --> J2d[node scripts/tgcloud-push.mjs<br/>对瞬时错误重试]
+  J2c --> J2d["node scripts/tgcloud-push.mjs<br/>对瞬时错误重试"]
 
   GH --> J3[codeberg job]
-  J3 --> J3a[独立构建<br/>SITE_URL=https://lihua.codeberg.page]
+  J3 --> J3a["独立构建<br/>SITE_URL=https://lihua.codeberg.page"]
   J3a --> J3b[git push --mirror 到 Codeberg]
 ```
 
