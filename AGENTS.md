@@ -30,6 +30,7 @@
 - **TOOL-4 Lead with the answer.** You MUST lead with the answer; steps MUST stay concise and blockers MUST be stated.
 - **TOOL-5 Narrow search scope.** When locating dependency source code, you SHOULD NOT search broad roots such as `find /`, `find ~`, or `find $HOME`. Narrow scope first via package-manager paths, project manifests/lockfiles, known install locations, or targeted search in likely directories.
 - **TOOL-6 Prefer fast search tools.** In shell commands, prefer `fd` over `find` and `rg` over `grep` when available.
+- **TOOL-7 Predict the next request.** When a task is complete, you MUST end your response with a brief prediction of the user's most likely next request, explicitly labeled as a prediction and never presented as fact (`CORE-2`); you MUST NOT act on it unasked. If no next request is reasonably predictable, state that instead.
 
 ## Validation and safety
 
