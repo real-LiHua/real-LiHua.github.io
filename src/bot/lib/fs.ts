@@ -64,7 +64,7 @@ export const readdir = async (path: string, _ownerId: number): Promise<FsStat[]>
 };
 
 export const readFile = async (path: string, _ownerId: number): Promise<Uint8Array> => {
-  notImplemented("readFile", normalizePath(path));
+  return notImplemented("readFile", normalizePath(path));
 };
 
 export const writeFile = async (
@@ -101,11 +101,8 @@ export const copy = async (src: string, dst: string, _ownerId: number): Promise<
 export const rename = async (src: string, dst: string, _ownerId: number): Promise<FsStat> =>
   notImplemented("rename", `${normalizePath(src)} -> ${normalizePath(dst)}`);
 
-export const symlink = async (
-  target: string,
-  path: string,
-  _ownerId: number,
-): Promise<FsStat> => notImplemented("symlink", `${normalizePath(path)} -> ${target}`);
+export const symlink = async (target: string, path: string, _ownerId: number): Promise<FsStat> =>
+  notImplemented("symlink", `${normalizePath(path)} -> ${target}`);
 
 export const readlink = async (path: string, _ownerId: number): Promise<string> =>
   notImplemented("readlink", normalizePath(path));

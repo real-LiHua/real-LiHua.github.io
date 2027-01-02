@@ -50,11 +50,12 @@ const fileStat = (path: string, size = 5) => ({
 describe("vfs-bash", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    fs.stat.mockImplementation(async (path: string) => {
-      if (path === "/") return dirStat("/");
-      throw new FsPathError("ENOENT", "No such file or directory", path);
+    fs.stat.mockImplementation(async (path) => {
+      const p = String(path);
+      if (p === "/") return dirStat("/");
+      throw new FsPathError("ENOENT", "No such file or directory", p);
     });
-    fs.lstat.mockImplementation(async (path: string) => fs.stat(path));
+    fs.lstat.mockImplementation(async (path) => fs.stat(path));
   });
 
   it("parses quoted argv", () => {
@@ -119,15 +120,17 @@ describe("vfs-bash", () => {
   });
 
   it("cat reads utf8 text and refuses binary", async () => {
-    fs.stat.mockImplementation(async (path: string) => {
-      if (path === "/") return dirStat("/");
-      if (path === "/a.txt") return fileStat("/a.txt", 5);
-      if (path === "/bin.dat") return fileStat("/bin.dat", 2);
-      throw new FsPathError("ENOENT", "No such file or directory", path);
+    fs.stat.mockImplementation(async (path) => {
+      const p = String(path);
+      if (p === "/") return dirStat("/");
+      if (p === "/a.txt") return fileStat("/a.txt", 5);
+      if (p === "/bin.dat") return fileStat("/bin.dat", 2);
+      throw new FsPathError("ENOENT", "No such file or directory", p);
     });
-    fs.readFile.mockImplementation(async (path: string) => {
-      if (path === "/a.txt") return new TextEncoder().encode("hello");
-      if (path === "/bin.dat") return new Uint8Array([0, 1]);
+    fs.readFile.mockImplementation(async (path) => {
+      const p = String(path);
+      if (p === "/a.txt") return new TextEncoder().encode("hello");
+      if (p === "/bin.dat") return new Uint8Array([0, 1]);
       throw new Error("unexpected");
     });
 
@@ -151,9 +154,10 @@ describe("vfs-bash", () => {
     await executeVfsBash({ command: "rm -rf /a", cwd: "/", ownerId: 7 });
     expect(fs.rm).toHaveBeenCalledWith("/a", 7, { force: true, recursive: true });
 
-    fs.stat.mockImplementation(async (path: string) => {
-      if (path === "/") return dirStat("/");
-      throw new FsPathError("ENOENT", "No such file or directory", path);
+    fs.stat.mockImplementation(async (path) => {
+      const p = String(path);
+      if (p === "/") return dirStat("/");
+      throw new FsPathError("ENOENT", "No such file or directory", p);
     });
     await executeVfsBash({ command: "cp /src.txt /b.txt", cwd: "/", ownerId: 7 });
     expect(fs.copy).toHaveBeenCalledWith("/src.txt", "/b.txt", 7);
@@ -163,9 +167,10 @@ describe("vfs-bash", () => {
   });
 
   it("maps fs errors to stderr", async () => {
-    fs.stat.mockImplementation(async (path: string) => {
-      if (path === "/") return dirStat("/");
-      throw new FsPathError("ENOENT", "No such file or directory", path);
+    fs.stat.mockImplementation(async (path) => {
+      const p = String(path);
+      if (p === "/") return dirStat("/");
+      throw new FsPathError("ENOENT", "No such file or directory", p);
     });
     const result = await executeVfsBash({ command: "cat /missing.txt", cwd: "/", ownerId: 7 });
     expect(result.exitCode).toBe(1);
