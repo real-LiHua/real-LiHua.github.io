@@ -55,6 +55,8 @@ const EXPECTED_NAMES = [
   "bot_api__get_chat_administrators",
 ];
 
+const EXPECTED_BUILTIN_NAMES = [...EXPECTED_NAMES, "vfs_bash", "vfs_write_file"];
+
 const findTool = (name: string) => {
   const match = resolveBotApiTools({ chatId: 100 }).find((candidate) => candidate.name === name);
   if (!match) {
@@ -171,7 +173,7 @@ describe("bot API tools", () => {
     });
     const options = mocks.generateText.mock.calls[0]?.[1] as { tools?: { name: string }[] };
     const names = options.tools?.map((candidate) => candidate.name) ?? [];
-    expect(names.slice(0, 4)).toStrictEqual(EXPECTED_NAMES);
+    expect(names.slice(0, 6)).toStrictEqual(EXPECTED_BUILTIN_NAMES);
     expect(names).toHaveLength(32);
     expect(new Set(names).size).toBe(32);
   });
@@ -185,7 +187,7 @@ describe("bot API tools", () => {
       tgUserId: 7,
     });
     const options = mocks.generateText.mock.calls[0]?.[1] as { tools?: { name: string }[] };
-    expect(options.tools?.map((candidate) => candidate.name)).toStrictEqual(EXPECTED_NAMES);
+    expect(options.tools?.map((candidate) => candidate.name)).toStrictEqual(EXPECTED_BUILTIN_NAMES);
     expect(mocks.api.sendMessage).toHaveBeenCalledWith({ chat_id: 100, text: "ok" });
   });
 });

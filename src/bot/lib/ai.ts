@@ -2,6 +2,7 @@ import "./polyfills.js";
 import { api, cache, db } from "sdk";
 import { logAIMessages } from "./admin-log.js";
 import { resolveBotApiTools } from "./bot-api/tools.js";
+import { resolveVfsTools } from "./vfs/tools.js";
 import {
   buildXsaiTools,
   loadEffectiveMcpServers,
@@ -118,17 +119,18 @@ export interface AiTurnInput {
   tgUserId: number;
 }
 
-/** 执行一次带 Bot API 与 MCP 工具的模型回合并持久化对话历史。 */
+/** 执行一次带 Bot API、VFS 与 MCP 工具的模型回合并持久化对话历史。 */
 export const handleAiTurn = async (input: AiTurnInput): Promise<void> => {
   const mcpTools = await resolveEffectiveMcpTools({
     chatId: input.chatId,
     chatType: input.chatType,
     tgUserId: input.tgUserId,
   });
-  const tools = [...resolveBotApiTools({ chatId: input.chatId }), ...mcpTools].slice(
-    0,
-    MAX_TOOLS_PER_TURN,
-  );
+  const tools = [
+    ...resolveBotApiTools({ chatId: input.chatId }),
+    ...resolveVfsTools({ tgUserId: input.tgUserId }),
+    ...mcpTools,
+  ].slice(0, MAX_TOOLS_PER_TURN);
   let answer: string;
   try {
     await logAIMessages("ai request", input.chatId, input.tgUserId, input.messages);
