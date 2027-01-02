@@ -1,17 +1,25 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 const fs = vi.hoisted(() => ({
-  copy: vi.fn(),
-  lstat: vi.fn(),
-  mkdir: vi.fn(),
-  readFile: vi.fn(),
-  readdir: vi.fn(),
-  readlink: vi.fn(),
-  rename: vi.fn(),
-  rm: vi.fn(),
-  stat: vi.fn(),
-  symlink: vi.fn(),
-  writeFile: vi.fn(),
+  copy: vi.fn<(src: string, dst: string, ownerId: number) => Promise<FsStat>>(),
+  lstat: vi.fn<(path: string, ownerId: number) => Promise<FsStat>>(),
+  mkdir:
+    vi.fn<(path: string, ownerId: number, options?: { recursive?: boolean }) => Promise<FsStat>>(),
+  readFile: vi.fn<(path: string, ownerId: number) => Promise<Uint8Array>>(),
+  readdir: vi.fn<(path: string, ownerId: number) => Promise<FsStat[]>>(),
+  readlink: vi.fn<(path: string, ownerId: number) => Promise<string>>(),
+  rename: vi.fn<(src: string, dst: string, ownerId: number) => Promise<FsStat>>(),
+  rm: vi.fn<
+    (
+      path: string,
+      ownerId: number,
+      options?: { force?: boolean; recursive?: boolean },
+    ) => Promise<void>
+  >(),
+  stat: vi.fn<(path: string, ownerId: number) => Promise<FsStat>>(),
+  symlink: vi.fn<(target: string, path: string, ownerId: number) => Promise<FsStat>>(),
+  writeFile:
+    vi.fn<(path: string, ownerId: number, content: string | Uint8Array) => Promise<FsStat>>(),
 }));
 
 vi.mock("../../src/bot/lib/fs.js", () => fs);
@@ -19,6 +27,7 @@ vi.mock("../../src/bot/lib/fs-path.js", async (importOriginal) => {
   return await importOriginal<typeof import("../../src/bot/lib/fs-path.js")>();
 });
 
+import type { FsStat } from "../../src/bot/lib/fs.js";
 import { executeVfsBash, parseArgv } from "../../src/bot/lib/vfs-bash.js";
 import { FsPathError } from "../../src/bot/lib/fs-path.js";
 
@@ -54,7 +63,7 @@ describe("vfs-bash", () => {
       if (path === "/") return dirStat("/");
       throw new FsPathError("ENOENT", "No such file or directory", path);
     });
-    fs.lstat.mockImplementation(async (path: string) => fs.stat(path));
+    fs.lstat.mockImplementation(async (path: string) => fs.stat(path, 7));
   });
 
   it("parses quoted argv", () => {
