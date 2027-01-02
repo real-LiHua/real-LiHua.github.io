@@ -79,21 +79,21 @@ flowchart TD
 ```mermaid
 flowchart LR
   subgraph Sources[内容来源]
-    Posts[src/content/posts/**/*.md(x)<br/>生产内容子模块]
-    Fixtures[tests/fixtures/posts/**/*.md(x)<br/>本地/测试 fixture]
+    Posts["src/content/posts/**/*.md(x)<br/>生产内容子模块"]
+    Fixtures["tests/fixtures/posts/**/*.md(x)<br/>本地/测试 fixture"]
   end
 
-  Schema[src/content.config.ts<br/>Zod schema + slug/id 规则]
+  Schema["src/content.config.ts<br/>Zod schema + slug/id 规则"]
   Loader[Astro Content Collection]
-  Lib[src/lib/*<br/>日期/校验/元数据/RSS/搜索文本]
-  Pages[src/pages/*]
+  Lib["src/lib/*<br/>日期/校验/元数据/RSS/搜索文本"]
+  Pages["src/pages/*"]
   Layout[SiteLayout + components]
 
   Posts --> Loader
   Fixtures -. CI 外 .-> Loader
   Schema --> Loader
   Loader --> Lib --> Pages --> Layout
-  Pages --> HTML[预渲染/按需 HTML]
+  Pages --> HTML["预渲染/按需 HTML"]
 ```
 
 内容模型（来自 `src/content.config.ts`）：
