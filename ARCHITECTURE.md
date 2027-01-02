@@ -120,8 +120,8 @@ flowchart TD
   Tokenizer[search-tokenizer<br/>中英文分词配置] --> SI
   Tokenizer --> Client[orama-webmcp-client.ts]
 
-  Posts --> OG[open-graph/[...route].ts<br/>astro-og-canvas]
-  OG --> PNG[/open-graph/**/*.png]
+  Posts --> OG["open-graph/[...route].ts<br/>astro-og-canvas"]
+  OG --> PNG["/open-graph/**/*.png"]
 
   Posts --> WM[astro-webmcp 集成]
   WM --> Manifest[/_webmcp/manifest.json]
@@ -169,9 +169,9 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   Msg[Telegram 消息] --> Handler[src/bot/handlers/message.ts]
-  Handler -->|命令/回复通知/AI 对话| Logic[src/bot/lib/*]
+  Handler -->|命令/回复通知/AI 对话| Logic["src/bot/lib/*"]
   Handler --> DB[(D1/SQLite via sdk/db)]
-  Web[站点评论组件] --> EP[src/bot/endpoints/*]
+  Web[站点评论组件] --> EP["src/bot/endpoints/*"]
   EP --> DB
   EP --> Notify[通知/设置/映射]
   Cron[tgcloud schedule] --> Task[src/bot/tasks/fsGc.ts]
