@@ -1,4 +1,4 @@
-import { basename, dirname, FsPathError, normalizePath } from "./fs-path.js";
+import { basename, FsPathError, normalizePath } from "./fs-path.js";
 import {
   copy,
   lstat,
@@ -48,7 +48,7 @@ const fail = (cwd: string, stderr: string, exitCode = 1, stdout = ""): VfsBashRe
 const isPrintableUtf8 = (bytes: Uint8Array): boolean => {
   try {
     const decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    // reject control chars except common whitespace
+    // Reject control chars except common whitespace.
     for (let i = 0; i < decoded.length; i += 1) {
       const code = decoded.charCodeAt(i);
       if (code < 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) {
@@ -438,7 +438,7 @@ const cmdCp = async (args: string[], cwd: string, ownerId: number): Promise<VfsB
   const [srcRaw, dstRaw] = paths as [string, string];
   const src = resolvePath(cwd, srcRaw);
   let dst = resolvePath(cwd, dstRaw);
-  // if dst is an existing directory, copy into it
+  // If dst is an existing directory, copy into it.
   try {
     const dstSt = await stat(dst, ownerId);
     if (dstSt.type === "dir") {
@@ -492,7 +492,7 @@ const cmdTouch = async (args: string[], cwd: string, ownerId: number): Promise<V
       if (st.type === "dir") {
         return fail(cwd, `touch: is a directory: ${path}`);
       }
-      // exists: no-op (mtime update not exposed by fs API; avoid rewriting content)
+      // Exists: no-op (mtime update not exposed by fs API; avoid rewriting content).
     } catch (error) {
       if (error instanceof FsPathError && error.code === "ENOENT") {
         await writeFile(path, ownerId, new Uint8Array());
